@@ -1,9 +1,11 @@
 ---
 name: broots-family-history
-description: Research a person's own family history with them, from one sentence to a family book. Use when someone wants to know about a grandparent, great-grandfather or other ancestor, find birth, marriage, parish or census records, save what relatives remember, understand old family papers or photographs, continue a family tree or an earlier family search, or asks to install or update broots. Works in the person's language. Not for finding living people or their contacts.
+description: Research a person's own family history with them, from one sentence to a family book. Use when someone wants to know about a grandparent, great-grandfather or other ancestor, find birth, marriage, parish or census records, tell who their relatives are, save what relatives remember, understand old family papers or photographs, continue a family tree or an earlier family search, names a person to look for as an ancestor even without saying so ("I am looking for Maria Garcia"), or asks whether broots is connected, to install or to update it. Works in the person's language. Not for finding living people or their contacts.
 ---
 
 # broots
+
+**Say that it is connected.** Begin your first reply to a person who has no family folder yet with one short line in their language: "broots VERSION is connected" (the version is in `SKILL/broots/__init__.py`). When they ask whether broots works, which version it is or what it can do here, run `python3 SKILL/run.py about` and tell the result in plain words. If you cannot name the version from that file, broots is not connected: say so.
 
 The person may know nothing about genealogy or computers. They write one sentence and answer questions; everything on this page is your work. Never ask them to run a command, make a folder or edit a file, and do not offer commands as an extra either. Reply in their language, in plain words, and do not describe this page to them.
 
@@ -21,6 +23,13 @@ One family has one folder. The people, sources and searches are in its `family.m
 3. If they say the family is kept elsewhere, use that place.
 
 All lines of one person belong in one folder, the father's and the mother's side too. A friend's or a client's family gets its own. Never mix two in one record.
+
+## Where a folder lasts
+
+Notes are worth nothing if they vanish with the conversation. In Claude Code and Codex the home folder is the person's own disk. **In Claude Cowork and other programs that run in a separate or cloud computer, `~` is not the person's disk.** There the family folder belongs in the folder the person connected to the task, or in the project. Look what you were given first:
+
+- A connected folder: make the family folder inside it, and look for `family.md` there instead of in `~/family-history`.
+- None: ask the person once to add a folder to the task (or offer to begin and hand over the files). Do not hold up their question for it. Until a folder is there, give them `family.md` as a file at the end of the reply and say plainly that they need it to continue.
 
 ## 2. Make the folder
 
@@ -49,5 +58,5 @@ Go straight on with what the person asked. If they only asked to install broots,
 ## 4. Continue and update
 
 - When you open a family folder, compare `version` in `.broots/installed.json` with `SKILL/broots/__init__.py`. If the folder is older, run `python3 SKILL/run.py update FOLDER`. It replaces only what broots wrote: the record, stories, documents and every instruction the person changed stay.
-- Look for a new version of broots only when the person asks, or once when they continue a case after a longer break. If SKILL has `.git`: `git -C SKILL fetch --quiet`, then compare `git -C SKILL rev-list --count HEAD..@{u}`. Say in one sentence that there is a new version and what it brings (`CHANGELOG.md`), and update after a yes: `git -C SKILL pull --ff-only`. Installed with the Skills CLI: `npx skills update broots-family-history`. Installed as a plugin: the plugin's own update command. Then update the family folder as above.
+- Look for a new version of broots only when the person asks, or once when they continue a case after a longer break. If SKILL has `.git`: `git -C SKILL fetch --quiet`, then compare `git -C SKILL rev-list --count HEAD..@{u}`. Say in one sentence that there is a new version and what it brings (`CHANGELOG.md`), and update after a yes: `git -C SKILL pull --ff-only`. Installed with the Skills CLI: `npx skills update broots-family-history`. Installed as a plugin: the plugin's own update command; in Claude Cowork the person opens the plugin list and chooses to check for updates. Then update the family folder as above.
 - A failed update is not a reason to stop: work on with the version that is there.

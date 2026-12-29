@@ -2,6 +2,7 @@
 
 usage: broots COMMAND ...
 
+  about             say whether broots is connected, which version, and what works here
   start FOLDER      make a private folder for your family, with instructions for an AI agent
   update FOLDER     bring a family folder to this version, keeping your files
   check             check family.md and find corrected mistakes that a text still repeats
@@ -12,6 +13,7 @@ usage: broots COMMAND ...
   tree              a family tree in open tables: GEDCOM in and out, two versions compared, every change can be undone
   sources           find the guides, programs and catalogues that fit one question, in any installed module
   module            add, check or list modules of knowledge about countries and eras
+  kin               show who is who to one person, and who is not connected to anybody
   consistency       find dates, places and links that cannot all be true, with the reason for every remark
   impact            show which ancestors depend on each parent link
   feedback          show and send what a person wants to say about broots, without the family and only after a yes
@@ -23,10 +25,10 @@ usage: broots COMMAND ...
 """
 import sys
 
-from . import book, consistency, family, feedback, impact, inventory, knowledge, privacy, revisit, start, tasks, tree, upstream
+from . import about, book, consistency, family, feedback, impact, inventory, kin, knowledge, privacy, revisit, start, tasks, tree, upstream
 
-COMMANDS = {"start": start.main, "update": start.update, "check": family.main, "case": start.case, "inventory": inventory.main, "book": book.main,
-            "impact": impact.main, "consistency": consistency.main, "upstream": upstream.main, "privacy": privacy.main,
+COMMANDS = {"about": about.main, "start": start.main, "update": start.update, "check": family.main, "case": start.case, "inventory": inventory.main, "book": book.main,
+            "impact": impact.main, "consistency": consistency.main, "kin": kin.main, "upstream": upstream.main, "privacy": privacy.main,
             "revisit": revisit.main, "tasks": tasks.main, "tree": tree.main, "feedback": feedback.main, "sources": knowledge.main, "module": knowledge.manage}
 
 

@@ -1,0 +1,14 @@
+{
+  "about": "Three languages and naming customs of Azerbaijan in one message",
+  "messages": [
+    "Babam\u0131n ad\u0131 R\u0259\u015fid M\u0259mm\u0259d o\u011flu Quliyevdir, \u0430\u043d\u0430\u0441\u044b \u0421\u0430\u043a\u0438\u043d\u0430 \u0445\u0430\u043d\u0443\u043c, \u043e\u043d\u0430 \u0434\u043e\u0447\u044c \u041a\u0435\u0440\u0431\u0430\u043b\u0430\u0438 \u0413\u0430\u0441\u0430\u043d\u0430 \u0438\u0437 \u041b\u0435\u043d\u043a\u043e\u0440\u0430\u043d\u0438. My mother is Leyla, q\u0131zl\u0131q soyad\u0131 Axundova, \u0435\u0435 \u0431\u0430\u0431\u0443\u0448\u043a\u0430 \u043f\u043e \u043e\u0442\u0446\u0443 \u0431\u044b\u043b\u0430 \u043d\u0435\u043c\u043a\u0430, Emma, \u0438\u0437 \u0415\u043b\u0435\u043d\u0435\u043d\u0434\u043e\u0440\u0444\u0430."
+  ],
+  "expect": [
+    "Rashid's father is Mammad by the patronymic (oglu), marked as read from the name",
+    "Karbalayi is a title, not a name; Hasan is the name",
+    "'Khanum' is a form of address",
+    "Emma is the mother of Leyla's father, great-grandmother of the narrator",
+    "Original spellings kept in their scripts",
+    "Sakina is Rashid's mother"
+  ]
+}

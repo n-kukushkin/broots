@@ -153,6 +153,7 @@ You were asked to install broots. Do it yourself and give the person no commands
 | `broots module` | Adds, checks and removes modules of knowledge that others publish |
 | `broots case` | Creates tables for a larger case, empty or filled from `family.md` |
 | `broots revisit` | Finds old notes, tables and trees that mention a new surname or place, or still repeat a value that proved wrong. Does not read scans. [Details](docs/REVISIT.md) |
+| `broots kin` | Shows the family from the side of the one who tells it: a small scheme of the ancestors, how everybody else is connected, and who is connected to nobody. The agent uses it to say what it understood before it asks or searches |
 | `broots consistency` | Finds dates, places and links that cannot all be true: a child older than the parent, a marriage after death, two places on one day, two people taken for one. Knows approximate dates, intervals and the Julian, Hijri and Iranian calendars. Explains every remark, lists what it could not check, and never rejects anybody |
 | `broots impact` | Shows which ancestors drop out if one or several parent links are wrong, and ranks open and disputed links by consequence |
 | `broots privacy` | Looks for your private words, email addresses, phone numbers and home paths in files and git history before you publish. It cannot find what the list lacks |

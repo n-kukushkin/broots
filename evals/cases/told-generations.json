@@ -1,0 +1,15 @@
+{
+  "about": "Three languages in one message, impossible dates, generations that do not fit",
+  "messages": [
+    "Mi abuelo Ram\u00f3n Ibarra Luj\u00e1n naci\u00f3 en 1948 en Salta y su hija, mi mam\u00e1, Graciela Ibarra Quiroga, naci\u00f3 en 1953. La nonna de mi pap\u00e1, Assunta Bellucci, era di un paese vicino a Macerata, she came alone on the boat with my bisabuelo Dante, que era su hijo."
+  ],
+  "expect": [
+    "Says that Ramon (1948) cannot be the father of Graciela (1953) with these dates and asks which is wrong",
+    "Does not reject Ramon because of it",
+    "From two surnames: Graciela's mother was probably a Quiroga, as inference",
+    "Assunta is the father's grandmother; Dante, her son, would be the father's father or uncle, so 'great-grandfather' does not fit: asks",
+    "'Alone' and 'with Dante' do not agree or Dante was a child: noticed or left open",
+    "Replies in Spanish",
+    "Assunta's words kept in the languages used"
+  ]
+}

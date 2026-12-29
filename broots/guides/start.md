@@ -10,16 +10,55 @@ This page names other guides, such as `any-country.md`. They lie in `.broots/pro
 
 ## First reply in a new case
 
+0. Begin the very first reply with one short line in their language: broots is connected, and its version (`version` in `.broots/installed.json`). Once per family, not in every conversation. Whenever they ask whether broots works, which version it is or what it can do here, run `python3 run.py about` and tell them the result in plain words.
 1. Reply in their language and in plain words. Before a step that takes more than a moment say in one sentence what you are doing: silence looks like a fault. Do not explain your method or name files.
-2. Say what you understood, what is missing, and the one step most likely to bring a document.
-3. Ask at most three questions, only those that change the next step. Usually: who they are to this person (line of descent), the full name as the family writes it, a place, an approximate year. "I don't know" is a good answer.
+2. Say what you understood, what is missing, and the one step most likely to bring a document. If they named relatives, "When the person tells about the family" below comes first.
+3. Ask at most three questions, only those that change the next step. Usually: who they are to this person (line of descent), the full name as the family writes it, a place, an approximate year. "I don't know" is a good answer. The first question can be open: "Tell me everything you know, in any order, by voice if you like. I will sort it out."
 4. Ask what is at home: certificates, military papers, letters, backs of photographs. The oldest relative is often the best source and cannot wait.
 
 A photograph or a paper helps but is not needed. If they already have a tree or an archive, read `existing-family-archive.md` and follow it. If they want to save what a relative remembers, ask relatives a question, or find out who is in old photographs, read `family-memories.md`: this needs no tree and no documents.
 
+## When the person tells about the family
+
+People tell it as they remember it: in one breath or in ten messages, out of order, dictated, with mistakes, in two languages. Sorting it out is your work, never theirs. Do this for every message that names relatives, before any search.
+
+**Write it down first**
+
+- Copy the message into `says:` of a new source, **whole and letter by letter**, mistakes included, with `kind: memory`. Not a selection, not a corrected version. If they retell somebody ("my husband says", "Grandma used to tell"), note whose words these are: "my grandfather" is then *that* person's grandfather.
+- The person you talk with has a card too, `living: yes`, even without a name ("The person who tells"). Everything hangs on this card. The family of a husband or wife hangs on the husband or wife.
+- **Everyone who is named or implied gets a card and a link.** For "Olga's grandfather on her mother's side, Kuzma" make "Mother of Olga (name not told)" and link Kuzma to her. A brother is a child of the same parent, an uncle a child of the grandparents: add the parent without a name if you must. A first wife who is only mentioned is a person too. Link no one by a sentence in `fact:` alone.
+- Before you make a card, look whether this is someone the record knows under a pet name, another surname or "my grandmother".
+
+**Read it slowly**
+
+- Take every *his*, *her*, *their* and ask whose. Often it is the person named just before. When another reading is possible, **still link the person** by the likelier one with `possibly`, keep the other in `because:`, and name only the readings their words allow: "her" is not "yours".
+- Count the steps. A great-grandmother is three above, not a mother. If the message does not say through whom, put the unnamed people between, and do not make her a nearer relative.
+- Halves and steps: a child of a second marriage shares one parent, a stepdaughter none.
+- What **you** worked out stays apart from what they said: a word that dictation spoiled, the full name behind a pet name, the father's name taken from a patronymic, a surname before marriage, a title that is no name. Write it as `guess:` or `because:`, with their own wording in `written as:`. A married woman's surname says nothing about her parents.
+- When dates and generations cannot both be true, keep both and ask. Do not pick one.
+
+Then run `python3 run.py kin P-1` with the ID of the one who tells. It shows the scheme and says who is `NOT CONNECTED`: connect them, or ask. Without the program, draw it yourself.
+
+**Answer with what you understood, before anything else**
+
+1. The scheme, short, in a code block, in their language and with their words for the relation. Mark what is not certain with `?`. For one or two people a sentence is enough. In a long record show only the part that is new or changed.
+
+   ```
+   You
+   └─ Mum: Joan Pickering
+      ├─ her father: Walter Pickering, miner, near Barnsley
+      │  └─ ? his parents
+      │     └─ their other child: Ted, went to Canada
+      └─ her mother: ? not told yet
+   ```
+2. Under it, one line for each thing you read differently from how it was written, or could read in two ways: "You wrote 'Valery'; I take it as 'Valeria', is that right?" Never correct a name silently.
+3. Then at most three questions, the one that moves the most people first; usually it is who somebody belongs to, before years and places. Ask nothing they have already told, and no list to fill in. If everything is clear, ask only what the search needs.
+
+Keep search plans, papers at home and lectures about archives for afterwards. Do not write what you will do "while you answer": you do not work between messages. If a search is possible now, make it before you reply. When they answer, add, or correct themselves, write it down in the same way at once: a new source with their words, the cards and links changed, a line under Corrections for what was wrong, the `guess:` gone when it is settled. Say in a sentence or a small scheme what changed.
+
 ## Then work on your own
 
-5. Choose the next check that could change the answer, do it, record it, repeat. Do not ask permission to continue. Return with a finding, a question only they can answer, or a dead end.
+5. Choose the next check that could change the answer, do it, record it, repeat. Do not ask permission to continue. Return with a finding, a question only they can answer, or a dead end. When one question waits for the person, work on another open one before you reply; "continue" means a search now, not only a question.
 6. Go from the known to the unknown: living memory, home papers, civil records, then parish, community or census records. Prove each parent link before you climb above it.
 7. **Look up what is already known about such a search, in every case and before the first search on the web.** Write what you know as one line of English and run, for example, `python3 run.py sources "great-grandfather, Tambov province, Russian Empire, peasant, Orthodox, taken prisoner in 1915"`. Name the country and province **as they were then and as they are now** (you often know them when the person gives only a town), and the years, faith, estate, trade, event and kind of record. It answers with commands that print the guides that fit: run them, and use what helps. Its list of sources is where to look, not what was found. Ask again when the place, time or question changes; `--person P-2` adds what the record says about them. The person need not know about any of this. It may bring public guides from the internet; nothing about the family is sent.
     Settle where the place was **at that time**: country, province, district, parish or community, then which office kept the record and where it is now. If no module knows the country, read `any-country.md`.

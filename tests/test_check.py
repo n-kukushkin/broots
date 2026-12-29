@@ -36,6 +36,7 @@ class EnglishOnlyTest(unittest.TestCase):
         word = "\\" + "u0430" + "\\" + "u0431"
         self.assertTrue(check.search_words("broots/modules/x.json", f'["riga", "{word}", "{word} {word}"]'))
         self.assertFalse(check.search_words("broots/modules/x.json", f'"use": "{word} {word} {word} {word}"'))
+        self.assertTrue(check.search_words("evals/cases/told-x.json", f'"{word} {word} {word} {word}"'))
         self.assertFalse(check.search_words("broots/registers/x.json", f'"{word}"'))
 
     def test_commits_of_others_keep_their_address(self):

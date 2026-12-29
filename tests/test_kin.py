@@ -1,0 +1,133 @@
+"""Who is who, seen from the one who tells."""
+import contextlib
+import io
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from broots import kin
+from broots.research import open_case
+
+FAMILY = """# Family record
+
+## People
+### P-1 The person who tells
+- living: yes
+- parent: P-2 [S-1]
+- parent: P-9 [S-1]
+- spouse: P-12 [S-1]
+
+### P-2 Gennady
+- living: unknown
+- parent: P-3 [S-1]
+- parent: P-4 [S-1]
+
+### P-3 Antonina
+- living: unknown
+- parent: P-7 [S-1]
+- spouse: P-5 [S-1]
+
+### P-4 Ilya
+- living: unknown
+
+### P-5 Stepan
+- living: unknown
+
+### P-6 Viktor
+- living: unknown
+- parent: P-3 [S-1]
+- parent: P-5 [S-1]
+
+### P-7 Mother of Antonina (name not told)
+- living: unknown
+
+### P-8 Nyura
+- living: unknown
+- parent: P-7 [S-1]
+
+### P-9 Olga
+- living: unknown
+- parent: P-10 [S-1]
+
+### P-10 Mother of Olga (name not told)
+- living: unknown
+- parent: P-11 possibly [S-1]
+
+### P-11 Kuzma
+- living: unknown
+
+### P-12 Husband
+- living: yes
+- parent: P-13 [S-1]
+
+### P-13 Walter
+- living: unknown
+
+### P-14 Lyusya
+- living: unknown
+- parent: P-5 [S-1]
+
+### P-15 Somebody
+- living: unknown
+
+### P-16 Foster father
+- living: unknown
+
+### P-17 Child
+- living: unknown
+- parent: P-6 [S-1]
+- parent: P-16 adoptive [S-1]
+
+## Sources
+### S-1 What was told
+- kind: memory
+- says: "all of it"
+"""
+
+
+class KinTest(unittest.TestCase):
+    def setUp(self):
+        place = tempfile.TemporaryDirectory()
+        self.addCleanup(place.cleanup)
+        self.folder = Path(place.name)
+        (self.folder / "family.md").write_text(FAMILY, encoding="utf-8")
+        self.kin = kin.Kin(open_case(self.folder), "P-1")
+
+    def test_relations_are_counted_from_the_one_who_tells(self):
+        words = {"P-2": "parent", "P-3": "grandparent", "P-7": "great-grandparent", "P-11": "great-grandparent", "P-8": "grandaunt or granduncle",
+                 "P-6": "aunt or uncle, through one parent only", "P-17": "cousin, degree 1, through one parent only", "P-12": "partner"}
+        self.assertEqual(words, {person: self.kin.word(person) for person in words})
+        self.assertEqual([1, 3, 1, 0], [self.kin.generation(person) for person in ("P-2", "P-11", "P-6", "P-17")])
+
+    def test_a_marriage_or_an_adoption_is_not_blood(self):
+        for person in ("P-5", "P-14", "P-12", "P-13", "P-16"):
+            self.assertFalse(self.kin.by_blood(person), person)
+        self.assertEqual("parent of P-12 Husband, who is partner of P-1 The person who tells", self.kin.way("P-13"))
+        self.assertIn("adoptive parent of P-17", self.kin.way("P-16"))
+
+    def test_the_scheme_marks_what_is_only_possible_and_names_the_unconnected(self):
+        data = self.kin.as_data()
+        self.assertIn("? P-11 Kuzma", "\n".join(data["scheme"]))
+        self.assertEqual(1, "\n".join(data["scheme"]).count("? "))
+        self.assertEqual(["P-15"], [one["id"] for one in data["not_connected"]])
+        self.assertFalse(self.kin.certain("P-11"))
+        self.assertNotIn("P-13", "\n".join(data["scheme"]))
+
+    def test_an_ancestor_reached_twice_and_a_circle_do_not_hang(self):
+        text = FAMILY.replace("### P-7 Mother of Antonina (name not told)\n", "### P-7 Mother of Antonina (name not told)\n- parent: P-2 possibly [S-1]\n")
+        (self.folder / "family.md").write_text(text, encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertIn(kin.main(["--case", str(self.folder)]), (0, 2))
+
+    def test_command(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(0, kin.main(["P-1", "--case", str(self.folder), "--json"]))
+        self.assertEqual("P-1", json.loads(out.getvalue())["person"])
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(2, kin.main(["P-99", "--case", str(self.folder)]))
+
+
+if __name__ == "__main__":
+    unittest.main()

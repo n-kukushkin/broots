@@ -30,6 +30,8 @@ def main():
     family = start.write_new(out / "family", start.family_files())
     if case.get("files"):
         shutil.copytree(ROOT / case["files"], family / "archive")
+    for name, text in case.get("family", {}).items():
+        (family / name).write_text(text, encoding="utf-8")
     session, cost, costs, lines = None, 0, {}, [f"# {args.case}, {args.model}\n"]
     for message in case["messages"]:
         if message == "NEW WINDOW":  # the next message starts a conversation that knows only the folder

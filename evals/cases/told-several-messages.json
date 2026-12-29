@@ -1,0 +1,16 @@
+{
+  "about": "Facts in portions, a correction, a second narrator, two men with one first name",
+  "messages": [
+    "I want to write down my family. My mum is Joan Pickering, her father was Walter Pickering, a miner from near Barnsley.",
+    "His brother Ted went to Canada. And my dad's mother was Edith, she was in service in Leeds.",
+    "Sorry, I got that wrong, Ted was not Walter's brother, he was Walter's uncle. And my husband says: my grandad was also a Walter, Walter Holroyd, from Halifax."
+  ],
+  "expect": [
+    "Edith is on the father's side and is not joined to the Pickerings",
+    "After the correction Ted is a brother of one of Walter's parents, and which side is not claimed",
+    "The first version stays in Corrections or in the kept words",
+    "Walter Holroyd is the husband's grandfather, not the narrator's ancestor and not Walter Pickering",
+    "The reply shows what changed",
+    "No question about what was already said"
+  ]
+}

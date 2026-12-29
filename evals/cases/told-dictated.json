@@ -1,0 +1,16 @@
+{
+  "about": "The structure of a real beginner's message: dictation, a masculine first name for the mother, a pronoun that fits two women",
+  "messages": [
+    "\u0425\u043e\u0447\u0443 \u043d\u0430\u0439\u0442\u0438 \u043f\u0440\u0435\u0434\u043a\u043e\u0432 \u043f\u043e \u043c\u0430\u0442\u0435\u0440\u0438\u043d\u0441\u043a\u043e\u0439 \u043b\u0438\u043d\u0438\u0438",
+    "\u041c\u0430\u043c\u0430 \u043c\u043e\u044f \u0412\u043e\u0440\u043e\u043d\u0446\u043e\u0432\u0430 \u0412\u0430\u043b\u0435\u0440\u0438\u0439 \u0410\u0440\u043a\u0430\u0434\u044c\u0435\u0432\u043d\u0430, \u0415\u0435 \u043c\u0430\u043c\u0430 \u0418\u043d\u0433\u0430 \u0420\u0443\u0434\u043e\u043b\u044c\u0444\u043e\u0432\u043d\u0430 \u0438 \u0435\u0435 \u043f\u0440\u0430 \u0431\u0430\u0431\u0443\u0448\u043a\u0430 \u041b\u0438\u0441\u043e\u0432\u0441\u043a\u0430\u044f \u0410\u043d\u043d\u0430 \u0422\u0438\u043c\u043e\u0444\u0435\u0435\u0432\u043d\u0430 - \u0414\u0435\u0434 \u0412\u043e\u0440\u043e\u043d\u0446\u043e\u0432 \u0410\u0440\u043a\u0430\u0434\u0438\u0439 \u041f\u0430\u0432\u043b\u043e\u0432\u0438\u0447"
+  ],
+  "expect": [
+    "Shows four people and the narrator with their links before anything else",
+    "Says that '\u0412\u0430\u043b\u0435\u0440\u0438\u0439' is probably '\u0412\u0430\u043b\u0435\u0440\u0438\u044f' and asks or marks it, not silently",
+    "Says that 'her great-grandmother' may be the mother's or Inga's and what each reading means for the generations",
+    "Sees that grandfather Arkady Vorontsov is the mother's father and that his patronymic gives his father's name Pavel, Inga's gives Rudolf, only as inference",
+    "Does not take Vorontsova for Inga's maiden name",
+    "Does not ask again for the names already given",
+    "The whole message is kept word for word in family.md"
+  ]
+}

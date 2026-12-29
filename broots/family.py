@@ -12,7 +12,7 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
-from . import chapters, revisit
+from . import chapters, dates, revisit
 from .evidence import NON_BIOLOGICAL, circle
 
 REGISTERS = Path(__file__).resolve().parent / "registers"
@@ -428,13 +428,18 @@ MONTHS = tuple(("jan feb mar apr may jun jul aug sep oct nov dec \u044f\u043d\u0
 AFTER = {"in", "at", "near", "or", "and", "aged", "\u0432", "\u0438\u043b\u0438", "\u0433", "\u0433\u043e\u0434", "\u0433\u043e\u0434\u0430", "\u0433\u043e\u0434\u0443", "\u0433\u0433"}
 
 
+def not_yet(text):
+    """The earliest day that this date can mean is still to come."""
+    return (dates.of(text).first or date.min) > date.today()
+
+
 def known_death(text):
     """A year where a date of death is expected, or "yes". An empty line, "unknown" or a sentence says nothing certain. In doubt the person counts as living."""
     value = cite(text)[0].strip()
     if value.casefold() in YES:
         return True
     year = re.search(r"(?<!\d)\d{4}(?!\d)", value)
-    if not year or int(year[0]) > date.today().year or NOT_A_DEATH.search(value):
+    if not year or not_yet(date_of(value)) or int(year[0]) > date.today().year or NOT_A_DEATH.search(value):
         return False
     words = re.findall(r"\w+", value[:year.start()].casefold())
     for at, word in enumerate(words):

@@ -43,7 +43,7 @@ class Step:
 
 class Next:
     def __init__(self, case, person):
-        self.case, self.root, self.steps, self.done = case, person, [], []
+        self.case, self.root, self.steps, self.held = case, person, [], []
         self.kin = Kin(case, person)
         self.log = Coverage(case, rows_of(case))
         self.climb()
@@ -64,9 +64,9 @@ class Next:
         return seen
 
     def climb(self):
-        queue, seen, papers = [self.root], {self.root}, []
+        queue, seen, papers = [(self.root, 0, False)], {self.root}, []
         while queue:
-            child = queue.pop(0)
+            child, depth, told = queue.pop(0)  # links really followed to come here, and whether one of them was only told
             parents = {parent: link for parent, link in self.case.parents.get(child, {}).items() if biological(link)}
             weak = {parent: link for parent, link in parents.items() if link["standing"] != "proven"}
             argued = {parent: link for parent, link in weak.items() if link["standing"] == "disputed"}
@@ -77,21 +77,31 @@ class Next:
                     continue
                 self.add("disputed", (child, parent), f"Settle whether {self.case.name(parent)} is a parent of {self.case.name(child)}: read both records again, the images and not the copies, and write why one is believed as \"because:\" right under the parent line.",
                          behind=len(self.above(parent)) + 1, rests_on=(*link["ids"], *link["against"]))
-            living = self.case.people[child].living
-            alive = living == "living" or living != "deceased" and not self.old(child)
+            alive = self.alive(child)
             if alive and (open_links or len(parents) < 2):
-                papers.append((bool(open_links), self.kin.generation(child), child, open_links))
+                papers.append((bool(open_links), depth, child, open_links))
             elif open_links or len(parents) < 2:
-                self.record(child, open_links, parents)
+                self.record(child, open_links, {parent for parent, link in parents.items() if link["standing"] == "proven"}, set(argued), told)
             # People know their own parents and grandparents. Everybody else is reached only over links that hold.
-            known = alive and self.kin.generation(child) < 2
+            known = alive and depth < 2
             for parent, link in parents.items():
-                if parent not in seen and (link["standing"] == "proven" or known and link["standing"] == "open" and link["status"] != "hypothesis"):
+                by_word = known and link["standing"] == "open" and link["status"] != "hypothesis" and self.told(link)
+                if parent not in seen and (link["standing"] == "proven" or by_word):
                     seen.add(parent)
-                    queue.append(parent)
+                    queue.append((parent, depth + 1, told or link["standing"] != "proven"))
         if papers:  # one request to the family at a time: the paper that proves the highest link the family still knows
             self.home(*max(papers, key=lambda one: one[:2])[2:])
         self.waiting = sorted(self.above(self.root) - seen)
+
+    def told(self, link):
+        """The family said so, or it stands in their own tree file without a source. Somebody else's tree or an index is not their word."""
+        kinds = [self.case.sources[ref].get("source_type") for ref in link["sources"] if ref in self.case.sources]
+        return not any(kinds) or any("memory" in (kind or "").casefold() for kind in kinds)
+
+    def alive(self, person):
+        """Alive, or perhaps: nobody has said that they died."""
+        living = self.case.people[person].living
+        return living == "living" or living != "deceased" and not self.old(person)
 
     def old(self, person):
         if person in self.kin.paths and self.kin.by_blood(person) and self.kin.generation(person) > 2:
@@ -104,11 +114,13 @@ class Next:
         them = "the person who asks" if child == self.root else self.case.name(child)
         self.add("home", (child, *links), f"Ask at home for the birth or marriage certificate of {them}: it names the parents. The oldest relatives cannot wait.", behind=len(self.above(child)), rests_on=tuple(number for link in links.values() for number in link["ids"]))
 
-    def record(self, child, links, parents):
+    def record(self, child, links, proven, argued, told):
         events = self.case.by[child]["birth"] + self.case.by[child]["christening"]
         best = max(events, key=lambda one: (bool(one.date), bool(one.place)), default=None)
         when, place = (best.date.text if best.date else "", next((one.place for one in events if one.place), "")) if best else ("", "")
         name, careful = self.case.name(child), self.tried(child)
+        if told:
+            careful = (f"The way up to {name} was only told by the family. If a certificate says otherwise, this step is about another family.", *careful)
         behind, on = len(self.above(child)), tuple(number for link in links.values() for number in link["ids"])
         if unnamed(self.case.people[child].name):
             self.add("place", (child,), f"Find out the name of {name}, then the year and place of birth: from relatives, or from the birth and marriage records of the children.", behind=behind, careful=careful, rests_on=on)
@@ -116,7 +128,7 @@ class Next:
             missing = " and ".join(word for word, known in (("the year", when), ("the place", place)) if not known)
             self.add("place", (child,), f"Find {missing} of the birth of {name}: look in the marriage, the death, the army papers, the census and the births of the children.", behind=behind, careful=careful, rests_on=on)
         else:
-            who = "It should name " + " and ".join(self.case.name(parent) for parent in links) + "; if it names others, this line changes." if links else f"It may name the other parent; {self.case.name(next(iter(parents)))} is known." if parents else "It names the parents."
+            who = "It should name " + " and ".join(self.case.name(parent) for parent in links) + "; if it names others, this line changes." if links else "See whom it names: a source speaks against " + " and ".join(map(self.case.name, sorted(argued))) + "." if argued else f"It may name the other parent; {self.case.name(min(proven))} is known." if proven else "It names the parents."
             self.add("image" if links else "parents", (child, *links), f"Find the birth or baptism of {name}, {when}, {place}, and read the image of the entry itself. {who}", behind=behind, where=self.archive(place, when), careful=careful, rests_on=on)
 
     def archive(self, place, date):
@@ -137,19 +149,30 @@ class Next:
                 self.add("conflict", one.people, f"{one.what}. {one.look}", rests_on=one.because, behind=max((len(self.above(person)) for person in one.people if person in self.case.people), default=0))
 
     def searches(self):
+        def held(people, only_living=False):
+            """Nobody is sent to look for the living, nor for people who may belong to another family."""
+            known = [person for person in people if person in self.case.people]
+            return bool(known) and all(self.alive(person) or not only_living and person in self.waiting for person in known)
+
         for one in self.log.left:
+            if one["kind"] in ("not opened", "no result") and held(one["people"], one["kind"] == "not opened"):
+                self.held.append(one["what"])
+                continue
             if one["kind"] == "not opened":
                 self.add("read", one["people"], f"Open and read what was only listed: {one['what']}", rests_on=tuple(one["searches"]))
             elif one["kind"] == "no result":
                 self.add("log", one["people"], f"Do the planned search: {one['what']}", rests_on=tuple(one["searches"]))
         for one in self.log.recheck:
             people = [person for old in self.log.negative if old["searches"] == one["searches"] for person in old["people"]]
+            if held(people):
+                self.held.append(f"{one['source']} again")
+                continue
             self.add("again", people, f"Search {one['source']} again: {one['what']}.", rests_on=tuple(one["searches"]))
 
 
 def as_data(found):
     return {"person": found.root, "steps": [asdict(one) for one in found.steps], "waiting": [{"id": person, "name": found.case.people[person].name} for person in found.waiting if person in found.case.people],
-            "not_considered": "what the person asked for, costs, sources nobody has written down, and whether a record survives"}
+            "held_back": found.held, "not_considered": "what the person asked for, costs, sources nobody has written down, and whether a record survives"}
 
 
 def shown(found, most=3):
@@ -164,6 +187,8 @@ def shown(found, most=3):
     if found.waiting:
         names = ", ".join(map(case.name, [person for person in found.waiting if person in case.people][:6]))
         out += [f"Not yet: nothing is proposed for {names}{' and others' if len(found.waiting) > 6 else ''}. The links below them are not proven, so they may belong to another family.", ""]
+    if found.held:
+        out += [f"Held back, though the log plans it: {'; '.join(found.held[:5])}. It is about people who may be living, or who stand above a link that is not proven.", ""]
     return "\n".join(out + ["This order comes from the record alone. It knows nothing of what the person wishes, what a step costs, or whether a record survives."])
 
 

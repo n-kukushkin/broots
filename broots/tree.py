@@ -18,6 +18,7 @@ import datetime
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 from collections import Counter, defaultdict
@@ -25,7 +26,7 @@ from pathlib import Path
 
 from . import dates, gedcom
 from .evidence import NON_BIOLOGICAL, OPEN, SUPPORTED, circle
-from .family import into_git
+from .family import NOT_A_DEATH, into_git, known_death, not_yet
 from .gedcom import Node
 
 COLUMNS = {
@@ -439,11 +440,15 @@ def find_person(tree, text):
 
 
 def tells_death(fact):
-    """"1 DEAT N", an empty "1 DEAT" and a date that has not come yet do not say that somebody died. In doubt the person counts as living."""
-    if fact["kind"] not in ("DEAT", "BURI", "CREM") or fact["value"].strip().casefold() in ("n", "no", "false", "unknown", "?"):
+    """Only "Y", a date, a place, a cause, an age or a source says that somebody died. "1 DEAT N", an empty "1 DEAT", a note or a date still to come does not. In doubt the person counts as living."""
+    if fact["kind"] not in ("DEAT", "BURI", "CREM"):
         return False
-    when = dates.of(fact["date"])
-    return bool(fact["value"] or fact["date"] or fact["place"] or fact["details"]) and not (when.first and when.first > datetime.date.today())
+    node, said = node_of(fact), fact["value"].strip().casefold()
+    when = fact["date"] or node.get("DATE")
+    grave = fact["kind"] != "DEAT" and re.search(r"[^\W\d_]{3}", said) and not NOT_A_DEATH.search(said)  # an address or a description of the grave
+    if said not in ("", "y", "yes", "true") and not grave or when and not_yet(when):
+        return False
+    return bool(said or fact["place"] or known_death(when) or dates.of(when) or any(node.get(tag) for tag in ("PLAC", "CAUS", "AGE", "SOUR")))
 
 
 def dead(facts):

@@ -91,8 +91,9 @@ def relations(rows):
             continue
         if status not in KNOWN:
             notes.append(f"{number}: unknown status {status!r}, treated as not proven")
-        link = groups[key].setdefault(role, {"ids": [], "status": status, "role": role, "against": [], "why": []})
+        link = groups[key].setdefault(role, {"ids": [], "status": status, "role": role, "against": [], "why": [], "sources": []})
         link["ids"].append(number)
+        link["sources"] += [one for one in split_ids(clean(row, "supporting_artifact_ids")) if one not in link["sources"]]
         link["against"] += [one for one in against if one not in link["against"]]
         link["why"] += [why for why in [clean(row, "rationale")] if why]
         if strength(status) < strength(link["status"]):

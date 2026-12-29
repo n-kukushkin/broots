@@ -1,5 +1,14 @@
 # Changes
 
+## 0.10.2, December 2026
+
+The same reviewer looked at the corrections and found eight cases that still got through. All are corrected and tested.
+
+- A death later in the current year, "1 DEAT 0", a denied burial or a note "still alive" no longer make somebody dead.
+- `next` holds back a search that the log plans for a living person or for somebody above a link that is not proven, and says that it does.
+- From the living it goes up over what the family told, at most to the grandparents, and says of every such step that it rests on their word. Somebody else's tree is not their word.
+- Pages whose spelling nobody wrote down count for no spelling.
+
 ## 0.10.1, December 2026
 
 An independent review of 0.10.0 found twelve faults. All are corrected, and each has a test.

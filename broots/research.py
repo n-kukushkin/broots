@@ -127,7 +127,7 @@ def from_tables(tables, place):
 def from_tree(tree, place):
     case, ids, couples = Research(str(place)), {row["xref"]: row["person_id"] for row in tree.people}, defaultdict(list)
     case.people = {row["person_id"]: Person(row["person_id"], row["name"]) for row in tree.people}
-    facts = tree.living_facts()
+    facts, denied = tree.living_facts(), []
     for fact in facts:
         if fact["kind"] in ("HUSB", "WIFE") and fact["value"] in ids:
             couples[fact["owner"]].append(ids[fact["value"]])
@@ -147,14 +147,15 @@ def from_tree(tree, place):
             when, where = when or node.get("DATE"), where or node.get("PLAC")
         if fact["owner"] in ids and tells_death(fact):
             case.people[about[0]].living = "deceased"
-        elif fact["kind"] == "DEAT":
-            case.notes.append(f"{case.name(about[0])}: \"{fact['value'] or 'DEAT'} {fact['date']}\" does not say that this person died; treated as perhaps living")
+        elif fact["kind"] in ("DEAT", "BURI", "CREM"):
+            denied.append((about[0], f"{case.name(about[0])}: \"{fact['kind']} {fact['value']} {fact['date']}\" does not say that this person died; treated as perhaps living"))
             continue
         if when or where:
             words = fact["value"] if fact["value"] not in ("", "Y") else ""
             row = dict(fact, status="unresolved" if fact["status"] == "imported" else fact["status"])
             case.events.append(Event(fact["fact_id"], KIND.get(fact["kind"].casefold(), "other"), about, dates.of(when), where, tuple(split_ids(fact["source_ids"])), standing(row),
                                      " ".join((words or fact["kind"]).split())))
+    case.notes += [note for person, note in denied if case.people[person].living == "unknown"]
     rows = [{"relationship_id": f"{row['parent_or_partner']} {row['person']}", "person_a_id": row["parent_or_partner"], "relationship_type": row["type"], "person_b_id": row["person"],
              "biological_legal_household": row["role"], "supporting_artifact_ids": row["source_ids"], "status": "unresolved" if row["status"] == "imported" else row["status"], "rationale": row["why"]}
             for row in tree.links if row["parent_or_partner"] != row["person"]]

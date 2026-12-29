@@ -4,6 +4,7 @@ import io
 import json
 import tempfile
 import unittest
+from datetime import date, timedelta
 from pathlib import Path
 
 from broots import book, consistency, coverage, family, gedcomx, kin, leads, nextstep, routing, tree
@@ -16,7 +17,7 @@ def record(text):
     return "# Family record\n" + text
 
 
-class ReviewTest(unittest.TestCase):
+class Cases(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -43,6 +44,8 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual(0, self.run_quietly(tree.main, "--tree", folder, "import", path)[0])
         return next(place.parent for place in folder.rglob("people.csv"))
 
+
+class ReviewTest(Cases):
     def test_1_a_date_of_death_that_has_not_come(self):
         path = self.write(record("## People\n### P-1 Lia Testvale\n- born: 1995\n- died: 2099\n### P-2 Max Testvale\n- living: no\n"))
         self.assertFalse(family.known_death("2099"))
@@ -121,6 +124,53 @@ class ReviewTest(unittest.TestCase):
             code, _, said = self.run_quietly(main, "--case", place)
             self.assertEqual(2, code)
             self.assertIn("R-1: there is no person P-2", said)
+
+
+class SecondReviewTest(Cases):
+    """What the same reviewer found in the corrections."""
+
+    def next(self, text, person="P-1"):
+        return nextstep.Next(open_case(self.write(record(text))), person)
+
+    def test_21_a_death_later_this_year(self):
+        today = date.today()
+        self.assertFalse(family.known_death(f"{today + timedelta(1)}"))
+        self.assertTrue(family.known_death(f"{today}"))
+        self.assertTrue(family.known_death(f"{today.year}"))
+
+    def test_22_only_a_plain_word_says_that_somebody_died(self):
+        for line, living in (("1 DEAT 0", "unknown"), ("1 DEAT\n2 DATE UNKNOWN", "unknown"), ("1 DEAT\n2 NOTE Still alive", "unknown"), ("1 DEAT\n2 DATE 2099\n3 TIME 12:00", "unknown"),
+                             ("1 DEAT N\n1 BURI N\n2 DATE 2020", "unknown"), ("1 DEAT\n2 CAUS fever", "deceased"), ("1 BURI Old cemetery, row 3", "deceased"), ("1 DEAT\n2 DATE BEF 2010", "deceased"), ("1 DEAT\n2 SOUR a letter", "deceased")):
+            with self.subTest(line=line), tempfile.TemporaryDirectory() as folder:
+                self.folder = Path(folder)
+                case = open_case(self.imported("2 DATE 1995\n2 PLAC Rome\n", line + "\n"))
+                self.assertEqual(living, next(iter(case.people.values())).living)
+                self.assertEqual("home" if living == "unknown" else "parents", nextstep.Next(case, next(iter(case.people))).steps[0].rule)
+
+    def test_23_the_log_does_not_go_around_the_rules(self):
+        living = self.next("## People\n### P-1 Lia Vale\n- living: yes\n- born: 1995, Rome\n## Searches\n- 2026-01-01 | Rome | P-1 births 1995 | planned |\n")
+        self.assertEqual((["home"], 1), ([one.rule for one in living.steps], len(living.held)))
+        self.assertIn("Held back", nextstep.shown(living))
+        disputed = self.next("## People\n### P-1 Lia Vale\n- living: no\n- born: 1900, Rome\n- parent: P-2 [S-1; against S-2]\n### P-2 Ben Vale\n- living: no\n- born: 1870, Rome\n"
+                             "## Sources\n### S-1 One\n- kind: document\n### S-2 Two\n- kind: document\n## Searches\n- 2026-01-01 | Rome | P-2 births 1870 | planned |\n")
+        self.assertEqual(1, len(disputed.held))
+        self.assertNotIn("is known", " ".join(one.what for one in disputed.steps))
+
+    def test_24_somebody_elses_tree_is_not_the_word_of_the_family(self):
+        text = "## People\n### P-1 Lia Vale\n- living: yes\n- parent: P-2 [S-1]\n### P-2 Ben Testvale\n- living: no\n- born: 1960, Rome [S-1]\n## Sources\n### S-1 One\n- kind: {}\n"
+        self.assertEqual(["P-2"], self.next(text.format("online tree")).waiting)
+        told = self.next(text.format("memory"))
+        self.assertEqual([], told.waiting)
+        self.assertIn("only told", " ".join(told.steps[-1].careful))
+
+    def test_25_generations_are_counted_on_the_way_that_was_taken(self):
+        found = self.next("## People\n### P-1 Lia Vale\n- living: yes\n- parent: P-2 [S-1]\n- parent: P-3 [S-1; against S-2]\n### P-2 Ann Vale\n- living: yes\n- parent: P-3 [S-1]\n### P-3 Ada Vale\n- living: yes\n- parent: P-4 [S-3]\n"
+                          "### P-4 Ben Vale\n- living: no\n- born: 1900, Rome\n## Sources\n### S-1 One\n- kind: document\n### S-2 Two\n- kind: document\n### S-3 Three\n- kind: memory\n")
+        self.assertEqual(["P-4"], found.waiting)
+
+    def test_26_pages_without_a_spelling_count_for_none(self):
+        case = open_case(self.write(record("## People\n### P-1 Lia Vale\n- living: no\n- born: 1900, Rome\n## Searches\n- 2026-01-01 | A | P-1 births 1900 pages 1-5 of 10 | nothing |\n- 2026-01-02 | A | P-1 births 1900 pages 6-10 of 10 spellings: Vale, Vail | nothing |\n")))
+        self.assertEqual([False], [one["reliable"] for one in coverage.Coverage(case, coverage.rows_of(case)).negative])
 
 
 if __name__ == "__main__":

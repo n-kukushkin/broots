@@ -332,7 +332,7 @@ class Coverage:
                     if len(cluster) == 1:
                         reasons.append(f"only one spelling was tried: {tried[min(cluster)]}")
             if state["complete"] and not every_page:
-                partly = [word for key, word in tried.items() if not joined([one for one in same if key in one.names or not one.names or one.every_name])["complete"]]
+                partly = [word for key, word in tried.items() if not joined([one for one in same if key in one.names or one.every_name])["complete"]]
                 if partly:
                     reasons.append(f"not every page was read for the spelling {', '.join(sorted(partly))}")
             missed = self.outside(tuple(dict.fromkeys(pid for one in group for pid in one.about or one.people)), {kind for one in group for kind in one.kinds}, years)

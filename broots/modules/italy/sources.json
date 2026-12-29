@@ -26,5 +26,56 @@
   "checked": "2026-12-29",
   "example": "cognome=Guglielmi, nome=Rodolfo: 2 results, incl. Rodolfo Pietro Filiberto Raffaello Guglielmi, born Castellaneta 6 May 1895, parents Giovanni Guglielmi and Maria Berta Gabriella Barbin; civil birth act, register 1895, State Archive of Taranto.",
   "notes": "Permanent link form https://antenati.cultura.gov.it/ark:/12657/an_ud2431774. The image viewer opened but the image had not rendered after about 15 s in this test."
+ },
+ {
+  "id": "it-cisei",
+  "name": "CISEI Italian emigrants database \"From the Port to the World\"",
+  "native": "CISEI - Archivio \"Dal Porto al Mondo\"",
+  "url": "https://www.ciseionline.it/2012/index.asp",
+  "owner": "Centro Internazionale Studi Emigrazione Italiana (Genoa)",
+  "territory": "Italian emigrants; destination filters Brazil, USA, Argentina, Canada, Australia",
+  "years": "arrival dates seen 1884-1951",
+  "records": [
+   "passenger arrivals"
+  ],
+  "name_search": "yes",
+  "images": "no",
+  "gaps": "Compiled database, not scans; site calls the online archive a beta test version. Surname plus first name \"Guglielmi Rodolfo\" returned nothing for a man known to have emigrated in 1913, so negative results prove little.",
+  "cost": "free (summary); full records reserved for supporting members",
+  "account": "none",
+  "browser": "needed",
+  "program_access": "not stated",
+  "limits": "",
+  "how": "Enter surname (and optionally first name and destination), press \"Avvia la ricerca\".",
+  "level": "searched",
+  "checked": "2026-12-29",
+  "example": "Surname \"Guglielmi\": 378 names with age, travel date and place of registration (Argentina, Brazil, USA, Australia). \"Guglielmi\" + \"Rodolfo\": no matches.",
+  "notes": ""
+ },
+ {
+  "id": "it-albo-oro-ww1",
+  "name": "Roll of Honour of Italian WW1 dead (Albo d'Oro)",
+  "native": "Albo dei Caduti Italiani della Grande Guerra",
+  "url": "https://www.cadutigrandeguerra.it/CercaNome.aspx",
+  "owner": "Istoreco Reggio Emilia with Associazione Storica Cimetrincee, under Ministry of Defence patronage",
+  "territory": "Italy",
+  "years": "1915-1920 (WW1 dead)",
+  "records": [
+   "war dead register",
+   "links to printed Albo d'Oro page"
+  ],
+  "name_search": "yes",
+  "images": "partly",
+  "gaps": "Only the dead included in the 28 printed volumes and Veneto appendices; survivors are not listed.",
+  "cost": "free",
+  "account": "none",
+  "browser": "needed",
+  "program_access": "terms forbid",
+  "limits": "Site states that reproduction or distribution of data and images is not allowed without written permission of Istoreco.",
+  "how": "Ricerche page: name and paternity, birth, comune, unit, death filters; \"Mostra Pagina\" shows the printed page.",
+  "level": "searched",
+  "checked": "2026-12-29",
+  "example": "\"Battisti Cesare\": the rows of that name came back",
+  "notes": ""
  }
 ]

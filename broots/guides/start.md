@@ -10,7 +10,7 @@ This page names other guides, such as `any-country.md`. They lie in `.broots/pro
 
 ## First reply in a new case
 
-1. Reply in their language and in plain words. Do not explain your method or name files.
+1. Reply in their language and in plain words. Before a step that takes more than a moment say in one sentence what you are doing: silence looks like a fault. Do not explain your method or name files.
 2. Say what you understood, what is missing, and the one step most likely to bring a document.
 3. Ask at most three questions, only those that change the next step. Usually: who they are to this person (line of descent), the full name as the family writes it, a place, an approximate year. "I don't know" is a good answer.
 4. Ask what is at home: certificates, military papers, letters, backs of photographs. The oldest relative is often the best source and cannot wait.

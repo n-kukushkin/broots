@@ -129,8 +129,8 @@ def main(argv=None):
     parser.add_argument("--family", default=".", help="folder of the family, whose names must not be in the text; default: this folder")
     todo = parser.add_subparsers(dest="do", metavar="WHAT")
     todo.add_parser("status", help="may the person be asked, and what to write under Versions")
-    one = todo.add_parser("asked", help="remember the answer, so that nobody asks again")
-    one.add_argument("answer", choices=["yes", "no"])
+    one = todo.add_parser("asked", help="remember that the person was asked, and the answer once there is one, so that nobody asks again")
+    one.add_argument("answer", nargs="?", choices=["yes", "no", "open"], default="open")
     for name, text in (("check", "look for the family in a draft and show the whole text"), ("send", "send the text that was shown")):
         one = todo.add_parser(name, help=text)
         one.add_argument("draft")

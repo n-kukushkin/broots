@@ -1,5 +1,12 @@
 # Changes
 
+## 0.6.1, December 2026
+
+- **Countries of our own**: Argentina, Azerbaijan, Germany, Italy and Spain. Each source says whether we found it, opened it, or searched it and got a record back, and what it lacks. The list grows; `python3 ci/countries.py --count` counts.
+- **The way back.** Only a name and a place after emigration? For Argentina there is a guide from there to the Italian town of birth: which record had to name it, since when, and what to do when it says only "Italy". Further ways follow.
+- `broots tree line P-1 --side father` prints all ancestors with what each link rests on.
+- From the first trial of the feedback talk: the agent says what it is doing before a long step, shows the line as a small drawing, and speaks of "not checked yet" instead of "imported".
+
 ## 0.6.0, December 2026
 
 - **A family tree of your own.** `broots tree` takes a GEDCOM file (5.5.1 or 7) into open tables and gives it back without losing anything, also what no standard knows. It heals what programs break: letters cut in two, line breaks inside notes. It checks itself: if the tables do not give back what the file says, nothing is taken in.

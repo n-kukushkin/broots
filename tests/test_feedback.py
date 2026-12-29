@@ -73,6 +73,8 @@ class FeedbackTest(unittest.TestCase):
 
     def test_asked_once(self):
         self.assertIn("Nobody has asked yet", self.run_main("status")[1])
+        self.run_main("asked")
+        self.assertIn("Do not ask again", self.run_main("status")[1])
         self.run_main("asked", "no")
         self.assertIn("Do not ask again", self.run_main()[1])
 

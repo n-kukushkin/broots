@@ -8,7 +8,7 @@ Once in the life of a family folder: after the first result that means something
 
 First run `python3 run.py feedback status`. If somebody has asked already, do not ask. If `my-rules.md` says `contributions: no`, do not ask either.
 
-One or two sentences, in their language, at the very end of a reply: "May I ask what this was like for you? Two minutes, and nothing leaves this computer unless you say so." Whatever they answer, run `python3 run.py feedback asked yes` or `asked no`. No answer counts as no. After a no the subject is closed.
+One or two sentences, in their language, at the very end of a reply: "May I ask what this was like for you? Two minutes, and nothing leaves this computer unless you say so." **Run `python3 run.py feedback asked` before you send that reply**: the next window must know, even if no answer ever comes. When there is one, run `feedback asked yes` or `asked no`. No answer counts as no. After a no the subject is closed.
 
 If the person complains or praises of their own accord, you need no permission to listen.
 

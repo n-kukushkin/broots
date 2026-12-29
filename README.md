@@ -21,7 +21,7 @@ Open Claude Code or Codex in a new, empty folder and send this:
 
 The agent does the rest; whether it asks before each step depends on its permission settings. From then on just write, in your own language. Tomorrow, open the same folder and write "continue". Your family's data stays in that folder on your computer. The AI service receives what the agent reads: see [privacy](PRIVACY.md).
 
-**Early Access, version 0.6.0.** Free and open under the Apache License 2.0. No account, no payment and no server of ours. It runs on a Mac with Claude Code and Codex; [what is tested and what is not](#what-is-tested).
+**Early Access, version 0.6.1.** Free and open under the Apache License 2.0. No account, no payment and no server of ours. It runs on a Mac with Claude Code and Codex; [what is tested and what is not](#what-is-tested).
 
 ## Four ways to begin
 
@@ -148,7 +148,7 @@ You were asked to install broots. Do it yourself and give the person no commands
 | `broots book` | Turns `family.md` and the stories into the book above. See [the book](docs/BOOK.md) |
 | `broots tree` | A family tree in open tables. Takes a GEDCOM file in and gives it out without losing anything, compares two versions, takes only the changes you choose, remembers and undoes every change. What comes from a file stays "imported" until a source proves it |
 | `broots feedback` | Shows what you want to tell us, without your family, and sends it only after your yes |
-| `broots sources` | From one sentence about an ancestor names the few regional guides worth reading, and archives to try. Knows only the regions of its [modules](docs/MODULES.md); the first is kinship, for the former Russian Empire and USSR |
+| `broots sources` | From one sentence about an ancestor names the few regional guides worth reading, and archives to try. Knows only the regions of its [modules](docs/MODULES.md): kinship for the former Russian Empire and USSR, and our own for Argentina, Azerbaijan, Germany, Italy and Spain |
 | `broots module` | Adds, checks and removes modules of knowledge that others publish |
 | `broots case` | Creates tables for a larger case, empty or filled from `family.md` |
 | `broots revisit` | Finds old notes, tables and trees that mention a new surname or place, or still repeat a value that proved wrong. Does not read scans. [Details](docs/REVISIT.md) |
@@ -164,9 +164,10 @@ You were asked to install broots. Do it yourself and give the person no commands
 |---|---|---|
 | **Installing with one sentence** | Claude Code and Codex, one run each on a Mac with 0.5.1 from this address, without a GitHub account: installed, record written, search done in 3 to 4 minutes | Linux and Windows with an agent, the desktop apps, a computer without git, plugins, `npx skills` |
 | **A family tree from a file** | Two exports of one real MyHeritage tree with 1,200 people went in and out without loss, and invented broken files | Files of other programs; an upload into another site |
+| **Four ways to begin** | One run each with invented families: only a first name (Claude Code, half a minute to three useful questions); memories and pictures, in Italian (Codex); 1,400 files, and a GEDCOM file with 910 people (Claude Code, about two minutes each) | Real families of people we do not know |
 | **Programs** | About 250 automatic tests with Python 3.9 and 3.14 on Linux, Windows and Mac | Large real families; other browsers than Chrome; a real phone; screen readers |
 | **Living people stay out** | Four independent reviews tried to get an invented living person into a book. What they found is corrected and is now part of the tests | Every way to describe a person in words. See the limits in [the book](docs/BOOK.md#living-people) |
-| **Regional knowledge** | One module, kinship, in two trials; a trial module for Italy made by an agent that knew only [our guide](docs/MODULES.md) | Any other region |
+| **Regional knowledge** | kinship, in two trials; five countries of our own, whose sources say one by one how far we tried them; a trial module for Italy made by an agent that knew only [our guide](docs/MODULES.md) | Any other region |
 | **Stories** | Five chapters of one invented family, written by us | The guide for writing with somebody else's family; the version for children with children; the English by a native reader |
 | **Better findings than without broots** | Not shown, see below | |
 

@@ -116,7 +116,7 @@ class Tree:
         """Write every table, and what changed into the journal. Returns the number of the change."""
         self.folder.mkdir(parents=True, exist_ok=True)
         journal, safe = self.folder / "journal.jsonl", self.folder / ".before"
-        number = 1 + sum(1 for _ in open(journal, encoding="utf-8")) if journal.exists() else 1
+        number = 1 + journal.read_text(encoding="utf-8").count("\n") if journal.exists() else 1
         entry = {"change": number, "time": datetime.datetime.now().isoformat(timespec="seconds"), "why": why, "rows": changes_between(before, self)}
         names = [f"{name}.csv" for name in COLUMNS]
         if all((self.folder / name).exists() for name in names):
@@ -562,6 +562,10 @@ def main(argv=None):
     one = todo.add_parser("line", help="all ancestors of one person, nearest first, with what each link rests on")
     one.add_argument("person")
     one.add_argument("--side", choices=["father", "mother"], default="")
+    one = todo.add_parser("survey", help="what the tree knows about its own evidence, and where to go first")
+    one.add_argument("person", nargs="?", help="whose ancestors matter; default: the first person of the file")
+    one.add_argument("--json", action="store_true")
+    one.add_argument("--references", action="store_true", help="every archive reference found in the file, with the person and the statement")
     one = todo.add_parser("set", help="correct a statement or a link, or name its source")
     one.add_argument("what", help="T-12 for a statement; \"P-2 P-1\" for the link from parent to child or between partners")
     for name in ("value", "date", "place", "status", "source"):
@@ -619,7 +623,7 @@ def run(args):
         for note in into_git(folder, args.file):
             print(f"note: {note}", file=sys.stderr)
         count = Counter(row["type"] for row in tree.links)
-        print(f"{len(tree.people)} people, {count['parent-of']} links from parent to child, {count['spouse-of']} couples, {len(tree.facts)} statements. All are \"imported\": leads until a source proves them.")
+        print(f"{len(tree.people)} people, {count['parent-of']} links from parent to child, {count['spouse-of']} couples, {len(tree.facts)} statements. All are \"imported\": leads until a source proves them. Next: tree survey")
         print("\n".join([f"healed: {what}: {times}" for what, times in healed.items()] + [f"does not fit: {line}" for line in tree.problems()[:20]]
                         or ["The file had no mistakes that had to be healed."]))
         pictures = sum(fact["kind"] == "OBJE" for fact in tree.facts)
@@ -630,6 +634,14 @@ def run(args):
     before, old = tree.snapshot(), set(tree.problems())
     ids = {row["xref"]: row for row in tree.people}
     label = lambda xref: f"{ids[xref]['person_id']} {ids[xref]['name']}" if xref in ids else xref
+    if args.do == "survey":
+        from . import leads  # it reads trees itself
+        survey = leads.Survey(tree, find_person(tree, args.person)["person_id"] if args.person else None)
+        if args.references:
+            print("\n".join(f"{survey.case.name(lead.person)}, {lead.event or 'note'} [{lead.fact}]: {lead.text}{'  (doubtful)' if lead.doubt else ''}" for lead in survey.leads if lead.kind == "reference") or "No references found.")
+        else:
+            print(json.dumps(survey.data(), ensure_ascii=False, indent=1) if args.json else survey.report())
+        return 0
     if args.do == "export":
         by = defaultdict(list)
         for fact in tree.living_facts():

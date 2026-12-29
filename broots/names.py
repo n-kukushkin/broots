@@ -47,6 +47,7 @@ class Close(tuple):
 
 # Family names that a register may put first without a comma: Lesnaya Anna. The Russian endings are written as codes.
 FAMILY_FIRST = re.compile(r".{2,}(?:\u043e\u0432\u0430?|\u0435\u0432\u0430?|\u0438\u043d\u0430?|\u044b\u043d\u0430?|\u0430\u044f|\u043e\u0438|\u0438\u0438|\u044b\u0438|\u044b\u0445|\u043a\u043e|\u0443\u043a|\u044e\u043a|ova?|eva?|aya|skiy|sky)")
+ARTICLES = {"the", "a", "an", "la", "el", "il", "lo", "le", "l", "der", "die", "das", "o", "os", "as"}
 TITLES = {"mr", "mrs", "ms", "miss", "dr", "sir", "lady"}
 
 
@@ -56,8 +57,15 @@ def name_words(name):
     return [w for w in words if w not in TITLES] or words
 
 
+def unnamed(name):
+    """A card for somebody whose name nobody told: "? Mother of Olga", "The person who tells (name not told)", "La persona que cuenta"."""
+    return name.lstrip().startswith("?") or "(name not told)" in name.casefold() or set(name_words(name)) <= ARTICLES
+
+
 def name_pairs(name):
-    """Pairs of words that together give a person away; a single word when the register has no more."""
+    """Pairs of words that together give a person away; a single word when the register has no more. Nothing for a card without a name."""
+    if unnamed(name):
+        return set()
     words = name_words(name)
     if len(words) < 2:
         return {(w, "") for w in words}

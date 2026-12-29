@@ -114,6 +114,14 @@ class BookTest(unittest.TestCase):
                            ("Rose O'Neil", "Rose ONeil"), ("Rose ONeil", "Rose O’Neil's")):
             self.assertTrue(self.hidden(name, text), (name, text))
 
+    def test_somebody_without_a_name_hides_no_words(self):
+        """Found in the first trial with Claude Cowork: the card of the one who tells made every "the" a hidden name."""
+        for label in ("The person who tells", "? The one who tells", "La persona que cuenta", "Mother of Olga (name not told)"):
+            self.assertEqual(set(), names.name_pairs(label), label)
+            text = self.page(f"P-1,{label},living,\nP-2,Walter Oak,deceased,1901\n", claims="C-1,fact: he was the best miner of la mina,P-2,,unresolved\n")
+            self.assertIn("he was the best miner of la mina", text)
+        self.assertEqual({("anna", "")}, names.name_pairs("Anna"))
+
     def test_a_hidden_name_in_an_address_a_register_or_another_order(self):
         for name, text in (("Gertrude Anne Abramovich", "Gertrude Abramovich"), ("Gertrude Anne Abramovich", "Abramovich Gertrude Anne"),
                            (cyr("~Mariya Anna Yankovich~"), cyr("~Mariya Yankovich~")), ("Gertrude Vance", "write to vance.gertrude@example.com"),

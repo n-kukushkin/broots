@@ -1,5 +1,10 @@
 # Changes
 
+## 0.8.1, December 2026
+
+- **The book could refuse to be built** when the one who tells had a card without a name: the program took words like "The" for the name of a living person. Found in the first trial with Claude in the cloud. A card without a name now begins with `?` and hides no words.
+- Claude Cowork: what was tried and what was not, in [the installation guide](docs/INSTALL.md#claude-cowork).
+
 ## 0.8.0, December 2026
 
 - **Tell everything in one breath.** From the first message of an outside user, who dictated four relatives and got a general reply. The agent now writes the words down whole, gives everybody a place, also those without a name, shows a small scheme of who is who, says what it read differently ("Valery" for a mother) and only then asks, three questions at most. We tried six invented stories before and after, one run each with Claude Sonnet 5.6: before, the one who tells was missing from the record in five of six, no scheme was shown, and relatives without a named link hung in the air; after, a scheme every time, the words kept whole, every person connected.

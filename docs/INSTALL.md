@@ -48,7 +48,7 @@ broots is not in the public directories of Anthropic or OpenAI yet. They review 
 
 ## Claude Cowork
 
-You do not need Claude Code. Cowork is part of the Claude app and of claude.ai on paid plans. **We are still trying broots there**; what follows comes from Anthropic's documentation, read on 29 December 2026, and only the first line of the table below was tried by us.
+You do not need Claude Code. Cowork is part of the Claude app and of claude.ai on paid plans. What follows comes from Anthropic's documentation, read on 29 December 2026; the table says what we tried ourselves.
 
 - **For one conversation:** send the same sentence as above. Add a folder from your computer to the task first: Cowork often works on a computer in the cloud, and only a connected folder or a project keeps your notes.
 - **For every conversation:** open Customize, then Plugins, then Add, then "Add marketplace", and write `n-kukushkin/broots`. Or download `broots-cowork.zip` from [the newest release](https://github.com/n-kukushkin/broots/releases) and choose "Upload plugin". An uploaded file does not update itself; a marketplace can be checked for updates there.
@@ -56,8 +56,12 @@ You do not need Claude Code. Cowork is part of the Claude app and of claude.ai o
 
 | | |
 |---|---|
-| The sentence, claude.ai with cloud computer, 0.7.2 | It fetched broots from GitHub, read the code and began to search. The end of the conversation was not checked |
-| Plugin by marketplace, plugin by upload, a connected folder, GEDCOM, the book, a new conversation, an update | Not tried yet |
+| The sentence with three relatives, claude.ai, 29 December 2026, 0.8.0, Opus 5.6 | One conversation. In less than two minutes: fetched from GitHub, "broots 0.8.0 is connected", a scheme with the doubtful great-grandmother marked, a web search, and `family.md` handed over with the warning that this workspace is temporary |
+| A GEDCOM text of two people, "make the book", "which version, what can it do" in the same conversation | Taken in without errors and marked "copied, not checked"; book made, living people left out; version and functions named. It met the mistake that 0.8.1 corrects |
+| Plugin from the marketplace, plugin by upload | **Not tried.** Only the owner of an account can add plugins there |
+| A connected folder, going on in a new conversation, a large tree, an update | **Not tried** |
+
+To go on in another conversation without a connected folder or a project, attach `family.md` and write "continue with broots".
 
 ## 5. By hand
 

@@ -25,8 +25,8 @@ People tell it as they remember it: in one breath or in ten messages, out of ord
 **Write it down first**
 
 - Copy the message into `says:` of a new source, **whole and letter by letter**, mistakes included, with `kind: memory`. Not a selection, not a corrected version. If they retell somebody ("my husband says", "Grandma used to tell"), note whose words these are: "my grandfather" is then *that* person's grandfather.
-- The person you talk with has a card too, `living: yes`, even without a name ("The person who tells"). Everything hangs on this card. The family of a husband or wife hangs on the husband or wife.
-- **Everyone who is named or implied gets a card and a link.** For "Olga's grandfather on her mother's side, Kuzma" make "Mother of Olga (name not told)" and link Kuzma to her. A brother is a child of the same parent, an uncle a child of the grandparents: add the parent without a name if you must. A first wife who is only mentioned is a person too. Link no one by a sentence in `fact:` alone.
+- The person you talk with has a card too, `living: yes`, even without a name ("? The one who tells"). Everything hangs on this card. The family of a husband or wife hangs on the husband or wife.
+- **Everyone who is named or implied gets a card and a link.** For "Olga's grandfather on her mother's side, Kuzma" make `### P-9 ? Mother of Olga` (the `?` tells the program that this is no name; without it the book looks for these words as if they were one) and link Kuzma to her. A brother is a child of the same parent, an uncle a child of the grandparents: add the parent without a name if you must. A first wife who is only mentioned is a person too. Link no one by a sentence in `fact:` alone.
 - Before you make a card, look whether this is someone the record knows under a pet name, another surname or "my grandmother".
 
 **Read it slowly**

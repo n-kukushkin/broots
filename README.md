@@ -21,7 +21,7 @@ Open Claude Code or Codex in a new, empty folder and send this:
 
 The agent does the rest; whether it asks before each step depends on its permission settings. From then on just write, in your own language. Tomorrow, open the same folder and write "continue". Your family's data stays in that folder on your computer. The AI service receives what the agent reads: see [privacy](PRIVACY.md).
 
-**Early Access, version 0.8.0.** Free and open under the Apache License 2.0. No account, no payment and no server of ours. It runs on a Mac with Claude Code and Codex; Claude Cowork is [being tried](docs/INSTALL.md#claude-cowork); [what is tested and what is not](#what-is-tested).
+**Early Access, version 0.8.1.** Free and open under the Apache License 2.0. No account, no payment and no server of ours. It runs on a Mac with Claude Code and Codex; you do not need Claude Code: [Claude Cowork and claude.ai](docs/INSTALL.md#claude-cowork) passed a first trial; [what is tested and what is not](#what-is-tested).
 
 **Is it really broots?** The first reply says "broots is connected" and the version. You can also ask at any time: "Which version of broots is connected, and what can it do here?" An agent without broots cannot name the version.
 
@@ -171,6 +171,7 @@ You were asked to install broots. Do it yourself and give the person no commands
 | | Tested | Not tested |
 |---|---|---|
 | **Installing with one sentence** | Claude Code and Codex, one run each on a Mac with 0.5.1 from this address, without a GitHub account: installed, record written, search done in 3 to 4 minutes | Linux and Windows with an agent, the desktop apps, a computer without git, plugins, `npx skills` |
+| **Claude Cowork** | One conversation on claude.ai, where Claude works on a computer in the cloud: installed by the sentence, a told family understood, web search, a small GEDCOM file, a book | Installing as a plugin, a folder connected from your computer, going on in a new conversation, updating |
 | **A family tree from a file** | Two exports of one real MyHeritage tree with 1,200 people went in and out without loss, and invented broken files | Files of other programs; an upload into another site |
 | **Four ways to begin** | One run each with invented families: only a first name (Claude Code, half a minute to three useful questions); memories and pictures, in Italian (Codex); 1,400 files, and a GEDCOM file with 910 people (Claude Code, about two minutes each) | Real families of people we do not know |
 | **Programs** | About 250 automatic tests with Python 3.9 and 3.14 on Linux, Windows and Mac | Large real families; other browsers than Chrome; a real phone; screen readers |

@@ -1,5 +1,20 @@
 # Changes
 
+## 0.11.0, December 2026
+
+An independent review of 0.10.2 found four faults. All were reproduced, corrected and got tests.
+
+- **GEDCOM: a rejected parent does not come back.** `tree export` leaves rejected links and statements out of the families and carries every status, source and reason to another broots, which restores the same tables. New: `--as source`, `--as research` (default), `--as verified`, and `--plain` for sites. `tree compare` and `tree take` show and take decisions of another installation. A file changed by another program is noticed.
+- **Coverage: "all pages except the last ten" is not all pages.** A reading counts as complete only when the program understands every word of the line; anything else leaves it open and is named. New: `scope: pages 1-39, 46-120 of 120, not read 40-45, page by page`.
+- **Kin: two shared parents are two ties.** Siblings are certain through a proven father although the mother is only supposed, and `kin` says so. Numbers of people and the order of lines change nothing.
+- **Where: an unknown border confirms nothing.** A row whose first or last year is not known is only possible beyond what is known. This concerned rows of Argentina, Azerbaijan, Germany, Iran, Italy and Spain.
+
+New besides:
+
+- `parent: P-3 or P-4`: several equal answers to one question, none of them the main one. Three guesses are no longer called a contradiction.
+- `check` compares `family.md` with the tree of the same folder: one number for two people, living here and dead there, a link rejected in one place only.
+- `evals/run.py` tries Claude Code and Codex with any model; `evals/score.py` judges the record they wrote without asking a model.
+
 ## 0.10.2, December 2026
 
 The same reviewer looked at the corrections and found eight cases that still got through. All are corrected and tested.

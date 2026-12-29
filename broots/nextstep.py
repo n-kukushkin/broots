@@ -17,6 +17,7 @@ from .coverage import Coverage, rows_of
 from .kin import Kin
 from .names import unnamed
 from .research import biological, open_case
+from .together import warning
 
 # In this order. The number is the place of the rule, the words are the reason shown to the person.
 RULES = {"read": "it is already found and nobody has read it", "conflict": "two statements cannot both be true, and everything above rests on them",
@@ -128,7 +129,7 @@ class Next:
             missing = " and ".join(word for word, known in (("the year", when), ("the place", place)) if not known)
             self.add("place", (child,), f"Find {missing} of the birth of {name}: look in the marriage, the death, the army papers, the census and the births of the children.", behind=behind, careful=careful, rests_on=on)
         else:
-            who = "It should name " + " and ".join(self.case.name(parent) for parent in links) + "; if it names others, this line changes." if links else "See whom it names: a source speaks against " + " and ".join(map(self.case.name, sorted(argued))) + "." if argued else f"It may name the other parent; {self.case.name(min(proven))} is known." if proven else "It names the parents."
+            who = "It should name " + (" or " if any(link["status"] == "hypothesis" for link in links.values()) else " and ").join(self.case.name(parent) for parent in links) + "; if it names others, this line changes." if links else "See whom it names: a source speaks against " + " and ".join(map(self.case.name, sorted(argued))) + "." if argued else f"It may name the other parent; {self.case.name(min(proven))} is known." if proven else "It names the parents."
             self.add("image" if links else "parents", (child, *links), f"Find the birth or baptism of {name}, {when}, {place}, and read the image of the entry itself. {who}", behind=behind, where=self.archive(place, when), careful=careful, rests_on=on)
 
     def archive(self, place, date):
@@ -204,6 +205,7 @@ def main(argv=None):
         if not case.people:
             raise ValueError("the record has no people yet")
         found = Next(case, args.person or next(iter(case.people)))
+        print(warning(args.case), end="\n" * bool(warning(args.case)), file=sys.stderr)
     except (OSError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

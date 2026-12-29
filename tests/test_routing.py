@@ -24,14 +24,35 @@ class RoutingTest(unittest.TestCase):
 
     def test_place_time_event_and_religion_choose_the_row(self):
         for place, date, event, religion, right in (
-                ("Buenos Aires city", "1884", "birth", "Catholic", "ar-ba-city-church"), ("Trentino", "1900", "birth", "Catholic", "it-trentino-parish"),
-                ("Vicenza, Veneto, Italy", "1868", "death", "Catholic", "it-veneto-parish"), ("Veneto", "1872", "birth", "", "it-veneto-civil"),
+                ("Buenos Aires province", "1950", "birth", "", "ar-ba-prov-civil"), ("Trentino", "1900", "birth", "Catholic", "it-trentino-parish"),
                 ("Strasbourg, Alsace", "1890", "marriage", "", "fr-alsace-german"), ("Strasbourg", "1860", "birth", "", "fr-alsace-french-1793"),
                 ("a town in the province of Posen", "1875", "birth", "", "pl-posen-civil"), ("K\u00f6nigsberg, Prussia", "1880", "birth", "", "ru-koenigsberg-civil"),
-                ("Spaniards abroad", "1885", "birth", "", "es-consular"),
                 ("Nakhchivan", "1900", "birth", "Shia", "az-nakhchivan-muslim"), ("village in Baku governorate", "1880", "marriage", "Muslim", "az-baku-gov-muslim")):
             with self.subTest(place=place, date=date):
                 self.assertEqual([right], ids(routing.route(place, date, event, religion)))
+
+    def test_an_unknown_border_confirms_nothing(self):
+        for place, date, event, religion, right in (
+                ("Baku, Azerbaijan", "1650", "birth", "", "az-baku-civil-to-1939"), ("Baku, Azerbaijan", "1938", "birth", "", "az-baku-civil-to-1939"),
+                ("Buenos Aires city", "1884", "birth", "Catholic", "ar-ba-city-church"), ("Vicenza, Veneto, Italy", "1650", "death", "Catholic", "it-veneto-parish"),
+                ("Veneto", "1872", "birth", "", "it-veneto-civil"), ("Spaniards abroad", "2020", "birth", "", "es-consular")):
+            with self.subTest(place=place, date=date):
+                data = routing.route(place, date, event, religion)
+                self.assertEqual([], [one for one in ids(data) if one == right])
+                self.assertEqual(["open"], [one["time"] for one in data["maybe"] if one["id"] == right])
+                self.assertIn("is not known", routing.shown(data, {}))
+
+    def test_no_row_of_any_country_is_sure_beyond_what_it_knows(self):
+        """Every row, asked for every quarter of a century: a sure answer lies between two known borders."""
+        sure = 0
+        for row in (row for row in ROWS if not row["caution"]):
+            for year in range(1500, 2027, 25):
+                for one in routing.route(f"{row['names'][0]}, {row['country']}", str(year), row["events"][0], "" if row["religion"] == "any" else row["religion"])["fits"]:
+                    sure += 1
+                    self.assertTrue(one["from"] and one["to"], one["id"])
+                    self.assertTrue(int(one["from"][:4]) <= year and (one["to"] == "now" or year <= int(one["to"][:4])), one["id"])
+        self.assertGreater(sure, 20)
+        self.assertTrue(any("works today" in line for line in routing.problems([{**ROWS[0], "to": "now"}])))
 
     def test_what_is_not_known_is_not_an_answer(self):
         tabriz = routing.route("Tabriz, Iran", "1920", "birth")
@@ -65,7 +86,7 @@ class RoutingTest(unittest.TestCase):
 
     def test_a_name_inside_a_longer_name(self):
         both = routing.route("Buenos Aires", "1890", "birth")
-        self.assertEqual({"ar-ba-city-civil", "ar-ba-prov-civil"}, set(ids(both)))
+        self.assertEqual({"ar-ba-city-civil", "ar-ba-prov-civil"}, set(ids(both, "fits", "maybe")))
         self.assertTrue(any(ask.startswith("which of these") for ask in both["ask"]))
         self.assertEqual(["ar-ba-prov-civil"], ids(routing.route("Buenos Aires province", "1890", "birth")))
         self.assertFalse(routing.route("Romeo, Michigan", "1890")["place_known"])
@@ -73,7 +94,7 @@ class RoutingTest(unittest.TestCase):
     def test_a_year_on_the_border_gives_both(self):
         data = routing.route("Buenos Aires city", "1886", "birth", "Catholic")
         self.assertEqual({"ar-ba-city-church", "ar-ba-city-civil"}, set(ids(data, "maybe")))
-        self.assertEqual(["ar-ba-city-civil"], ids(routing.route("Buenos Aires city", "3 September 1886", "birth", "Catholic")))
+        self.assertEqual(["ar-ba-city-civil"], ids(routing.route("Buenos Aires city", "3 September 1886", "birth", "Catholic"), "maybe"))
 
     def test_another_religion_and_missing_answers(self):
         self.assertEqual([], ids(routing.route("Baku governorate", "1880", "birth", "Lutheran"), "fits", "maybe", "outside"))

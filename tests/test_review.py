@@ -112,7 +112,7 @@ class ReviewTest(Cases):
         data = routing.route("Veneto", "before 1900", "birth", "Catholic")
         self.assertEqual([], data["fits"])
         self.assertLessEqual({"it-veneto-parish", "it-veneto-civil"}, {one["id"] for one in data["maybe"]})
-        self.assertEqual(["it-veneto-civil"], [one["id"] for one in routing.route("Veneto", "after 1900", "birth", "Catholic")["fits"]])
+        self.assertEqual(["it-veneto-civil"], [one["id"] for one in routing.route("Veneto", "after 1900", "birth", "Catholic")["maybe"]])
 
     def test_11_a_reference_in_the_title_of_a_source(self):
         place = self.imported("2 SOUR @S1@\n", "0 @S1@ SOUR\n1 TITL Certificate 1234\n")

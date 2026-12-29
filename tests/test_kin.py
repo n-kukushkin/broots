@@ -120,6 +120,20 @@ class KinTest(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             self.assertIn(kin.main(["--case", str(self.folder)]), (0, 2))
 
+    def test_two_shared_parents_are_two_ties_and_numbers_decide_nothing(self):
+        """One parent proven, one only supposed: siblings for certain, whichever number the parents have and whichever line comes first."""
+        for proven, supposed in (("P-1", "P-2"), ("P-2", "P-1")):
+            for turned in (False, True):
+                lines = [f"- parent: {proven} [S-1]", f"- parent: {supposed} possibly"]
+                both = "\n".join(lines[::-1] if turned else lines)
+                people = [f"### {proven} Ben Vale\n- living: no", f"### {supposed} Ada Vale\n- living: no", f"### P-3 Lia Vale\n- living: no\n{both}", f"### P-4 Odd Vale\n- living: no\n{both}"]
+                (self.folder / "family.md").write_text("# Family record\n\n## People\n" + "\n".join(people[::-1] if turned else people) + "\n## Sources\n### S-1 A record\n- kind: document\n", encoding="utf-8")
+                found = kin.Kin(open_case(self.folder), "P-3")
+                with self.subTest(proven=proven, turned=turned):
+                    self.assertEqual(("sibling", True), (found.word("P-4"), found.certain("P-4")))
+                    self.assertEqual([(proven, True), (supposed, False)], [(one["through"], one["certain"]) for one in found.connections("P-4")])
+                    self.assertIn(f"proven through {proven} Ben Vale; not proven through {supposed} Ada Vale", kin.shown(found.as_data()))
+
     def test_command(self):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):

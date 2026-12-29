@@ -91,11 +91,12 @@ def relations(rows):
             continue
         if status not in KNOWN:
             notes.append(f"{number}: unknown status {status!r}, treated as not proven")
-        link = groups[key].setdefault(role, {"ids": [], "status": status, "role": role, "against": [], "why": [], "sources": []})
+        link = groups[key].setdefault(role, {"ids": [], "status": status, "role": role, "against": [], "why": [], "sources": [], "alternatives": []})
         link["ids"].append(number)
         link["sources"] += [one for one in split_ids(clean(row, "supporting_artifact_ids")) if one not in link["sources"]]
         link["against"] += [one for one in against if one not in link["against"]]
         link["why"] += [why for why in [clean(row, "rationale")] if why]
+        link["alternatives"] += [one for one in split_ids(clean(row, "alternatives")) if one not in link["alternatives"]]
         if strength(status) < strength(link["status"]):
             link["status"] = status
     links = {}
@@ -106,7 +107,7 @@ def relations(rows):
                     link["against"] += [one for one in (*against, number) if one not in link["against"]]
                     link["why"] += [why] if why else []
             link["standing"] = "open" if link["status"] not in SUPPORTED else "disputed" if link["against"] else "proven"
-        links[key] = roles.get("") or next(iter(roles.values()))  # who is a parent by birth and by law is shown as a parent by birth
+        links[key] = roles.get("") or roles[min(roles)]  # who is a parent by birth and by law is shown as a parent by birth
     for key, found in rejected.items():
         notes += [f"{number}: " + ("contradicted, so the link is disputed" if number in links.get(key, {"against": ()})["against"] else "left out as contradicted")
                   for _, number, _, _ in found]

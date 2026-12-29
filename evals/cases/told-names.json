@@ -10,5 +10,26 @@
     "Emma is the mother of Leyla's father, great-grandmother of the narrator",
     "Original spellings kept in their scripts",
     "Sakina is Rashid's mother"
-  ]
+  ],
+  "checks": {
+    "relations": [
+      [
+        "R[\u0259\u0435e]\u015fid|\u0420\u0430\u0448\u0438\u0434",
+        "^parent"
+      ],
+      [
+        "Leyla|\u041b\u0435\u0439\u043b\u0430",
+        "^parent"
+      ],
+      [
+        "Emma|\u042d\u043c\u043c\u0430",
+        "^great-grandparent"
+      ],
+      [
+        "\u0421\u0430\u043a\u0438\u043d\u0430|S\u0259kin\u0259|Sakina",
+        "^grandparent"
+      ]
+    ],
+    "questions": 3
+  }
 }

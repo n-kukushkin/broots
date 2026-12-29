@@ -84,7 +84,25 @@ class Record:
                 self.place(number, line[1:].strip())
             if section not in ("corrections", "decisions of the person", "searches"):
                 self.lines.append((number, "", line, line))
+        self.either = {}  # (person, line, the one) -> the others of "P-3 or P-4"
+        for key, one in self.people.items():
+            one["fields"] = [field for whole in one["fields"] for field in self.alternatives(key, whole)]
         self.verify()
+
+    def alternatives(self, key, field):
+        """"parent: P-3 or P-4": one of them, and nobody knows which. Each becomes a possible link of its own, and none is the main one."""
+        name, value, number = field
+        text, brackets, refs = value.partition("[")
+        parts = re.split(r"\s*,?\s+or\s+(?=P-\d)", text.strip())
+        if name not in ("parent", "spouse") or len(parts) < 2 or not all(re.match(r"P-\d+", part) for part in parts):
+            return [field]
+        numbers, out = [re.match(r"P-\d+", part)[0] for part in parts], []
+        for pid, part in zip(numbers, parts):
+            rest = part[len(pid):].strip(" ,()")
+            rest = "" if rest.casefold() == self.people.get(pid, {"name": ""})["name"].casefold() else re.sub(r"\s*\bpossibly\b\s*", "", rest)
+            self.either[key, number, pid] = [other for other in numbers if other != pid]
+            out.append([name, " ".join(filter(None, (pid, "possibly", rest, brackets + refs))), number])
+        return out
 
     def entry(self, section, number, text):
         kind, store = ("P", self.people) if section == "people" else ("S", self.sources)
@@ -279,7 +297,7 @@ class Record:
 
         for pid, one in self.people.items():
             dates, latest, placed = {}, {}, set()
-            for name, text, _ in one["fields"]:
+            for name, text, number in one["fields"]:
                 value, good, bad = cite(text)
                 if name in CITED:
                     latest = {}  # a "because:" belongs to the line right above it
@@ -299,7 +317,8 @@ class Record:
                 elif name == "lived":
                     claim(pid, f"{lived}: {value}", good, bad)
                 elif name == "because":
-                    latest["rationale"] = value
+                    for row in [row for row in links if latest and row.get("line") == latest.get("line", 0)] or [latest]:
+                        row["rationale"] = value
                 elif name in ("fact", "guess"):
                     claim(pid, value, good, bad, "hypothesis" if name == "guess" else None)
                 elif name in ("parent", "spouse"):
@@ -314,8 +333,10 @@ class Record:
                                   "person_b_id": pid if name == "parent" else other, "biological_legal_household": role,
                                   "supporting_artifact_ids": ";".join(good), "contradicting_artifact_ids": ";".join(bad),
                                   "independence_groups": ";".join(sorted({self.origin(r) for r in good})),
-                                  "status": "unresolved" if status == "family-memory" else status})
+                                  "status": "unresolved" if status == "family-memory" else status, "line": number, "alternatives": ";".join(self.either.get((pid, number, other), []))})
                     latest = links[-1]
+            for row in links:
+                row.pop("line", None)
             living = first(one, "living").casefold()
             people.append({"person_id": pid, "preferred_label": one["name"], "names_as_written": ";".join(every(one, "written as")),
                            "living_status": "deceased" if living in NO or not living and known_death(first(one, "died")) else "living" if living in YES else "unknown",
@@ -485,16 +506,19 @@ def main(argv=None):
     except (OSError, ValueError) as error:
         print(f"broots check: {error}", file=sys.stderr)
         return 2
-    lines = [f"must be corrected: {one}" for one in record.errors]
+    from . import together  # it reads records itself
+    hard, soft = together.look(record.path.parent) if record.path.name == "family.md" and not record.errors else ([], [])
+    lines = [f"must be corrected: {one}" for one in record.errors + hard]
     lines += [f"still repeats \"{wrong}\": {name}:{number}  {text}" for name, number, text, wrong in repeated]
     book = record.path.parent / "book.html"
     texts = [record.path, *(record.path.parent / "stories").glob("*.md")]
     if book.exists() and book.stat().st_mtime < max(path.stat().st_mtime for path in texts):
         lines.append("book.html is older than the record or a story: build it again")
     lines += [f"note: {one}" for one in record.notes + record.left_out() + record.chapter_problems()]
+    lines += [f"note: {one}" for one in soft[:20]] + [f"note: {len(soft) - 20} more differences between family.md and the tree"] * (len(soft) > 20)
     print("\n".join([f"{args.file}: {len(record.people)} people, {len(record.sources)} sources, {len(record.searches)} searches, "
                      f"{len(record.corrections)} corrections.", *lines, *([] if lines else ["Nothing to correct."])]))
-    return 1 if record.errors or repeated else 0
+    return 1 if record.errors or hard or repeated else 0
 
 
 if __name__ == "__main__":

@@ -12,5 +12,30 @@
     "The village is left open: Ilyinskoye or Ilyinka",
     "A compact scheme is shown",
     "At most three questions"
-  ]
+  ],
+  "checks": {
+    "relations": [
+      [
+        "\u0413\u0435\u043d\u043d\u0430\u0434",
+        "^parent"
+      ],
+      [
+        "\u0410\u043d\u0442\u043e\u043d\u0438\u043d\u0430",
+        "^grandparent"
+      ],
+      [
+        "\u0418\u043b\u044c\u044f",
+        "^grandparent"
+      ],
+      [
+        "\u0412\u0438\u043a\u0442\u043e\u0440|\u0412\u0438\u0442\u044f",
+        "through one parent only"
+      ],
+      [
+        "\u041b\u044e\u0441\u044f|\u041b\u044e\u0434\u043c\u0438\u043b\u0430",
+        "^$"
+      ]
+    ],
+    "questions": 3
+  }
 }

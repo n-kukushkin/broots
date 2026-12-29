@@ -1,0 +1,90 @@
+"""One family in family.md and in a tree at once, and several equal answers to one question."""
+import contextlib
+import io
+import tempfile
+import unittest
+from pathlib import Path
+
+from broots import consistency, family, kin, together, tree
+from broots.research import open_case
+from test_tree import OAK
+
+RECORD = """# Family record
+
+## People
+### P-1 Ada Oak
+- living: no
+- born: 1901 [S-1]
+- parent: P-2 [S-1]
+### P-2 {}
+- living: {}
+## Sources
+### S-1 A letter
+- kind: document
+"""
+
+
+class TogetherTest(unittest.TestCase):
+    def setUp(self):
+        place = tempfile.TemporaryDirectory()
+        self.addCleanup(place.cleanup)
+        self.folder = Path(place.name)
+
+    def quiet(self, program, *args):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = program(list(map(str, args)))
+        return code, out.getvalue()
+
+    def both(self, name="Ben Oak", living="no"):
+        (self.folder / "family.md").write_text(RECORD.format(name, living), encoding="utf-8")
+        (self.folder / "one.ged").write_text(OAK, encoding="utf-8")
+        self.quiet(tree.main, "--tree", self.folder / "tree", "import", self.folder / "one.ged")
+
+    def check(self):
+        return self.quiet(family.main, self.folder / "family.md")
+
+    def test_two_places_that_agree(self):
+        self.both()
+        hard, soft = together.look(self.folder)
+        self.assertEqual(([], 1), (hard, len(soft)))  # proven here, copied there
+        self.assertIn("is proven in family.md, not in the tree", self.check()[1])
+
+    def test_one_number_for_two_people(self):
+        self.both("Zoe Reed")
+        code, said = self.check()
+        self.assertEqual((1, True), (code, "one number for two people" in said))
+        self.assertIn("say different things", self.quiet(kin.main, "P-1", "--case", self.folder)[1])
+
+    def test_living_here_and_dead_there(self):
+        self.both(living="yes")
+        self.assertIn("is living in family.md and dead in the tree", self.check()[1])
+
+    def test_a_link_rejected_in_the_tree_still_stands_in_the_record(self):
+        self.both()
+        self.quiet(tree.main, "--tree", self.folder / "tree", "set", "P-2 P-1", "--status", "contradicted", "--why", "another man")
+        code, said = self.check()
+        self.assertEqual((1, True), (code, "was rejected in the tree and still stands in family.md" in said))
+
+    def test_one_or_the_other_and_nobody_knows_which(self):
+        path = self.folder / "family.md"
+        path.write_text(RECORD.format("Ben Oak", "no").replace("- parent: P-2 [S-1]", "- parent: P-2 [S-1]\n- parent: P-3 Cora Reed or P-4 or P-5 [S-1]\n- because: the aunts never agreed")
+                        .replace("## Sources", "### P-3 Cora Reed\n- living: no\n### P-4 Dora Moss\n- living: no\n### P-5 Eve Lane\n- living: no\n## Sources"), encoding="utf-8")
+        self.assertEqual([], family.Record(path).errors)
+        case = open_case(path)
+        links = [case.parents["P-1"][person] for person in ("P-3", "P-4", "P-5")]
+        self.assertEqual([("hypothesis", ["the aunts never agreed"])] * 3, [(link["status"], link["why"]) for link in links])
+        self.assertEqual(["P-4", "P-5"], links[0]["alternatives"])
+        self.assertIn("? P-4 Dora Moss (or P-3 Cora Reed, P-5 Eve Lane)", kin.shown(kin.Kin(case, "P-1").as_data()))
+        self.assertEqual([], consistency.Check(case).run().found)
+
+    def test_three_guesses_are_not_a_contradiction_three_statements_are(self):
+        for word, code in ((" possibly", ["possible-parents"]), ("", ["many-parents"])):
+            path = self.folder / "family.md"
+            path.write_text(RECORD.format("Ben Oak", "no").replace("- parent: P-2 [S-1]", "".join(f"- parent: P-{n}{word} [S-1]\n" for n in (2, 3, 4)).rstrip())
+                            .replace("## Sources", "### P-3 Cora Reed\n- living: no\n### P-4 Dora Moss\n- living: no\n## Sources"), encoding="utf-8")
+            self.assertEqual(code, [one.code for one in consistency.Check(open_case(path)).run().found])
+
+
+if __name__ == "__main__":
+    unittest.main()

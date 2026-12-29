@@ -98,7 +98,7 @@
   "except": [],
   "rank": 2,
   "from": "1888-11-05",
-  "to": "",
+  "to": "now",
   "held_by": "Argentina",
   "events": [
    "birth",
@@ -118,6 +118,10 @@
    {
     "url": "https://normas.gba.gob.ar/ar-b/ley/1888/2114/13502",
     "says": "law promulgated on 5 November 1888 creating the civil registry"
+   },
+   {
+    "url": "https://www.gba.gob.ar/registrodelaspersonas",
+    "says": "today the office registers births, marriages and deaths and issues certificates"
    }
   ],
   "checked": "2026-12-29"

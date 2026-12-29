@@ -12,7 +12,12 @@ A tree of an online site or a program comes as a GEDCOM file, `.ged`. `python3 r
    - A value is wrong: `tree set T-88 --date "12 MAY 1901" --source S-4 --why "..."`. A statement about another person: `--remove`.
    - Somebody new: `tree add "Ada /Oak/" --why "..."`, then `tree say` and `tree link P-40 parent-of P-12`.
 5. **The person goes on working on the site, too.** When they export again: `tree compare NEW.ged` lists every difference with a number. Go through them with the person in groups, not one by one, then `tree take NEW.ged --change 3,7,12-20`. What you both changed is never taken by itself.
-6. **Give it back**: `tree export FOR-UPLOAD.ged`. Say before it is uploaded anywhere that living people are in it, and that an import into MyHeritage or Ancestry usually makes a second tree and leaves pictures and DNA links behind. For a few corrections it is better that the person types them there.
+6. **Give it back.** Ask what the file is for; each answer has its own export, and all leave the outside tree as it is.
+   - For a site or another program: `tree export FOR-UPLOAD.ged --plain`. The tree as it stands now. What you rejected is not in the families, so nobody gets the wrong ancestor back; your reasons stay at home.
+   - For another computer with broots: `tree export WORK.ged`. The same, and one record more, `_BROOTS`, with every status, source, reason and rejected row. `tree import` there restores the same tables and the same `P-` numbers; if a tree is there already, `tree compare` and `tree take` show and take the decisions. Copy `family.md` too: it holds the sources that the decisions name. This file is private.
+   - Only what is proven: `tree export PROVEN.ged --as verified`. What the outside file said, without us: `--as source`; there a rejected ancestor stands again.
+
+   Say before it is uploaded anywhere that living people are in it, and that an import into MyHeritage or Ancestry usually makes a second tree and leaves pictures and DNA links behind. For a few corrections it is better that the person types them there.
 7. Every change has a number and a reason: `tree log`, `tree undo`.
 
 Not possible yet: joining two records of one person, or dividing one. Write such a case into the open questions of `family.md`.

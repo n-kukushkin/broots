@@ -3,7 +3,7 @@
     broots where PLACE [--date DATE] [--event birth] [--religion Catholic] [--json]
 
 The rows are in holders.json of the modules: one row is one place, one stretch of time and one keeper, with the page that says so. An empty
-year means "not known", never "always". Nothing is worked out from a neighbouring place, and a town that no row names is said to be unknown.
+year means "not known", never "always": beyond the known end a row is only possible. "to": "now" needs a page that says the office works today. Nothing is worked out from a neighbouring place, and a town that no row names is said to be unknown.
 """
 import argparse
 import json
@@ -41,7 +41,9 @@ def problems(found, sources=None):
         if number in seen:
             wrong.append(f"{number}: is there twice")
         seen.add(number)
-        wrong += [f"{number}: \"{end}\" must be a year, a month or a day" for end in ("from", "to") if row.get(end) and not re.fullmatch(r"\d{4}(-\d\d){0,2}", row[end])]
+        wrong += [f"{number}: \"{end}\" must be a year, a month or a day" for end in ("from", "to") if row.get(end) and (end, row[end]) != ("to", "now") and not re.fullmatch(r"\d{4}(-\d\d){0,2}", row[end])]
+        if row.get("to") == "now" and not any("today" in one.get("says", "") for one in row.get("basis") or []):
+            wrong.append(f"{number}: \"to\": \"now\" needs a page that says the office works today")
         if not row.get("names") or not row.get("events"):
             wrong.append(f"{number}: it needs names of the place and events")
         if not row.get("basis") or not all(re.match(r"https?://", one.get("url", "")) and one.get("says") for one in row["basis"]):
@@ -80,7 +82,7 @@ def faith_fits(asked, kept):
 
 def time_fits(row, span):
     """("yes" | "partly" | "open" | "no" | "not asked", why)."""
-    begin, end = dates.of(row["from"]).first, dates.of(row["to"]).last
+    begin, end = dates.of(row["from"]).first, dates.date.today() if row["to"] == "now" else dates.of(row["to"]).last
     if not begin and not end:
         return "open", "the years of these records are not known"
     if not span:
@@ -92,7 +94,9 @@ def time_fits(row, span):
         edge = f"begins {row['from']}" if begin and (not first or first < begin) else f"ends {row['to']}"
         return "partly", f"{edge}: the exact day decides"
     if not begin:
-        return "yes", "in which year these records begin is not known"
+        return "open", "in which year these records begin is not known, so they may begin later than this event"
+    if not end:
+        return "open", f"these records begin {row['from']}; how long they went on is not known"
     return "yes", ""
 
 
@@ -148,7 +152,7 @@ def catalogue(folder=MODULES):
 
 
 def lines_of(one, known):
-    years = f"{one['from'] or '?'} to {one['to'] or 'later than the table says'}" if one["from"] or one["to"] else "years not known"
+    years = f"{one['from'] or '?'} to {one['to'] or 'not known'}" if one["from"] or one["to"] else "years not known"
     out = [f"- {one['place']}, {years}: {', '.join(one['events'])}" + (f" ({one['religion']})" if one["religion"] != "any" else ""),
            f"    who wrote it: {one['keeper'] or 'not known'}" + (f"; the state then: {one['held_by']}" if one["held_by"] else ""),
            f"    where it is now: {one['where_now'] or 'NOT KNOWN. Do not name an archive from memory'}"]

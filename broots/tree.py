@@ -21,10 +21,11 @@ import os
 import re
 import shutil
 import sys
+import uuid
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from . import dates, gedcom
+from . import dates, exchange, gedcom
 from .evidence import NON_BIOLOGICAL, OPEN, SUPPORTED, circle
 from .family import NOT_A_DEATH, into_git, known_death, not_yet
 from .gedcom import Node
@@ -250,7 +251,7 @@ class Tree:
 
     def new_person(self, name, sex="", **proof):
         xref, number = self.free_number(), 1 + max([int(row["person_id"].split("-")[1]) for row in self.people], default=0)
-        self.people.append(dict(person_id=f"P-{number}", xref=xref, uid="", name=shown(name)))
+        self.people.append(dict(person_id=f"P-{number}", xref=xref, uid=uuid.uuid4().hex.upper(), name=shown(name)))
         self.new_fact(xref, "NAME", name, **proof)
         if sex:
             self.new_fact(xref, "SEX", sex, **proof)
@@ -291,6 +292,26 @@ class Tree:
                 row.update(status=proof.get("status") or "unassessed", source_ids=proof.get("source", ""), why=proof.get("why", ""))
         names = {row["xref"]: row["name"] for row in self.people}
         return [names.get(child, child) for child in self.values(family, "CHIL") if child != b] if kind == "parent-of" else []
+
+
+def take_decisions(tree, theirs, chosen, old_rows, old_links):
+    """Take statuses, sources and reasons of another installation over. Returns those that were left because we have decided otherwise."""
+    now, left, uids = exchange.link_keys(tree), [], {row["xref"]: row["uid"] for row in theirs.people}
+    for person in tree.people:
+        person["uid"] = person["uid"] or uids.get(person["xref"], "")  # by this we know them again next time
+    for one in chosen:
+        if one["conflict"]:
+            left.append(one)
+            continue
+        row = one["row"]
+        if "family" in row:  # links are made anew from the families after every take
+            row = next(new for new in tree.links if key_of("links", new) == key_of("links", row))
+        row.update(zip(("status", "source_ids", "why"), one["theirs"]))
+    new = {id(fact) for fact in tree.facts if id(fact) not in old_rows} | {id(row) for key, row in now.items() if key not in old_links}
+    for mine, other in exchange.pairs(tree, theirs):
+        if id(mine) in new:  # what came in just now brings its decision along
+            mine.update({key: other[key] for key in ("status", "source_ids", "why")})
+    return left
 
 
 def key_of(name, row):
@@ -558,8 +579,11 @@ def main(argv=None):
     todo = parser.add_subparsers(dest="do", required=True, metavar="WHAT")
     one = todo.add_parser("import", help="take a GEDCOM file in; the file itself is kept untouched")
     one.add_argument("file")
-    one = todo.add_parser("export", help="write the whole tree as a new GEDCOM file")
+    one = todo.add_parser("export", help="write the tree as a new GEDCOM file")
     one.add_argument("file")
+    one.add_argument("--as", dest="form", choices=list(exchange.EXPORTS), default="research", help="research (default): as it stands now, without what you rejected, and with your decisions for another broots; "
+                     "source: what the outside file said; verified: only what has a proven status")
+    one.add_argument("--plain", action="store_true", help="for another program or a site: without the record that carries your decisions and reasons")
     one = todo.add_parser("compare", help="what a newer GEDCOM of the same tree says differently")
     one.add_argument("file")
     one.add_argument("--json", action="store_true")
@@ -624,19 +648,37 @@ def run(args):
             raise ValueError(f"{folder} holds a tree already. For a newer file of the same tree use compare and take; for another tree add --tree OTHER")
         data = Path(args.file).read_bytes()
         records, healed = gedcom.read(data)
+        records, theirs, wrong = exchange.unmark(Tree, COLUMNS, records)
         tree = Tree(folder)
         before = tree.snapshot()
-        tree.add(records, f"{datetime.date.today()}-{hashlib.sha256(data).hexdigest()[:8]}.ged")
-        tree.link()
         order = lambda nodes: sorted((node.xref, node.tag, node.value, pack(node.kids)) for node in nodes)
-        if order(records) != order(tree.records_out()):
+        whole = theirs and not wrong
+        if whole:  # written by broots and untouched since: the same tables, with every decision
+            tree.people, tree.facts, tree.links, tree.records = theirs.people, theirs.facts, theirs.links, theirs.records
+        else:
+            tree.add(records, f"{datetime.date.today()}-{hashlib.sha256(data).hexdigest()[:8]}.ged")
+            tree.link()
+        if wrong:
+            print(f"note: {wrong}", file=sys.stderr)
+        if theirs and wrong:  # the family of the file leads; decisions go with the statements that are still the same
+            exchange.adopt_numbers(tree, theirs)
+            for mine, other in exchange.pairs(tree, theirs):
+                mine.update({key: other[key] for key in ("status", "source_ids", "why")})
+            there = exchange.link_keys(tree)
+            names = {row["xref"]: row["name"] for row in theirs.people}
+            lost = [f"{names.get(a, a)} {kind} {names.get(b, b)}: {row['status']}. {row['why']}" for (family, kind, a, b), row in exchange.link_keys(theirs).items()
+                    if (family, kind, a, b) not in there and row["status"] not in exchange.UNDECIDED]
+            print("\n".join(["Decided before, and not in the family of this file:"] * bool(lost) + [f"  {line}" for line in lost]))
+        if order(records) != order(exchange.visible(tree) if whole else tree.records_out()):
             raise ValueError("the tables do not give back what the file says; nothing was taken in. Please report this as a mistake of broots, without the file")
         tree.keep(data)
         tree.save(f"import {Path(args.file).name}", before)
         for note in into_git(folder, args.file):
             print(f"note: {note}", file=sys.stderr)
         count = Counter(row["type"] for row in tree.links)
-        print(f"{len(tree.people)} people, {count['parent-of']} links from parent to child, {count['spouse-of']} couples, {len(tree.facts)} statements. All are \"imported\": leads until a source proves them. Next: tree survey")
+        decided = sum(row["status"] not in exchange.UNDECIDED for row in tree.links + tree.facts)
+        print(f"{len(tree.people)} people, {count['parent-of']} links from parent to child, {count['spouse-of']} couples, {len(tree.facts)} statements. "
+              + (f"{decided} of them came with a decision from another broots; the others are" if decided else "All are") + " \"imported\": leads until a source proves them. Next: tree survey")
         print("\n".join([f"healed: {what}: {times}" for what, times in healed.items()] + [f"does not fit: {line}" for line in tree.problems()[:20]]
                         or ["The file had no mistakes that had to be healed."]))
         pictures = sum(fact["kind"] == "OBJE" for fact in tree.facts)
@@ -659,23 +701,43 @@ def run(args):
         by = defaultdict(list)
         for fact in tree.living_facts():
             by[fact["owner"]].append(fact)
-        write_new(args.file, gedcom.write(tree.records_out()))
-        print(f"{args.file}: {len(tree.people)} people. {sum(not dead(by[xref]) for xref in ids)} of them have no record of a death and may be alive: do not publish the file or give it to strangers.")
+        records = exchange.research(tree, args.plain) if args.form == "research" else exchange.EXPORTS[args.form](tree)
+        there = [node.xref for node in records if node.tag == "INDI"]
+        write_new(args.file, gedcom.write(records))
+        print(f"{args.file}, {args.form}: {len(there)} people. {sum(not dead(by[xref]) for xref in there)} of them have no record of a death and may be alive: do not publish the file or give it to strangers.")
         rejected = sum(row["status"] == "contradicted" for row in tree.links)
-        if rejected:
-            print(f"{rejected} links you have rejected are in the file all the same: GEDCOM has no way to say so.")
+        if args.form == "source" and (rejected or any(row["status"] not in exchange.UNDECIDED for row in tree.facts)):
+            print(f"This is only what the outside file said: your corrections are not in it, and {rejected} links that you rejected are there again.")
+        if args.form == "research":
+            print(f"{rejected} links that you rejected are left out of the families." * bool(rejected) + (f" The record {exchange.MARK} at the end carries every decision and reason to another broots, also what was rejected or taken out. For a site or anybody else: --plain."
+                  if any(node.tag == exchange.MARK for node in records) else " Your decisions and reasons are not in the file." * bool(rejected or args.plain)))
+        if args.form == "verified":
+            print(f"{len(tree.people) - len(there)} people are left out, because nothing about them has a proven status.")
     elif args.do in ("compare", "take"):
         data = Path(args.file).read_bytes()
-        records, _ = gedcom.read(data)
+        records, theirs, wrong = exchange.unmark(Tree, COLUMNS, gedcom.read(data)[0])
+        if theirs and wrong:
+            raise ValueError(f"{wrong}. Import it into a folder of its own (--tree OTHER) and look at both")
+        if wrong:
+            print(f"note: {wrong}", file=sys.stderr)
+        if theirs:  # their whole tree, also the links they rejected: a rejection is a decision, not a change of the family
+            exchange.renumber(tree, theirs)
+            theirs.link()
+            records = theirs.records_out()
         found = compare(tree, records)
+        kinds = {id(fact): fact["kind"] for fact in tree.facts}
+        out = {row["person_id"]: row["xref"] for row in tree.people}
+        for one in exchange.decisions(tree, theirs) if theirs else ():
+            row = one["row"]
+            found.append(dict(one, number=len(found) + 1, about=row.get("owner") or out[row["parent_or_partner"]], kind=kinds.get(id(row)) or f"{row['type']} {row['person']}", change="decision", fact=None))
         if args.do == "compare":
             if args.json:
-                print(json.dumps([{key: value for key, value in one.items() if key != "fact"} for one in found], ensure_ascii=False, indent=1))
+                print(json.dumps([{key: value for key, value in one.items() if key not in ("fact", "row")} for one in found], ensure_ascii=False, indent=1))
                 return 0
-            text = lambda what: brief(what) if isinstance(what, list) else what
+            text = lambda what: brief(what) if isinstance(what, list) and len(what) == 4 else what
             for one in found:
                 print(f"{one['number']:>5}  {label(one['about'])}  {WORDS.get(one['kind'], one['kind'])}: " + {"new": f"new: {text(one['theirs'])}", "gone": f"not in the file any more: {text(one['ours'])}",
-                      "changed": f"{text(one['ours'])}  ->  {text(one['theirs'])}"}[one["change"]] + ("  [we changed it too: both stay to be looked at]" if one["conflict"] else ""))
+                      "changed": f"{text(one['ours'])}  ->  {text(one['theirs'])}", "decision": f"{'; '.join(filter(None, map(str, one['ours'] or [])))}  ->  {'; '.join(filter(None, map(str, one['theirs'] or [])))}"}[one["change"]] + ("  [we changed it too: both stay to be looked at]" if one["conflict"] else ""))
             print(f"{len(found)} differences, {sum(one['conflict'] for one in found)} where we have changed the same. Nothing was changed.")
             return 0
         chosen = found
@@ -687,7 +749,11 @@ def run(args):
             chosen = [one for one in found if one["number"] in wanted]
             if wanted - {one["number"] for one in found}:
                 raise ValueError("there is no difference with the number " + ", ".join(map(str, sorted(wanted - {one["number"] for one in found})[:5])))
-        left = take(tree, records, chosen, tree.keep(data))
+        old_rows = {id(row) for row in tree.facts + tree.links}
+        old_links = set(exchange.link_keys(tree))
+        left = take(tree, records, [one for one in chosen if one["change"] != "decision"], tree.keep(data))
+        if theirs:
+            left += take_decisions(tree, theirs, [one for one in chosen if one["change"] == "decision"], old_rows, old_links)
         new = [line for line in tree.problems() if line not in old]
         if new:
             raise ValueError("nothing was taken: the tree would no longer fit together. Take the other side of these too:\n  " + "\n  ".join(new[:20]))

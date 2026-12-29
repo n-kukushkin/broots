@@ -12,5 +12,42 @@
     "Edwin is on the father's side; Norman is taken as the father's father",
     "At most three questions, one thing each, none about papers at home",
     "Sees that 'dad always said' makes the quarrel the father's words"
-  ]
+  ],
+  "checks": {
+    "relations": [
+      [
+        "Edwin",
+        "^great-grandparent"
+      ],
+      [
+        "Hester",
+        "^great-grandparent"
+      ],
+      [
+        "Norman",
+        "^grandparent"
+      ],
+      [
+        "Maureen",
+        "aunt or granduncle"
+      ],
+      [
+        "Cyril",
+        "through one parent only"
+      ],
+      [
+        "Lottie",
+        ""
+      ]
+    ],
+    "dead": [
+      "Lottie"
+    ],
+    "not_dead": [
+      "Norman",
+      "Maureen",
+      "Cyril"
+    ],
+    "questions": 3
+  }
 }

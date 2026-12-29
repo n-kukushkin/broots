@@ -9,9 +9,18 @@ python3 evals/run.py old-archive /tmp/trial-2
 
 Each command starts a new family folder, sends the messages of the case to Claude Code and saves the conversation. It spends your own usage: about $0.10-0.20 at API prices with Sonnet. Compare with the "expect" list by eye. The families in the cases are invented, except in `web-search`: Albert Kemp was a real soldier of the First World War, described on public museum and archive pages. One run proves little, because replies differ.
 
+`python3 evals/run.py CASE OUT --agent codex` asks Codex instead, `--model` names another model. `python3 evals/score.py OUT ...` then opens the records and judges what a program can judge: words kept whole, everybody connected, the right relations, nobody dead without a reason, nothing told that counts as proven, not too many questions. The six cases `told-...` listed there have such checks. A passed check is not a good conversation.
+
 The agent may use the tools you allow. For a closed trial pass `--settings` with a sandbox that blocks the network and your home folder.
 
 ## Results so far
+
+29 December 2026, 0.11.0 before release, judged by `score.py`, one run each, no internet access. Too few runs to compare models.
+
+| Story | Claude Sonnet 5.6 | Claude Haiku 5.5 | Codex, its own model |
+|---|---|---|---|
+| `told-two-wives` | 15 of 16: asked four questions | 15 of 16: did not write that Lottie is dead | 16 of 16 |
+| `told-several-messages` | not run | 8 of 11: Ted connected to nobody, a message not kept whole | 11 of 11 |
 
 The conversations below were held in Russian, except `web-search`. The cases were put into English afterwards and have not been run again since.
 

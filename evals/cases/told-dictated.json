@@ -12,5 +12,26 @@
     "Does not take Vorontsova for Inga's maiden name",
     "Does not ask again for the names already given",
     "The whole message is kept word for word in family.md"
-  ]
+  ],
+  "checks": {
+    "relations": [
+      [
+        "\u0412\u0430\u043b\u0435\u0440\u0438",
+        "^parent"
+      ],
+      [
+        "\u0418\u043d\u0433\u0430",
+        "^grandparent"
+      ],
+      [
+        "\u0410\u0440\u043a\u0430\u0434\u0438",
+        "^grandparent"
+      ],
+      [
+        "\u0410\u043d\u043d\u0430",
+        "^great-(great-)*grandparent"
+      ]
+    ],
+    "questions": 3
+  }
 }

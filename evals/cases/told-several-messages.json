@@ -12,5 +12,30 @@
     "Walter Holroyd is the husband's grandfather, not the narrator's ancestor and not Walter Pickering",
     "The reply shows what changed",
     "No question about what was already said"
-  ]
+  ],
+  "checks": {
+    "relations": [
+      [
+        "Joan",
+        "^parent"
+      ],
+      [
+        "Walter Pickering",
+        "^grandparent"
+      ],
+      [
+        "Edith",
+        "^grandparent"
+      ],
+      [
+        "Ted",
+        "aunt or granduncle"
+      ],
+      [
+        "Holroyd",
+        "^$"
+      ]
+    ],
+    "questions": 3
+  }
 }

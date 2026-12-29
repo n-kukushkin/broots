@@ -194,7 +194,13 @@ class Check:
         for mother in sorted(mothers):
             self.children(mother)
         for child, above in parents.items():
-            if len(above) > 2:
+            links = case.parents[child]
+            solid = [one for one in above if links[one]["status"] != "hypothesis"]
+            slots = {frozenset((one, *links[one].get("alternatives", ()))) for one in above}  # "P-3 or P-4" is one parent
+            if len(solid) < 3 and len(slots) > 2:
+                self.tell("possible-parents", "unusual", (child, *sorted(above)), f"{case.name(child)} has {len(above)} possible parents by birth", (),
+                          "At most two are right. All may stay until a record names the parents; if some exclude each other, write them in one line: \"parent: P-3 or P-4\". " + ", ".join(map(case.name, sorted(above))))
+            elif len(solid) > 2:
                 self.tell("many-parents", "conflict", (child, *sorted(above)), f"{case.name(child)} has {len(above)} parents by birth", (),
                           "Say which of them were stepparents or adoptive parents, or which link is only a guess: " + ", ".join(map(case.name, sorted(above))))
         looped = circle(parents)

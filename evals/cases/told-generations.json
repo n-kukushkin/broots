@@ -11,5 +11,22 @@
     "'Alone' and 'with Dante' do not agree or Dante was a child: noticed or left open",
     "Replies in Spanish",
     "Assunta's words kept in the languages used"
-  ]
+  ],
+  "checks": {
+    "relations": [
+      [
+        "Ram[o\u00f3]n",
+        "^grandparent"
+      ],
+      [
+        "Graciela",
+        "^parent"
+      ],
+      [
+        "Assunta",
+        "^great-grandparent"
+      ]
+    ],
+    "questions": 3
+  }
 }

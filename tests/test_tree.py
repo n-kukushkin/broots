@@ -135,7 +135,7 @@ class TreeTest(unittest.TestCase):
             return list(csv.DictReader(handle))
 
     def exported(self, name="out.ged"):
-        self.ok("export", str(self.folder / name))
+        self.ok("export", str(self.folder / name), "--plain")
         return (self.folder / name).read_bytes()
 
     def fact(self, kind, owner="@I1@"):

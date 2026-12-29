@@ -93,6 +93,7 @@ Decided for the tree of 0.6.0:
 
 - **Which store leads.** `family.md` alone for a small case. Once a GEDCOM was imported, `tree/` leads for people and links; `family.md` keeps the question, sources, searches and corrections, and copies the few people being worked on under the same numbers.
 - **Nothing is lost.** The imported file stays untouched. Tags no standard knows are kept and written back.
+- **Three exports, because one file cannot serve three readers** (`exchange.py`): what the outside file said, the research as it stands, only what is proven. GEDCOM has no word for "rejected": a rejected parent leaves the family of that child alone, and the decision travels in a record `_BROOTS` that another broots reads back row by row. If another program changed the family or the record on the way, a seal shows it: the family of the file leads, and decisions go only with what is still the same.
 - **A new export never overwrites.** Three things are compared: what the file said last time, what it says now, what we have made of it. Only where we changed nothing can a change be taken without a look.
 - **Every change is a line in a journal** with a reason, and can be taken back.
 - **Not in 0.6.0:** a program that notices when the copy in `family.md` and the tree differ; joining two people into one and dividing one into two, a window for editing. Both need the journal first.

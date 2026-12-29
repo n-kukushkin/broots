@@ -163,6 +163,26 @@ class CoverageTest(unittest.TestCase):
         self.assertEqual(open_case(self.folder).place, str(self.folder / "tree"))
         found = coverage.Coverage(open_case(self.folder), coverage.rows_of(open_case(self.folder)))
         self.assertIn("the spelling Oake is known and was not tried", [one["what"] for one in found.recheck])
+    def test_words_that_may_limit_a_reading_leave_it_open(self):
+        for scope in ("all pages except the last ten", "all pages but the last two", "all pages, only the first half was checked", "all pages except for pages 40 to 45", "all pages bar three", "ALL PAGES SAVE TWO",
+                      "all pages. Half checked", "all pages from 10 to 90", "all pages 10-90", "all pages, 10 unread", "all pages, sampling", "all pages Except Annex", "pages 1-90 of 90, only the left column",
+                      "the whole book without the appendix", "cover to cover, half asleep", "all pages; except 7", "all pages in a hurry"):
+            with self.subTest(scope=scope):
+                self.assertFalse(self.run_on(f"2026-01-01 | Births of Elmford | 1884, {scope}, spellings: Oak, Oake | nothing |").negative[0]["reliable"])
+        self.assertIn("words that may limit what was read [L-1: only, first]", self.reasons("2026-01-01 | Births of Elmford | 1884, all pages, spellings: Oak, Oake only on the first page | nothing |"))
+        for scope in ("all pages", "every page", "all 90 pages", "the whole book", "volume 2, all pages", "pages 1-40, 41-90 of 90", "all pages read twice"):
+            with self.subTest(scope=scope):
+                self.assertTrue(self.run_on(f"2026-01-01 | Births of Elmford | 1884, {scope}, spellings: Oak, Oake | nothing |").negative[0]["reliable"])
+
+    def test_a_stated_scope_has_one_form(self):
+        line = "2026-01-01 | Births of Elmford | 1884, scope: {}, spellings: Oak, Oake | nothing |"
+        self.assertEqual([], self.run_on(line.format("pages 1-120 of 120, page by page")).negative[0]["reasons"])
+        for scope, why in (("pages 1-39, 46-120 of 120, not read 40-45, page by page", "skipped 40-45"), ("pages 1-119 of 120, illegible 120, page by page", "illegible 120"), ("pages 1-90 of 120, page by page", "gaps 91-120"),
+                           ("pages 1-120 of 120, index", "an index or a machine search"), ("pages 1-120 of 120", "its form is another one"), ("pages 1-130 of 120, page by page", "outside 1-120"),
+                           ("pages 1-120 of 120, not read 4, page by page", "called read and not read"), ("pages 1-120 of 120, page by page, but not the last", "words that may limit")):
+            with self.subTest(scope=scope):
+                self.assertIn(why, self.reasons(line.format(scope)))
+
 
 
 if __name__ == "__main__":

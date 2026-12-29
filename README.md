@@ -158,7 +158,7 @@ You were asked to install broots. Do it yourself and give the person no commands
 | | Tested | Not tested |
 |---|---|---|
 | **Installing with one sentence** | Claude Code and Codex, one run each on a Mac with 0.5.1 from this address, without a GitHub account: installed, record written, search done in 3 to 4 minutes | Linux and Windows with an agent, the desktop apps, a computer without git, plugins, `npx skills` |
-| **Programs** | About 195 automatic tests with Python 3.9 and 3.14 on Linux and Windows (GitHub) and on a Mac | Large real families; other browsers than Chrome; a real phone; screen readers |
+| **Programs** | About 195 automatic tests with Python 3.9 and 3.14 on Linux, Windows and Mac | Large real families; other browsers than Chrome; a real phone; screen readers |
 | **Living people stay out** | Four independent reviews tried to get an invented living person into a book. What they found is corrected and is now part of the tests | Every way to describe a person in words. See the limits in [the book](docs/BOOK.md#living-people) |
 | **Regional knowledge** | One module, kinship, in two trials; a trial module for Italy made by an agent that knew only [our guide](docs/MODULES.md) | Any other region |
 | **Stories** | Five chapters of one invented family, written by us | The guide for writing with somebody else's family; the version for children with children; the English by a native reader |

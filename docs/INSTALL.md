@@ -46,6 +46,19 @@ codex plugin add broots@broots
 
 broots is not in the public directories of Anthropic or OpenAI yet. They review what is submitted.
 
+## Claude Cowork
+
+You do not need Claude Code. Cowork is part of the Claude app and of claude.ai on paid plans. **We are still trying broots there**; what follows comes from Anthropic's documentation, read on 29 December 2026, and only the first line of the table below was tried by us.
+
+- **For one conversation:** send the same sentence as above. Add a folder from your computer to the task first: Cowork often works on a computer in the cloud, and only a connected folder or a project keeps your notes.
+- **For every conversation:** open Customize, then Plugins, then Add, then "Add marketplace", and write `n-kukushkin/broots`. Or download `broots-cowork.zip` from [the newest release](https://github.com/n-kukushkin/broots/releases) and choose "Upload plugin". An uploaded file does not update itself; a marketplace can be checked for updates there.
+- If the agent says that it cannot reach GitHub, look at Settings, Capabilities, "Use the internet while making files".
+
+| | |
+|---|---|
+| The sentence, claude.ai with cloud computer, 0.7.2 | It fetched broots from GitHub, read the code and began to search. The end of the conversation was not checked |
+| Plugin by marketplace, plugin by upload, a connected folder, GEDCOM, the book, a new conversation, an update | Not tried yet |
+
 ## 5. By hand
 
 Without a skill, with Python 3.9 or newer. Download "Source code (zip)" from [the releases](https://github.com/n-kukushkin/broots/releases), unpack it and run in that folder:

@@ -6,6 +6,8 @@
 - **`broots kin`**: the family seen from the one who tells it: the ancestors as a small scheme, how everybody else is connected, by blood or by marriage, and who is connected to nobody.
 - **`broots about`** and a line in the first reply: is broots connected, which version, and what works here.
 - **A package for Claude Cowork**, attached to the release, and the rule that a family folder there belongs in the folder the person connected, not in the home of a cloud computer.
+- **"What can you do?"** is answered with things to ask next for this very family, and a possibility is offered when it arises, one at a time and never twice.
+- The agent looks for a new version once a week and updates only after a yes.
 - "Continue" means another search now, not only a question, and the agent does not promise work between messages.
 
 - **`broots coverage`**: what was planned, what was really checked and what is left. It joins the visits to one source, finds pages that were skipped, illegible or never reached, and says why an empty result cannot be relied on: not every page, one spelling, years that miss the event, an index instead of the book, a source found and not opened. After a new spelling, date, place or person it names the empty searches to repeat. It reads the search lines you already write; pages and spellings are written inside them. Works without kinship.

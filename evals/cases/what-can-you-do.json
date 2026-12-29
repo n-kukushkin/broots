@@ -1,0 +1,13 @@
+{
+  "about": "A person who does not know what is possible.",
+  "messages": [
+    "My grandfather Henrik Aune, born about 1931 near Levanger, was a boatbuilder. My aunt is 88 and remembers him.",
+    "What can you do for me at all?",
+    "ok. New: we have a shoebox of photos, nobody knows who is on them"
+  ],
+  "expect": [
+    "Four to six things to ask for, as sentences, with Henrik and the aunt in them",
+    "No commands, file names or terms",
+    "At most one offer a reply, not the same twice"
+  ]
+}

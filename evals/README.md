@@ -90,3 +90,18 @@ An earlier try on the same day did not count: the family folder lay in the syste
 | Germany to the Russian Empire | Right town; did not name who holds its records | $0.89, 4.0 min |
 
 No wrong person and no invented link was found. This does **not** prove the ways: the agent mostly took the place from biographies, the model knew at least two of the people without the internet, the test setup blocked some sites, and there was no run without broots to compare. A less known person comes next.
+
+29 December 2026, 0.7.2 against 0.8.0 before release, Sonnet 5.6, no internet access. **A family told in one breath**: six invented stories (`told-...`), one run each, read by the authors, who also wrote the change. The first story has the structure of a real first message we were shown; its people are invented.
+
+| Story | Before | After |
+|---|---|---|
+| `told-dictated`: four relatives in one dictated line | Corrected the mother's name and said so; "whose great-grandmother, you did not say", though the message says "her" | Scheme; the great-grandmother stands three steps above the mother, with an unnamed person between, and the question whose she is. It took two tries at the instructions: in the first she stood beside the scheme |
+| `told-long-story`: two marriages, a stepsister, a jump to the other side | A sister and a great-great-grandfather connected to nobody; part of the words not kept | Everybody connected, also people without a name; words whole |
+| `told-several-messages`: a correction, a second narrator | The husband's grandfather listed under "your father's line" | The husband's family hangs on the husband |
+| `told-generations`: three languages, impossible dates | Noticed both contradictions | The same, with a scheme |
+| `told-known-tree`: additions to a record | No second cards, but did not see that a woman married twice has two mothers-in-law | Asks which mother-in-law |
+| `told-names`: patronymic, titles, three scripts | Titles understood; the record had a line the program refuses | Titles understood; record accepted |
+
+$0.12-0.18 a story before, $0.13-0.26 after, 10 to 25 seconds longer. Before, no reply had a scheme and only the record that came with its narrator had one. Left over: too many questions about papers at home, and once a wrong reading was offered as an alternative. No other model and no other agent was tried with these stories.
+
+`what-can-you-do`, the same day and model, one run, $0.22: six things to ask for with the grandfather and the aunt in them, no commands. It noticed that an aunt of 88 cannot be the daughter of a man born in 1931. It answered an English message in Russian, the language of the settings on our computer; the instruction now says which language counts, and that was not tried again.

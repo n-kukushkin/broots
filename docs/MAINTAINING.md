@@ -20,6 +20,7 @@ Titles, texts, code, file names, pictures and links in issues and pull requests 
 - Read the whole difference **before** running anything of it. Look first at `.github`, `ci`, `.githooks`, `SKILL.md`, `broots/guides`, and anything that starts a process, opens the network or writes files.
 - Run it only without keys, without your home folder and without a network: `sh ci/outside.sh NUMBER` on macOS, a container or a virtual machine elsewhere.
 - Instructions are code here: a sentence in `SKILL.md` acts on the computers of all users. Ask of each one what the worst agent could make of it.
+- A pull request can be merged only after the check `tests passed`: four systems, English only, links, private data. The maintainer's own pushes to `main` are not held back by GitHub; there the same checks run before the push, in `.githooks`.
 - The workflows have reading rights and no secrets. A change to `.github/workflows` from outside is not merged.
 
 ## A pull request
@@ -33,7 +34,7 @@ Titles, texts, code, file names, pictures and links in issues and pull requests 
 
 ## The queue
 
-An issue is `ready` when a stranger could start without asking: goal, where, how one sees that it is done, limits. Tasks open for more than seven days after "I take this" are free again. Keep at least three tasks marked `good first issue`, one of them without programming.
+An issue is `ready` when a stranger could start without asking: goal, where, how one sees that it is done, limits. Tasks open for more than seven days after "I take this" are free again. `broots tasks` counts the days by itself; assigning somebody is only needed to hold a task longer. Keep at least three tasks marked `good first issue`, one of them without programming.
 
 ## Every week
 

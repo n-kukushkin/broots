@@ -53,14 +53,17 @@ def write_new(folder, files, allow_git=False):
     folder = Path(folder).expanduser().resolve()
     check_place(folder, files, allow_git)
     taken = [name for name in files if (folder / name).exists()]
-    if taken:
-        raise ValueError(f"{folder} already has {', '.join(taken[:5])}; nothing was changed. "
+    # A start that was cut off left some of these very files. They are complete, because each is written in one step: go on from there.
+    foreign = [name for name in taken if (folder / name).is_dir() or (folder / name).read_bytes() != files[name].encode("utf-8")]
+    if foreign or len(taken) == len(files):
+        raise ValueError(f"{folder} already has {', '.join((foreign or taken)[:5])}; nothing was changed. "
                          "To bring an older broots folder to this version use: update")
+    new = [name for name in files if name not in taken]
     try:
-        for name, text in files.items():
-            put(folder / name, text)
-    except OSError:
-        for name in files:  # none of them was here before
+        for name in new:
+            put(folder / name, files[name])
+    except BaseException:  # also Ctrl+C
+        for name in new:
             (folder / name).unlink(missing_ok=True)
         raise
     return folder
@@ -90,6 +93,8 @@ def bring_up_to_date(folder):
     folder = Path(folder).expanduser().resolve()
     if PACKAGE == folder / OWN / "program" / "broots":
         raise ValueError("this is the program inside the family folder; run update from the new version of broots")
+    if (folder / "AGENTS.md").exists() and not (folder / INSTALLED).exists() and not (folder / "run.py").exists():
+        raise ValueError(f"{folder} was not finished by broots start; nothing was changed. Run start again for this folder, it goes on where it stopped")
     if not (folder / "AGENTS.md").exists() or not (folder / "run.py").exists():
         raise ValueError(f"{folder} was not made by broots start; nothing was changed")
     files = family_files()
@@ -104,7 +109,7 @@ def bring_up_to_date(folder):
     for name, text in files.items():
         path = folder / name
         now = path.read_bytes().decode("utf-8", "replace") if path.exists() else None
-        if now is None or now == text or name.startswith(OWN) and not name.endswith(".md") or name == "run.py" and now.startswith("# Runs broots from this folder") or digest(now) == known.get(name):
+        if now is None or now == text or name.startswith(OWN) and not name.endswith(".md") or digest(now) == known.get(name):
             put(path, text)
         else:
             put(folder / OWN / "new" / name, text)

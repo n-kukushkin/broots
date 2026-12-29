@@ -33,3 +33,14 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -B ci/check.py
       - run: python -B -m unittest discover -s tests
+  # One name that does not change with the matrix. The protection of main asks for it before a pull request can be merged.
+  passed:
+    name: tests passed
+    if: always()
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "$RESULT" = success
+        env:
+          RESULT: ${{ needs.test.result }}

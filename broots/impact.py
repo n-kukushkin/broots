@@ -11,90 +11,38 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from . import textio
-
-# A single direct record is a sound basis but not a corroborated one, so it is
-# reported separately and can be treated as open with --strict-status.
-SUPPORTED = {"single-source", "corroborated", "strongly-corroborated"}
-CORROBORATED = {"corroborated", "strongly-corroborated"}
-# Registers often say "biological-or-legal-as-recorded". Only an explicitly
-# non-biological role takes a link out of the pedigree, and that is reported.
-NON_BIOLOGICAL = {"legal", "adoptive", "foster", "guardianship", "guardian", "step", "household", "social", "godparent"}
-
-
-OPEN = {"hypothesis", "unresolved", "unassessed"}
-# Other ways to write the same relationship. They are not guessed at, only reported.
-LOOKALIKES = {"child-of", "son-of", "daughter-of", "father-of", "mother-of", "parent", "child", "father", "mother"}
-
-
-def clean(row, column):
-    return (row.get(column) or "").strip()
+from .evidence import CORROBORATED, SUPPORTED, circle, read_rows, relations
 
 
 def load_links(case_dir):
-    """Return ({(child, parent): {"ids", "status", "against"}}, [notes on rows that were not used])."""
+    """({(child, parent): link}, notes): the parents by birth, or by what the record leaves open. What a link holds: evidence.relations."""
     path = Path(case_dir) / "relationship-register.csv"
-    links, notes = {}, []
-    for row in textio.table(path):
-        kind, number = clean(row, "relationship_type").casefold(), clean(row, "relationship_id")
-        if kind in LOOKALIKES:
-            notes.append(f"{number}: skipped, write {kind} as parent-of")
-        if kind != "parent-of":
-            continue
-        role, status = clean(row, "biological_legal_household").casefold(), clean(row, "status").casefold()
-        status = status or "unassessed"
-        if status == "contradicted" or role in NON_BIOLOGICAL:
-            notes.append(f"{number}: left out as {'contradicted' if status == 'contradicted' else role}")
-            continue
-        parent, child = clean(row, "person_a_id"), clean(row, "person_b_id")
-        if not parent or not child:
-            notes.append(f"{number}: skipped, a person id is missing")
-            continue
-        if parent == child:
-            raise ValueError(f"{number}: a person cannot be their own parent")
-        if status not in SUPPORTED | OPEN:
-            notes.append(f"{number}: unknown status {status!r}, treated as open")
-        link = links.setdefault((child, parent), {"ids": [], "status": status, "against": []})
-        if link["status"] != status:
-            raise ValueError(f"{child} <- {parent}: two rows with different statuses")
-        link["ids"].append(number)
-        link["against"] += [one.strip() for one in clean(row, "contradicting_artifact_ids").replace(",", ";").split(";")
-                            if one.strip() and one.strip() not in link["against"]]
+    found, notes = relations(read_rows(path, "relationship_id", required=True))
+    links = {}
+    for (kind, parent, child), link in found.items():
+        if kind == "parent-of" and link["role"]:
+            notes += [f"{number}: left out as {link['role']}" for number in link["ids"]]
+        elif kind == "parent-of":
+            links[child, parent] = link
     return links, notes
 
 
-def find_cycle(links, root):
-    """A person of this pedigree who is their own ancestor, or None."""
-    return next((p for p in sorted(ancestors(links, root) | {root}) if p in ancestors(links, p)), None)
-
-
-def circle(parents):
-    """Somebody who is their own ancestor in {child: {parents}}, or None. Reads every link once."""
-    state = {}
-    for start in list(parents):
-        if start in state:
-            continue
-        state[start], path = 1, [(start, iter(parents[start]))]
-        while path:
-            person, above = path[-1]
-            up = next(above, None)
-            if up is None:
-                state[person] = 2
-                path.pop()
-            elif state.get(up) == 1:
-                return up
-            elif up not in state:
-                state[up] = 1
-                path.append((up, iter(parents.get(up, ()))))
-    return None
-
-
-def ancestors(links, root, without=frozenset()):
+def parents_of(links, without=frozenset()):
     parents = defaultdict(set)
     for child, parent in links:
         if (child, parent) not in without:
             parents[child].add(parent)
-    found, queue = set(), [root]
+    return parents
+
+
+def find_cycle(links, root):
+    """A person of this pedigree who is their own ancestor, or None."""
+    parents, line = parents_of(links), ancestors(links, root) | {root}
+    return circle({person: parents[person] for person in sorted(line) if person in parents})
+
+
+def ancestors(links, root, without=frozenset()):
+    parents, found, queue = parents_of(links, without), set(), [root]
     while queue:
         for parent in parents.get(queue.pop(), ()):
             if parent not in found:
@@ -108,18 +56,55 @@ def impact(links, root, *wrong):
     return ancestors(links, root) - ancestors(links, root, frozenset(wrong))
 
 
-def review_queue(links, root, accepted=SUPPORTED):
-    """Links of the pedigree below the accepted status, and those that a source speaks against whatever their status, the most consequential first."""
+def lost_by_each(links, root, wanted):
+    """{link: how many ancestors drop out without it}, for many links in one walk over the pedigree.
+
+    Everybody is placed below the last point that every way from root to them passes. Such a point may be a person or a
+    wanted link. The ancestors a link carries are then those placed below it. Needs a pedigree without a circle.
+    """
     line = ancestors(links, root) | {root}
-    rows = []
-    for link, row in links.items():
-        if link[0] in line and (row["status"] not in accepted or row["against"]):
-            rows.append({
-                "relationship_id": "+".join(row["ids"]),
-                "child": link[0], "parent": link[1],
-                "status": row["status"], "against": row["against"],
-                "lost_ancestors": len(impact(links, root, link)),
-            })
+    parents, children = defaultdict(list), defaultdict(list)
+    for child, parent in links:
+        if child in line:
+            parents[child].append(parent)
+            children[parent].append(child)
+    waiting = {person: len(children[person]) for person in line}
+    order, above, depth = [root], {root: None}, {root: 0}
+    for person in order:  # grows while it is read: a person comes after all their descendants
+        for parent in parents[person]:
+            waiting[parent] -= 1
+            if waiting[parent]:
+                continue
+            ways = []
+            for child in children[parent]:
+                if (child, parent) in wanted:
+                    above[child, parent], depth[child, parent] = child, depth[child] + 1
+                    ways.append((child, parent))
+                else:
+                    ways.append(child)
+            meet = ways[0]
+            for way in ways[1:]:
+                while meet != way:
+                    if depth[meet] >= depth[way]:
+                        meet = above[meet]
+                    else:
+                        way = above[way]
+            above[parent], depth[parent] = meet, depth[meet] + 1
+            order.append(parent)
+    carried = defaultdict(int)
+    for person in reversed(order[1:]):
+        place = above[person]
+        carried[place] += carried[person] + 1
+        if place in wanted:
+            carried[above[place]] += carried[place]
+    return {link: carried[link] for link in wanted if link[0] in line}
+
+
+def review_queue(links, root, accepted=SUPPORTED):
+    """Links of the pedigree that are not proven, or not as well as asked for, the most consequential first."""
+    lost = lost_by_each(links, root, {link for link, row in links.items() if row["standing"] != "proven" or row["status"] not in accepted})
+    rows = [{"relationship_id": "+".join(links[link]["ids"]), "child": link[0], "parent": link[1], "status": links[link]["status"],
+             "standing": links[link]["standing"], "against": links[link]["against"], "lost_ancestors": number} for link, number in lost.items()]
     return sorted(rows, key=lambda r: (-r["lost_ancestors"], r["relationship_id"]))
 
 

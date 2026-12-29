@@ -7,7 +7,7 @@ import time
 import unittest
 from pathlib import Path
 
-from broots import case, impact, knowledge, privacy, prose, start, textio
+from broots import evidence, knowledge, privacy, prose, start, textio
 from broots.family import Record, known_death
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -60,10 +60,10 @@ class Files(Folder):
         path = self.folder / "person-register.csv"
         path.write_text('person_id,preferred_label,living_status\nP-1,"Ada Bell,deceased\nP-2,Ben Bell,living\nP-3,Cy Bell,deceased\n', encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "quotation mark"):
-            case.read_rows(path, "person_id")
+            evidence.read_rows(path, "person_id")
         path.write_text('person_id,preferred_label,living_status\nP-1,"Ada Bell,deceased\nP-2,Ben "Bell",living\n', encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "quotation mark"):
-            case.read_rows(path, "person_id")
+            evidence.read_rows(path, "person_id")
 
     def test_update_keeps_a_changed_guide(self):
         folder, _ = start.write_new(self.folder / "bell", start.family_files()), None
@@ -103,7 +103,7 @@ class Records(Folder):
     def test_own_ancestor(self):
         record = self.record("# F\n\n## People\n\n### P-1 Ada\n- parent: P-2\n\n### P-2 Ben\n- parent: P-1\n")
         self.assertIn("own ancestor", " ".join(record.notes))
-        self.assertIsNone(impact.circle({"a": {"b", "c"}, "b": {"d"}, "c": {"d"}}))
+        self.assertIsNone(evidence.circle({"a": {"b", "c"}, "b": {"d"}, "c": {"d"}}))
 
     def test_correction_of_one_digit(self):
         self.assertEqual(list(self.record("# F\n\n## Corrections\n\n- 2026-01-01: 5 -> 6\n").repeated()), [])

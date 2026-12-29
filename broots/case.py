@@ -7,15 +7,12 @@ import urllib.parse
 from html.parser import HTMLParser
 from pathlib import Path
 
-from . import textio
 from .chapters import Chapter, is_person_file, number
-from .impact import LOOKALIKES, NON_BIOLOGICAL, OPEN, SUPPORTED, clean
+from .evidence import SAFE_ID, clean, read_rows, relations, split_ids, standing
 from .names import FIELD, RENAMED, fold, mentions, mentions_anywhere, name_pairs, name_words, run_together, spelled_out
 from .prose import markdown
 
-SAFE_ID = re.compile(r"[\w.-]+")
 MEMORY = ("memory", "oral", "interview", "recollection", "memoir")
-UNPROVEN = SUPPORTED | OPEN  # every status this program knows, apart from "contradicted"
 
 
 class Printed(HTMLParser):
@@ -87,26 +84,6 @@ def bare(data):
     return data
 
 
-def split_ids(text):
-    return [part.strip() for part in re.split(r"[;,]", text) if part.strip()]
-
-
-def read_rows(path, key, required=False):
-    if not path.exists():
-        if required:
-            raise ValueError(f"{path.name} not found")
-        return []
-    rows, seen = textio.table(path), set()
-    for row in rows:
-        number = clean(row, key)
-        if not SAFE_ID.fullmatch(number):
-            raise ValueError(f"{path.name}: {key} {number!r} may hold only letters, digits, dot, dash and underscore")
-        if number in seen:
-            raise ValueError(f"{path.name}: {number} is repeated")
-        seen.add(number)
-    return rows
-
-
 PICTURES = {".svg": ("svg+xml", b"<svg"), ".png": ("png", b"\x89PNG"), ".jpg": ("jpeg", b"\xff\xd8\xff"), ".jpeg": ("jpeg", b"\xff\xd8\xff")}
 OPENING = "opening"  # stories/opening.md stands at the beginning of the book
 NAMES = ("preferred_label", "names_as_written", "normalized_name_variants")
@@ -149,12 +126,12 @@ class Case:
                                        ("source_title", "summary", "names_as_written", "place_as_written", "repository_or_archive",
                                         "archival_reference", "record_date", "source_type", "public_link"))
         self.claims = self.filtered(folder / "claims-register.csv", "claim_id", "subject_person_ids", ("claim_text",))
-        self.unsure, seen = set(), set()  # births and deaths whose date no document supports
+        self.unsure, seen = set(), set()  # births and deaths whose date is not proven
         for row in self.claims.values():
             key = (clean(row, "subject_person_ids"), clean(row, "claim_type").casefold())
             if key[1] in ("birth", "death") and key not in seen:
                 seen.add(key)
-                if (clean(row, "status").casefold() or "unassessed") not in SUPPORTED:
+                if standing(row) != "proven":
                     self.unsure.add(key)
         self.links = self.load_links(folder / "relationship-register.csv")
         self.places, self.events = self.load_places(folder)
@@ -241,39 +218,21 @@ class Case:
                 self.notes.append(f"{number}: not on the map, it needs one person, one of born, lived, died, and a place of place-register.csv")
                 continue
             events.append({"person_id": clean(row, "person_id"), "event_type": kind, "date": clean(row, "date"), "place": clean(row, "place_name"),
-                           "open": (clean(row, "status").casefold() or "unassessed") not in SUPPORTED})
+                           "open": standing(row) != "proven"})
         return places, events
 
     def load_links(self, path):
-        links, refuted = {}, set()
+        rows = []
         for row in read_rows(path, "relationship_id"):
-            number, kind = clean(row, "relationship_id"), clean(row, "relationship_type").casefold()
-            a, b = clean(row, "person_a_id"), clean(row, "person_b_id")
-            kind = "spouse-of" if kind == "spouse" else kind
-            if kind not in ("parent-of", "spouse-of"):
-                self.notes.append(f"{number}: skipped, " + (f"write {kind} as parent-of" if kind in LOOKALIKES else f"unknown type {kind!r}"))
-                continue
-            if a not in self.people or b not in self.people:
-                self.notes.append(f"{number}: left out, it concerns someone who is not shown")
-                continue
-            if a == b:
-                raise ValueError(f"{number}: a person cannot be related to themselves")
-            key = (kind, *(sorted((a, b)) if kind == "spouse-of" else (a, b)))
-            status = clean(row, "status").casefold() or "unassessed"
-            if status == "contradicted":
-                refuted.add(key)
-                self.notes.append(f"{number}: left out as contradicted")
-                continue
-            if status not in UNPROVEN:
-                self.notes.append(f"{number}: unknown status {status!r}, shown as not proven")
-            role = clean(row, "biological_legal_household").casefold()
-            link = links.setdefault(key, {"open": False, "role": role if role in NON_BIOLOGICAL else ""})
-            link["open"] = link["open"] or status not in SUPPORTED
-            why = clean(row, "rationale")
-            if status not in SUPPORTED and why and not self.mentions_hidden(why):
-                link["why"] = why
-        for key in refuted & set(links):
-            links[key]["open"] = True
+            if clean(row, "person_a_id") in self.people and clean(row, "person_b_id") in self.people:
+                rows.append(row)
+            else:
+                self.notes.append(f"{clean(row, 'relationship_id')}: left out, it concerns someone who is not shown")
+        links, notes = relations(rows)
+        self.notes += notes
+        for link in links.values():
+            link["open"] = link["standing"] != "proven"
+            link["why"] = next((why for why in reversed(link["why"]) if not self.mentions_hidden(why)), "")
         return links
 
     def load_stories(self, folder):

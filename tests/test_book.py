@@ -252,7 +252,8 @@ class BookTest(unittest.TestCase):
                                  "R-3,P-3,parent-of,P-2,adoptive,corroborated\nR-4,P-4,parent-of,P-2,,contradicted\n"
                                  "R-5,P-2,spouse,P-5,,surely\nR-6,P-1,son-of,P-5,,corroborated\n")
         self.assertTrue(case.links["parent-of", "P-1", "P-2"]["open"])
-        self.assertEqual(case.links["parent-of", "P-3", "P-2"], {"open": False, "role": "adoptive"})
+        link = case.links["parent-of", "P-3", "P-2"]
+        self.assertEqual((link["open"], link["role"]), (False, "adoptive"))
         self.assertTrue(case.links["spouse-of", "P-2", "P-5"]["open"])
         self.assertEqual(len(case.links), 3)
         self.assertIn("(adoptive)", book.Book(case).html())

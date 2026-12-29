@@ -74,13 +74,16 @@ class ImpactTests(unittest.TestCase):
         links, _ = impact.load_links(self.case(["R-1,P-2,parent-of,P-1,,corroborated", "R-2,P-1,parent-of,P-2,,corroborated"]))
         self.assertEqual(impact.ancestors(links, "P-1"), {"P-1", "P-2"})
 
-    def test_contradictory_duplicates_self_parent_and_unknown_ids_are_errors(self):
-        for rows, args in [(["R-1,P-2,parent-of,P-1,,corroborated", "R-2,P-2,parent-of,P-1,,hypothesis"], []),
-                           (["R-1,P-1,parent-of,P-1,,corroborated"], []),
+    def test_self_parent_and_unknown_ids_are_errors(self):
+        for rows, args in [(["R-1,P-1,parent-of,P-1,,corroborated"], []),
                            (self.CHAIN, ["--link", "R-99"])]:
             with self.subTest(rows=rows):
                 self.assertEqual(self.run_main("--case-dir", self.case(rows), "--root", "P-1", *args)[0], 1)
         self.assertEqual(self.run_main("--case-dir", self.case(self.CHAIN), "--root", "P-77")[0], 1)
+
+    def test_of_two_rows_the_weaker_counts(self):
+        links, _ = impact.load_links(self.case(["R-1,P-2,parent-of,P-1,,corroborated", "R-2,P-2,parent-of,P-1,,hypothesis"]))
+        self.assertEqual([(row["relationship_id"], row["status"]) for row in impact.review_queue(links, "P-1")], [("R-1+R-2", "hypothesis")])
 
     def test_every_row_of_a_repeated_link_can_be_named(self):
         case = self.case(self.CHAIN + ["R-9,P-3,parent-of,P-2,biological,hypothesis"])

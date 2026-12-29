@@ -9,11 +9,11 @@ import urllib.parse
 from pathlib import Path
 
 from . import charts, textio
-from .case import OPENING, Case, is_background, is_memory, split_ids
+from .case import OPENING, Case, is_background, is_memory
 from .chapters import Chapters, number
 from .charts import cut, esc, year_of
 from .family import Record, into_git
-from .impact import SUPPORTED, clean
+from .evidence import clean, split_ids, standing, status_of
 from .look import CSS, PAGE, SCRIPT, WORDS
 from .prose import inline, markdown
 
@@ -61,7 +61,7 @@ class Book:
         return f"<dt>{label}</dt><dd>{value}</dd>" if value else ""
 
     def claim(self, row):
-        w, status = self.w, clean(row, "status").casefold() or "unassessed"
+        w, status = self.w, status_of(row)
         parts = [f'<span class="word">{esc(w["status"].get(status, status))}</span>']
         against = [i for i in split_ids(clean(row, "contradicting_artifact_ids")) if i in self.case.artifacts]
         for column, label in (("artifact_ids", w["sources"]), ("contradicting_artifact_ids", w["differs"])):
@@ -115,8 +115,8 @@ class Book:
         if family:
             out.append(f"<dl>{family}</dl>")
         claims = [r for r in case.claims.values() if pid in split_ids(clean(r, "subject_person_ids"))]
-        for heading, chosen in ((w["known"], [r for r in claims if clean(r, "status").casefold() in SUPPORTED]),
-                                (w["open"], [r for r in claims if clean(r, "status").casefold() not in SUPPORTED])):
+        for heading, chosen in ((w["known"], [r for r in claims if standing(r) == "proven"]), (w["disputed"], [r for r in claims if standing(r) == "disputed"]),
+                                (w["open"], [r for r in claims if standing(r) in ("open", "refuted")])):
             if chosen:
                 out.append(f"<h3>{heading}</h3><ul>" + "".join(map(self.claim, chosen)) + "</ul>")
         mine = [aid for aid, r in case.artifacts.items() if pid in split_ids(clean(r, "person_ids"))]

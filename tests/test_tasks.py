@@ -15,7 +15,7 @@ ISSUE = {"number": 7, "title": "Country guide: Italy\x1b[2J", "html_url": "https
 class TasksTest(unittest.TestCase):
     def run_main(self, *args, answer=None, error=None):
         with mock.patch.object(tasks, "fetch", return_value=answer, side_effect=error) as fetch, \
-                contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()) as err:
+                mock.patch.object(tasks, "ask", return_value=[]), contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()) as err:
             return tasks.main(list(args)), out.getvalue(), err.getvalue(), fetch
 
     def test_fields_for_a_program(self):

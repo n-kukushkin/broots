@@ -45,6 +45,56 @@ Everything here runs on your computer with an agent of your choice. Nothing in t
 
 A hosted service may exist beside it one day: long searches while your computer sleeps, shared storage, recognition of many pages, printing. The border is the family folder. A service may read and write the same `family.md` and tables, so that people can move in both directions; its server code, payments, keys and customers' data live elsewhere. `ci/check.py` refuses keys in this repository.
 
+## One core for people, kinship and evidence
+
+What a link is worth is decided in one place, `broots/evidence.py`, and nowhere else. A row has a status, which is a judgement, and may name sources that say otherwise. Together they give one of four standings, for links, facts, dates and places alike:
+
+| Standing | When | The book | `impact` |
+|---|---|---|---|
+| proven | supported, nothing against it | solid | silent |
+| disputed | supported, but a source or another row says otherwise | dashed, "The sources disagree", both sides shown | in the queue, with the sources against it |
+| open | nobody claims that it is proven | dashed, "Still open" | in the queue |
+| refuted | looked at and rejected | the link is left out; a fact stays among the open ones | left out, with a note |
+
+A test runs every pair of rows through the book and through `impact` and compares the answers.
+
+The parts of the core, and what each is allowed to do:
+
+```mermaid
+flowchart TB
+  subgraph stores [Ways to write a family down]
+    md[family.md]
+    csv[(registers, CSV)]
+    tree[(tree, from 0.6.0)]
+  end
+  ged[/GEDCOM/] <--> tree
+  md --> rows
+  csv --> rows
+  tree --> rows
+  rows[Rows of the registers: people, relationships, claims, events, sources] --> ev[evidence.py: standing, relations, circles]
+  ev --> book
+  ev --> impact
+  ev --> check
+```
+
+| Thing | Its number | What it holds | Rules |
+|---|---|---|---|
+| Person | `P-1`, ours, never reused | names as written, living or not | Numbers of other programs are kept beside ours, not instead of it. A name is no proof that two people are one |
+| Link | `R-1` | who, to whom, by birth, law or upbringing, status, sources for and against, why | Parent and child each have a link of their own: one parent may be proven and the other not |
+| Statement and event | `C-1`, `E-1` | one thing about somebody, with a date and a place as written | The value somebody else imported is kept beside our own |
+| Source | `S-1` | what it is, where it lies, its origin | An index and a copy count as their original |
+| Judgement | the status | a word from a short list | A program never raises it. Whatever comes from a file of somebody else begins as "imported", which is open |
+
+Rows are the border between the parts. A store turns itself into rows; no program behind the border knows which store they came from. That is why the tree can be added without a second set of rules for the book, and why the private archive the project grew out of can use the same core through a small bridge.
+
+Decided for the tree of 0.6.0:
+
+- **Which store leads.** A family has one: `family.md` for a small case, `tree/` once a GEDCOM was imported. The other can be made from it, never both edited.
+- **Nothing is lost.** The imported file stays untouched. Tags no standard knows are kept and written back.
+- **A new export never overwrites.** Three things are compared: what the file said last time, what it says now, what we have made of it. Only where we changed nothing can a change be taken without a look.
+- **Every change is a line in a journal** with a reason, and can be taken back.
+- **Not in 0.6.0:** joining two people into one and dividing one into two, a window for editing. Both need the journal first.
+
 ## Three separate places
 
 1. **Private archive.** Scans, letters, registers and conclusions about real people. Never in this repository.

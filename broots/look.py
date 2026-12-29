@@ -6,7 +6,7 @@ WORDS = {
     "choose": "choose a person", "self": "I am this person", "gen": ["their child", "their grandchild", "their great-grandchild"],
     "i_am": "Who are you to them?", "you": "You", "possibly": "possibly", "parents": "Parents", "children": "Children",
     "partners": "Spouses", "known": "What we know", "sources": "Sources", "differs": "Told or written differently",
-    "hidden_source": "Some sources are left out of this book", "no_source": "No source yet", "open": "Still open",
+    "hidden_source": "Some sources are left out of this book", "no_source": "No source yet", "open": "Still open", "disputed": "The sources disagree",
     "born": "Born", "died": "Died", "undated": "Without a year", "people": "People", "kept": "Kept at", "link": "Web page", "named": "Names",
     "memory_note": "These are memories, not documents. They are kept even where a document says otherwise.",
     "status": {"single-source": "one source", "corroborated": "several independent sources",

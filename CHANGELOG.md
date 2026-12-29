@@ -2,7 +2,13 @@
 
 ## 0.5.3, December 2026
 
-An independent audit of the whole program.
+Two independent reviews of the whole program, by an audit of our own and by Codex.
+
+- **One meaning of a link.** The book and `impact` judged the same rows differently: a link with a source against it was drawn as proven, and a link that one row supports and another rejects was missing from the queue. Now one place decides for every program, `broots/evidence.py`. A supported link, date or fact with something against it is "disputed": dashed in the book, under "The sources disagree", and in the queue. **Books made again may show more doubt than before.**
+- `impact` refuses a register that uses one number twice; before, `--link` silently took the first. Two rows for one link with different statuses are no error any more: the weaker counts.
+- `impact` walks through the pedigree once. A hundred thousand links with 99 in doubt take a second; before it was minutes.
+- `start` that was cut off goes on where it stopped when you run it again. `update` keeps a `run.py` that you changed.
+- `broots tasks` reads "I take this" and "I give this back" in the comments and shows who holds a task and until when.
 
 - **Living people.** `died: moved to Canada in 2015` counted as a death, because it holds a year, and the person came into the book. Now only a date counts, in any language and calendar; in doubt a person counts as living, and `check` says so. If you wrote sentences after `died:`, build your book again and look.
 - A quotation mark that was never closed in a table swallowed the rows after it without a word. Now it is an error with the name of the file.

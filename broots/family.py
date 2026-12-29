@@ -12,7 +12,7 @@ from collections import Counter
 from pathlib import Path
 
 from . import chapters, revisit
-from .impact import NON_BIOLOGICAL, circle
+from .evidence import NON_BIOLOGICAL, circle
 
 REGISTERS = Path(__file__).resolve().parent / "registers"
 PERSON = {"written as", "born", "died", "place", "living", "parent", "spouse", "lived", "fact", "guess", "because", "note"}

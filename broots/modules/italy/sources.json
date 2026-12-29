@@ -1,0 +1,30 @@
+[
+ {
+  "id": "it-antenati-names",
+  "name": "Antenati portal: search by name",
+  "native": "Portale Antenati - Cerca per nome",
+  "url": "https://antenati.cultura.gov.it/search-nominative/",
+  "owner": "Italian Ministry of Culture, General Directorate of Archives",
+  "territory": "Italy (State Archives that contributed)",
+  "years": "mostly 19th - early 20th century civil registration and earlier Napoleonic/pre-unification records",
+  "records": [
+   "birth",
+   "marriage",
+   "death records",
+   "conscription lists"
+  ],
+  "name_search": "partly",
+  "images": "yes",
+  "gaps": "Name search covers only indexed registers; unindexed registers must be browsed by archive, town and year. Not every State Archive or period is online.",
+  "cost": "free",
+  "account": "none",
+  "browser": "needed",
+  "program_access": "not stated",
+  "limits": "Pages carry reCAPTCHA; none was shown. Do not bulk download.",
+  "how": "Search by surname and name; open the person; follow the linked act to the register viewer.",
+  "level": "searched",
+  "checked": "2026-12-29",
+  "example": "cognome=Guglielmi, nome=Rodolfo: 2 results, incl. Rodolfo Pietro Filiberto Raffaello Guglielmi, born Castellaneta 6 May 1895, parents Giovanni Guglielmi and Maria Berta Gabriella Barbin; civil birth act, register 1895, State Archive of Taranto.",
+  "notes": "Permanent link form https://antenati.cultura.gov.it/ark:/12657/an_ud2431774. The image viewer opened but the image had not rendered after about 15 s in this test."
+ }
+]

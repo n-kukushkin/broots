@@ -1,0 +1,137 @@
+{
+ "format": 1,
+ "name": "germany",
+ "title": "Germany",
+ "about": "By broots. Each source says whether we found it, opened it or searched it with success.",
+ "places": [
+  [
+   "germany",
+   "deutschland",
+   "german",
+   "germania"
+  ],
+  [
+   "prussia",
+   "preussen"
+  ],
+  [
+   "bavaria",
+   "bayern",
+   "munich",
+   "munchen"
+  ],
+  [
+   "wurttemberg",
+   "stuttgart"
+  ],
+  [
+   "baden",
+   "karlsruhe",
+   "freiburg"
+  ],
+  [
+   "saxony",
+   "sachsen",
+   "leipzig",
+   "dresden"
+  ],
+  [
+   "hesse",
+   "hessen",
+   "darmstadt",
+   "kassel"
+  ],
+  [
+   "hamburg"
+  ],
+  [
+   "bremen",
+   "bremerhaven"
+  ],
+  [
+   "hanover",
+   "hannover",
+   "lower saxony",
+   "niedersachsen"
+  ],
+  [
+   "westphalia",
+   "westfalen"
+  ],
+  [
+   "rhineland",
+   "rheinland",
+   "cologne",
+   "koln"
+  ],
+  [
+   "palatinate",
+   "pfalz"
+  ],
+  [
+   "berlin",
+   "brandenburg"
+  ],
+  [
+   "mecklenburg"
+  ],
+  [
+   "pomerania",
+   "pommern",
+   "stettin"
+  ],
+  [
+   "silesia",
+   "schlesien",
+   "breslau"
+  ],
+  [
+   "east prussia",
+   "ostpreussen",
+   "konigsberg"
+  ],
+  [
+   "west prussia",
+   "danzig",
+   "posen"
+  ],
+  [
+   "thuringia",
+   "thuringen"
+  ],
+  [
+   "schleswig",
+   "holstein"
+  ],
+  [
+   "alsace",
+   "elsass"
+  ]
+ ],
+ "unless": {
+  "hanover": [
+   "new hampshire",
+   "pennsylvania"
+  ],
+  "dresden": [
+   "ohio"
+  ],
+  "bremen": [
+   "indiana"
+  ],
+  "berlin": [
+   "new hampshire",
+   "connecticut"
+  ]
+ },
+ "guides": [
+  {
+   "file": "sources.md",
+   "use": "where to look: archives, databases, church books, newspapers, with access and how far we tried them ourselves",
+   "base": true
+  }
+ ],
+ "look_for_new": [
+  "*.md"
+ ]
+}

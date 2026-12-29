@@ -14,13 +14,25 @@ Who: **core** is the maintainer's main agent, **research**, **sources**, **data*
 | Skill | One sentence to install and to begin | Now |
 | Memories | What relatives remember | Now, a guide and 52 questions |
 | Books | Chapters of any kind, pages, printing | Now |
-| Modules of knowledge | Guides to the sources of one part of the world, chosen by the question | Now; one module, kinship |
+| Modules of knowledge | Guides to the sources of one part of the world, chosen by the question | Now: kinship, and countries of our own that grow by the day |
 | MCP | The record for other programs, reading only | Planned, 10 Jan |
 | Agent | A long search that waits and goes on | Planned, prototype 10 Jan |
 | API | Genealogy for other programs and agents | Idea |
 | Cloud | A hosted service by the maintainer, separate and optional | Idea. Not in this repository |
 
 These are parts of one project and not separate repositories.
+
+## Next versions
+
+No version waits for a day in the calendar, only for the one before it or for the thing named under "needs".
+
+| Version | What it brings | Who | Needs | Ready when |
+|---|---|---|---|---|
+| 0.6.x | Countries: Argentina, Italy, Spain, Iran, Azerbaijan, Germany, and the way back from the country of arrival to the place of birth | sources, research | nothing | Each country has sources that were opened and searches that returned a record; an independent trial of six ways, from a name and a place after emigration, ends at the right archive |
+| 0.7.0 | Tree: joining two records of one person and dividing one, a warning when `family.md` and the tree differ, other programs' GEDCOM files | core, data | files from other programs than MyHeritage | A wrong joining can be undone after other changes; every source stays with its statement; files of three programs go in and out |
+| 0.8.0 | One core for the private archive this project grew out of, side by side with its old programs, then instead of them | core, research, review | 0.7.0; two weeks with the same answers from both | Same ancestors, same queue, same warnings on the same data; the old program is switched off, not kept |
+| 0.9.0 | Reading the record from other programs (MCP), a long search that waits for an archive and goes on | data, core | the prototypes | A second program reads a case without changing it; an answer that arrives twice is stored once |
+| 1.0.0 | A promise: the format of the record, the tables and the tree stays readable by every later version | core | outside users on Mac, Windows and Linux; a review of living people's privacy by somebody from outside | Ten families that are not ours were begun by people we do not know, and their reports are answered |
 
 ## 1. Memory of the research
 

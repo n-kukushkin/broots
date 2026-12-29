@@ -1,0 +1,149 @@
+{
+ "format": 1,
+ "name": "italy",
+ "title": "Italy",
+ "about": "By broots. Each source says whether we found it, opened it or searched it with success.",
+ "places": [
+  [
+   "italy",
+   "italia",
+   "italian"
+  ],
+  [
+   "sicily",
+   "sicilia",
+   "palermo",
+   "catania",
+   "messina"
+  ],
+  [
+   "genoa",
+   "genova",
+   "liguria"
+  ],
+  [
+   "piedmont",
+   "piemonte",
+   "turin",
+   "torino"
+  ],
+  [
+   "naples",
+   "napoli",
+   "campania"
+  ],
+  [
+   "calabria",
+   "cosenza",
+   "reggio calabria"
+  ],
+  [
+   "veneto",
+   "venice",
+   "venezia",
+   "treviso",
+   "vicenza",
+   "padua",
+   "padova"
+  ],
+  [
+   "lombardy",
+   "lombardia",
+   "milan",
+   "milano",
+   "bergamo"
+  ],
+  [
+   "friuli",
+   "udine",
+   "trieste"
+  ],
+  [
+   "tuscany",
+   "toscana",
+   "florence",
+   "firenze",
+   "lucca"
+  ],
+  [
+   "marche",
+   "ancona",
+   "macerata"
+  ],
+  [
+   "abruzzo",
+   "molise",
+   "campobasso"
+  ],
+  [
+   "basilicata",
+   "potenza"
+  ],
+  [
+   "puglia",
+   "apulia",
+   "bari"
+  ],
+  [
+   "sardinia",
+   "sardegna"
+  ],
+  [
+   "rome",
+   "roma",
+   "lazio"
+  ],
+  [
+   "trento",
+   "trentino"
+  ],
+  [
+   "emilia",
+   "bologna",
+   "parma",
+   "modena"
+  ],
+  [
+   "umbria",
+   "perugia"
+  ]
+ ],
+ "unless": {
+  "rome": [
+   "georgia",
+   "new york",
+   "usa"
+  ],
+  "venice": [
+   "california",
+   "florida"
+  ],
+  "florence": [
+   "alabama",
+   "south carolina"
+  ],
+  "parma": [
+   "ohio"
+  ],
+  "palermo": [
+   "buenos aires"
+  ],
+  "naples": [
+   "florida"
+  ],
+  "milan": [
+   "ohio",
+   "michigan"
+  ]
+ },
+ "guides": [
+  {
+   "file": "sources.md",
+   "use": "where to look: archives, databases, church books, newspapers, with access and how far we tried them ourselves",
+   "base": true
+  }
+ ],
+ "look_for_new": [
+  "*.md"
+ ]
+}

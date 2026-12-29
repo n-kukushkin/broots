@@ -22,6 +22,8 @@ from .family import Record
 from .privacy import scan_text
 
 REPOSITORY = "n-kukushkin/broots"
+# Not platform.system(): on Windows old versions of Python start another program to answer it.
+SYSTEMS = {"darwin": "macOS", "win32": "Windows", "linux": "Linux"}
 STATE = Path(".broots") / "feedback.json"
 # kind of draft -> (form on GitHub, its fields: name of the field, heading, must be there)
 KINDS = {"problem": ("1-problem.yml", [("happened", "What happened", True), ("repeat", "How to repeat it", True), ("expected", "Expected", True), ("versions", "Versions", True)]),
@@ -145,7 +147,7 @@ def main(argv=None):
             before = state(folder).get("asked")
             print(f"The person was asked on {before}. Do not ask again; if they begin to speak about it themselves, listen." if before
                   else "Nobody has asked yet. Ask once, after the first real result: see feedback.md")
-            print(f"Versions: broots {__version__}, {platform.system()} {platform.release()}, Python {platform.python_version()}; add the name of the agent and its model")
+            print(f"Versions: broots {__version__}, {SYSTEMS.get(sys.platform, sys.platform)}, Python {platform.python_version()}; add the name of the agent and its model")
         elif args.do == "asked":
             (folder / STATE).parent.mkdir(exist_ok=True)
             textio.replace(folder / STATE, json.dumps({"asked": datetime.date.today().isoformat(), "answer": args.answer}) + "\n")

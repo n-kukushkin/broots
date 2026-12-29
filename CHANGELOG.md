@@ -1,5 +1,9 @@
 # Changes
 
+## 0.7.2, December 2026
+
+- **Search queries and original names were missing** where they were written in Cyrillic, Persian or with special Latin letters: our own conversion had dropped the letters. Found by a review with Codex. Every search we call successful now shows what was typed, letter for letter, and a test refuses a query with a gap. Names of archives stand in their own language beside the English ones.
+
 ## 0.7.1, December 2026
 
 - **`broots tree survey`**: what an imported tree already knows about its own evidence. It finds call numbers of archives in many countries, web addresses, record collections and copies of other trees in notes and citations, says what each person rests on, names books cited for several people, and puts the next steps in order by how many ancestors stand on them. Everything stays a lead. Works without kinship.

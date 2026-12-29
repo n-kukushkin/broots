@@ -10,10 +10,10 @@ Checked: 2026-12-29. Written from laws, guides and catalogues; tried once each w
 |---|---|---|---|---|
 | A. Forced labourers, prisoners, displaced persons (1940s) | In Germany 1941-1950; a camp, a works, "DP" | `de-arolsen`: documents on forced labour and displaced persons camps [R3] | Personal data; some camp cards give date and place of birth [R4] | Persons could leave out or change facts, partly from fear of forced return [R5] |
 | B. Ethnic Germans resettled in 1939-1945 | Born in eastern Europe, for example Volhynia, Galicia or Bessarabia [R7]; naturalised during the war | Federal Archives, files of the Central Immigration Office (EWZ) [R6][R7] | Files arranged by the person's own data and family members [R7] | Whether a file survives for your person is not known in advance |
-| C. Germans from the USSR after the war (*Aussiedler*, *Spataussiedler*) | Arrived from the 1950s; the Friedland camp | The family's own reception papers; Federal Administration Office | Not checked | See below |
+| C. Germans from the USSR after the war (*Aussiedler*, *Sp\u00e4taussiedler*) | Arrived from the 1950s; the Friedland camp | The family's own reception papers; Federal Administration Office | Not checked | See below |
 | D. Jewish emigrants and victims | Jewish family | Victims of persecution from Germany: `de-bundesarchiv-gedenkbuch`; DP and persecution records: `de-arolsen` | Birth, residence and fate for those listed | The Memorial Book is for Jews from Germany only. It will not find most emigrants from the Russian Empire. For them, once the town is known, see "Case D" below |
 | E. Jewish immigrants from the former USSR after 1998 | Recent arrival | The family's own papers; Friedland was a reception point from 1998 to 2000 and again from 2004 [R8] | Not checked | Living people: ask the family |
-| F. Anyone who married or died in Germany from 1876 | Before the wars, students, workers, refugees | The German marriage or death entry | Birthplace and parents, as the law required (§§ 54, 59) [G1] | The clerk may have written only a province or "Russia" |
+| F. Anyone who married or died in Germany from 1876 | Before the wars, students, workers, refugees | The German marriage or death entry | Birthplace and parents, as the law required (\u00a7\u00a7 54, 59) [G1] | The clerk may have written only a province or "Russia" |
 
 **Steps**
 

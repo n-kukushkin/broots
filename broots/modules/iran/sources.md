@@ -4,7 +4,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 
 ## Searched: a record came back
 
-### Women's Worlds in Qajar Iran digital archive
+### Women's Worlds in Qajar Iran digital archive (\u062f\u0646\u06cc\u0627\u06cc \u0632\u0646\u0627\u0646 \u062f\u0631 \u0639\u0635\u0631 \u0642\u0627\u062c\u0627\u0631)
 
 - id: ir-wwqi
 - link: http://www.qajarwomen.org/en/index.html
@@ -18,7 +18,8 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - gaps: Selected private family collections and partner institutions; mostly elite and urban families; not a population register
 - limits: http works; https timed out from the test network
 - programs: not stated
-- tried: Query 'Taj al-Saltanah' (Qajar princess): 5544 results, first ones portraits of Taj al-Saltanah, daughter of Nasir al-Din Shah
+- searched for: 'Taj al-Saltanah' (Qajar princess)
+- result: 5544 results, first ones portraits of Taj al-Saltanah, daughter of Nasir al-Din Shah
 - note: Result count includes broad keyword matches
 
 ### The National Archives (UK) Discovery: consular registers and files on Iran (The National Archives - Discovery (FO 560, FO 799, FO 923))
@@ -35,12 +36,13 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - gaps: Covers people registered with British consulates, not the general population; catalogue searches descriptions only
 - limits: API terms: ask access by e-mail with your IP address; at most 3000 calls a day and 1 per second; making a request counts as accepting the terms. Ask before wiring the API into a tool. Without that permission do not call the API: a person searches in the browser.
 - programs: API
-- tried: 'Persia consulate register of deaths' returned 74 descriptions incl. FO 560 (Bushire registers 1849-1947), FO 799 (Isfahan 1892-1951), FO 923 (various consulates 1889-1950)
+- searched for: 'Persia consulate register of deaths'
+- result: 74 descriptions incl. FO 560 (Bushire registers 1849-1947), FO 799 (Isfahan 1892-1951), FO 923 (various consulates 1889-1950)
 - note: Catalogue search found series, not a named person; test queries went to the API before its terms page was read
 
 ## Opened: read, no search carried out
 
-### National Organization for Civil Registration of Iran
+### National Organization for Civil Registration of Iran (\u0633\u0627\u0632\u0645\u0627\u0646 \u062b\u0628\u062a \u0627\u062d\u0648\u0627\u0644 \u06a9\u0634\u0648\u0631)
 
 - id: ir-sabteahval
 - link: https://www.sabteahval.ir/
@@ -56,7 +58,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - note: Historical registers of ancestors are requested through offices; procedure not verified
 
-### Persian Wikipedia article on family names (history of surname adoption)
+### Persian Wikipedia article on family names (history of surname adoption) (\u0646\u0627\u0645 \u062e\u0627\u0646\u0648\u0627\u062f\u06af\u06cc - \u0648\u06cc\u06a9\u06cc\u200c\u067e\u062f\u06cc\u0627)
 
 - id: ir-fawiki-surnames
 - link: https://fa.wikipedia.org/wiki/%D9%86%D8%A7%D9%85_%D8%AE%D8%A7%D9%86%D9%88%D8%A7%D8%AF%DA%AF%DB%8C
@@ -101,7 +103,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - limits: CC BY-NC-SA; linked databases may be paid (Findmypast)
 - programs: not stated
 
-### Ottoman Archive catalogue (Turkish State Archives) (Devlet Arsivleri Baskanligi - Osmanli Arsivi katalog)
+### Ottoman Archive catalogue (Turkish State Archives) (Devlet Ar\u015fivleri Ba\u015fkanl\u0131\u011f\u0131 - Osmanl\u0131 Ar\u015fivi katalog)
 
 - id: ir-ottoman-archive
 - link: https://katalog.devletarsivleri.gov.tr/
@@ -117,7 +119,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - note: Only the sign-in page was opened
 
-### Foundation for Iranian Studies oral history and archives
+### Foundation for Iranian Studies oral history and archives (\u0628\u0646\u06cc\u0627\u062f \u0645\u0637\u0627\u0644\u0639\u0627\u062a \u0627\u06cc\u0631\u0627\u0646)
 
 - id: ir-fis-oral-history
 - link: https://fis-iran.org/
@@ -132,7 +134,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - note: Home page states interviews with 180 notable figures
 
-### Noormags journal article database
+### Noormags journal article database (\u067e\u0627\u06cc\u06af\u0627\u0647 \u0645\u062c\u0644\u0627\u062a \u062a\u062e\u0635\u0635\u06cc \u0646\u0648\u0631)
 
 - id: ir-noormags
 - link: https://www.noormags.ir/
@@ -150,7 +152,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 
 ## Found: not opened yet, check before you rely on it
 
-### National Library and Archives of Iran
+### National Library and Archives of Iran (\u0633\u0627\u0632\u0645\u0627\u0646 \u0627\u0633\u0646\u0627\u062f \u0648 \u06a9\u062a\u0627\u0628\u062e\u0627\u0646\u0647 \u0645\u0644\u06cc \u0627\u06cc\u0631\u0627\u0646)
 
 - id: ir-nlai
 - link: https://www.nlai.ir/
@@ -165,7 +167,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - limits: nlai.ir, hmi.nlai.ir, sana.nlai.ir and opac.nlai.ir timed out on 2026-12-29 from the test network (possibly regional restriction); not bypassed
 - programs: not stated
 
-### Behesht-e Zahra cemetery burial search (Tehran)
+### Behesht-e Zahra cemetery burial search (Tehran) (\u0628\u0647\u0634\u062a \u0632\u0647\u0631\u0627 - \u062c\u0633\u062a\u062c\u0648\u06cc \u0645\u062a\u0648\u0641\u06cc\u0627\u0646)
 
 - id: ir-behesht-zahra
 - link: https://beheshtezahra.tehran.ir/
@@ -181,7 +183,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - note: Online lookup reported by secondary sources; not seen
 
-### Encyclopaedia Iranica
+### Encyclopaedia Iranica (\u062f\u0627\u0646\u0634\u0646\u0627\u0645\u0647 \u0627\u06cc\u0631\u0627\u0646\u06cc\u06a9\u0627)
 
 - id: ir-iranica
 - link: https://www.iranicaonline.org/
@@ -212,7 +214,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - note: Page loaded without readable cemetery data
 
-### Library, Museum and Document Center of the Iranian Parliament
+### Library, Museum and Document Center of the Iranian Parliament (\u06a9\u062a\u0627\u0628\u062e\u0627\u0646\u0647\u060c \u0645\u0648\u0632\u0647 \u0648 \u0645\u0631\u06a9\u0632 \u0627\u0633\u0646\u0627\u062f \u0645\u062c\u0644\u0633 \u0634\u0648\u0631\u0627\u06cc \u0627\u0633\u0644\u0627\u0645\u06cc)
 
 - id: ir-majlis-library
 - link: https://ical.ir/
@@ -227,7 +229,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - limits: Returned 403 'blocked from your IP or location' on 2026-12-29; not bypassed
 - programs: not stated
 
-### Astan Quds Razavi Library and documents
+### Astan Quds Razavi Library and documents (\u0633\u0627\u0632\u0645\u0627\u0646 \u06a9\u062a\u0627\u0628\u062e\u0627\u0646\u0647\u200c\u0647\u0627\u060c \u0645\u0648\u0632\u0647\u200c\u0647\u0627 \u0648 \u0645\u0631\u06a9\u0632 \u0627\u0633\u0646\u0627\u062f \u0622\u0633\u062a\u0627\u0646 \u0642\u062f\u0633 \u0631\u0636\u0648\u06cc)
 
 - id: ir-razavi-library
 - link: https://library.razavi.ir/
@@ -242,7 +244,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - limits: Only a redirect page was received
 - programs: not stated
 
-### Qatar Digital Library (British Library India Office Records on the Gulf and Persia) (- Qatar Digital Library)
+### Qatar Digital Library (British Library India Office Records on the Gulf and Persia) (\u0645\u0643\u062a\u0628\u0629 \u0642\u0637\u0631 \u0627\u0644\u0631\u0642\u0645\u064a\u0629 - Qatar Digital Library)
 
 - id: ir-qdl
 - link: https://www.qdl.qa/en
@@ -257,7 +259,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - limits: Cloudflare challenge on scripted access; not bypassed
 - programs: not stated
 
-### Digital Persian Archive (- asnad.org)
+### Digital Persian Archive (\u0622\u0631\u0634\u06cc\u0648 \u062f\u06cc\u062c\u06cc\u062a\u0627\u0644 \u0641\u0627\u0631\u0633\u06cc - asnad.org)
 
 - id: ir-asnad
 - link: https://www.asnad.org/

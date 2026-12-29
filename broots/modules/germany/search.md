@@ -34,17 +34,17 @@ The kingdoms and duchies before 1871 had their own rules. They are not described
 
 ## What the civil records of 1876 had to say
 
-- **Birth:** the person reporting, place, day and hour, sex, given names, and the parents' names, religion, occupation and residence (§ 22). The list does **not** include the parents' birthplaces [1].
-- **Marriage:** both spouses' names, religion, age, occupation, **birthplace** and residence; their parents' names, occupation and residence; the witnesses (§ 54) [1].
-- **Death:** the dead person's names, religion, age, occupation, residence and **birthplace**, the spouse, and the parents (§ 59) [1].
+- **Birth:** the person reporting, place, day and hour, sex, given names, and the parents' names, religion, occupation and residence (\u00a7 22). The list does **not** include the parents' birthplaces [1].
+- **Marriage:** both spouses' names, religion, age, occupation, **birthplace** and residence; their parents' names, occupation and residence; the witnesses (\u00a7 54) [1].
+- **Death:** the dead person's names, religion, age, occupation, residence and **birthplace**, the spouse, and the parents (\u00a7 59) [1].
 
 So the marriage and death entries are the ones that move you to the previous place.
 
 ## Closed periods and access
 
-- A registry office keeps a birth register open for additions for 110 years, a marriage register for 80 and a death register for 30 (§ 5) [4]. After that the registers go to the archive that is responsible, if it takes them (§ 7) [5]. Hesse states the same periods for opening its registers to the public [3].
-- Before that, certificates go to the person, the spouse or partner, ancestors and descendants. Others must show a legal interest; for births and deaths, a brother or sister needs only a legitimate interest (§ 62) [6].
-- A legitimate interest is also enough when 30 years have passed since the death of the last person concerned (§ 62, paragraph 3) [6].
+- A registry office keeps a birth register open for additions for 110 years, a marriage register for 80 and a death register for 30 (\u00a7 5) [4]. After that the registers go to the archive that is responsible, if it takes them (\u00a7 7) [5]. Hesse states the same periods for opening its registers to the public [3].
+- Before that, certificates go to the person, the spouse or partner, ancestors and descendants. Others must show a legal interest; for births and deaths, a brother or sister needs only a legitimate interest (\u00a7 62) [6].
+- A legitimate interest is also enough when 30 years have passed since the death of the last person concerned (\u00a7 62, paragraph 3) [6].
 
 ## The former eastern territories
 
@@ -83,19 +83,19 @@ Descriptions, access and tested searches: `sources.md`, by the ids used above.
 - Civil registration in the other states before 1874, including the French period on the right bank of the Rhine.
 - The month in 1874 when Prussia began.
 - Which church books of Catholic and Jewish communities survive, and where.
-- Rules for writing umlauts (*a* as *ae*) and Latin forms of names.
+- Rules for writing umlauts (*\u00e4* as *ae*) and Latin forms of names.
 - Borders not listed above, including the Saar and Austria.
 - What Archion costs, and the text of the Polish archives' own pages (they did not answer or refused).
 - The Berlin service page on eastern records refused an automated request.
 
 ## Pages read, 2026-12-29
 
-1. Reich law on civil registration and marriage, 6 February 1875, transcription of the *Reichsgesetzblatt*, §§ 1, 22, 54, 59, 79: https://de.wikisource.org/wiki/Gesetz_%C3%BCber_die_Beurkundung_des_Personenstandes_und_die_Eheschlie%C3%9Fung
+1. Reich law on civil registration and marriage, 6 February 1875, transcription of the *Reichsgesetzblatt*, \u00a7\u00a7 1, 22, 54, 59, 79: https://de.wikisource.org/wiki/Gesetz_%C3%BCber_die_Beurkundung_des_Personenstandes_und_die_Eheschlie%C3%9Fung
 2. State Archives of Rhineland-Palatinate, personal status archive: https://lav.rlp.de/geschichte-entdecken/familienforschung/personenstandsarchiv
 3. Hessian State Archive, digitised civil registers: https://landesarchiv.hessen.de/sites/landesarchiv.hessen.de/files/2026-02/researching_digitized_civil_registers.pdf
-4. Civil Status Act (PStG), § 5: https://www.gesetze-im-internet.de/pstg/__5.html
-5. PStG, § 7: https://www.gesetze-im-internet.de/pstg/__7.html
-6. PStG, § 62: https://www.gesetze-im-internet.de/pstg/__62.html
+4. Civil Status Act (PStG), \u00a7 5: https://www.gesetze-im-internet.de/pstg/__5.html
+5. PStG, \u00a7 7: https://www.gesetze-im-internet.de/pstg/__7.html
+6. PStG, \u00a7 62: https://www.gesetze-im-internet.de/pstg/__62.html
 7. Berlin, Standesamt I: https://www.berlin.de/labo/buergerdienste/standesamt-i-in-berlin/
 8. Standesamt I, holdings for certificates: https://www.berlin.de/labo/_assets/bestand-zur-urkundenausstellung-des-standesamts-i-in-berlin.pdf
 9. EZAB, addresses for the former eastern provinces: https://www.ezab.de/familienforschung-1/weiterfuehrende-adressen/

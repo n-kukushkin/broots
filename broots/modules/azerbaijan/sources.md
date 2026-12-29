@@ -4,7 +4,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 
 ## Searched: a record came back
 
-### Open List database of victims of Soviet political repression
+### Open List database of victims of Soviet political repression (\u041e\u0442\u043a\u0440\u044b\u0442\u044b\u0439 \u0441\u043f\u0438\u0441\u043e\u043a)
 
 - id: az-openlist
 - link: https://ru.openlist.wiki/
@@ -18,10 +18,11 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - gaps: Only repressed persons; compiled from memory books and lists of uneven coverage; spellings vary
 - limits: MediaWiki search; 'Surname Firstname' in Russian
 - programs: not stated
-- tried: Query ' ': 18 forms found, including entries with birth places in Iran (Mashhad district, Dargaz)
+- searched for: '\u0410\u043b\u0438\u0435\u0432 \u041c\u0430\u043c\u0435\u0434'
+- result: 18 forms found, including entries with birth places in Iran (Mashhad district, Dargaz)
 - note: Useful for the Azerbaijan-Iran route
 
-### Jewish cemeteries of Baku grave search
+### Jewish cemeteries of Baku grave search (\u0415\u0432\u0440\u0435\u0439\u0441\u043a\u0438\u0435 \u043a\u043b\u0430\u0434\u0431\u0438\u0449\u0430 \u0432 \u0411\u0430\u043a\u0443 - \u0441\u043f\u0438\u0441\u043e\u043a \u043c\u043e\u0433\u0438\u043b)
 
 - id: az-baku-jewish-cemetery
 - link: https://evreyskoekladbishevbaku.com/
@@ -35,12 +36,13 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - gaps: Jewish cemeteries only; many birth dates unknown; completeness not stated
 - limits: Operator sells grave-care services
 - programs: not stated
-- tried: GET /graves?name=: list returned incl. ' , born unknown/1893, died 10 January 1972'
+- searched for: GET /graves?name=\u0410\u0431\u0440\u0430\u043c\u043e\u0432
+- result: list returned incl. '\u0410\u0431\u0440\u0430\u043c\u043e\u0432 \u0410\u0448\u0438\u0440 \u041c\u0430\u0440\u043a\u043e\u0432\u0438\u0447, born unknown/1893, died 10 January 1972'
 - note: Site states more than 23,920 burials
 
 ## Opened: read, no search carried out
 
-### State Historical Archive of the Republic of Azerbaijan (Azarbaycan Respublikasinin Dovlat Tarix Arxivi)
+### State Historical Archive of the Republic of Azerbaijan (Az\u0259rbaycan Respublikas\u0131n\u0131n D\u00f6vl\u0259t Tarix Arxivi)
 
 - id: az-state-historical-archive
 - link: https://milliarxiv.gov.az/az/ardta
@@ -56,7 +58,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - note: Archive page states 757 fonds and 244,419 files
 
-### State Archive of the Republic of Azerbaijan (Azarbaycan Respublikasinin Dovlat Arxivi (ARDA))
+### State Archive of the Republic of Azerbaijan (Az\u0259rbaycan Respublikas\u0131n\u0131n D\u00f6vl\u0259t Arxivi (ARDA))
 
 - id: az-state-archive
 - link: https://milliarxiv.gov.az/az/dovlet-arxivi
@@ -71,7 +73,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - note: Page states 1,581 fonds and 589,378 files
 
-### National Archive electronic request portal (Milli Arxiv Idarasi - Elektron xidmatlar portali (muraciatlar))
+### National Archive electronic request portal (Milli Arxiv \u0130dar\u0259si - Elektron xidm\u0259tl\u0259r portal\u0131 (m\u00fcraci\u0259tl\u0259r))
 
 - id: az-archive-eservice
 - link: https://milliarxiv.gov.az/az/elektron-xi-dmetler-portali
@@ -87,7 +89,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - note: General contact (e-mail on the site)
 
-### Presidential Library of Azerbaijan - Baku e-books (Prezident Kitabxanasi)
+### Presidential Library of Azerbaijan - Baku e-books (Prezident Kitabxanas\u0131)
 
 - id: az-presidential-library
 - link: https://www.preslib.az/en/ebooks/project/bakucity
@@ -102,7 +104,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - note: Context source, not a name index
 
-### Azerbaijan National Library (M.F. Axundov adina Azarbaycan Milli Kitabxanasi)
+### Azerbaijan National Library (M.F. Axundov ad\u0131na Az\u0259rbaycan Milli Kitabxanas\u0131)
 
 - id: az-national-library
 - link: https://www.millikitabxana.az/
@@ -118,7 +120,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - note: Only the home page was read
 
-### OurBaku encyclopedia of Baku (OurBaku)
+### OurBaku encyclopedia of Baku (OurBaku (\u041d\u0430\u0448 \u0411\u0430\u043a\u0443))
 
 - id: az-ourbaku
 - link: https://www.ourbaku.com/
@@ -133,7 +135,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - note: Helps convert old Baku street names found in documents
 
-### VGD forum thread on Azerbaijan archives
+### VGD forum thread on Azerbaijan archives (\u0424\u043e\u0440\u0443\u043c \u0412\u0413\u0414 - \u0410\u0440\u0445\u0438\u0432\u044b \u0410\u0437\u0435\u0440\u0431\u0430\u0439\u0434\u0436\u0430\u043d\u0430)
 
 - id: az-vgd-forum
 - link: https://forum.vgd.ru/488/54806/
@@ -149,7 +151,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - note: About 69 pages of discussion
 
-### Russian State Historical Archive online finding aid
+### Russian State Historical Archive online finding aid (\u0420\u043e\u0441\u0441\u0438\u0439\u0441\u043a\u0438\u0439 \u0433\u043e\u0441\u0443\u0434\u0430\u0440\u0441\u0442\u0432\u0435\u043d\u043d\u044b\u0439 \u0438\u0441\u0442\u043e\u0440\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u0430\u0440\u0445\u0438\u0432 (\u0420\u0413\u0418\u0410), \u041a\u0410\u0418\u0421\u0410)
 
 - id: ru-rgia
 - link: https://fgurgia.ru/
@@ -165,7 +167,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - note: Scripted query page opened but result list was not readable without a browser, so not counted as searched
 
-### OBD Memorial WWII casualty database
+### OBD Memorial WWII casualty database (\u041e\u0411\u0414 \u041c\u0435\u043c\u043e\u0440\u0438\u0430\u043b)
 
 - id: ru-obd-memorial
 - link: https://obd-memorial.ru/html/
@@ -182,7 +184,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 
 ## Found: not opened yet, check before you rely on it
 
-### National Archives of Georgia (historical archive, metric book index)
+### National Archives of Georgia (historical archive, metric book index) (\u10e1\u10d0\u10e5\u10d0\u10e0\u10d7\u10d5\u10d4\u10da\u10dd\u10e1 \u10d4\u10e0\u10dd\u10d5\u10dc\u10e3\u10da\u10d8 \u10d0\u10e0\u10e5\u10d8\u10d5\u10d8)
 
 - id: ge-national-archives
 - link: https://archive.gov.ge/ge/metrikuli-tsignebis-sadziebeli-1
@@ -198,7 +200,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - note: Years taken from a search result snippet of the archive's page; Muslim registers not confirmed
 
-### Memory of the People WWII military records
+### Memory of the People WWII military records (\u041f\u0430\u043c\u044f\u0442\u044c \u043d\u0430\u0440\u043e\u0434\u0430)
 
 - id: ru-pamyat-naroda
 - link: https://pamyat-naroda.ru/
@@ -212,7 +214,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - limits: Anti-bot check on scripted access; not bypassed
 - programs: not stated
 
-### Caucasus Calendar yearbooks (digitised issue)
+### Caucasus Calendar yearbooks (digitised issue) (\u041a\u0430\u0432\u043a\u0430\u0437\u0441\u043a\u0438\u0439 \u043a\u0430\u043b\u0435\u043d\u0434\u0430\u0440\u044c)
 
 - id: ge-kavkaz-calendar
 - link: https://dspace.nplg.gov.ge/bitstream/1234/3616/1/Caucasus_calendar_1886_for_1887.pdf
@@ -227,7 +229,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - note: Link from a search result; repository address may have changed
 
-### First General Census of the Russian Empire 1897, vol. 61 Baku Governorate
+### First General Census of the Russian Empire 1897, vol. 61 Baku Governorate (\u041f\u0435\u0440\u0432\u0430\u044f \u0432\u0441\u0435\u043e\u0431\u0449\u0430\u044f \u043f\u0435\u0440\u0435\u043f\u0438\u0441\u044c \u043d\u0430\u0441\u0435\u043b\u0435\u043d\u0438\u044f \u0420\u043e\u0441\u0441\u0438\u0439\u0441\u043a\u043e\u0439 \u0438\u043c\u043f\u0435\u0440\u0438\u0438 1897 \u0433. 61. \u0411\u0430\u043a\u0438\u043d\u0441\u043a\u0430\u044f \u0433\u0443\u0431\u0435\u0440\u043d\u0438\u044f)
 
 - id: ru-census-1897-baku
 - link: https://www.prlib.ru/en/node/436609

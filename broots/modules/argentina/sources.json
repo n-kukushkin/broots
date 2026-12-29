@@ -2,7 +2,7 @@
  {
   "id": "ar-agn-arrivals",
   "name": "General Archive of the Nation: immigrant arrivals search",
-  "native": "Archivo General de la Nacion: Consulta de antecedentes migratorios",
+  "native": "Archivo General de la Naci\u00f3n: Consulta de antecedentes migratorios",
   "url": "https://www.argentina.gob.ar/node/478702",
   "owner": "Archivo General de la Nacion (Argentina)",
   "territory": "Port of Buenos Aires, sea arrivals",
@@ -21,7 +21,8 @@
   "how": "Open the page; fill surname and optionally first name, ship, year range (1882-1937); press Consultar; \"Ver detalle\" gives a PDF certificate and, where digitised, the ledger.",
   "level": "searched",
   "checked": "2026-12-29",
-  "example": "Surname \"Gardel\", no years: 313 rows (e.g. GARDELLA, GARDELLINI) with age, nationality, arrival date, ship, port of embarkation. Surname \"Gardes\", 1893-1893: no results.",
+  "query": "Surname \"Gardel\", no years",
+  "example": "313 rows (e.g. GARDELLA, GARDELLINI) with age, nationality, arrival date, ship, port of embarkation. Surname \"Gardes\", 1893-1893: no results.",
   "notes": ""
  },
  {
@@ -48,13 +49,14 @@
   "how": "Search by first name, last name and location.",
   "level": "searched",
   "checked": "2026-12-29",
-  "example": "\"Carlos Gardel\", Argentina: 3 matches, incl. Carlos Gardel (11 Dec 1890 - 24 Jun 1935), Cementerio de la Chacarita, plot Calle 33 y 6.",
+  "query": "\"Carlos Gardel\", Argentina",
+  "example": "3 matches, incl. Carlos Gardel (11 Dec 1890 - 24 Jun 1935), Cementerio de la Chacarita, plot Calle 33 y 6.",
   "notes": ""
  },
  {
   "id": "ar-cemla",
   "name": "CEMLA passenger arrivals search",
-  "native": "CEMLA - Centro de Estudios Migratorios Latinoamericanos: Buscador",
+  "native": "CEMLA \u2013 Centro de Estudios Migratorios Latinoamericanos: Buscador",
   "url": "https://cemla.com/buscador/",
   "owner": "CEMLA (Buenos Aires)",
   "territory": "Arrivals in Argentina",
@@ -73,6 +75,7 @@
   "how": "Enter surname (required), optional first name and date range, solve the CAPTCHA, press Buscar.",
   "level": "opened",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "No test search: CAPTCHA is not solved by the tool."
  },
@@ -98,13 +101,14 @@
   "how": "Open the collection page, search by name and place, or browse 338,844 images by province and district.",
   "level": "opened",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "About page read in a browser without signing in."
  },
  {
   "id": "ar-caba-civil-archive",
   "name": "Buenos Aires City Civil Registry: copies of archived certificate documents",
-  "native": "Solicitud de copia de documentacion archivada de partidas",
+  "native": "Solicitud de copia de documentaci\u00f3n archivada de partidas",
   "url": "https://buenosaires.gob.ar/tramites/solicitud-de-copia-de-documentacion-archivada-de-partidas",
   "owner": "Government of the City of Buenos Aires",
   "territory": "City of Buenos Aires",
@@ -123,6 +127,7 @@
   "how": "Log in to TAD with miBA, start the procedure.",
   "level": "opened",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "Not usable for most foreigners without a DNI."
  },
@@ -148,13 +153,14 @@
   "how": "Open the page and start the online request.",
   "level": "opened",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "Fees, account requirements and year coverage not yet read."
  },
  {
   "id": "ar-ahira",
   "name": "Ahira: historical Argentine magazines archive",
-  "native": "Archivo Historico de Revistas Argentinas",
+  "native": "Archivo Hist\u00f3rico de Revistas Argentinas",
   "url": "https://ahira.com.ar/",
   "owner": "Instituto Ravignani (project)",
   "territory": "Argentina",
@@ -173,6 +179,7 @@
   "how": "",
   "level": "opened",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": ""
  },
@@ -201,13 +208,14 @@
   "how": "",
   "level": "opened",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "Collection page read in a browser without signing in."
  },
  {
   "id": "ar-fs-church-1974182",
   "name": "FamilySearch: Catholic Church Records, Cordoba",
-  "native": "Catholic Church Records, Cordoba",
+  "native": "Catholic Church Records, C\u00f3rdoba",
   "url": "https://www.familysearch.org/en/search/collection/1974182",
   "owner": "FamilySearch",
   "territory": "Cordoba province",
@@ -229,6 +237,7 @@
   "how": "",
   "level": "opened",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "Collection page read in a browser without signing in."
  },
@@ -254,6 +263,7 @@
   "how": "",
   "level": "found",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "Known from search results only."
  },
@@ -281,13 +291,14 @@
   "how": "",
   "level": "found",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "From search results; page not opened."
  },
  {
   "id": "ar-fs-church-1974185",
   "name": "FamilySearch: Catholic Church Records, Entre Rios",
-  "native": "Argentina, Entre Rios, Catholic Church Records",
+  "native": "Argentina, Entre R\u00edos, Catholic Church Records",
   "url": "https://www.familysearch.org/en/search/collection/1974185",
   "owner": "FamilySearch",
   "territory": "Entre Rios province",
@@ -308,6 +319,7 @@
   "how": "",
   "level": "found",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "From search results; page not opened."
  },
@@ -335,13 +347,14 @@
   "how": "",
   "level": "found",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "From search results only."
  },
  {
   "id": "ar-agn-atom",
   "name": "AGN archival description catalogue (AtoM)",
-  "native": "Archivo General de la Nacion - AtoM",
+  "native": "Archivo General de la Naci\u00f3n \u2013 AtoM",
   "url": "https://atom.mininterior.gob.ar/",
   "owner": "Archivo General de la Nacion (Argentina)",
   "territory": "National",
@@ -361,6 +374,7 @@
   "how": "",
   "level": "found",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "Linked from the AGN research-resources page. On 2026-12-29 https://atom.mininterior.gob.ar/ showed a WAF \"Website Not Found\" page for an archive browse URL."
  },
@@ -386,6 +400,7 @@
   "how": "",
   "level": "found",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "Ask the cemetery administration."
  }

@@ -18,7 +18,8 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - gaps: Volunteer index of printed lists; only soldiers who appeared as casualties; spelling as printed (nobility particles may be separate)
 - limits: HTML form, needs a session cookie; robots.txt disallows only /search/suggest/; do not bulk-download
 - programs: not stated
-- tried: lastname=Schmidt, firstname=Karl: page reported 4956 entries with place, unit, status, list date and page (e.g. Kraatz-Schmidt Karl, Brandenburg, IR 29, 1915-01-03)
+- searched for: lastname=Schmidt, firstname=Karl
+- result: page reported 4956 entries with place, unit, status, list date and page (e.g. Kraatz-Schmidt Karl, Brandenburg, IR 29, 1915-01-03)
 - note: Other genealogy.net hosts (wiki, gravestones, address books, compgen.de) sit behind an Anubis anti-bot check and were not opened
 
 ### Geneteka vital records index (Polish Genealogical Society) (Geneteka - Polskie Towarzystwo Genealogiczne)
@@ -35,7 +36,8 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - gaps: Volunteer indexes, parish by parish; former German areas unevenly covered (very few West Pomeranian entries); search also returns phonetic variants
 - limits: Protected database under Polish law; robots.txt asks Crawl-delay 120 s; no bulk extraction
 - programs: not stated
-- tried: Surname Schmidt, province 15wp (Greater Poland), births 1880-1881: 42 records returned (incl. variants such as Szmitt; e.g. Krobia 1880 act 133)
+- searched for: Surname Schmidt, province 15wp (Greater Poland), births 1880-1881
+- result: 42 records returned (incl. variants such as Szmitt; e.g. Krobia 1880 act 133)
 - note: Essential for ancestors from territories Germany lost in 1920 and 1945
 
 ### Bremen Passenger Lists database (Bremer Passagierlisten)
@@ -52,7 +54,8 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - gaps: Most lists before 1920 are lost
 - limits: Copies of originals from the Chamber of Commerce archive
 - programs: not stated
-- tried: Family name 'Grosz': results include Anna Grosz from Homolicz, ship Gotha, 14 Nov 1908, Bremen to Buenos Aires; database states 738102 entries
+- searched for: Family name 'Grosz'
+- result: results include Anna Grosz from Homolicz, ship Gotha, 14 Nov 1908, Bremen to Buenos Aires; database states 738102 entries
 - note: Reached from passagierlisten.de; key source for Germany-Argentina route. Gaps confirmed by Bremen State Archive guide https://www.staatsarchiv.bremen.de/sixcms/media.php/13/Leitfaden%2BAuswanderungsquellen%2B2026-02-27.pdf
 
 ## Opened: read, no search carried out
@@ -105,7 +108,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - note: Confirmed from the archive's English leaflet https://landesarchiv.hessen.de/sites/landesarchiv.hessen.de/files/2026-02/researching_digitized_civil_registers.pdf
 
-### Civil registry offices and the Civil Status Act (access rules) (Standesamt; Personenstandsgesetz (PStG) §§ 5, 62)
+### Civil registry offices and the Civil Status Act (access rules) (Standesamt; Personenstandsgesetz (PStG) \u00a7\u00a7 5, 62)
 
 - id: de-pstg-standesamt
 - link: https://www.gesetze-im-internet.de/pstg/__62.html
@@ -116,7 +119,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - images of the originals: no
 - access: paid: fees set by each state; account: none; browser not needed
 - how: Identify place of event > find competent Standesamt or, for closed periods, the archive > written request with proof of descent
-- gaps: No central index; request goes to the registry office of the place of the event; older registers move to municipal or state archives after the retention periods (§ 5)
+- gaps: No central index; request goes to the registry office of the place of the event; older registers move to municipal or state archives after the retention periods (\u00a7 5)
 - limits: Certificates for the person, spouse, partner, ancestors and descendants; others need a legal interest
 - programs: not stated
 
@@ -261,7 +264,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - limits: Anubis anti-bot check; not bypassed
 - programs: not stated
 
-### CompGen local heritage books online (Online-Ortsfamilienbucher)
+### CompGen local heritage books online (Online-Ortsfamilienb\u00fccher)
 
 - id: de-ofb
 - link: https://www.online-ofb.de/
@@ -276,7 +279,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - limits: Anubis anti-bot check; not bypassed
 - programs: not stated
 
-### CompGen historical address books (Adressbucher (genealogy.net))
+### CompGen historical address books (Adressb\u00fccher (genealogy.net))
 
 - id: de-adressbuecher
 - link: https://adressbuecher.genealogy.net/
@@ -306,7 +309,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - limits: Anubis anti-bot check; not bypassed
 - programs: not stated
 
-### German War Graves Commission grave search (Volksbund Deutsche Kriegsgraberfursorge - Grabersuche Online)
+### German War Graves Commission grave search (Volksbund Deutsche Kriegsgr\u00e4berf\u00fcrsorge - Gr\u00e4bersuche Online)
 
 - id: de-volksbund
 - link: https://www.volksbund.de/erinnern-gedenken/graebersuche-online

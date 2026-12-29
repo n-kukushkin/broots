@@ -2,7 +2,7 @@
  {
   "id": "it-antenati-names",
   "name": "Antenati portal: search by name",
-  "native": "Portale Antenati - Cerca per nome",
+  "native": "Portale Antenati \u2013 Cerca per nome",
   "url": "https://antenati.cultura.gov.it/search-nominative/",
   "owner": "Italian Ministry of Culture, General Directorate of Archives",
   "territory": "Italy (State Archives that contributed)",
@@ -24,13 +24,14 @@
   "how": "Search by surname and name; open the person; follow the linked act to the register viewer.",
   "level": "searched",
   "checked": "2026-12-29",
-  "example": "cognome=Guglielmi, nome=Rodolfo: 2 results, incl. Rodolfo Pietro Filiberto Raffaello Guglielmi, born Castellaneta 6 May 1895, parents Giovanni Guglielmi and Maria Berta Gabriella Barbin; civil birth act, register 1895, State Archive of Taranto.",
+  "query": "cognome=Guglielmi, nome=Rodolfo",
+  "example": "2 results, incl. Rodolfo Pietro Filiberto Raffaello Guglielmi, born Castellaneta 6 May 1895, parents Giovanni Guglielmi and Maria Berta Gabriella Barbin; civil birth act, register 1895, State Archive of Taranto.",
   "notes": "Permanent link form https://antenati.cultura.gov.it/ark:/12657/an_ud2431774. The image viewer opened but the image had not rendered after about 15 s in this test."
  },
  {
   "id": "it-cisei",
   "name": "CISEI Italian emigrants database \"From the Port to the World\"",
-  "native": "CISEI - Archivio \"Dal Porto al Mondo\"",
+  "native": "CISEI \u2013 Archivio \"Dal Porto al Mondo\"",
   "url": "https://www.ciseionline.it/2012/index.asp",
   "owner": "Centro Internazionale Studi Emigrazione Italiana (Genoa)",
   "territory": "Italian emigrants; destination filters Brazil, USA, Argentina, Canada, Australia",
@@ -49,7 +50,8 @@
   "how": "Enter surname (and optionally first name and destination), press \"Avvia la ricerca\".",
   "level": "searched",
   "checked": "2026-12-29",
-  "example": "Surname \"Guglielmi\": 378 names with age, travel date and place of registration (Argentina, Brazil, USA, Australia). \"Guglielmi\" + \"Rodolfo\": no matches.",
+  "query": "Surname \"Guglielmi\"",
+  "example": "378 names with age, travel date and place of registration (Argentina, Brazil, USA, Australia). \"Guglielmi\" + \"Rodolfo\": no matches.",
   "notes": ""
  },
  {
@@ -75,7 +77,8 @@
   "how": "Ricerche page: name and paternity, birth, comune, unit, death filters; \"Mostra Pagina\" shows the printed page.",
   "level": "searched",
   "checked": "2026-12-29",
-  "example": "\"Battisti Cesare\": the rows of that name came back",
+  "query": "\"Battisti Cesare\"",
+  "example": "the rows of that name came back",
   "notes": ""
  },
  {
@@ -101,13 +104,14 @@
   "how": "",
   "level": "searched",
   "checked": "2026-12-29",
-  "example": "\"Giuseppe Verdi\", Italy filter: 13 matches, incl. Giuseppe Verdi (10 Oct 1813 - 27 Jan 1901) and others abroad.",
+  "query": "\"Giuseppe Verdi\", Italy filter",
+  "example": "13 matches, incl. Giuseppe Verdi (10 Oct 1813 - 27 Jan 1901) and others abroad.",
   "notes": ""
  },
  {
   "id": "it-internet-culturale",
   "name": "Internet Culturale: Italian digital libraries and newspaper archive",
-  "native": "Internet Culturale - Emeroteca Digitale Italiana",
+  "native": "Internet Culturale \u2013 Emeroteca Digitale Italiana",
   "url": "https://www.internetculturale.it/",
   "owner": "ICCU, Italian Ministry of Culture",
   "territory": "Italy",
@@ -128,6 +132,7 @@
   "how": "",
   "level": "opened",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "Home page read; search not performed."
  },
@@ -153,13 +158,14 @@
   "how": "Front page, accept the notice, search by surname, name, parents, parish.",
   "level": "opened",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "Search not run: the tool does not accept terms for the user."
  },
  {
   "id": "it-ammer",
   "name": "AMMER: multimedia archive of emigration from Friuli Venezia Giulia",
-  "native": "AMMER - archivio multimediale della memoria dell'emigrazione regionale",
+  "native": "AMMER \u2013 archivio multimediale della memoria dell'emigrazione regionale",
   "url": "https://www.ammer-fvg.org/",
   "owner": "Autonomous Region Friuli Venezia Giulia",
   "territory": "Emigrants from Friuli Venezia Giulia, incl. to Argentina",
@@ -180,6 +186,7 @@
   "how": "",
   "level": "opened",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "A test names search did not return a result page."
  },
@@ -206,13 +213,14 @@
   "how": "",
   "level": "opened",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "Home page read; database content and terms not checked."
  },
  {
   "id": "it-diocese-trento",
   "name": "Archdiocese of Trento: genealogical research",
-  "native": "Arcidiocesi di Trento - Ricerche genealogiche",
+  "native": "Arcidiocesi di Trento \u2013 Ricerche genealogiche",
   "url": "https://www.diocesitn.it/area-cultura/ricerche-genealogiche/",
   "owner": "Archdiocese of Trento",
   "territory": "Province of Trento",
@@ -232,13 +240,14 @@
   "how": "",
   "level": "opened",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": ""
  },
  {
   "id": "it-cognomix",
   "name": "Cognomix: surname distribution maps",
-  "native": "Cognomix - Mappe dei cognomi",
+  "native": "Cognomix \u2013 Mappe dei cognomi",
   "url": "https://www.cognomix.it/",
   "owner": "Cognomix (private)",
   "territory": "Italy",
@@ -257,6 +266,7 @@
   "how": "",
   "level": "opened",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "Useful only as a lead to where a surname is concentrated."
  },
@@ -282,6 +292,7 @@
   "how": "",
   "level": "found",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "Browser extension blocked the site (ERR_BLOCKED_BY_CLIENT); not bypassed."
  },
@@ -308,13 +319,14 @@
   "how": "",
   "level": "found",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "Site timed out."
  },
  {
   "id": "it-astorino-ruoli",
   "name": "Turin military district service records database",
-  "native": "Ruoli matricolari - Distretto militare di Torino",
+  "native": "Ruoli matricolari \u2013 Distretto militare di Torino",
   "url": "https://archiviodistatotorino.cultura.gov.it/ruoli-matricolari-distretto-militare-di-torino/",
   "owner": "State Archive of Turin",
   "territory": "Italy",
@@ -333,6 +345,7 @@
   "how": "",
   "level": "found",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "Search results describe an online database of over 250,000 names, classes 1876-1899; page did not load."
  },
@@ -358,13 +371,14 @@
   "how": "",
   "level": "found",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "Site timed out."
  },
  {
   "id": "it-beweb",
   "name": "BeWeB: church cultural heritage portal",
-  "native": "BeWeB - Beni ecclesiastici in web",
+  "native": "BeWeB \u2013 Beni ecclesiastici in web",
   "url": "https://beweb.chiesacattolica.it/",
   "owner": "Italian Bishops' Conference",
   "territory": "Italy",
@@ -384,6 +398,7 @@
   "how": "",
   "level": "found",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "Scripted request got HTTP 403."
  },
@@ -409,6 +424,7 @@
   "how": "",
   "level": "found",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "Not opened."
  }

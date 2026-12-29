@@ -17,9 +17,10 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - how: Presentation page, tab Search: names, birth year/place, departure, arrival, series.
 - gaps: Only the listed series: not all Spanish emigration, and no Buenos Aires port arrivals (use ar-agn-arrivals). Search adds approximate matches automatically.
 - programs: not stated
-- tried: Surname "Picasso": 211 results including approximate matches (rows with name, birth year and place, place of departure and arrival, image icon on many rows).
+- searched for: Surname "Picasso"
+- result: 211 results including approximate matches (rows with name, birth year and place, place of departure and arrival, image icon on many rows).
 
-### Virtual Library of Historical Newspapers (Biblioteca Virtual de Prensa Historica (BVPH))
+### Virtual Library of Historical Newspapers (Biblioteca Virtual de Prensa Hist\u00f3rica (BVPH))
 
 - id: es-bvph
 - link: https://prensahistorica.mcu.es/es/inicio/inicio.do
@@ -33,9 +34,10 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - gaps: Full-text search over OCR; common words match loosely; only digitised titles.
 - limits: Only the first 10,000 results are offered. Plain scripted requests get HTTP 403.
 - programs: not stated
-- tried: "Ramon y Cajal": 118,988 page results with snippets, JPEG images and PDF links (loose matching of separate words).
+- searched for: "Ramon y Cajal"
+- result: 118,988 page results with snippets, JPEG images and PDF links (loose matching of separate words).
 
-### PARES, Spanish Archives Portal (PARES - Portal de Archivos Espanoles)
+### PARES, Spanish Archives Portal (PARES \u2013 Portal de Archivos Espa\u00f1oles)
 
 - id: es-pares
 - link: https://pares.cultura.gob.es/inicio.html
@@ -49,9 +51,10 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - gaps: Searches archival descriptions, not every name inside documents; most hits in the test were not digitised (6 of 48).
 - limits: Plain scripted requests get HTTP 403. A separate HTR text searcher is offered (not tested).
 - programs: not stated
-- tried: "Santiago Ramon y Cajal": 48 results from the General Administration Archive, National Historical Archive and others, with dates and reference numbers.
+- searched for: "Santiago Ramon y Cajal"
+- result: 48 results from the General Administration Archive, National Historical Archive and others, with dates and reference numbers.
 
-### Dokuklik: sacramental registers of the Basque diocesan archives (Dokuklik - Sakramentu erregistroak / Registros sacramentales)
+### Dokuklik: sacramental registers of the Basque diocesan archives (Dokuklik \u2013 Sakramentu erregistroak / Registros sacramentales)
 
 - id: es-dokuklik-sacramental
 - link: https://www.artxibo.euskadi.eus/webartxi00-container/eu/ad53aArchivoHistoricoWar/sacramentales/maintSimple?locale=eu
@@ -64,9 +67,10 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - how: Front page, Dokuklik menu, sacramental registers: first name, two surnames, town, parish, years.
 - gaps: Index entries with parents, town and parish; images not seen in the results list.
 - programs: not stated
-- tried: Name "Miguel", surname "Unamuno": 100 baptisms, 17 marriages, 15 deaths, with date, person, father, mother, town and parish.
+- searched for: Name "Miguel", surname "Unamuno"
+- result: 100 baptisms, 17 marriages, 15 deaths, with date, person, father, mother, town and parish.
 
-### Arxius en linia: online archives of Catalonia (Arxius en linia)
+### Arxius en linia: online archives of Catalonia (Arxius en l\u00ednia)
 
 - id: es-arxius-en-linia
 - link: https://arxiusenlinia.cultura.gencat.cat/
@@ -80,7 +84,8 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - gaps: Free-text search over descriptions, loose matching; parish registers are mostly held elsewhere.
 - limits: Legal notice: private reproductions allowed for research, teaching or non-commercial use.
 - programs: not stated
-- tried: "Antoni Gaudi": 996 units with 2,641 digital objects (first hits are loose matches such as the word "gaudira").
+- searched for: "Antoni Gaud\u00ed"
+- result: 996 units with 2,641 digital objects (first hits are loose matches such as the word "gaudir\u00e0").
 
 ### Jable: digital press archive of the Canary Islands (Jable. Archivo de Prensa Digital)
 
@@ -95,7 +100,8 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - how: Advanced search: terms, date, publication.
 - gaps: Search terms match loosely; some titles restricted to the university.
 - programs: not stated
-- tried: "Perez Galdos": 117,856 page results (loose matching), with page images.
+- searched for: "P\u00e9rez Gald\u00f3s"
+- result: 117,856 page results (loose matching), with page images.
 
 ### Galiciana: Digital Library of Galicia (Galiciana. Biblioteca Dixital de Galicia)
 
@@ -111,7 +117,8 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - gaps: OCR full text; only first 10,000 results offered.
 - limits: Site advertises an OAI-PMH repository.
 - programs: open data
-- tried: "Castelao": 18,899 page results with titles, years and holding libraries.
+- searched for: "Castelao"
+- result: 18,899 page results with titles, years and holding libraries.
 
 ### Find a Grave: Spanish cemeteries (volunteer database) (Find a Grave)
 
@@ -124,11 +131,12 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - images of the originals: partly
 - access: free; account: none for searching; browser needed
 - gaps: Very sparse volunteer coverage.
-- tried: "Federico Garcia Lorca", Spain: 1 match (5 Jun 1898 - 19 Aug 1936, lost at war).
+- searched for: "Federico Garcia Lorca", Spain
+- result: 1 match (5 Jun 1898 - 19 Aug 1936, lost at war).
 
 ## Opened: read, no search carried out
 
-### Documentary Centre of Historical Memory (Centro Documental de la Memoria Historica (CDMH), Salamanca)
+### Documentary Centre of Historical Memory (Centro Documental de la Memoria Hist\u00f3rica (CDMH), Salamanca)
 
 - id: es-cdmh
 - link: https://www.cultura.gob.es/cultura/areas/archivos/mc/archivos/cdmh/portada.html
@@ -206,7 +214,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 
 ## Found: not opened yet, check before you rely on it
 
-### Hemeroteca Digital, National Library of Spain (Hemeroteca Digital - Biblioteca Nacional de Espana)
+### Hemeroteca Digital, National Library of Spain (Hemeroteca Digital \u2013 Biblioteca Nacional de Espa\u00f1a)
 
 - id: es-bne-hemeroteca
 - link: https://hemerotecadigital.bne.es/hd/es/advanced

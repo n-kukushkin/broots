@@ -4,7 +4,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 
 ## Searched: a record came back
 
-### Antenati portal: search by name (Portale Antenati - Cerca per nome)
+### Antenati portal: search by name (Portale Antenati \u2013 Cerca per nome)
 
 - id: it-antenati-names
 - link: https://antenati.cultura.gov.it/search-nominative/
@@ -18,10 +18,11 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - gaps: Name search covers only indexed registers; unindexed registers must be browsed by archive, town and year. Not every State Archive or period is online.
 - limits: Pages carry reCAPTCHA; none was shown. Do not bulk download.
 - programs: not stated
-- tried: cognome=Guglielmi, nome=Rodolfo: 2 results, incl. Rodolfo Pietro Filiberto Raffaello Guglielmi, born Castellaneta 6 May 1895, parents Giovanni Guglielmi and Maria Berta Gabriella Barbin; civil birth act, register 1895, State Archive of Taranto.
+- searched for: cognome=Guglielmi, nome=Rodolfo
+- result: 2 results, incl. Rodolfo Pietro Filiberto Raffaello Guglielmi, born Castellaneta 6 May 1895, parents Giovanni Guglielmi and Maria Berta Gabriella Barbin; civil birth act, register 1895, State Archive of Taranto.
 - note: Permanent link form https://antenati.cultura.gov.it/ark:/12657/an_ud2431774. The image viewer opened but the image had not rendered after about 15 s in this test.
 
-### CISEI Italian emigrants database "From the Port to the World" (CISEI - Archivio "Dal Porto al Mondo")
+### CISEI Italian emigrants database "From the Port to the World" (CISEI \u2013 Archivio "Dal Porto al Mondo")
 
 - id: it-cisei
 - link: https://www.ciseionline.it/2012/index.asp
@@ -34,7 +35,8 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - how: Enter surname (and optionally first name and destination), press "Avvia la ricerca".
 - gaps: Compiled database, not scans; site calls the online archive a beta test version. Surname plus first name "Guglielmi Rodolfo" returned nothing for a man known to have emigrated in 1913, so negative results prove little.
 - programs: not stated
-- tried: Surname "Guglielmi": 378 names with age, travel date and place of registration (Argentina, Brazil, USA, Australia). "Guglielmi" + "Rodolfo": no matches.
+- searched for: Surname "Guglielmi"
+- result: 378 names with age, travel date and place of registration (Argentina, Brazil, USA, Australia). "Guglielmi" + "Rodolfo": no matches.
 
 ### Roll of Honour of Italian WW1 dead (Albo d'Oro) (Albo dei Caduti Italiani della Grande Guerra)
 
@@ -50,7 +52,8 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - gaps: Only the dead included in the 28 printed volumes and Veneto appendices; survivors are not listed.
 - limits: Site states that reproduction or distribution of data and images is not allowed without written permission of Istoreco.
 - programs: terms forbid
-- tried: "Battisti Cesare": the rows of that name came back
+- searched for: "Battisti Cesare"
+- result: the rows of that name came back
 
 ### Find a Grave: Italian cemeteries (volunteer database) (Find a Grave)
 
@@ -63,11 +66,12 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - images of the originals: partly
 - access: free; account: none for searching; browser needed
 - gaps: Volunteer coverage only.
-- tried: "Giuseppe Verdi", Italy filter: 13 matches, incl. Giuseppe Verdi (10 Oct 1813 - 27 Jan 1901) and others abroad.
+- searched for: "Giuseppe Verdi", Italy filter
+- result: 13 matches, incl. Giuseppe Verdi (10 Oct 1813 - 27 Jan 1901) and others abroad.
 
 ## Opened: read, no search carried out
 
-### Internet Culturale: Italian digital libraries and newspaper archive (Internet Culturale - Emeroteca Digitale Italiana)
+### Internet Culturale: Italian digital libraries and newspaper archive (Internet Culturale \u2013 Emeroteca Digitale Italiana)
 
 - id: it-internet-culturale
 - link: https://www.internetculturale.it/
@@ -97,7 +101,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - note: Search not run: the tool does not accept terms for the user.
 
-### AMMER: multimedia archive of emigration from Friuli Venezia Giulia (AMMER - archivio multimediale della memoria dell'emigrazione regionale)
+### AMMER: multimedia archive of emigration from Friuli Venezia Giulia (AMMER \u2013 archivio multimediale della memoria dell'emigrazione regionale)
 
 - id: it-ammer
 - link: https://www.ammer-fvg.org/
@@ -119,7 +123,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - search by name: partly
 - note: Home page read; database content and terms not checked.
 
-### Archdiocese of Trento: genealogical research (Arcidiocesi di Trento - Ricerche genealogiche)
+### Archdiocese of Trento: genealogical research (Arcidiocesi di Trento \u2013 Ricerche genealogiche)
 
 - id: it-diocese-trento
 - link: https://www.diocesitn.it/area-cultura/ricerche-genealogiche/
@@ -131,7 +135,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - access: browser not needed
 - gaps: Originals usually kept at parishes; digital images at the archive.
 
-### Cognomix: surname distribution maps (Cognomix - Mappe dei cognomi)
+### Cognomix: surname distribution maps (Cognomix \u2013 Mappe dei cognomi)
 
 - id: it-cognomix
 - link: https://www.cognomix.it/
@@ -164,7 +168,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - kept by: Italian Ministry of Defence
 - note: Site timed out.
 
-### Turin military district service records database (Ruoli matricolari - Distretto militare di Torino)
+### Turin military district service records database (Ruoli matricolari \u2013 Distretto militare di Torino)
 
 - id: it-astorino-ruoli
 - link: https://archiviodistatotorino.cultura.gov.it/ruoli-matricolari-distretto-militare-di-torino/
@@ -182,7 +186,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - kept by: Italian Ministry of Culture
 - note: Site timed out.
 
-### BeWeB: church cultural heritage portal (BeWeB - Beni ecclesiastici in web)
+### BeWeB: church cultural heritage portal (BeWeB \u2013 Beni ecclesiastici in web)
 
 - id: it-beweb
 - link: https://beweb.chiesacattolica.it/

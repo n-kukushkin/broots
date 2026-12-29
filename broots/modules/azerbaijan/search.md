@@ -27,9 +27,9 @@ South of the Aras see `search.md` of the module iran. Several districts were dis
 
 | What | Who | Years | Note |
 |---|---|---|---|
-| Muslim births, deaths, marriages, divorces | The mullah of the mosque parish, under the Transcaucasian Shia or Sunni board in Tiflis | The boards worked under the statute of 5 April 1872 until 1917 [6][9]. The books studied in the source are of 1877 and 1881 [9] | Books called *metricheskie knigi*, or *metrik daftari*. Separate books for births, marriages, divorces and deaths. A village was often one parish. Many files are in the State Historical Archive in Baku [9] |
+| Muslim births, deaths, marriages, divorces | The mullah of the mosque parish, under the Transcaucasian Shia or Sunni board in Tiflis | The boards worked under the statute of 5 April 1872 until 1917 [6][9]. The books studied in the source are of 1877 and 1881 [9] | Books called *metricheskie knigi*, or *metrik d\u0259ft\u0259ri*. Separate books for births, marriages, divorces and deaths. A village was often one parish. Many files are in the State Historical Archive in Baku [9] |
 | Households (cameral descriptions) | Imperial officials | 1803-1805, 1816-1817, 1830-1832, 1840-1842, 1859-1863, 1873-1874 [10] | General rounds for Transcaucasia. The form of 1831 listed families and the names of their members. Which villages survive was not checked |
-| Family lists of 1886 (in Russian *posemeynye spiski*) | Imperial administration | Compiled from May to the end of 1886 [11] | By town and village. They cover the family, its generations, estate, faith, home language and **migrations** [11]. The article studies Tiflis governorate; the lists were made for the whole Transcaucasian region |
+| Family lists of 1886 (*\u043f\u043e\u0441\u0435\u043c\u0435\u0439\u043d\u044b\u0435 \u0441\u043f\u0438\u0441\u043a\u0438*) | Imperial administration | Compiled from May to the end of 1886 [11] | By town and village. They cover the family, its generations, estate, faith, home language and **migrations** [11]. The article studies Tiflis governorate; the lists were made for the whole Transcaucasian region |
 | General census | Russian Empire | 28 January 1897 (old style) [12] | Asked whether the person was born here and, if not, where. Much of the census was destroyed; survival for this region was not checked [12] |
 | Christians of the sects, Jews, Armenians, Orthodox | Varies | Not confirmed | See "Not checked". A forum user writes that police boards kept the registers of sectarians [14] |
 | Civil acts | Soviet and later civil registry (ZAGS) | Start year not checked | For Baku, records up to 1939 are kept by the National Archive Department; for later years apply to the registry office of the district [15] |
@@ -48,7 +48,7 @@ Muslim records before 1872 were not checked. For that time start from the camera
 
 ## Scripts
 
-Arabic script; a Latin alphabet from 1922, official from 1929; Cyrillic from 1939; a new Latin alphabet from 1991, with both in use until 2001 [13]. Some letters do not look like their pair [13]: look up each letter of the name. In Russian records, expect several spellings of one sound.
+Arabic script; a Latin alphabet from 1922, official from 1929; Cyrillic from 1939; a new Latin alphabet from 1991, with both in use until 2001 [13]. Some letters do not look like their pair: Latin *c* is Cyrillic *\u04b9*, *g* is *\u049d*, *q* is *\u0433*, *h* is *\u04bb*, *\u0259* is *\u04d9* [13]. In Russian records, expect several spellings of one sound.
 
 ## Calendars
 

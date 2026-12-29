@@ -24,13 +24,14 @@
   "how": "Presentation page, tab Search: names, birth year/place, departure, arrival, series.",
   "level": "searched",
   "checked": "2026-12-29",
-  "example": "Surname \"Picasso\": 211 results including approximate matches (rows with name, birth year and place, place of departure and arrival, image icon on many rows).",
+  "query": "Surname \"Picasso\"",
+  "example": "211 results including approximate matches (rows with name, birth year and place, place of departure and arrival, image icon on many rows).",
   "notes": ""
  },
  {
   "id": "es-bvph",
   "name": "Virtual Library of Historical Newspapers",
-  "native": "Biblioteca Virtual de Prensa Historica (BVPH)",
+  "native": "Biblioteca Virtual de Prensa Hist\u00f3rica (BVPH)",
   "url": "https://prensahistorica.mcu.es/es/inicio/inicio.do",
   "owner": "Spanish Ministry of Culture with regional institutions",
   "territory": "Spain, national and provincial press",
@@ -50,13 +51,14 @@
   "how": "Type words in the top search box with \"full text\" ticked; filter by library and date.",
   "level": "searched",
   "checked": "2026-12-29",
-  "example": "\"Ramon y Cajal\": 118,988 page results with snippets, JPEG images and PDF links (loose matching of separate words).",
+  "query": "\"Ramon y Cajal\"",
+  "example": "118,988 page results with snippets, JPEG images and PDF links (loose matching of separate words).",
   "notes": ""
  },
  {
   "id": "es-pares",
   "name": "PARES, Spanish Archives Portal",
-  "native": "PARES - Portal de Archivos Espanoles",
+  "native": "PARES \u2013 Portal de Archivos Espa\u00f1oles",
   "url": "https://pares.cultura.gob.es/inicio.html",
   "owner": "Spanish Ministry of Culture, State Archives",
   "territory": "Holdings of Spanish State Archives",
@@ -77,13 +79,14 @@
   "how": "Type a name in \"Documentos\" on the front page; filter by archive and digitisation.",
   "level": "searched",
   "checked": "2026-12-29",
-  "example": "\"Santiago Ramon y Cajal\": 48 results from the General Administration Archive, National Historical Archive and others, with dates and reference numbers.",
+  "query": "\"Santiago Ramon y Cajal\"",
+  "example": "48 results from the General Administration Archive, National Historical Archive and others, with dates and reference numbers.",
   "notes": ""
  },
  {
   "id": "es-dokuklik-sacramental",
   "name": "Dokuklik: sacramental registers of the Basque diocesan archives",
-  "native": "Dokuklik - Sakramentu erregistroak / Registros sacramentales",
+  "native": "Dokuklik \u2013 Sakramentu erregistroak / Registros sacramentales",
   "url": "https://www.artxibo.euskadi.eus/webartxi00-container/eu/ad53aArchivoHistoricoWar/sacramentales/maintSimple?locale=eu",
   "owner": "Basque Government with the diocesan archives of Vitoria, San Sebastian and Bilbao",
   "territory": "Basque Country (dioceses of Vitoria, San Sebastian, Bilbao)",
@@ -104,13 +107,14 @@
   "how": "Front page, Dokuklik menu, sacramental registers: first name, two surnames, town, parish, years.",
   "level": "searched",
   "checked": "2026-12-29",
-  "example": "Name \"Miguel\", surname \"Unamuno\": 100 baptisms, 17 marriages, 15 deaths, with date, person, father, mother, town and parish.",
+  "query": "Name \"Miguel\", surname \"Unamuno\"",
+  "example": "100 baptisms, 17 marriages, 15 deaths, with date, person, father, mother, town and parish.",
   "notes": ""
  },
  {
   "id": "es-arxius-en-linia",
   "name": "Arxius en linia: online archives of Catalonia",
-  "native": "Arxius en linia",
+  "native": "Arxius en l\u00ednia",
   "url": "https://arxiusenlinia.cultura.gencat.cat/",
   "owner": "Generalitat de Catalunya (National Archive and county archives)",
   "territory": "Catalonia (129 archive centres)",
@@ -132,7 +136,8 @@
   "how": "Basic search box; filters by centre, fonds, dates, names, places.",
   "level": "searched",
   "checked": "2026-12-29",
-  "example": "\"Antoni Gaudi\": 996 units with 2,641 digital objects (first hits are loose matches such as the word \"gaudira\").",
+  "query": "\"Antoni Gaud\u00ed\"",
+  "example": "996 units with 2,641 digital objects (first hits are loose matches such as the word \"gaudir\u00e0\").",
   "notes": ""
  },
  {
@@ -157,7 +162,8 @@
   "how": "Advanced search: terms, date, publication.",
   "level": "searched",
   "checked": "2026-12-29",
-  "example": "\"Perez Galdos\": 117,856 page results (loose matching), with page images.",
+  "query": "\"P\u00e9rez Gald\u00f3s\"",
+  "example": "117,856 page results (loose matching), with page images.",
   "notes": ""
  },
  {
@@ -184,7 +190,8 @@
   "how": "Type words in the full-text box at the top.",
   "level": "searched",
   "checked": "2026-12-29",
-  "example": "\"Castelao\": 18,899 page results with titles, years and holding libraries.",
+  "query": "\"Castelao\"",
+  "example": "18,899 page results with titles, years and holding libraries.",
   "notes": ""
  },
  {
@@ -210,13 +217,14 @@
   "how": "",
   "level": "searched",
   "checked": "2026-12-29",
-  "example": "\"Federico Garcia Lorca\", Spain: 1 match (5 Jun 1898 - 19 Aug 1936, lost at war).",
+  "query": "\"Federico Garcia Lorca\", Spain",
+  "example": "1 match (5 Jun 1898 - 19 Aug 1936, lost at war).",
   "notes": ""
  },
  {
   "id": "es-cdmh",
   "name": "Documentary Centre of Historical Memory",
-  "native": "Centro Documental de la Memoria Historica (CDMH), Salamanca",
+  "native": "Centro Documental de la Memoria Hist\u00f3rica (CDMH), Salamanca",
   "url": "https://www.cultura.gob.es/cultura/areas/archivos/mc/archivos/cdmh/portada.html",
   "owner": "Spanish Ministry of Culture",
   "territory": "Spain",
@@ -235,6 +243,7 @@
   "how": "",
   "level": "opened",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "Portal page read; name search is through PARES, not tested."
  },
@@ -263,6 +272,7 @@
   "how": "Search by name or browse about 3.0 million images by diocese and parish.",
   "level": "opened",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "About page read without signing in."
  },
@@ -288,6 +298,7 @@
   "how": "",
   "level": "opened",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": ""
  },
@@ -314,6 +325,7 @@
   "how": "",
   "level": "opened",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "Portal page read; name search not tested."
  },
@@ -340,6 +352,7 @@
   "how": "",
   "level": "opened",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": ""
  },
@@ -367,13 +380,14 @@
   "how": "Ask the archive for a search; the service charter describes searches, reading room and copies.",
   "level": "opened",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "Service charter 2024-2027 (first pages) read; no online name search seen."
  },
  {
   "id": "es-bne-hemeroteca",
   "name": "Hemeroteca Digital, National Library of Spain",
-  "native": "Hemeroteca Digital - Biblioteca Nacional de Espana",
+  "native": "Hemeroteca Digital \u2013 Biblioteca Nacional de Espa\u00f1a",
   "url": "https://hemerotecadigital.bne.es/hd/es/advanced",
   "owner": "Biblioteca Nacional de Espana",
   "territory": "Spain and Spanish-language press",
@@ -393,6 +407,7 @@
   "how": "",
   "level": "found",
   "checked": "2026-12-29",
+  "query": "",
   "example": "",
   "notes": "Search not performed; the check was not completed by the tool."
  }

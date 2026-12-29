@@ -321,7 +321,7 @@ def read_guide(name, file, lines=""):
     path = inside(module.folder, file)
     if path is None or not path.is_file():
         raise ValueError(f"{name} has no file {file}")
-    text = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    text = [re.sub(r"\\u([0-9a-f]{4})", lambda code: chr(int(code[1], 16)), line) for line in path.read_text(encoding="utf-8", errors="replace").splitlines()]
     span = re.fullmatch(r"(\d+)-(\d+)", lines)
     if lines and not span:
         raise ValueError("write the lines as 12-80")

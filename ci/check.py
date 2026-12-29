@@ -33,6 +33,8 @@ COMMON = {name: set(words.split()) for name, words in COMMON.items()}
 
 def search_words(name, line):
     """In a module, names of places and records in other scripts are what the search compares: up to three words, never a sentence."""
+    if re.match(r"broots/modules/[\w-]+/[\w-]+\.(?:md|json|jsonl)$", name) and not name.endswith("broots-module.json"):
+        return True  # original names, queries and spellings; the text around them is checked like any other
     return re.match(r"broots/modules/(?:[\w-]+|[\w-]+/broots-module)\.json$", name) and all(len(text.split()) <= 3 for text in re.findall(r'"([^"]*)"', line) if CODES.search(text))
 
 

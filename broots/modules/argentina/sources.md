@@ -4,7 +4,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 
 ## Searched: a record came back
 
-### General Archive of the Nation: immigrant arrivals search (Archivo General de la Nacion: Consulta de antecedentes migratorios)
+### General Archive of the Nation: immigrant arrivals search (Archivo General de la Naci\u00f3n: Consulta de antecedentes migratorios)
 
 - id: ar-agn-arrivals
 - link: https://www.argentina.gob.ar/node/478702
@@ -18,7 +18,8 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - gaps: Sea arrivals through Buenos Aires only; no river, land or other-port entries. Surname match is by substring. A well-known 1893 arrival (surname Gardes, Carlos Gardel as a child) was not returned, so a negative result does not prove absence.
 - limits: The JSON endpoint used by the form (agnbicentenario.mininterior.gob.ar/api/migrante/search) answered a scripted request with a bot-protection page; use the web form, do not bypass. Page content is CC BY 4.0 per footer.
 - programs: not stated
-- tried: Surname "Gardel", no years: 313 rows (e.g. GARDELLA, GARDELLINI) with age, nationality, arrival date, ship, port of embarkation. Surname "Gardes", 1893-1893: no results.
+- searched for: Surname "Gardel", no years
+- result: 313 rows (e.g. GARDELLA, GARDELLINI) with age, nationality, arrival date, ship, port of embarkation. Surname "Gardes", 1893-1893: no results.
 
 ### Find a Grave: Argentine cemeteries (volunteer database) (Find a Grave)
 
@@ -34,11 +35,12 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - gaps: Volunteer entries only; no completeness for any cemetery.
 - limits: Terms of use not read.
 - programs: not stated
-- tried: "Carlos Gardel", Argentina: 3 matches, incl. Carlos Gardel (11 Dec 1890 - 24 Jun 1935), Cementerio de la Chacarita, plot Calle 33 y 6.
+- searched for: "Carlos Gardel", Argentina
+- result: 3 matches, incl. Carlos Gardel (11 Dec 1890 - 24 Jun 1935), Cementerio de la Chacarita, plot Calle 33 y 6.
 
 ## Opened: read, no search carried out
 
-### CEMLA passenger arrivals search (CEMLA - Centro de Estudios Migratorios Latinoamericanos: Buscador)
+### CEMLA passenger arrivals search (CEMLA \u2013 Centro de Estudios Migratorios Latinoamericanos: Buscador)
 
 - id: ar-cemla
 - link: https://cemla.com/buscador/
@@ -69,7 +71,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - note: About page read in a browser without signing in.
 
-### Buenos Aires City Civil Registry: copies of archived certificate documents (Solicitud de copia de documentacion archivada de partidas)
+### Buenos Aires City Civil Registry: copies of archived certificate documents (Solicitud de copia de documentaci\u00f3n archivada de partidas)
 
 - id: ar-caba-civil-archive
 - link: https://buenosaires.gob.ar/tramites/solicitud-de-copia-de-documentacion-archivada-de-partidas
@@ -99,7 +101,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - note: Fees, account requirements and year coverage not yet read.
 
-### Ahira: historical Argentine magazines archive (Archivo Historico de Revistas Argentinas)
+### Ahira: historical Argentine magazines archive (Archivo Hist\u00f3rico de Revistas Argentinas)
 
 - id: ar-ahira
 - link: https://ahira.com.ar/
@@ -125,7 +127,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - note: Collection page read in a browser without signing in.
 
-### FamilySearch: Catholic Church Records, Cordoba (Catholic Church Records, Cordoba)
+### FamilySearch: Catholic Church Records, Cordoba (Catholic Church Records, C\u00f3rdoba)
 
 - id: ar-fs-church-1974182
 - link: https://www.familysearch.org/en/search/collection/1974182
@@ -169,7 +171,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - note: From search results; page not opened.
 
-### FamilySearch: Catholic Church Records, Entre Rios (Argentina, Entre Rios, Catholic Church Records)
+### FamilySearch: Catholic Church Records, Entre Rios (Argentina, Entre R\u00edos, Catholic Church Records)
 
 - id: ar-fs-church-1974185
 - link: https://www.familysearch.org/en/search/collection/1974185
@@ -195,7 +197,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - note: From search results only.
 
-### AGN archival description catalogue (AtoM) (Archivo General de la Nacion - AtoM)
+### AGN archival description catalogue (AtoM) (Archivo General de la Naci\u00f3n \u2013 AtoM)
 
 - id: ar-agn-atom
 - link: https://atom.mininterior.gob.ar/

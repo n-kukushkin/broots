@@ -37,7 +37,7 @@ Copy [the template](broots/guides/countries/TEMPLATE.md) to `broots/guides/count
 
 - People may still write to their agent in any language, and their own record, stories and book stay in it. Only broots itself is in English.
 - Give foreign names of archives and places in plain Latin letters, with the English meaning.
-- When a program must recognise letters of another alphabet in family papers, write them as codes (`\u0430`) with an English comment. In tests use `cyr()` from `tests/letters.py`.
+- When a program must recognise letters of another alphabet in family papers, write them as codes (`\u0430`) with an English comment. In a module keep original names, search queries, dictionaries and spellings, also as codes: a search in translation finds nothing. In tests use `cyr()` from `tests/letters.py`.
 
 ## Code
 

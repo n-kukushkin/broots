@@ -35,7 +35,7 @@ So one Spanish birth entry after 1871 can name the home places of two generation
 ## Order of steps
 
 1. Collect what names the place: family papers, and records from the country of arrival (`way-back.md`).
-2. If the birth was in 1871 or later, ask the civil registry of that place for a literal certificate (*certificacion literal*), a copy of the whole entry. The Ministry of Justice offers requests online, by post and in person [10].
+2. If the birth was in 1871 or later, ask the civil registry of that place for a literal certificate (*certificaci\u00f3n literal*), a copy of the whole entry. The Ministry of Justice offers requests online, by post and in person [10].
 3. If the birth was before 1871, ask the diocesan archive where the parish books are, then look for the baptism [3]. Ask the municipal archive whether it has earlier registers [4].
 4. Go back through the parents' marriage. Church marriage files (dispensations for related couples) are in diocesan archives [4][5].
 5. Support the link with *padrones* and draft files from the municipal archive [3][4][5].

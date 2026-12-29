@@ -49,7 +49,7 @@
   "account": "none",
   "browser": "not needed",
   "program_access": "API",
-  "limits": "API terms: ask access by e-mail with your IP address; at most 3000 calls a day and 1 per second; making a request counts as accepting the terms. Ask before wiring the API into a tool",
+  "limits": "API terms: ask access by e-mail with your IP address; at most 3000 calls a day and 1 per second; making a request counts as accepting the terms. Ask before wiring the API into a tool. Without that permission do not call the API: a person searches in the browser.",
   "how": "Discovery search > 'Persia consulate register' > open series FO 560 / FO 799 / FO 923 > order copies",
   "level": "searched",
   "checked": "2026-12-29",

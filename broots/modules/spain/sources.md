@@ -66,6 +66,66 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - tried: Name "Miguel", surname "Unamuno": 100 baptisms, 17 marriages, 15 deaths, with date, person, father, mother, town and parish.
 
+### Arxius en linia: online archives of Catalonia (Arxius en linia)
+
+- id: es-arxius-en-linia
+- link: https://arxiusenlinia.cultura.gencat.cat/
+- checked: 2026-12-29
+- holds: archival descriptions, digitised documents, photographs, maps; Catalonia (129 archive centres); medieval - 20th century
+- kept by: Generalitat de Catalunya (National Archive and county archives)
+- search by name: partly
+- images of the originals: partly
+- access: free; account: none (optional dossier); browser needed
+- how: Basic search box; filters by centre, fonds, dates, names, places.
+- gaps: Free-text search over descriptions, loose matching; parish registers are mostly held elsewhere.
+- limits: Legal notice: private reproductions allowed for research, teaching or non-commercial use.
+- programs: not stated
+- tried: "Antoni Gaudi": 996 units with 2,641 digital objects (first hits are loose matches such as the word "gaudira").
+
+### Jable: digital press archive of the Canary Islands (Jable. Archivo de Prensa Digital)
+
+- id: es-jable
+- link: https://jable.ulpgc.es/buscar
+- checked: 2026-12-29
+- holds: newspapers; Mainly Canary Islands press; from 1808 seen
+- kept by: University of Las Palmas de Gran Canaria, Library
+- search by name: partly
+- images of the originals: yes
+- access: free; account: none; browser needed
+- how: Advanced search: terms, date, publication.
+- gaps: Search terms match loosely; some titles restricted to the university.
+- programs: not stated
+- tried: "Perez Galdos": 117,856 page results (loose matching), with page images.
+
+### Galiciana: Digital Library of Galicia (Galiciana. Biblioteca Dixital de Galicia)
+
+- id: es-galiciana
+- link: https://biblioteca.galiciana.gal/es/inicio/inicio.do
+- checked: 2026-12-29
+- holds: newspapers, books, letters; Galicia and Galician diaspora press
+- kept by: Xunta de Galicia
+- search by name: yes
+- images of the originals: yes
+- access: free; account: none; browser needed
+- how: Type words in the full-text box at the top.
+- gaps: OCR full text; only first 10,000 results offered.
+- limits: Site advertises an OAI-PMH repository.
+- programs: open data
+- tried: "Castelao": 18,899 page results with titles, years and holding libraries.
+
+### Find a Grave: Spanish cemeteries (volunteer database) (Find a Grave)
+
+- id: es-findagrave
+- link: https://www.findagrave.com/memorial/search
+- checked: 2026-12-29
+- holds: graves, memorials; Spain
+- kept by: Ancestry (volunteer-contributed)
+- search by name: yes
+- images of the originals: partly
+- access: free; account: none for searching; browser needed
+- gaps: Very sparse volunteer coverage.
+- tried: "Federico Garcia Lorca", Spain: 1 match (5 Jun 1898 - 19 Aug 1936, lost at war).
+
 ## Opened: read, no search carried out
 
 ### Documentary Centre of Historical Memory (Centro Documental de la Memoria Historica (CDMH), Salamanca)
@@ -95,6 +155,41 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - limits: Record viewing normally needs a free account; not created.
 - programs: not stated
 - note: About page read without signing in.
+
+### Ministry of Justice: civil registry birth certificates (Sede judicial: Certificado de Nacimiento)
+
+- id: es-justicia-certificates
+- link: https://sede.mjusticia.gob.es/es/tramites/certificado-nacimiento
+- checked: 2026-12-29
+- holds: birth certificates; Spain (civil registry)
+- kept by: Spanish Ministry of Justice
+- search by name: no
+- images of the originals: no
+- access: account: free; browser needed
+- gaps: Civil registry only (from about 1871); older births are in parish books.
+- limits: Online issue needs Cl@ve electronic identification; other routes (post, in person) not read here.
+
+### Archives of Galicia (Arquivos de Galicia)
+
+- id: es-arquivos-galicia
+- link: https://arquivosdegalicia.xunta.gal/gl
+- checked: 2026-12-29
+- holds: inventories, archival services; Galicia
+- kept by: Xunta de Galicia
+- search by name: partly
+- note: Portal page read; name search not tested.
+
+### La Vanguardia newspaper archive (La Vanguardia Hemeroteca)
+
+- id: es-lavanguardia
+- link: https://www.lavanguardia.com/hemeroteca
+- checked: 2026-12-29
+- holds: newspapers, death notices; Barcelona and Spain
+- kept by: La Vanguardia
+- search by name: yes
+- images of the originals: yes
+- access: browser needed
+- limits: Commercial site with subscription offers; archive terms not read.
 
 ## Found: not opened yet, check before you rely on it
 

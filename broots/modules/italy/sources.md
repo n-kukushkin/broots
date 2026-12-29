@@ -52,6 +52,19 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: terms forbid
 - tried: "Battisti Cesare": the rows of that name came back
 
+### Find a Grave: Italian cemeteries (volunteer database) (Find a Grave)
+
+- id: it-findagrave
+- link: https://www.findagrave.com/memorial/search
+- checked: 2026-12-29
+- holds: graves, memorials; Italy and worldwide
+- kept by: Ancestry (volunteer-contributed)
+- search by name: yes
+- images of the originals: partly
+- access: free; account: none for searching; browser needed
+- gaps: Volunteer coverage only.
+- tried: "Giuseppe Verdi", Italy filter: 13 matches, incl. Giuseppe Verdi (10 Oct 1813 - 27 Jan 1901) and others abroad.
+
 ## Opened: read, no search carried out
 
 ### Internet Culturale: Italian digital libraries and newspaper archive (Internet Culturale - Emeroteca Digitale Italiana)
@@ -83,3 +96,106 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - limits: Before searching the user must undertake to observe the deontological rules for historical-research processing: a person must accept.
 - programs: not stated
 - note: Search not run: the tool does not accept terms for the user.
+
+### AMMER: multimedia archive of emigration from Friuli Venezia Giulia (AMMER - archivio multimediale della memoria dell'emigrazione regionale)
+
+- id: it-ammer
+- link: https://www.ammer-fvg.org/
+- checked: 2026-12-29
+- holds: names (2,293), photographs, interviews; Emigrants from Friuli Venezia Giulia, incl. to Argentina
+- kept by: Autonomous Region Friuli Venezia Giulia
+- search by name: yes
+- images of the originals: yes
+- access: free; account: none; browser needed
+- note: A test names search did not return a result page.
+
+### Friulian genealogical association databases (Genealogie Friulane)
+
+- id: it-genealogie-friulane
+- link: https://www.genealogiefriulane.it/
+- checked: 2026-12-29
+- holds: family trees, databases; Friuli Venezia Giulia
+- kept by: Associazione genealogica del Friuli Venezia Giulia
+- search by name: partly
+- note: Home page read; database content and terms not checked.
+
+### Archdiocese of Trento: genealogical research (Arcidiocesi di Trento - Ricerche genealogiche)
+
+- id: it-diocese-trento
+- link: https://www.diocesitn.it/area-cultura/ricerche-genealogiche/
+- checked: 2026-12-29
+- holds: parish registers, births database; Province of Trento
+- kept by: Archdiocese of Trento
+- search by name: partly
+- images of the originals: no
+- access: browser not needed
+- gaps: Originals usually kept at parishes; digital images at the archive.
+
+### Cognomix: surname distribution maps (Cognomix - Mappe dei cognomi)
+
+- id: it-cognomix
+- link: https://www.cognomix.it/
+- checked: 2026-12-29
+- holds: surname distribution; Italy
+- kept by: Cognomix (private)
+- search by name: yes
+- images of the originals: no
+- access: free; account: none; browser not needed
+- gaps: Modern distribution only; not historical evidence of kinship.
+- note: Useful only as a lead to where a surname is concentrated.
+
+## Found: not opened yet, check before you rely on it
+
+### La Stampa historical archive (Archivio storico La Stampa)
+
+- id: it-lastampa
+- link: http://www.archiviolastampa.it/
+- checked: 2026-12-29
+- holds: newspapers; Italy
+- kept by: La Stampa
+- note: Browser extension blocked the site (ERR_BLOCKED_BY_CLIENT); not bypassed.
+
+### Ministry of Defence war dead commissariat (Onorcaduti)
+
+- id: it-onorcaduti
+- link: https://www.difesa.it/
+- checked: 2026-12-29
+- holds: war dead, war graves; Italy
+- kept by: Italian Ministry of Defence
+- note: Site timed out.
+
+### Turin military district service records database (Ruoli matricolari - Distretto militare di Torino)
+
+- id: it-astorino-ruoli
+- link: https://archiviodistatotorino.cultura.gov.it/ruoli-matricolari-distretto-militare-di-torino/
+- checked: 2026-12-29
+- holds: military service rolls; Italy
+- kept by: State Archive of Turin
+- note: Search results describe an online database of over 250,000 names, classes 1876-1899; page did not load.
+
+### Central State Archive (Archivio Centrale dello Stato)
+
+- id: it-acs
+- link: https://acs.cultura.gov.it/
+- checked: 2026-12-29
+- holds: national government files; Italy
+- kept by: Italian Ministry of Culture
+- note: Site timed out.
+
+### BeWeB: church cultural heritage portal (BeWeB - Beni ecclesiastici in web)
+
+- id: it-beweb
+- link: https://beweb.chiesacattolica.it/
+- checked: 2026-12-29
+- holds: church archives directory, persons; Italy
+- kept by: Italian Bishops' Conference
+- note: Scripted request got HTTP 403.
+
+### FamilySearch Research Wiki: Italy online records (Italy Online Genealogy Records)
+
+- id: it-fs-wiki
+- link: https://www.familysearch.org/en/wiki/Italy_Online_Genealogy_Records
+- checked: 2026-12-29
+- holds: directory of collections; Italy
+- kept by: FamilySearch
+- note: Not opened.

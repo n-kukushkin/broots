@@ -33,7 +33,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - access: free catalogue; copies paid; account: none; browser not needed
 - how: Discovery search > 'Persia consulate register' > open series FO 560 / FO 799 / FO 923 > order copies
 - gaps: Covers people registered with British consulates, not the general population; catalogue searches descriptions only
-- limits: API terms: ask access by e-mail with your IP address; at most 3000 calls a day and 1 per second; making a request counts as accepting the terms. Ask before wiring the API into a tool
+- limits: API terms: ask access by e-mail with your IP address; at most 3000 calls a day and 1 per second; making a request counts as accepting the terms. Ask before wiring the API into a tool. Without that permission do not call the API: a person searches in the browser.
 - programs: API
 - tried: 'Persia consulate register of deaths' returned 74 descriptions incl. FO 560 (Bushire registers 1849-1947), FO 799 (Isfahan 1892-1951), FO 923 (various consulates 1889-1950)
 - note: Catalogue search found series, not a named person; test queries went to the API before its terms page was read

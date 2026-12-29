@@ -31,7 +31,7 @@ def clean(row, column):
 
 
 def load_links(case_dir):
-    """Return ({(child, parent): {"ids", "status"}}, [notes on rows that were not used])."""
+    """Return ({(child, parent): {"ids", "status", "against"}}, [notes on rows that were not used])."""
     path = Path(case_dir) / "relationship-register.csv"
     links, notes = {}, []
     with open(path, encoding="utf-8-sig", newline="") as handle:
@@ -54,10 +54,12 @@ def load_links(case_dir):
                 raise ValueError(f"{number}: a person cannot be their own parent")
             if status not in SUPPORTED | OPEN:
                 notes.append(f"{number}: unknown status {status!r}, treated as open")
-            link = links.setdefault((child, parent), {"ids": [], "status": status})
+            link = links.setdefault((child, parent), {"ids": [], "status": status, "against": []})
             if link["status"] != status:
                 raise ValueError(f"{child} <- {parent}: two rows with different statuses")
             link["ids"].append(number)
+            link["against"] += [one.strip() for one in clean(row, "contradicting_artifact_ids").replace(",", ";").split(";")
+                                if one.strip() and one.strip() not in link["against"]]
     return links, notes
 
 
@@ -80,21 +82,21 @@ def ancestors(links, root, without=frozenset()):
     return found
 
 
-def impact(links, root, link):
-    """Ancestors of root that have no remaining path once the link is removed."""
-    return ancestors(links, root) - ancestors(links, root, frozenset([link]))
+def impact(links, root, *wrong):
+    """Ancestors of root that have no remaining path once these links are removed."""
+    return ancestors(links, root) - ancestors(links, root, frozenset(wrong))
 
 
 def review_queue(links, root, accepted=SUPPORTED):
-    """Links of the pedigree below the accepted status, the most consequential first."""
+    """Links of the pedigree below the accepted status, and those that a source speaks against whatever their status, the most consequential first."""
     line = ancestors(links, root) | {root}
     rows = []
     for link, row in links.items():
-        if link[0] in line and row["status"] not in accepted:
+        if link[0] in line and (row["status"] not in accepted or row["against"]):
             rows.append({
                 "relationship_id": "+".join(row["ids"]),
                 "child": link[0], "parent": link[1],
-                "status": row["status"],
+                "status": row["status"], "against": row["against"],
                 "lost_ancestors": len(impact(links, root, link)),
             })
     return sorted(rows, key=lambda r: (-r["lost_ancestors"], r["relationship_id"]))
@@ -104,7 +106,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="broots impact", description=__doc__.splitlines()[0])
     parser.add_argument("--case-dir", required=True)
     parser.add_argument("--root", required=True, help="person_id whose ancestors are examined")
-    parser.add_argument("--link", help="relationship_id to test; without it, print the review queue")
+    parser.add_argument("--link", action="append", help="relationship_id to test; repeat it to test several at once, such as both parents; without it, print the review queue")
     parser.add_argument("--strict-status", action="store_true", help="treat single-source links as open too")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
@@ -123,19 +125,19 @@ def main(argv=None):
         print(f"error: {looped} is recorded as their own ancestor; correct the register first", file=sys.stderr)
         return 1
     if args.link:
-        keys = [key for key, row in links.items() if args.link in row["ids"]]
-        if not keys:
-            print(f"error: no usable parent link {args.link}", file=sys.stderr)
-            return 1
-        if keys[0][0] not in ancestors(links, args.root) | {args.root}:
-            print(f"error: {args.link} is not in the pedigree of {args.root}", file=sys.stderr)
-            return 1
-        lost = sorted(impact(links, args.root, keys[0]))
-        result = {"root": args.root, "link": args.link, "lost_ancestors": lost}
-        text = f"If {args.link} is wrong, {len(lost)} ancestors of {args.root} drop out: {', '.join(lost) or 'none'}"
+        line, wrong = ancestors(links, args.root) | {args.root}, []
+        for number in args.link:
+            key = next((key for key, row in links.items() if number in row["ids"]), None)
+            if not key or key[0] not in line:
+                print(f"error: {number} is not in the pedigree of {args.root}" if key else f"error: no usable parent link {number}", file=sys.stderr)
+                return 1
+            wrong.append(key)
+        lost, names = sorted(impact(links, args.root, *wrong)), " and ".join(args.link)
+        result = {"root": args.root, "link": args.link[0] if len(args.link) == 1 else args.link, "lost_ancestors": lost}
+        text = f"If {names} {'is' if len(args.link) == 1 else 'are'} wrong, {len(lost)} ancestors of {args.root} drop out: {', '.join(lost) or 'none'}"
     else:
         result = review_queue(links, args.root, CORROBORATED if args.strict_status else SUPPORTED)
-        text = "\n".join("{lost_ancestors:>4}  {relationship_id}  {child} <- {parent}  {status}".format(**row)
+        text = "\n".join("{lost_ancestors:>4}  {relationship_id}  {child} <- {parent}  {status}".format(**row) + (f"  against it: {', '.join(row['against'])}" if row["against"] else "")
                          for row in result) or "No open links in this pedigree."
     print(json.dumps(result, ensure_ascii=False, indent=2) if args.json else text)
     return 0

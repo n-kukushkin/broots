@@ -1,5 +1,11 @@
 # Changes
 
+## 0.5.2, December 2026
+
+- **Disputed links.** `broots impact` listed only links that were not proven. A proven link with a source against it was missing from the queue; now it is there, with the numbers of those sources. `--link` can be repeated to test both parents at once.
+- `broots privacy` on Windows finds a time zone in patches with Windows line ends.
+- Tests on Linux, Windows and Mac on GitHub; what was tried from the public address is written down.
+
 ## 0.5.1, December 2026, first public version
 
 - **Living people.** Independent reviews found slips that could carry a living person into a book: a chapter or a source with a mistyped number (`persons: P-3`, `P-1 and P 3`), a link written in an unusual way, a version for children whose story was left out, a file named after the person. a name run together or turned round in an email address (`vance.gertrude@`, `@GertrudeVance`), a register that puts the family name first, a surname that looks like a patronymic. All these are now left out, and the program says so. If you made a book with 0.5.0 or earlier, build it again and look.

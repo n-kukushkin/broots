@@ -43,6 +43,22 @@ class ImpactTests(unittest.TestCase):
         strict = impact.review_queue(links, "P-1", impact.CORROBORATED)
         self.assertEqual([(r["relationship_id"], r["lost_ancestors"]) for r in strict], [("R-2", 2), ("R-4", 1)])
 
+    def test_a_link_with_a_source_against_it_is_in_the_queue_whatever_its_status(self):
+        case = self.case(self.CHAIN)
+        path = Path(case) / "relationship-register.csv"
+        head, *rows = path.read_text(encoding="utf-8").splitlines()
+        against = {"R-1": "S-4", "R-4": "S-5; S-6"}
+        path.write_text("\n".join([head + ",contradicting_artifact_ids", *(f"{row},{against.get(row.split(',')[0], '')}" for row in rows)]) + "\n", encoding="utf-8")
+        links, _ = impact.load_links(case)
+        queue = [(row["relationship_id"], row["status"], row["against"]) for row in impact.review_queue(links, "P-1")]
+        self.assertEqual(queue, [("R-1", "corroborated", ["S-4"]), ("R-2", "hypothesis", []), ("R-4", "single-source", ["S-5", "S-6"])])
+        self.assertEqual(len(impact.ancestors(links, "P-1")), 4)  # a doubt takes nobody out of the pedigree
+        self.assertIn("against it: S-5, S-6", self.run_main("--case-dir", case, "--root", "P-1")[1])
+
+    def test_both_parents_at_once(self):
+        code, out, _ = self.run_main("--case-dir", self.case(self.CHAIN), "--root", "P-1", "--link", "R-1", "--link", "R-4", "--json")
+        self.assertEqual((code, json.loads(out)["lost_ancestors"]), (0, ["P-2", "P-3", "P-4", "P-5"]))
+
     def test_missing_status_counts_as_open(self):
         links, _ = impact.load_links(self.case(["R-1,P-2,parent-of,P-1,,"]))
         self.assertEqual(impact.review_queue(links, "P-1")[0]["status"], "unassessed")

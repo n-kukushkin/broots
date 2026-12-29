@@ -191,6 +191,19 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - access: browser needed
 - limits: Commercial site with subscription offers; archive terms not read.
 
+### General Military Archive of Segovia (Archivo General Militar de Segovia)
+
+- id: es-military-archives
+- link: https://ejercito.defensa.gob.es/Galerias/Descarga_pdf/Unidades/Madrid/Ihcm/Archivos/carta-servicios-segovia.pdf
+- checked: 2026-12-29
+- holds: military personnel files, archival searches, copies; Spain; personnel files 17th-20th century (per a fonds list seen in search results)
+- kept by: Spanish Ministry of Defence (Institute of Military History and Culture)
+- search by name: no
+- images of the originals: no
+- how: Ask the archive for a search; the service charter describes searches, reading room and copies.
+- limits: Some personnel files have restricted access and need authorisation.
+- note: Service charter 2024-2027 (first pages) read; no online name search seen.
+
 ## Found: not opened yet, check before you rely on it
 
 ### Hemeroteca Digital, National Library of Spain (Hemeroteca Digital - Biblioteca Nacional de Espana)

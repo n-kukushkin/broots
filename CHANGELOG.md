@@ -2,7 +2,7 @@
 
 ## Not released yet
 
-- 101 sources for the six countries, 65 of them opened, 21 searched with success. New for Italy: more archives and newspapers; for Spain: church registers of the Basque country, archives of Catalonia, newspapers of Galicia and the Canary Islands.
+- 102 sources for the six countries, 66 of them opened, 21 searched with success. New for Italy: more archives and newspapers; for Spain: church registers of the Basque country, archives of Catalonia, newspapers of Galicia and the Canary Islands.
 
 ## 0.6.3, December 2026
 

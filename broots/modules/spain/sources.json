@@ -344,6 +344,33 @@
   "notes": ""
  },
  {
+  "id": "es-military-archives",
+  "name": "General Military Archive of Segovia",
+  "native": "Archivo General Militar de Segovia",
+  "url": "https://ejercito.defensa.gob.es/Galerias/Descarga_pdf/Unidades/Madrid/Ihcm/Archivos/carta-servicios-segovia.pdf",
+  "owner": "Spanish Ministry of Defence (Institute of Military History and Culture)",
+  "territory": "Spain",
+  "years": "personnel files 17th-20th century (per a fonds list seen in search results)",
+  "records": [
+   "military personnel files",
+   "archival searches",
+   "copies"
+  ],
+  "name_search": "no",
+  "images": "no",
+  "gaps": "",
+  "cost": "",
+  "account": "",
+  "browser": "",
+  "program_access": "",
+  "limits": "Some personnel files have restricted access and need authorisation.",
+  "how": "Ask the archive for a search; the service charter describes searches, reading room and copies.",
+  "level": "opened",
+  "checked": "2026-12-29",
+  "example": "",
+  "notes": "Service charter 2024-2027 (first pages) read; no online name search seen."
+ },
+ {
   "id": "es-bne-hemeroteca",
   "name": "Hemeroteca Digital, National Library of Spain",
   "native": "Hemeroteca Digital - Biblioteca Nacional de Espana",

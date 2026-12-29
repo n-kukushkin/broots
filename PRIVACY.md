@@ -4,7 +4,7 @@
 
 **What your AI service receives:** everything the agent reads or you write to it. That may include documents about living people. Check the terms of the service, especially storage and training, before you give it such papers.
 
-**What stays on your computer:** the family folder. `broots start` adds a `.gitignore` that keeps all of it out of git.
+**What stays on your computer:** the family folder, when you work with Claude Code or Codex. In Claude Cowork the conversation and its files are kept in your Claude account. `broots start` adds a `.gitignore` that keeps all of it out of git.
 
 ## Living people
 

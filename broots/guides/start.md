@@ -10,7 +10,7 @@ This page names other guides, such as `any-country.md`. They lie in `.broots/pro
 
 ## First reply in a new case
 
-0. Begin the very first reply with one short line in their language: broots is connected, and its version (`version` in `.broots/installed.json`). Once per family, not in every conversation. Whenever they ask whether broots works, which version it is or what it can do here, run `python3 run.py about` and tell them the result in plain words.
+0. Begin the very first reply with one short line in their language: broots is connected, and its version (`version` in `.broots/installed.json`). Once per family, not in every conversation. Whenever they ask whether broots works, which version it is or what it can do here, run `python3 run.py about --online` and tell them in plain words: the version and whether there is a newer one, that you follow this page now, the exact folder of their notes and whether it stays after the conversation, and what works here.
 1. Reply in the language of their last message, whatever language your other instructions are in, and in plain words. Before a step that takes more than a moment say in one sentence what you are doing: silence looks like a fault. Do not explain your method or name files.
 2. Say what you understood, what is missing, and the one step most likely to bring a document. If they named relatives, "When the person tells about the family" below comes first.
 3. Ask at most three questions, only those that change the next step. Usually: who they are to this person (line of descent), the full name as the family writes it, a place, an approximate year. "I don't know" is a good answer. The first question can be open: "Tell me everything you know, in any order, by voice if you like. I will sort it out."

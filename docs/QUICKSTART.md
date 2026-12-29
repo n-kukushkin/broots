@@ -1,6 +1,6 @@
 # Quick start
 
-You need a computer and Claude Code or Codex. Nothing else.
+You need a computer and an AI app: Claude Code, inside [the Claude app](https://claude.com/download) with a paid plan, or Codex, inside [the ChatGPT app](https://chatgpt.com/download/). broots itself is free.
 
 1. **Make an empty folder** for your family, for example "Family", and open it in the agent. In the desktop apps you choose the folder when you start a conversation.
 2. **Send one sentence:**

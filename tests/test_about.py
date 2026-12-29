@@ -36,6 +36,24 @@ class AboutTest(unittest.TestCase):
             data = json.loads(done.stdout)
         self.assertEqual((__version__, "the copy inside this family folder"), (data["family_version"], data["installed_as"]))
 
+    def test_only_a_newer_version_is_an_update(self):
+        def told(newest):
+            with mock.patch.object(about, "newest", return_value=(newest, "")):
+                return about.shown(about.look(online=True))
+        self.assertIn("nothing to update", told(__version__))
+        self.assertIn("nothing to update", told("0.0.9"))
+        self.assertIn("update by", told("99.10.0"))
+        self.assertGreater(about.number("0.10.0"), about.number("0.9.1"))
+
+    def test_notes_that_do_not_exist_are_not_promised(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = start.write_new(Path(tmp) / "family", start.family_files())
+            for begun in (False, True):
+                if begun:
+                    (Path(folder) / "family.md").write_text("# Family", encoding="utf-8")
+                with contextlib.chdir(folder) if hasattr(contextlib, "chdir") else mock.patch.object(about.Path, "cwd", return_value=Path(folder)):
+                    self.assertEqual(not begun, "not begun yet" in about.shown(about.look()))
+
     def test_the_package_works_on_its_own(self):
         with tempfile.TemporaryDirectory() as tmp:
             subprocess.run([sys.executable, str(ROOT / "ci/pack.py"), str(Path(tmp) / "broots.zip")], check=True, capture_output=True)

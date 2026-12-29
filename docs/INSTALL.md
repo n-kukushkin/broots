@@ -4,11 +4,34 @@ All ways lead to the same single skill, `broots-family-history`. It opens its ot
 
 ## 1. Ask your agent
 
-Open Claude Code or Codex in a new, empty folder and send:
+Open a new, empty folder in Claude Code or Codex ([where to get them, step by step](../README.md#start)) and send:
 
 > Install broots from https://github.com/n-kukushkin/broots and help me discover my family history.
 
 The agent asks for permission to download, puts the skill into its skills folder and goes on with your question in the same conversation.
+
+## Claude Cowork
+
+You do not need Claude Code. Cowork is part of the Claude app and of claude.ai on paid plans. What follows comes from Anthropic's documentation, read on 29 December 2026; the table says what we tried ourselves.
+
+1. Make an empty folder on your computer, for example "Family".
+2. Open the Claude app and choose **Cowork** at the message box. If there is no such choice, go on in an ordinary conversation.
+3. **Before you send anything, add that folder.** Claude reaches a folder on your computer only through its app, installed and open. In a browser alone, or without a folder, ask for the file `family.md` at the end and keep it: Cowork often works on a computer in the cloud.
+4. Send the same sentence as above.
+
+- **Later, if you like:** to have broots in every new conversation, open Customize, then Plugins, then Add, then "Add marketplace", and write `n-kukushkin/broots`. Or download `broots-cowork.zip` from [the newest release](https://github.com/n-kukushkin/broots/releases) and choose "Upload plugin". An uploaded file does not update itself; a marketplace can be checked for updates there.
+- If the agent says that it cannot reach GitHub, look at Settings, Capabilities, "Use the internet while making files".
+
+| | |
+|---|---|
+| The sentence with three relatives, claude.ai, 29 December 2026, 0.8.0, Opus 5.6 | One conversation. In less than two minutes: fetched from GitHub, "broots 0.8.0 is connected", a scheme with the doubtful great-grandmother marked, a web search, and `family.md` handed over with the warning that this workspace is temporary |
+| A GEDCOM text of two people, "make the book", "which version, what can it do" in the same conversation | Taken in without errors and marked "copied, not checked"; book made, living people left out; version and functions named. It met the mistake that 0.8.1 corrects |
+| Plugin from the marketplace, plugin by upload | **Not tried.** Only the owner of an account can add plugins there |
+| A connected folder, going on in a new conversation, a large tree, an update | **Not tried** |
+
+To go on in another conversation without a connected folder or a project, attach `family.md` and write "continue with broots".
+
+**The ways below are for people who use a terminal. You do not need them.**
 
 ## 2. One command
 
@@ -46,23 +69,6 @@ codex plugin add broots@broots
 
 broots is not in the public directories of Anthropic or OpenAI yet. They review what is submitted.
 
-## Claude Cowork
-
-You do not need Claude Code. Cowork is part of the Claude app and of claude.ai on paid plans. What follows comes from Anthropic's documentation, read on 29 December 2026; the table says what we tried ourselves.
-
-- **For one conversation:** send the same sentence as above. Add a folder from your computer to the task first: Cowork often works on a computer in the cloud, and only a connected folder or a project keeps your notes.
-- **For every conversation:** open Customize, then Plugins, then Add, then "Add marketplace", and write `n-kukushkin/broots`. Or download `broots-cowork.zip` from [the newest release](https://github.com/n-kukushkin/broots/releases) and choose "Upload plugin". An uploaded file does not update itself; a marketplace can be checked for updates there.
-- If the agent says that it cannot reach GitHub, look at Settings, Capabilities, "Use the internet while making files".
-
-| | |
-|---|---|
-| The sentence with three relatives, claude.ai, 29 December 2026, 0.8.0, Opus 5.6 | One conversation. In less than two minutes: fetched from GitHub, "broots 0.8.0 is connected", a scheme with the doubtful great-grandmother marked, a web search, and `family.md` handed over with the warning that this workspace is temporary |
-| A GEDCOM text of two people, "make the book", "which version, what can it do" in the same conversation | Taken in without errors and marked "copied, not checked"; book made, living people left out; version and functions named. It met the mistake that 0.8.1 corrects |
-| Plugin from the marketplace, plugin by upload | **Not tried.** Only the owner of an account can add plugins there |
-| A connected folder, going on in a new conversation, a large tree, an update | **Not tried** |
-
-To go on in another conversation without a connected folder or a project, attach `family.md` and write "continue with broots".
-
 ## 5. By hand
 
 Without a skill, with Python 3.9 or newer. Download "Source code (zip)" from [the releases](https://github.com/n-kukushkin/broots/releases), unpack it and run in that folder:
@@ -77,7 +83,15 @@ Without Python: give the agent [the instructions](../broots/guides/start.md) as 
 
 ## In a new conversation
 
-Open the family folder: the instructions are in it, and any sentence is enough. In another folder the agent recognises the subject by itself. If it does not, begin with the word broots: "broots, continue with my family".
+Open the family folder, start a new conversation and write "continue with broots". In another folder the agent recognises the subject by itself. If it does not, begin with the word broots: "broots, continue with my family".
+
+## Is it connected?
+
+Send this to your agent, translated if you like. It works with and without broots:
+
+> Check whether broots is really connected here. Do not answer from memory: look among your skills and plugins and in the current folder, not in the rest of the computer, and run its "about" command. Tell me in plain words: is it installed, which version, is there a newer one, are you following its instructions in this conversation, in which folder are my family notes and will they stay after it, and what works in this program. If you cannot find it in those places, say "broots is not connected".
+
+A real answer names a version, like 0.8.2, and a folder. An answer without them means that the agent guesses. "Installed" and "followed in this conversation" are two things: a skill can lie in its folder and not be opened.
 
 ## Where things are
 

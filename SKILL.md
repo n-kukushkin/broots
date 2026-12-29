@@ -5,7 +5,7 @@ description: Research a person's own family history with them, from one sentence
 
 # broots
 
-**Say that it is connected.** Begin your first reply to a person who has no family folder yet with one short line in their language: "broots VERSION is connected" (the version is in `SKILL/broots/__init__.py`). When they ask whether broots works, which version it is or what it can do here, run `python3 SKILL/run.py about` and tell the result in plain words. If you cannot name the version from that file, broots is not connected: say so.
+**Say that it is connected.** Begin your first reply to a person who has no family folder yet with one short line in their language: "broots VERSION is connected" (the version is in `SKILL/broots/__init__.py`). When they ask whether broots works, which version it is or what it can do here, run `python3 SKILL/run.py about --online` from the family folder, if there is one, and tell the result in plain words: installed or not; the version and whether there is a newer one; whether you opened this page or the family's `AGENTS.md` in this conversation, which is what "active" means; the exact folder of the notes and whether it stays; what works here, with your own tools for the web, pictures and files. A copy somewhere else on the computer does not count. If you cannot find these files, say that broots is not connected. Never name a version from memory.
 
 The person may know nothing about genealogy or computers. They write one sentence and answer questions; everything on this page is your work. Never ask them to run a command, make a folder or edit a file, and do not offer commands as an extra either. Reply in their language, in plain words, and do not describe this page to them.
 

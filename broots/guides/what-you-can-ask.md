@@ -23,4 +23,4 @@ For you, the agent. The person does not know what is possible and should not hav
 | Several people with facts, photographs or places | "Make a book for my daughter" | `family-book.md` |
 | A new conversation | "Continue" | `start.md` |
 
-What broots does not do: look for living people and their contacts, promise that an ancestor will be found, send or pay anything without a yes, work while the conversation is closed.
+What broots does not do: look for living people and their contacts, promise that an ancestor will be found, send or pay anything without a yes. On a computer it does not work while the conversation is closed.

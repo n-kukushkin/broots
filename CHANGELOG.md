@@ -1,5 +1,12 @@
 # Changes
 
+## 0.8.2, December 2026
+
+- **One sentence to check broots in any program**, in the README and the installation guide: is it installed, which version, is it followed in this conversation, where are the notes, what works here. An agent without broots must say so instead of guessing.
+- **The first steps are for somebody who has never opened an agent:** where to get the app, how to open a folder, what the app may ask. The free program and the paid AI app are told apart.
+- **Corrected: where the data is.** The README said that everything stays on your computer. That is true for Claude Code and Codex; in Claude Cowork the conversation and its files are kept in your Claude account.
+- `about` no longer names a file of notes that does not exist yet, and calls only a newer version an update.
+
 ## 0.8.1, December 2026
 
 - **The book could refuse to be built** when the one who tells had a card without a name: the program took words like "The" for the name of a living person. Found in the first trial with Claude in the cloud. A card without a name now begins with `?` and hides no words.

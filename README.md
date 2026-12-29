@@ -15,17 +15,32 @@ Find out who your ancestors were, together with an AI agent. What you find becom
 
 ## Start
 
-Open Claude Code or Codex in a new, empty folder and send this:
+1. **Get the app.** An agent is an AI app that can also open and save files on your computer; a chat in the browser usually cannot. Have a paid Claude plan? Install [the Claude app](https://claude.com/download). Have ChatGPT? Install [the ChatGPT app](https://chatgpt.com/download/), Codex is inside. If you already use Claude Code or Codex in a terminal, that works too.
+2. **Make a new, empty folder**, for example "Family" in your Documents.
+3. **Open that folder in the app.** In Claude: **Code**, then **Local**, then **Open folder**. In ChatGPT: choose **Codex** and open the folder there.
+4. **Send this:**
 
 > Install broots from https://github.com/n-kukushkin/broots and help me discover my family history.
 
-The agent does the rest; whether it asks before each step depends on its permission settings. From then on just write, in your own language. Tomorrow, open the same folder and write "continue". Your family's data stays in that folder on your computer. The AI service receives what the agent reads: see [privacy](PRIVACY.md).
+From then on just write, in your own language. Another day, start a new conversation in the same folder and write "continue with broots".
 
-**Early Access, version 0.8.1.** Free and open under the Apache License 2.0. No account, no payment and no server of ours. It runs on a Mac with Claude Code and Codex; you do not need Claude Code: [Claude Cowork and claude.ai](docs/INSTALL.md#claude-cowork) passed a first trial; [what is tested and what is not](#what-is-tested).
+**The app may stop and ask you**, sometimes showing a line of computer code. To install broots it has to download it from github.com and save files. If you do not understand a request, ask: "What will this do?" Say no to deleting or sending anything you did not ask for.
 
-**Is it really broots?** The first reply says "broots is connected" and the version. You can also ask at any time: "Which version of broots is connected, and what can it do here?" An agent without broots cannot name the version.
+**No wish to install an app?** On a paid Claude plan, Cowork does it at claude.ai: [the steps](docs/INSTALL.md#claude-cowork). We have tried it once. **On Windows** we have not tried it with an agent yet. If you do, [tell us how it went](https://github.com/n-kukushkin/broots/discussions).
+
+**Where your family's data is.** In Claude Code and Codex, the record is saved in your folder on your computer. In Cowork, the conversation and its files are kept in your Claude account. We receive nothing. The company that runs the AI receives what the agent reads: see [privacy](PRIVACY.md).
+
+**Early Access, version 0.8.2.** broots is free and open under the Apache License 2.0, without an account or a server of ours. The AI app is a separate matter: Claude needs a paid plan for this, and ChatGPT has its own limits for Codex. We tried broots on a Mac, with Claude Code and Codex in the terminal, not yet in the desktop apps: [what is tested and what is not](#what-is-tested).
+
+**Is it really broots?** The first reply says "broots is connected" and the version. To check at any time, in any program, send this:
+
+> Check whether broots is really connected here. Do not answer from memory: look among your skills and plugins and in the current folder, not in the rest of the computer, and run its "about" command. Tell me in plain words: is it installed, which version, is there a newer one, are you following its instructions in this conversation, in which folder are my family notes and will they stay after it, and what works in this program. If you cannot find it in those places, say "broots is not connected".
+
+No such line? Write "Use broots". If that does not help, start a new conversation in the same folder and send the first sentence again.
 
 **What can it do?** Ask it: "What can you do for my family?" It answers with things you could ask next, for your own family, and offers a new one when it becomes possible. New versions: it looks once a week, says in a sentence what is new, and updates after your yes.
+
+**What it cannot promise.** Many records are not online, and an ancestor may not be found. It does not look for living people. It sends and pays nothing without your yes.
 
 ## Four ways to begin
 
@@ -51,7 +66,7 @@ You get a written record, one next step at a time, and an answer to "how do we k
 >
 > **Agent:** Your Stepan is most likely the one born in 1901, not in 1898. Two copies of the notice are one source. The letter of 1998 says that a cousin of the same name was often confused with him, and the man in your tree looks like that cousin. First look for Anna's birth certificate: the tree cites it, but it is not in the folder. I changed nothing in your files.
 
-A family tree from MyHeritage, Ancestry or another program: export it as GEDCOM and put the file in the folder. broots takes it in whole and treats it as a set of leads, not as proof. Folders of scans, letters, half-finished notes: the agent looks through them, finds copies and contradictions, and [leaves the originals alone](broots/guides/existing-family-archive.md). Try it on [this untidy archive](examples/README.md).
+A family tree from MyHeritage, Ancestry or another program: download it from that site or program as a GEDCOM file (its name ends in .ged) and put it in the folder. Not sure how? Ask the agent. broots takes it in whole and treats it as a set of leads, not as proof. Folders of scans, letters, half-finished notes: the agent looks through them, finds copies and contradictions, and [leaves the originals alone](broots/guides/existing-family-archive.md). Try it on [this untidy archive](examples/README.md).
 
 ### 3. With what a relative remembers
 
@@ -68,12 +83,10 @@ No tree and no documents are needed. [52 questions, one a week](broots/guides/qu
 ### 4. With a book for one reader
 
 > **You:** Make a book for Nora's grandchild.
+>
+> **Agent:** The book is ready: `book.html` in your family folder. It opens from Nora's grandchild.
 
-```sh
-python3 run.py book --title "Three Harbours" --for P-17 --as grandchild
-```
-
-The agent runs this for you. The copy opens from that reader: their line lights up in the tree, and every page says who this person is to them.
+The copy opens from that reader: their line lights up in the tree, and every page says who this person is to them.
 
 ![The family tree with the reader's own line lit up. One link at the top is dashed: possible, not proven](docs/images/tree.png)
 
@@ -85,7 +98,7 @@ The agent runs this for you. The copy opens from that reader: their line lights 
 
 ![A page of the story The Ship Called Katarin](docs/images/story.png)
 
-One HTML file for any browser, without a network, and a PDF from the print dialog. [Open the demonstration](https://n-kukushkin.github.io/broots/demo/) and try this:
+The book is one file, `book.html`, in your family folder. Double-click it: it opens in your browser, even without the internet. For a PDF, choose Print, then Save as PDF. Cannot find it? Ask: "Where is my book?" [Open the demonstration](https://n-kukushkin.github.io/broots/demo/) and try this:
 
 - **[The Ship Called Katarin](https://n-kukushkin.github.io/broots/demo/#c-the-ship-called-katarin)**: a ship that nobody could find. There is a [version for children](https://n-kukushkin.github.io/broots/demo/#c-the-ship-nobody-could-find), too.
 - **[With a Son Luigi](https://n-kukushkin.github.io/broots/demo/#c-with-a-son-luigi)**: an investigation that ends with a question.

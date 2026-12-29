@@ -60,12 +60,17 @@ def newest():
         return "", str(error)[:120]
 
 
+def number(version):
+    """0.10.0 is newer than 0.9.1."""
+    return [int(part) for part in version.split(".") if part.isdigit()]
+
+
 def look(online=False):
     here = Path.cwd()
     kind, source, updating = way_of_installing()
     family, version = family_near(here)
     data = {"broots": __version__, "installed_as": kind, "program": str(source), "update_by": updating, "python": platform.python_version(),
-            "family_folder": str(family) if family else "", "family_version": version, "can_write_here": can_write(here), "works": {}}
+            "family_folder": str(family) if family else "", "family_version": version, "notes_begun": bool(family and (family / "family.md").is_file()), "can_write_here": can_write(here), "works": {}}
     works = data["works"]
     works["family record, checks, scheme of relations"] = "yes" if data["can_write_here"] else "no: this folder cannot be written to"
     works["family tree files (GEDCOM), family book"] = works["family record, checks, scheme of relations"]
@@ -84,9 +89,12 @@ def shown(data):
     lines = [f"broots {data['broots']} is connected: {data['installed_as']}, {data['program']}", f"Python {data['python']}"]
     if data["family_folder"]:
         old = "" if data["family_version"] == data["broots"] else f" (made by broots {data['family_version']}: run update)"
-        lines.append(f"Family folder: {data['family_folder']}{old}")
+        begun = "" if data["notes_begun"] else ", not begun yet"
+        lines.append(f"Family notes: {data['family_folder']}/family.md{begun}{old}")
+    else:
+        lines.append("Family notes: none in this folder or above it")
     if data.get("newest"):
-        lines.append(f"Newest version on GitHub: {data['newest']}" + ("" if data["newest"] == data["broots"] else f"; update by: {data['update_by']}"))
+        lines.append(f"Newest version on GitHub: {data['newest']}" + (f"; update by: {data['update_by']}" if number(data["newest"]) > number(data["broots"]) else ", nothing to update"))
     return "\n".join([*lines, "", "What works here:", *(f"  {what}: {answer}" for what, answer in data["works"].items())])
 
 

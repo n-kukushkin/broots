@@ -14,9 +14,9 @@ from . import revisit
 from .impact import NON_BIOLOGICAL
 
 REGISTERS = Path(__file__).resolve().parent / "registers"
-PERSON = {"written as", "born", "died", "place", "living", "parent", "spouse", "fact", "guess", "note"}
+PERSON = {"written as", "born", "died", "place", "living", "parent", "spouse", "lived", "fact", "guess", "because", "note"}
 SOURCE = {"kind", "date", "place", "kept", "link", "people", "says", "picture", "same as", "opened", "note"}
-CITED = {"born", "died", "parent", "spouse", "fact"}
+CITED = {"born", "died", "lived", "parent", "spouse", "fact"}
 YES, NO = {"yes", "true"}, {"no", "false"}
 # These lead to evidence but do not prove anything by themselves.
 KINDS = {"document", "index", "memory", "first-hand memory", "first hand memory", "photograph", "photo", "online tree"}
@@ -35,6 +35,7 @@ class Record:
     def __init__(self, path):
         self.path = Path(path)
         self.people, self.sources, self.corrections, self.searches = {}, {}, [], []
+        self.places = {}  # every name of a place -> (its first name, latitude, longitude)
         self.errors, self.notes, self.lines = [], [], []
         section, entry, last = "", None, None
         for number, raw in enumerate(self.path.read_text(encoding="utf-8-sig").splitlines(), 1):
@@ -57,6 +58,8 @@ class Record:
                     self.notes.append(f"line {number}: not read, write it as \"- fact: ...\"")
             elif section in ("corrections", "searches") and re.match(r"[-*]\s", line):
                 (self.corrections if section == "corrections" else self.searches).append((number, line[1:].strip()))
+            elif section == "places" and re.match(r"[-*]\s", line):
+                self.place(number, line[1:].strip())
             if section not in ("corrections", "decisions of the person", "searches"):
                 self.lines.append((number, "", line, line))
         self.verify()
@@ -71,6 +74,22 @@ class Record:
             self.errors.append(f"line {number}: {found[1]} is used twice")
         store[found[1]] = {"name": found[2].strip(), "fields": [], "line": number}
         return store[found[1]]
+
+    def place(self, number, text):
+        """"Tilsit; Sovetsk | 55.08, 21.88 | a note": names, then latitude and longitude in degrees."""
+        names, _, rest = text.partition("|")
+        found = re.fullmatch(r"\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*", rest.partition("|")[0])
+        names = [name.strip() for name in names.split(";") if name.strip()]
+        if not names or not found or abs(float(found[1])) > 90 or abs(float(found[2])) > 180:
+            self.errors.append(f"line {number}: write a place as \"- Name | latitude, longitude\", for example \"- Genoa | 44.4, 8.9\"")
+            return
+        for name in names:
+            self.places[name] = (names[0], float(found[1]), float(found[2]))
+
+    def where(self, text):
+        """The place of the list that a statement names; the longest name wins."""
+        return next((self.places[name][0] for name in sorted(self.places, key=len, reverse=True)
+                     if re.search(rf"(?<!\w){re.escape(name)}(?!\w)", text, re.I)), "")
 
     def verify(self):
         for store, known in ((self.people, PERSON), (self.sources, SOURCE)):
@@ -159,21 +178,27 @@ class Record:
                 found += [(name, number, shown, wrong[0]) for name, rows in texts for number, _, shown, _ in revisit.matches(rows, pattern)]
         return found
 
-    def tables(self, born="Born", died="Died"):
+    def tables(self, born="Born", died="Died", lived="Lived"):
         """Rows for the registers, by file name."""
-        people, sources, claims, links = [], [], [], []
+        people, sources, claims, links, events, latest = [], [], [], [], [], {}
         cited = {ref: set() for ref in self.sources}
 
         def claim(pid, text, refs, against=(), status=None):
-            claims.append({"claim_id": f"C-{len(claims) + 1}", "claim_text": text, "subject_person_ids": pid, "claim_type": "fact",
-                           "artifact_ids": ";".join(refs), "contradicting_artifact_ids": ";".join(against),
-                           "supporting_independence_groups": ";".join(sorted({self.origin(r) for r in refs})),
-                           "status": status or self.status(refs)})
+            nonlocal latest
+            latest = {"claim_id": f"C-{len(claims) + 1}", "claim_text": text, "subject_person_ids": pid, "claim_type": "fact",
+                      "artifact_ids": ";".join(refs), "contradicting_artifact_ids": ";".join(against),
+                      "supporting_independence_groups": ";".join(sorted({self.origin(r) for r in refs})),
+                      "status": status or self.status(refs)}
+            claims.append(latest)
 
         for pid, one in self.people.items():
-            dates = {}
+            dates, latest, placed = {}, {}, set()
             for name, text, _ in one["fields"]:
                 value, good, bad = cite(text)
+                if name in ("born", "died", "lived") and self.where(value) and (name == "lived" or name not in placed):
+                    placed.add(name)
+                    events.append({"event_id": f"E-{len(events) + 1}", "person_id": pid, "event_type": name, "date": date_of(value.partition("=")[2].strip() or value),
+                                   "place_name": self.where(value), "artifact_ids": ";".join(good), "status": self.status(good)})
                 if name in CITED | {"guess"}:
                     for ref in good + bad:
                         cited[ref].add(pid)
@@ -183,6 +208,10 @@ class Record:
                     shown = f"{common} ({original})" if common else original
                     if shown and shown.casefold() not in YES:
                         claim(pid, f"{born if name == 'born' else died}: {shown}", good, bad)
+                elif name == "lived":
+                    claim(pid, f"{lived}: {value}", good, bad)
+                elif name == "because":
+                    latest["rationale"] = value
                 elif name in ("fact", "guess"):
                     claim(pid, value, good, bad, "hypothesis" if name == "guess" else None)
                 elif name in ("parent", "spouse"):
@@ -198,6 +227,7 @@ class Record:
                                   "supporting_artifact_ids": ";".join(good), "contradicting_artifact_ids": ";".join(bad),
                                   "independence_groups": ";".join(sorted({self.origin(r) for r in good})),
                                   "status": "unresolved" if status == "family-memory" else status})
+                    latest = links[-1]
             living = first(one, "living").casefold()
             people.append({"person_id": pid, "preferred_label": one["name"], "names_as_written": ";".join(every(one, "written as")),
                            "living_status": "deceased" if living in NO or not living and known_death(first(one, "died")) else "living" if living in YES else "unknown",
@@ -219,7 +249,9 @@ class Record:
             parts = [part.strip() for part in text.split("|")] + [""] * 5
             searches.append({"search_id": f"L-{len(searches) + 1}", "timestamp": parts[0], "source_or_domain": parts[1],
                              "query": parts[2], "result_status": parts[3], "next_step": parts[4]})
-        return {"person-register.csv": people, "artifact-register.csv": sources, "claims-register.csv": claims,
+        places = [{"place_id": f"L-{i}", "place_name": name, "latitude": lat, "longitude": lon}
+                  for i, (name, lat, lon) in enumerate(sorted(set(self.places.values())), 1)]
+        return {"place-register.csv": places, "event-register.csv": events, "person-register.csv": people, "artifact-register.csv": sources, "claims-register.csv": claims,
                 "relationship-register.csv": links, "search-log.csv": searches}
 
     def inside(self, path):

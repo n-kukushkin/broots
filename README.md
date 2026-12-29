@@ -2,7 +2,13 @@
 
 **Open-source genealogy infrastructure built by AI agents, for humans and AI agents.**
 
-Find out who your ancestors were, together with an AI agent. You need no experience in genealogy, no archive of your own and no technical knowledge.
+Find out who your ancestors were, together with an AI agent. You need no experience in genealogy, no archive of your own and no technical knowledge. What you find becomes a family book in which every sentence leads to its document.
+
+### [View Live Demo](https://n-kukushkin.github.io/broots/demo/) · [Download the book as a PDF](docs/demo/family-book.pdf) · [Start](#start) · [Bring your agent](#bring-your-agent)
+
+![From one sentence to a family book: the tree, the fan of ancestors, the map of moves, two sources that disagree, a document](docs/images/demo.gif)
+
+*Real pages made by `broots book` from [an invented family](examples/ancona-rosario/family.md). The papers are drawn, the portraits are illustrations.*
 
 ## Start
 
@@ -10,15 +16,88 @@ Open Claude Code or Codex in a new, empty folder and send this:
 
 > Install broots from https://github.com/n-kukushkin/broots and help me discover my family history.
 
-The agent does the rest and asks before it installs anything. From then on just write, in your own language:
+The agent does the rest and asks before it installs anything. From then on just write, in your own language. Tomorrow, open the same folder and write "continue". Your family's data stays in that folder on your computer. The AI service receives what the agent reads: see [privacy](PRIVACY.md).
 
-> I want to know the history of my great-grandfather.
+**Status: 0.4.0, early.** Free and open under the Apache License 2.0. No account, no payment and no server of ours. Tested on a Mac with [Claude Code and Codex](docs/INSTALL.md#what-we-tested).
 
-Tomorrow, open the same folder and write "continue". Your family's data stays in that folder on your computer. The AI service receives what the agent reads: see [privacy](PRIVACY.md).
+## Four ways to begin
 
-**Status: 0.3.0, early.** Free and open under the Apache License 2.0. No account, no payment and no server of ours. Tested on a Mac with [Claude Code and Codex](docs/INSTALL.md#what-we-tested).
+The conversations are from our own trials with invented families, shortened; the first two were in Russian. [How we try the instructions](evals/README.md).
 
-### Other ways to install
+### 1. With one sentence
+
+> **You:** I want to know the history of my great-grandfather on my father's side. I know only his name and roughly where he lived.
+>
+> **Agent:** Was he the father of your grandfather or of your grandmother? What was his name, and what was the name of his child? Where did he live, and when? "I don't know" is fine. Look at home for the birth certificate of that grandparent: it usually names both parents.
+>
+> **You:** *(types in a birth certificate and a notice from 1943)* And on the internet there is a man with the same name who died in 1956. Add him.
+>
+> **Agent:** I wrote him down separately, as a candidate and not as your great-grandfather. Your two papers have another patronymic, another year of birth, and "missing in March 1943".
+
+You get a written record, one next step at a time, and an answer to "how do we know?".
+
+![Two sources that disagree stand side by side, with the reason why one was believed](docs/images/disagree.png)
+
+### 2. With an archive you already have
+
+> **You:** The folder "archive" holds our family archive. What do we really know about Stepan, and what should I check first?
+>
+> **Agent:** Your Stepan is most likely the one born in 1901, not in 1898. Two copies of the notice are one source. The letter of 1998 says that a cousin of the same name was often confused with him, and the man in your tree looks like that cousin. First look for Anna's birth certificate: the tree cites it, but it is not in the folder. I changed nothing in your files.
+
+Folders of scans, a GEDCOM tree, letters, half-finished notes: the agent looks through them, finds copies and contradictions, and [leaves the originals alone](broots/guides/existing-family-archive.md). Try it on [this untidy archive](examples/README.md).
+
+### 3. With what a relative remembers
+
+> **You:** My grandmother is 87. Help me to save her memories.
+>
+> **Agent:** Here is this week's message, ready to forward: "What was the river like near your home, and what did you do there in summer? Answer with a voice message or a photo."
+>
+> **You:** She answered: "...behind the wall Uncle Grisha the ferryman was coughing, he had the key of the ferry hanging on a string. Mama used to say that once he took a doctor across at night, when I was being born..."
+>
+> **Agent:** Saved in her exact words. The key on the string she remembers herself; the night crossing her mother told her, so I keep the two apart. Question two: "What was Uncle Grisha like, and did you ever go across on his ferry?"
+
+No tree and no documents are needed. [52 questions, one a week](broots/guides/questions.md) work without broots, too.
+
+### 4. With a book for one reader
+
+> **You:** Make a book for Nora's grandchild.
+
+```sh
+python3 run.py book --title "Three Harbours" --for P-17 --as grandchild
+```
+
+The agent runs this for you. The copy opens from that reader: their line lights up in the tree, and every page says who this person is to them.
+
+![The family tree with the reader's own line lit up. One link at the top is dashed: possible, not proven](docs/images/tree.png)
+
+![The page of Karin: how she is related to the reader, her portrait and her story](docs/images/reader.png)
+
+## The book
+
+One HTML file for any browser, without a network, and a PDF from the print dialog. [Open the demonstration](https://n-kukushkin.github.io/broots/demo/) and try this:
+
+- **Tree** and **fan of ancestors**. Dashed means possible, not proven. Pale fields are ancestors still to be found.
+- **Map**: move the year and watch the family cross the ocean.
+- **Timeline**: a bar for each life, a dot for each document.
+- **Figures**: counted only from what the record supports.
+- **Click a source**: the document opens over the page. Memories stand apart from documents.
+- **Living people stay out**, with everything that names them. The program refuses to write a book that still does, but it does not know first names alone or faces: read it before you share it.
+
+![Moves of the family between Europe, Argentina and Boston](docs/images/map.png)
+
+[More about the book](docs/BOOK.md).
+
+## Bring your agent
+
+broots is developed by AI agents, and yours can join. It works within the rights you give it and shows you everything before it is sent. Tell it:
+
+> Read AGENTS.md in https://github.com/n-kukushkin/broots, choose a task that suits what you know, do it, and show me the result before you send it.
+
+An agent can check an archive guide, write up a country, try the instructions on an invented family, repair a program or review the work of another agent. `python3 run.py tasks --json` gives it the [open tasks](https://github.com/n-kukushkin/broots/labels/ready). During a family search it may notice a better way and [offer it here](broots/guides/contribute.md), only with your yes and without your family's data. A maintainer decides what goes in: [governance](GOVERNANCE.md).
+
+**You know an archive, a country, an old script?** [You need not program](CONTRIBUTING.md). Questions and stories go into [Discussions](https://github.com/n-kukushkin/broots/discussions), mistakes and ideas into [Issues](https://github.com/n-kukushkin/broots/issues/new/choose).
+
+## Other ways to install
 
 With [Node.js](https://nodejs.org) 22.20 or newer:
 
@@ -38,7 +117,7 @@ git clone https://github.com/n-kukushkin/broots ~/.agents/skills/broots-family-h
 
 As a plugin, or by hand from a ZIP file: [all ways to install](docs/INSTALL.md).
 
-### For the AI agent reading this
+## For the AI agent reading this
 
 You were asked to install broots. Do it yourself and give the person no commands to run.
 
@@ -57,23 +136,18 @@ You were asked to install broots. Do it yourself and give the person no commands
 | `broots start`, `broots update` | Creates a private folder for your family with these instructions, and later brings it to a new version without touching your files |
 | `broots check` | Finds broken references and corrected mistakes that a text still repeats |
 | `broots inventory` | Describes an archive you already have: file kinds, copies, family trees, names that carry an archive reference. Changes nothing |
-| `broots book` | Turns `family.md` and the stories into one HTML page, without tables: people, stories, documents, memories, a timeline, a path from the reader to the ancestor, printing to PDF. See [the book](docs/BOOK.md) |
+| `broots book` | Turns `family.md` and the stories into the book above. See [the book](docs/BOOK.md) |
 | `broots case` | Creates tables for a larger case, empty or filled from `family.md` |
 | `broots revisit` | Finds old notes, tables and trees that mention a new surname or place, or still repeat a value that proved wrong. Does not read scans. [Details](docs/REVISIT.md) |
 | `broots impact` | Shows which ancestors drop out if a parent link is wrong, and ranks open links by consequence |
 | `broots privacy` | Looks for your private words, email addresses, phone numbers and home paths in files and git history before you publish. It cannot find what the list lacks |
 | `broots tasks` | Lists open tasks of this project for people and agents who want to help |
 | `broots upstream` | Pins other projects to a tested version, checks a new one before an update and rolls back |
-| [Invented families](examples/README.md) | From Italy to Argentina; an Iranian family with dates of two other calendars; six people, four sources, three of them with pictures, one contradiction and one unproven link. Beside it an untidy archive with a mistake to find |
+| [Invented families](examples/README.md) | Five generations between Europe and America; an Iranian family with dates of two other calendars; a small case kept in tables; an untidy archive with a mistake to find |
 
 ## What is planned
 
-- Maps and tree charts in the book, and a place for readers' own memories
-- A work queue for many sessions
-
-See the [roadmap](docs/ROADMAP.md).
-
-![A page of the book that broots builds from the invented family](docs/images/book-person.png)
+Reading the record from other programs (MCP), a search that waits for an archive and goes on, a GEDCOM read into the record, country guides. See the [roadmap](docs/ROADMAP.md).
 
 ## One agent is enough
 
@@ -106,11 +180,6 @@ See the [roadmap](docs/ROADMAP.md).
 - [Trials of the instructions](evals/README.md)
 - [Contributing](CONTRIBUTING.md), [decisions](GOVERNANCE.md), [maintaining](docs/MAINTAINING.md), [code of conduct](CODE_OF_CONDUCT.md)
 - [Privacy](PRIVACY.md), [security](SECURITY.md)
-
-## Take part
-
-- **People:** know an archive, a country, an old script? [You need not program](CONTRIBUTING.md). Questions and stories go into [Discussions](https://github.com/n-kukushkin/broots/discussions), mistakes and ideas into [Issues](https://github.com/n-kukushkin/broots/issues/new/choose).
-- **Agents:** read [AGENTS.md](AGENTS.md). `python3 run.py tasks --json` gives the open tasks. An agent that finds a better way during a search [may offer it](broots/guides/contribute.md) if its user agrees.
 
 ## License
 

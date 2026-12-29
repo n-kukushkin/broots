@@ -5,8 +5,27 @@
 ```sh
 python3 -m broots book --family examples/ancona-rosario/family.md --out book.html
 python3 -m broots book --case-dir examples/gavrilov --out book.html
-python3 -m broots book --case-dir examples/gavrilov --out book.html --title "The Gavrilovs"
+python3 -m broots book --case-dir examples/gavrilov --out book.html --title "The Gavrilovs" --subtitle "Three generations"
+python3 -m broots book --family examples/ancona-rosario/family.md --out for-a-grandchild.html --for P-17 --as grandchild
 ```
+
+**See one first:** [the demonstration](https://n-kukushkin.github.io/broots/demo/) and [the same book as a PDF](demo/family-book.pdf). The family is invented.
+
+## What is in it
+
+| Page | What it shows | Drawn from |
+|---|---|---|
+| Start | Title, portraits, your opening story, the tree, the family in figures, all people | `stories/opening.md`, links, photographs of one person |
+| Family tree | Everybody, generation by generation. The reader's own line lights up | `parent:`, `spouse:` |
+| Ancestors | A fan around a person you choose. Empty fields are ancestors not found yet | `parent:`; adoptive and other roles stand in the tree, not in the fan |
+| Map | Moves of each person, by year | `born:`, `lived:`, `died:` and the list `Places` |
+| Timeline | A bar for each life, a dot for each document, and all events year by year | dates |
+| A person | Story, relatives, what is known and what is open, memories | everything |
+| Documents, memories | Picture, words, where it is kept, which statements rest on it | sources |
+
+**Dashed means not proven**, in the tree, the fan and the map. Where a source speaks against a statement, both stand side by side with the reason in `because:`. A click on a source opens the document over the page.
+
+The figures are counted from the record: a life counts only with two exact years, a way only between places of the record and in straight lines.
 
 The headings are in English. Your own title and texts stay in the language you wrote them in.
 
@@ -20,14 +39,17 @@ From `family.md` the program makes the tables below by itself, in a temporary fo
 | `relationship-register.csv` | no | Parents, children, spouses and the path from the reader. It uses `parent-of` and `spouse-of` |
 | `claims-register.csv` | no | "What we know" and "Still open", with the strength of each statement |
 | `artifact-register.csv` | no | Documents. A source whose type contains memory, oral, interview, recollection or memoir goes to "Family memories" |
+| `place-register.csv` | no | Places with latitude and longitude, for the map |
+| `event-register.csv` | no | `born`, `lived` or `died`, with a date and a place of that list |
 | `documents/ID.svg`, `.jpg`, `.png` | no | The picture of that document, stored inside the book file. One for each document |
+| `stories/opening.md` | no | The first page |
 | `stories/ID.md` | no | The story on that person's page. Headings, paragraphs, lists, *emphasis* and Markdown links whose address is a person or document number, such as `P-0001` |
 
 The columns are listed in `broots/contracts/kinship.json`. The program never changes these files.
 
 ## What a reader can do
 
-- Pick someone they know in the book and say who they are to that person. Each page then shows the path from them. The words are neutral, such as "your grandparent", because the registers have no column for sex.
+- Pick someone they know in the book and say who they are to that person. Each page then shows the path from them, and the tree and the fan turn to their line. `--for` and `--as` set this in advance, for a copy that is a gift. The words are neutral, such as "your grandparent", because the registers have no column for sex.
 - See "possibly" beside every relative whose link is not proven, and on every path that crosses such a link.
 - Go from a statement to its source and to everybody named in it.
 - Print, or save as PDF from the print dialog. Every page is printed, including the chosen reader's path. Without JavaScript the whole book is one long page.
@@ -56,13 +78,13 @@ We read two programs of kinship v1.88.0 and did not run them for this version.
 
 | Program | Decision |
 |---|---|
-| `kinship_charts.py` draws pedigrees, fans and descendants as SVG | Not called. The book must work without kinship, and a chart made separately does not pass our filter for living people. It is the first choice for charts later: its `--href-template '#p-{person_id}'` fits the addresses in this book |
+| `kinship_charts.py` draws pedigrees, fans and descendants as SVG | Not called. The book must work without kinship and pass our filter for living people, so it has its own drawings, written from nothing |
 | `build_pdf.py` prints a report to PDF through Chrome | Not called. The print dialog of any browser is enough for a first version |
 
 ## Not here yet
 
-Several pictures of one document, maps, family tree charts, a marked place for readers' own memories, and separate books for different readers are planned. The book does not check whether a story agrees with the registers.
+Several pictures of one document, a chosen branch, a marked place for readers' own memories, and separate stories for different readers are planned. The book does not check whether a story agrees with the registers.
 
 ## Tested
 
-Built from the invented Gavrilov family in both languages with Python 3.9 and 3.14. Viewed in Chrome at 390 pixels wide and as a PDF. Not tested on a real phone, in other browsers, with a screen reader or on a large family.
+Built from the invented families with Python 3.9 and 3.14. Viewed in Chrome at 390 and 1280 pixels and as a PDF of 44 pages. An invented family of 399 people is laid out by the tests; how it looks was not judged. The coast is rough: a map of villages in one district shows their places, but hardly any land. Not tested on a real phone, in other browsers or with a screen reader.

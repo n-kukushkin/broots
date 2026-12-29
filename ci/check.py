@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REVIEWED = "ci/reviewed-images.txt"
-PICTURES = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
+PICTURES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf"}
 SKIP = {".git", "__pycache__", "build", "private"}
 LANGUAGES = "ar|be|cs|de|es|fa|fr|he|hy|it|ja|ka|ko|nl|pl|pt|ru|tr|uk|zh"
 LOCALIZED = re.compile(rf"(?:^|/)(?:i18n|locales?|translations?|{LANGUAGES})/|[._-](?:{LANGUAGES})(?:[-_][a-z]+)?\.(?:md|txt|html|json|csv|svg)$", re.I)

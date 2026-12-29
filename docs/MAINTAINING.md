@@ -20,11 +20,11 @@ Titles, texts, code, file names, pictures and links in issues and pull requests 
 - Read the whole difference **before** running anything of it. Look first at `.github`, `ci`, `.githooks`, `SKILL.md`, `broots/guides`, and anything that starts a process, opens the network or writes files.
 - Run it only without keys, without your home folder and without a network: `sh ci/outside.sh NUMBER` on macOS, a container or a virtual machine elsewhere.
 - Instructions are code here: a sentence in `SKILL.md` acts on the computers of all users. Ask of each one what the worst agent could make of it.
-- We do not use GitHub Actions. A change that adds a workflow is not merged.
+- The workflows have reading rights and no secrets. A change to `.github/workflows` from outside is not merged.
 
 ## A pull request
 
-1. Read the change. Then `sh ci/outside.sh NUMBER`: do the checks pass?
+1. Read the change. Are the checks on GitHub green? To try it yourself: `sh ci/outside.sh NUMBER`.
 2. Private data: `python3 run.py privacy`, then your own eyes, pictures too. If something real is found, hide it first and explain afterwards. Deleting a comment does not delete it from forks and e-mails: say so honestly.
 3. Is it needed, and is it the smallest way? Does another project do it already?
 4. Does the claim hold? Open every link. Repeat one step of a search. Run the example.
@@ -43,7 +43,7 @@ An issue is `ready` when a stranger could start without asking: goal, where, how
 
 ## A release
 
-1. `main` is green. A second agent has looked for private data and secrets.
+1. `main` is green. `python3 ci/demo.py --pdf CHROME` has renewed the demonstration. A second agent has looked for private data and secrets.
 2. Version in `broots/__init__.py` and `.codex-plugin/plugin.json`. [CHANGELOG.md](../CHANGELOG.md) says what changes for the user, how to move and who contributed.
 3. Install it from a clean folder with the sentence in the README, in Claude Code and in Codex. Update a family folder of the previous release.
 4. The owner says yes. Tag `vX.Y.Z`, release with the text of the changelog.

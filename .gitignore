@@ -14,3 +14,7 @@ __pycache__/
 *.html
 build/
 *.egg-info/
+!docs/index.html
+!docs/demo/index.html
+!docs/demo/family-book.pdf
+!docs/images/*.gif

@@ -54,6 +54,7 @@ class BookTest(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         self.assertLessEqual(set(re.findall(r'href="#([^"]+)"', text)), set(ids))
         self.assertEqual(text.count('src="data:image/svg+xml;base64,'), 3)
+        text = text.replace("'url(\"'+s+'\")'", "")  # the script borrows a picture of this same page
         self.assertNotRegex(text, r'https?://|\bsrc="(?!data:image/)|href="[^#]|url\(|@import')
 
     def test_only_people_marked_deceased_are_shown(self):

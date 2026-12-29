@@ -1,0 +1,20 @@
+# Looks for new versions of other projects and changes nothing.
+name: weekly
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  upstream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: |
+          for project in kinship deephoard; do
+            echo "## $project"; echo '```json'; python3 run.py upstream watch "$project"; echo '```'
+          done >> "$GITHUB_STEP_SUMMARY"

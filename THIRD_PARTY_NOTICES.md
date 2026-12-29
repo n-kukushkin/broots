@@ -1,6 +1,6 @@
 # Third-party notices
 
-broots is under the [Apache License 2.0](LICENSE). It needs nothing but Python itself and contains no code of other projects.
+broots is under the [Apache License 2.0](LICENSE). It needs nothing but Python itself and contains no code of other projects. `broots/land.json`, the coasts for the map, is rounded from [Natural Earth](https://www.naturalearthdata.com), which is in the public domain.
 
 | Project | License | How broots uses it | Required |
 |---|---|---|---|

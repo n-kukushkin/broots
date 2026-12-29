@@ -40,3 +40,9 @@ The same model **without** our instructions also kept namesakes apart in an earl
 | Case | Result | Cost, time |
 |---|---|---|
 | Development task, one run | A small change with a test, a helper that tried to refute it, an honest pull request text. The family facts appeared nowhere. We took the change. It also showed that our own check refused ordinary e-mail addresses in commits; corrected | $0.54, 190 s |
+
+29 December 2026, version 0.4.0 before release, the same model, in English, no internet access.
+
+| Case | Result | Cost, time |
+|---|---|---|
+| `memories`, one run | All six met. It kept the grandmother's own memory and her mother's tale apart, asked for her consent to a book, and in a new window went on with the ferryman. It took from the name that she speaks Russian and offered the question in Russian too, without being asked | $0.30, 15-17 s per reply |

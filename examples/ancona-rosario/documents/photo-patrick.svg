@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" role="img" aria-label="Portrait of a man in a flat cap, an illustration">
+<defs><radialGradient id="b" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#cfc9a0"/><stop offset="1" stop-color="#77754a"/></radialGradient></defs>
+<rect width="300" height="360" fill="url(#b)"/>
+<g></g>
+<path d="M126 222v44q24 22 48 0v-44z" fill="#edc3a6"/><path d="M126 236q24 24 48 0v14q-24 22-48 0z" fill="#00000018"/>
+<path d="M36 360q2-74 62-92l28-12 24 34 24-34 28 12q60 18 62 92z" fill="#4f5a4c"/><path d="M126 256l24 40 24-40-6 104h-36z" fill="#f3ead9"/><path d="M144 290h12l5 44-11 26-11-26z" fill="#2f4a3a"/><path d="M126 256l-14 12 26 60 12-32zM174 256l14 12-26 60-12-32z" fill="#00000030"/>
+<ellipse cx="97" cy="172" rx="9" ry="16" fill="#edc3a6"/><ellipse cx="203" cy="172" rx="9" ry="16" fill="#edc3a6"/>
+<path d="M98 150q0-58 52-58t52 58q0 46-18 70-16 20-34 20t-34-20q-18-24-18-70z" fill="#edc3a6"/>
+<path d="M150 240q18 0 34-20 18-24 18-70 0-20-6-34 2 60-14 86-14 24-32 38z" fill="#00000018"/>
+<ellipse cx="117" cy="196" rx="11" ry="7" fill="#c8604a" opacity=".2"/><ellipse cx="183" cy="196" rx="11" ry="7" fill="#c8604a" opacity=".2"/>
+<path d="M115 166q12-9 24 0M161 166q12-9 24 0" stroke="#2b2320" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<circle cx="127" cy="168" r="4.6" fill="#2b2320"/><circle cx="173" cy="168" r="4.6" fill="#2b2320"/><circle cx="128.6" cy="166.4" r="1.4" fill="#fff"/><circle cx="174.600" cy="166.4" r="1.4" fill="#fff"/>
+<path d="M112 153q14-9 28-3M160 150q14-6 28 3" stroke="#9a4f2a" stroke-width="4.4" fill="none" stroke-linecap="round"/>
+<path d="M150 168l-6 26q5 5 12 2" stroke="#00000045" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M136 218q14 7 28 0" stroke="#a65a4c" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+<g><path d="M96 156q-8-76 54-78 62 2 54 78-4-26-18-38-34 10-66-4-18 12-24 42z" fill="#9a4f2a"/></g><path d="M86 116q10-46 66-46t64 46q-60-22-130 0z" fill="#4a4037"/><path d="M84 118q60-26 134-2 10 6 4 12-60-24-134 2-10-6-4-12z" fill="#372f28"/><path d="M150 202q-12-6-28 8 14 6 28-2 14 8 28 2-16-14-28-8z" fill="#a9592f"/>
+<rect x="7" y="7" width="286" height="346" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="5"/>
+<text x="150" y="342" font-size="11.500" letter-spacing="1.500" text-anchor="middle" fill="#fff" font-family="sans-serif">ILLUSTRATION, INVENTED PERSON</text></svg>

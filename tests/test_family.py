@@ -134,7 +134,8 @@ class FamilyTest(unittest.TestCase):
         (self.folder / "face.png").write_bytes(b"\x89PNG\r\n\x1a\n")
         self.record(RECORD.replace("## Corrections", "### S-5 Portrait\n- kind: photograph\n- people: P-2\n- picture: face.png\n"))
         page = self.build()[2]
-        self.assertEqual(page.count("data:image/png"), 2)
+        self.assertEqual(page.count("data:image/png"), 1)  # stored once, the page of the person borrows it
+        self.assertIn('<a class="portrait" href="#d-S-5" data-bg="S-5"', page)
 
     def test_case_tables_filled_from_the_record(self):
         self.record(story="A story.")

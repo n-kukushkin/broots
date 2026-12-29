@@ -1,5 +1,16 @@
 # Changes
 
+## 0.4.0, December 2026
+
+- **The book is new.** A first page with an opening story, a family tree, a fan of ancestors, a map of moves with a year slider, a line for each life, and the family in figures. What is not proven is dashed everywhere.
+- A click on a source opens the document over the page. Each document lists the statements that rest on it. Where sources disagree, both stand side by side with the reason.
+- `broots book --for P-1 --as grandchild` makes a copy that opens from one reader; `--subtitle` adds a line under the title.
+- `family.md` has three new words, all optional: `lived:`, `because:` and the section `Places`. Tables have `place-register.csv` and `event-register.csv`.
+- The invented family "Three Harbours" with 20 people, and a public demonstration made from it.
+- The checks run on GitHub on Linux, macOS and Windows.
+
+To move from 0.3.0 write "update broots". An old `family.md` works as it is; build the book again to get the new pages.
+
 ## 0.3.0, December 2026, first public version
 
 - Open under the Apache License 2.0.

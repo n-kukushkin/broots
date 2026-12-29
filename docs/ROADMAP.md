@@ -81,10 +81,13 @@ These are parts of one project and not separate repositories.
 | Function | State | Who | Next date | Accepted when |
 |---|---|---|---|---|
 | Page from the conversation, documents behind phrases, photographs, printing | Now | core | done | |
-| Path from the reader, brothers and sisters, adoptive parents | Now: links, no chart | core | done | |
-| Fan chart, maps | In a private project | editing | 17 Jan | Unproven ancestors look different |
-| Places left for unknown ancestors, what is missing before a book is built, the family in numbers, what is new this year | Being tried in a private project | editing, data | 10 Jan | Each number says how many people it rests on; unknown and possible look different |
-| Text for children, choice of a branch, separate books for readers | In a private project | editing | 24 Jan | |
+| Path from the reader, brothers and sisters, adoptive parents | Now | core | done | |
+| Family tree, fan of ancestors, map of moves, lives in time, the family in figures | Now. Seen in Chrome; not on a large real family | editing | done | What is not proven looks different everywhere |
+| A document opens from the sentence that rests on it, both sides of a contradiction | Now | core | done | |
+| A copy that opens from one reader | Now: `--for`, `--as` | core | done | |
+| Book on a server or as a web address | Idea | core | later | Owner of the family decides what is public |
+| Several pictures of one document, a chosen branch, places for readers' own memories, what is new this year | Planned | editing, data | 24 Jan | |
+| Text for children, separate stories for readers | Planned | editing | 24 Jan | |
 
 ## January prototypes, 4 to 10 January 2027
 

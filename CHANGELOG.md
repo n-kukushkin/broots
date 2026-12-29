@@ -1,6 +1,6 @@
 # Changes
 
-## Not released yet
+## 0.6.4, December 2026
 
 - 102 sources for the six countries, 66 of them opened, 21 searched with success. New for Italy: more archives and newspapers; for Spain: church registers of the Basque country, archives of Catalonia, newspapers of Galicia and the Canary Islands.
 - **From the first trial of the six ways back**, one run each, with people whose lives are published: all six reached the right place, one the exact line of an index. That does not prove the ways yet: the agent mostly took the place from biographies. What it taught: the way back is now read first when the place of birth is unknown, parents from an index line stay "possibly", and a blocked site is not written down as a refusal by the person.

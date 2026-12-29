@@ -111,3 +111,6 @@ A = pages in `search.md`, S = pages in `search.md` of the module spain, G = page
 10. FEEFHS, German records in the RGIA (old third-party article): https://feefhs.org/node/421
 11. Federal Law 143-FZ, Article 77: https://www.consultant.ru/document/cons_doc_LAW_16758/7bffa90c9f7761365b38aa5eb603a386d4c6c4c5/
 12. Order of 25 July 2006 on access to archive files: https://legalacts.ru/doc/prikaz-minkultury-rf-n-375-mvd-rf/
+13. JewishGen, Minsk 1889 death records, description of the register: https://www.jewishgen.org/databases/Belarus/Minsk1889Deaths.htm
+14. National Historical Archives of Belarus, holdings (Russian): https://niab.by/newsite/ru/fondy-arhiva
+15. JewishGen, inventory of the same archive, translated (old): https://www.jewishgen.org/belarus/lists/minsk_archive.htm. The differing holder is named in https://www.jewishgen.org/Belarus/lists/lds_records_minsk.htm

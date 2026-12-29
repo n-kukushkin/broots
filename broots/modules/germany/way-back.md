@@ -11,7 +11,7 @@ Checked: 2026-12-29. Written from laws, guides and catalogues; tried once each w
 | A. Forced labourers, prisoners, displaced persons (1940s) | In Germany 1941-1950; a camp, a works, "DP" | `de-arolsen`: documents on forced labour and displaced persons camps [R3] | Personal data; some camp cards give date and place of birth [R4] | Persons could leave out or change facts, partly from fear of forced return [R5] |
 | B. Ethnic Germans resettled in 1939-1945 | Born in eastern Europe, for example Volhynia, Galicia or Bessarabia [R7]; naturalised during the war | Federal Archives, files of the Central Immigration Office (EWZ) [R6][R7] | Files arranged by the person's own data and family members [R7] | Whether a file survives for your person is not known in advance |
 | C. Germans from the USSR after the war (*Aussiedler*, *Spataussiedler*) | Arrived from the 1950s; the Friedland camp | The family's own reception papers; Federal Administration Office | Not checked | See below |
-| D. Jewish emigrants and victims | Jewish family | Victims of persecution from Germany: `de-bundesarchiv-gedenkbuch`; DP and persecution records: `de-arolsen` | Birth, residence and fate for those listed | The Memorial Book is for Jews from Germany only. It will not find most emigrants from the Russian Empire |
+| D. Jewish emigrants and victims | Jewish family | Victims of persecution from Germany: `de-bundesarchiv-gedenkbuch`; DP and persecution records: `de-arolsen` | Birth, residence and fate for those listed | The Memorial Book is for Jews from Germany only. It will not find most emigrants from the Russian Empire. For them, once the town is known, see "Case D" below |
 | E. Jewish immigrants from the former USSR after 1998 | Recent arrival | The family's own papers; Friedland was a reception point from 1998 to 2000 and again from 2004 [R8] | Not checked | Living people: ask the family |
 | F. Anyone who married or died in Germany from 1876 | Before the wars, students, workers, refugees | The German marriage or death entry | Birthplace and parents, as the law required (§§ 54, 59) [G1] | The clerk may have written only a province or "Russia" |
 
@@ -22,6 +22,10 @@ Checked: 2026-12-29. Written from laws, guides and catalogues; tried once each w
 3. For case A, compare all cards for one person. Nationality and birthplace may differ between them [R5].
 4. For case B, ask the Federal Archives in Berlin [R6]. For German civilians in eastern settlement regions before 1946, it points to its Bayreuth branch [R6].
 5. For German colonists, look also for church record copies held outside Russia; one portal lists them by Volga colony [R9]. The Russian State Historical Archive is reported to have incomplete copies of Lutheran and Catholic parish books for 1832-1892; you need the year and the parish [R10].
+
+**Case D: Jewish family from the Russian Empire, town known.** Do not look in church books. Births, marriages, divorces and deaths were entered by the official ("crown") rabbi, in two copies, one for the government and one for the community. The entries are in Russian and in Hebrew, and the given names on the two sides may differ [R13]. Ask for the books of the rabbinate of that town.
+
+*Example, Minsk.* The National Historical Archives of Belarus in Minsk states that it holds documents of Minsk governorate from the end of the 18th to the early 20th century, and metrical books up to the early 1950s [R14]. An inventory published by JewishGen lists there fond 1226, Minsk State Rabbinate, with metrical books [R15]. The years are broken, and some files are for other towns of the district. Ask the archive which years survive for the event you need.
 
 **When the record says only "Russia":** this may mean any part of the Russian Empire or the USSR, today several states. Do not choose a country from the surname. Look for a second record with a province (*guberniya*) or a town.
 
@@ -37,6 +41,8 @@ Checked: 2026-12-29. Written from laws, guides and catalogues; tried once each w
 
 **Not checked**
 
+- Whether fond 1226 is still held in Minsk under that number. The archive's own page names no rabbinate fonds, the inventory is old, and another JewishGen list names the Minsk regional state archive as the holder of the same fond.
+- Holders of rabbinate books for other towns.
 - Access to Friedland registration records and reception files for descendants.
 - Archives of Ukraine, Belarus, Moldova, Kazakhstan, Poland and the Baltic states, and where the screening files are there.
 - Church and Jewish metrical books in the successor states. Several archive sites refused or failed; none was forced.
@@ -62,3 +68,6 @@ A = pages in `search.md` of the module argentina, S = pages in `search.md` of th
 10. FEEFHS, German records in the RGIA (old third-party article): https://feefhs.org/node/421
 11. Federal Law 143-FZ, Article 77: https://www.consultant.ru/document/cons_doc_LAW_16758/7bffa90c9f7761365b38aa5eb603a386d4c6c4c5/
 12. Order of 25 July 2006 on access to archive files: https://legalacts.ru/doc/prikaz-minkultury-rf-n-375-mvd-rf/
+13. JewishGen, Minsk 1889 death records, description of the register: https://www.jewishgen.org/databases/Belarus/Minsk1889Deaths.htm
+14. National Historical Archives of Belarus, holdings (Russian): https://niab.by/newsite/ru/fondy-arhiva
+15. JewishGen, inventory of the same archive, translated (old): https://www.jewishgen.org/belarus/lists/minsk_archive.htm. The differing holder is named in https://www.jewishgen.org/Belarus/lists/lds_records_minsk.htm

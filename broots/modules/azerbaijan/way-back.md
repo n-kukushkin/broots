@@ -4,6 +4,12 @@ Checked: 2026-12-29. Written from laws, guides and catalogues; tried once each w
 
 ## Azerbaijan -> Iran
 
+**First, the year of birth.** The first Iranian identity booklet was issued in 1918, and offices then opened place by place [P7]. For a person born earlier there is probably no birth record made at the time; this is an inference. Look for what stands in its place:
+
+- the later declaration: people born before the office opened were registered from their own statement or that of the head of the family, so the date may be approximate [P6];
+- a note of the birth on the cover pages of the family's Quran or another holy book, and the gravestone [P7];
+- family papers: marriage contract, dowry papers, settlement, will, deed of sale [P13].
+
 **You know:** a name and a place in Azerbaijan. **You need:** the Iranian town or village of birth. Do not search Iran before you have at least a region.
 
 | Step | What to look for | What it gives | If it fails |
@@ -69,5 +75,5 @@ P = the list below.
 - P4: Article on Iranian workers in the Caucasus, Ganjine-ye Asnad 131, 2023 (Persian): https://ensani.ir/fa/article/download/572245
 - P5: page 12 in `search.md`.
 - P6: page 1 in `search.md` of the module iran. P7: page 2 in `search.md` of the module iran. P8: page 5 in `search.md` of the module iran.
-- P9, P10: pages 10 and 11 in `search.md`. P11: page 14. P12: page 19.
+- P9, P10: pages 10 and 11 in `search.md`. P11: page 14. P12: page 19. P13: page 6 in `search.md` of the module iran.
 - Ids such as `az-openlist` are in `sources.md`.

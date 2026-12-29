@@ -50,7 +50,7 @@ def page(title, sources):
             out += ["", f"## {heading}"]
         for one in chosen:
             native = f" ({one['native']})" if one["native"] and one["native"] != one["name"] else ""
-            out += ["", f"### {one['name']}{native}", "", f"- link: {one['url']}", f"- checked: {one['checked']}"]
+            out += ["", f"### {one['name']}{native}", "", f"- id: {one['id']}", f"- link: {one['url']}", f"- checked: {one['checked']}"]
             for label, what in LINES:
                 text = what(one) if callable(what) else one[what]
                 if text:

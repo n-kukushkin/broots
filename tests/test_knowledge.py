@@ -62,7 +62,7 @@ class KnowledgeTest(unittest.TestCase):
         knowledge.add(str(self.module))
         self.assertEqual(self.files("a sailor of Kest, 1950"), {"island": ["start.md"]})  # other years
         self.assertEqual(self.files("a sailor of Kest in Canada"), {})  # another Kest
-        self.assertEqual(self.files("a sailor of Naples"), {})
+        self.assertEqual(self.files("a sailor of Osaka"), {})
         self.assertEqual(self.files("I have a gedcom file")["island"], ["trees.md"])
         self.assertEqual(self.files("the kestrel"), {})
         lines = next(one for one in knowledge.answer("Port Amble", offline=True)["modules"][0]["guides"] if one["file"] == "long.md")["lines"]
@@ -132,7 +132,7 @@ class KnowledgeTest(unittest.TestCase):
         self.assertNotIn("catalogue", knowledge.answer("a sailor of Kest", offline=True)["modules"][0])
 
     def test_a_question_nobody_knows_leads_to_the_general_way(self):
-        self.assertIn("any-country.md", self.run_it(knowledge.main, "--offline", "born in Naples, Italy, 1890")[1])
+        self.assertIn("any-country.md", self.run_it(knowledge.main, "--offline", "born in Osaka, Japan, 1890")[1])
 
 
 class KinshipRoutesTest(unittest.TestCase):

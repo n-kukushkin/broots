@@ -1,0 +1,30 @@
+[
+ {
+  "id": "es-pares-migratory",
+  "name": "PARES Migratory Movements (Spanish emigration database)",
+  "native": "Movimientos Migratorios Iberoamericanos",
+  "url": "https://pares.cultura.gob.es/MovimientosMigratorios/",
+  "owner": "Spanish Ministry of Culture, State Archives, with Latin American archives",
+  "territory": "Spanish emigrants to Latin America (Mexico, Cuba, Puerto Rico, Dominican Republic, Uruguay, Rosario consulate in Argentina)",
+  "years": "19th-20th century, varies by series",
+  "records": [
+   "passenger lists",
+   "boarding permits",
+   "foreigner registers",
+   "consular nationality register"
+  ],
+  "name_search": "yes",
+  "images": "partly",
+  "gaps": "Only the listed series: not all Spanish emigration, and no Buenos Aires port arrivals (use ar-agn-arrivals). Search adds approximate matches automatically.",
+  "cost": "free",
+  "account": "none",
+  "browser": "needed",
+  "program_access": "not stated",
+  "limits": "",
+  "how": "Presentation page, tab Search: names, birth year/place, departure, arrival, series.",
+  "level": "searched",
+  "checked": "2026-12-29",
+  "example": "Surname \"Picasso\": 211 results including approximate matches (rows with name, birth year and place, place of departure and arrival, image icon on many rows).",
+  "notes": ""
+ }
+]

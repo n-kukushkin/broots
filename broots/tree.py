@@ -476,6 +476,40 @@ def checked(status, source):
         raise ValueError("a proven status needs --source with the number of the source in your record")
 
 
+def line_of(tree, person, side=""):
+    """Every ancestor of a person, nearest first, one line each: how far up, whose parent, and what the link rests on."""
+    people = {row["person_id"]: row for row in tree.people}
+    parents, sexes, dates = defaultdict(list), {}, defaultdict(dict)
+    for row in tree.links:
+        if row["type"] == "parent-of":
+            parents[row["person"]].append(row)
+    for fact in tree.living_facts():
+        sexes.setdefault(fact["owner"], fact["value"][:1]) if fact["kind"] == "SEX" else None
+        if fact["kind"] in ("BIRT", "DEAT"):
+            dates[fact["owner"]].setdefault(fact["kind"], ", ".join(part for part in (fact["date"], fact["place"]) if part))
+    want = {"father": "M", "mother": "F"}.get(side)
+    out, seen, level = [], {person["person_id"]}, [person["person_id"]]
+    for up in range(1, len(people) + 1):
+        above = []
+        for child in level:
+            for row in parents[child]:
+                one = row["parent_or_partner"]
+                xref = people[one]["xref"]
+                if row["status"] == "contradicted" or up == 1 and want and sexes.get(xref) != want:
+                    continue
+                again = one in seen
+                born, died = (dates[xref].get(kind, "") for kind in ("BIRT", "DEAT"))
+                proof = "; ".join(part for part in (row["role"], row["status"], row["source_ids"]) if part)
+                out.append(f"{up:>3}  {one} {people[one]['name'] or 'unknown'}, parent of {child}  [{proof}]" + ("  see above" if again else f"  born {born or '?'}; died {died or '?'}"))
+                if not again:
+                    seen.add(one)
+                    above.append(one)
+        level = above
+        if not level:
+            break
+    return out
+
+
 def as_record(tree, person):
     """The lines of a person and of their parents and partners for family.md. All of it is a lead, so every link is only possible."""
     people, wanted = {row["person_id"]: row for row in tree.people}, [person["person_id"]]
@@ -525,6 +559,9 @@ def main(argv=None):
     one = todo.add_parser("show", help="one person with every statement, its number and its proof")
     one.add_argument("person", help="P-12, a number of the file, or a part of the name")
     one.add_argument("--record", action="store_true", help="print the lines for family.md, with parents and partners")
+    one = todo.add_parser("line", help="all ancestors of one person, nearest first, with what each link rests on")
+    one.add_argument("person")
+    one.add_argument("--side", choices=["father", "mother"], default="")
     one = todo.add_parser("set", help="correct a statement or a link, or name its source")
     one.add_argument("what", help="T-12 for a statement; \"P-2 P-1\" for the link from parent to child or between partners")
     for name in ("value", "date", "place", "status", "source"):
@@ -645,6 +682,11 @@ def run(args):
             if person["person_id"] in (row["parent_or_partner"], row["person"]):
                 a, b = row["parent_or_partner"], row["person"]
                 print(f"  {a} {names[a]} {row['type']} {b} {names[b]}  [{'; '.join(part for part in (row['role'], row['status'], row['source_ids'], row['why']) if part)}]")
+    elif args.do == "line":
+        found = line_of(tree, find_person(tree, args.person), args.side)
+        print("\n".join(found or ["No parents are recorded."]))
+        proven = sum(any(f"[{word}" in one or f"; {word}" in one for word in SUPPORTED) for one in found)
+        print(f"{len(found)} links to ancestors, {proven} of them with a proven status." if found else "")
     elif args.do == "set":
         pair = args.what.split()
         rows = [row for row in tree.facts if row["fact_id"] == args.what] or [row for row in tree.links if len(pair) == 2 and [row["parent_or_partner"], row["person"]] == pair]

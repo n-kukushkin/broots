@@ -6,6 +6,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 
 ### General Archive of the Nation: immigrant arrivals search (Archivo General de la Nacion: Consulta de antecedentes migratorios)
 
+- id: ar-agn-arrivals
 - link: https://www.argentina.gob.ar/node/478702
 - checked: 2026-12-29
 - holds: passenger arrivals; Port of Buenos Aires, sea arrivals; 1882-1937
@@ -23,6 +24,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 
 ### CEMLA passenger arrivals search (CEMLA - Centro de Estudios Migratorios Latinoamericanos: Buscador)
 
+- id: ar-cemla
 - link: https://cemla.com/buscador/
 - checked: 2026-12-29
 - holds: passenger arrivals; Arrivals in Argentina
@@ -37,6 +39,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 
 ### FamilySearch: Argentina, National Census, 1895 (Argentina, censo nacional, 1895)
 
+- id: ar-fs-census-1895
 - link: https://www.familysearch.org/es/search/collection/1410078
 - checked: 2026-12-29
 - holds: census; Argentina, national; 1895
@@ -52,6 +55,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 
 ### Buenos Aires City Civil Registry: copies of archived certificate documents (Solicitud de copia de documentacion archivada de partidas)
 
+- id: ar-caba-civil-archive
 - link: https://buenosaires.gob.ar/tramites/solicitud-de-copia-de-documentacion-archivada-de-partidas
 - checked: 2026-12-29
 - holds: civil registration attachments; City of Buenos Aires; births from 1959, marriages from 1992, deaths from 1913
@@ -67,6 +71,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 
 ### Buenos Aires Province: digital certificate request (Solicitud de Partidas Digitales)
 
+- id: ar-pba-certificates
 - link: https://www.gba.gob.ar/REGISTRODELASPERSONAS/solicitud_de_partidas_online
 - checked: 2026-12-29
 - holds: birth, marriage, death certificates; Buenos Aires province
@@ -80,6 +85,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 
 ### Ahira: historical Argentine magazines archive (Archivo Historico de Revistas Argentinas)
 
+- id: ar-ahira
 - link: https://ahira.com.ar/
 - checked: 2026-12-29
 - holds: magazines; Argentina
@@ -92,6 +98,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 
 ### FamilySearch: Argentina, National Census, 1869 (Primer censo nacional 1869)
 
+- id: ar-fs-census-1869
 - link: https://www.familysearch.org/en/search/collection/1462401
 - checked: 2026-12-29
 - holds: census; Argentina as of 1869; 1869
@@ -104,6 +111,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 
 ### FamilySearch: Catholic Church Records, Buenos Aires (Argentina, Buenos Aires, Catholic Church Records)
 
+- id: ar-fs-church-1972912
 - link: https://www.familysearch.org/en/search/collection/1972912
 - checked: 2026-12-29
 - holds: baptisms, marriages, burials; Buenos Aires province; 1635-2017
@@ -117,6 +125,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 
 ### FamilySearch: Catholic Church Records, Cordoba (Argentina, Cordoba, Catholic Church Records)
 
+- id: ar-fs-church-1974182
 - link: https://www.familysearch.org/en/search/collection/1974182
 - checked: 2026-12-29
 - holds: baptisms, marriages, burials; Cordoba province; 1557-1974
@@ -130,6 +139,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 
 ### FamilySearch: Parish registers, Santa Fe (Argentina, Santa Fe, registros parroquiales)
 
+- id: ar-fs-church-1974196
 - link: https://www.familysearch.org/en/search/collection/1974196
 - checked: 2026-12-29
 - holds: baptisms, marriages, burials; Santa Fe province; 1634-2003
@@ -143,6 +153,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 
 ### FamilySearch: Catholic Church Records, Entre Rios (Argentina, Entre Rios, Catholic Church Records)
 
+- id: ar-fs-church-1974185
 - link: https://www.familysearch.org/en/search/collection/1974185
 - checked: 2026-12-29
 - holds: baptisms, marriages, burials; Entre Rios province; 1764-2011
@@ -156,6 +167,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 
 ### FamilySearch: Buenos Aires province civil registration (Argentina, Buenos Aires, Civil Registration)
 
+- id: ar-fs-civil-ba
 - link: https://www.familysearch.org/en/search/collection/5000041
 - checked: 2026-12-29
 - holds: births, marriages, deaths; Buenos Aires province; 1861-2018
@@ -167,6 +179,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 
 ### AGN archival description catalogue (AtoM) (Archivo General de la Nacion - AtoM)
 
+- id: ar-agn-atom
 - link: https://atom.mininterior.gob.ar/
 - checked: 2026-12-29
 - holds: finding aids, fonds descriptions; National

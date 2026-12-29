@@ -240,6 +240,15 @@ class TreeTest(unittest.TestCase):
         links, _ = impact.load_links(self.folder / "case")
         self.assertEqual({row["parent"]: row["standing"] for row in impact.review_queue(links, "P-1")}, {"P-3": "open"})
 
+    def test_the_line_of_ancestors(self):
+        out = self.ok("line", "Ada")
+        self.assertIn("  1  P-2 Ben Oak, parent of P-1  [imported]  born ?; died 1950", out)
+        self.assertIn("2 links to ancestors, 0 of them", out)
+        self.ok("set", "P-3 P-1", "--status", "single-source", "--source", "S-1", "--why", "read")
+        out = self.ok("line", "Ada", "--side", "mother")
+        self.assertNotIn("Ben", out)
+        self.assertIn("1 links to ancestors, 1 of them", out)
+
     def test_lines_for_the_record(self):
         lines = self.ok("show", "Ada", "--record")
         path = self.folder / "family.md"

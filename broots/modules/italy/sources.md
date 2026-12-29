@@ -6,6 +6,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 
 ### Antenati portal: search by name (Portale Antenati - Cerca per nome)
 
+- id: it-antenati-names
 - link: https://antenati.cultura.gov.it/search-nominative/
 - checked: 2026-12-29
 - holds: birth, marriage, death records, conscription lists; Italy (State Archives that contributed); mostly 19th - early 20th century civil registration and earlier Napoleonic/pre-unification records

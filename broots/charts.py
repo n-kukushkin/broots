@@ -23,17 +23,25 @@ def year_of(text):
     return int(match.group(1)) if match else None
 
 
+EXACT = re.compile(r"\d{4}|\d{4}-\d\d(?:-\d\d)?|\d{1,2}[./]\d{1,2}[./]\d{4}|\d{1,2}\.?\s+[^\W\d]+\.?\s+\d{4}|"
+                   r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(?:\d{1,2},?\s+)?\d{4}", re.I)
+
+
 def exact(text):
-    """A year without "about", "before" or a question mark."""
-    return year_of(text) if re.fullmatch(r"[^?~]*\d{4}[^?~]*", text) and not re.search(
-        r"\b(?:about|circa|ca|c|before|after|between|around|near|or)\b", text, re.I) else None
+    """The year of a plain date. "about 1890", "c1890", "1890?" and "1890-1895" are not exact, in any language."""
+    return year_of(text) if EXACT.fullmatch(text.strip()) else None
 
 
-def short(born, died):
-    """The years for a small space: "about 1860 – ?"."""
-    def one(text):
-        return "?" if not year_of(text) else str(year_of(text)) if exact(text) else f"about {year_of(text)}"
-    return f"{one(born)} – {one(died)}" if year_of(born) or year_of(died) else ""
+def brief(text):
+    """The year of an exact date; otherwise the words of the record, such as "before 1888"."""
+    return str(exact(text)) if exact(text) else cut(text, 18)
+
+
+def short(born, died, unsure=(False, False)):
+    """The years for a small space: "about 1860 – ?". A year that no document supports gets a question mark."""
+    def one(text, doubt):
+        return "?" if not year_of(text) else esc(brief(text)) + ("?" if doubt else "")
+    return f"{one(born, unsure[0])} – {one(died, unsure[1])}" if year_of(born) or year_of(died) else ""
 
 
 def cut(text, room):
@@ -260,6 +268,8 @@ def tree(case, words, years):
                      + (f'<text class="yr" x="{text:.0f}" y="{top + len(lines) * 17 - 1:.0f}">{lived}</text>' if lived else "") + "</a>")
     unsure = any(link["open"] for link in case.links.values())
     key = f'<p class="soft key"><svg width="38" height="8" aria-hidden="true"><path class="ln open" d="M1 4H37"/></svg> {words["dashed"]}</p>' if unsure else ""
+    if any(link["role"] and not link["open"] for link in case.links.values()):
+        key += f'<p class="soft key"><svg width="38" height="8" aria-hidden="true"><path class="ln other" d="M1 4H37"/></svg> {words["dotted"]}</p>'
     return (f'<div class="scroll" tabindex="0" role="group" aria-label="{words["tree"]}"><svg class="tree" viewBox="0 0 {width:.0f} {height:.0f}" '
             f'style="--w:{width:.0f}px">{"".join(drawn)}</svg></div>{key}')
 
@@ -356,7 +366,7 @@ def moves(case):
     found = {}
     for row in case.events:
         year = year_of(row["date"])
-        found.setdefault(row["person_id"], []).append((year, row["place"], row["open"], row["event_type"]))
+        found.setdefault(row["person_id"], []).append((year, row["place"], row["open"], row["event_type"], brief(row["date"])))
     order = {"born": 0, "lived": 1, "died": 2}
     for steps in found.values():
         steps.sort(key=lambda one: (order[one[3]] if one[0] is None or one[3] != "lived" else 1, one[0] or 0))
@@ -422,15 +432,15 @@ def world_map(case, words):
             bend = (.16 + .055 * (times - 1)) * (1 if x2 >= x1 else -1)
             cx, cy = (x1 + x2) / 2 + (y2 - y1) * bend, (y1 + y2) / 2 - (x2 - x1) * bend
             state = " open" if one[2] or two[2] else ""
-            when = two[0] or one[0] or ""
-            tip = f"{case.name(person)}: {one[1]} → {two[1]}{f', {when}' if when else ''}"
-            paths.append(f'<a href="#p-{esc(person)}" class="move{state}" data-who="{esc(person)}" data-year="{when}" style="--l:{far * 1.1:.0f}">'
+            when, told = two[0] or one[0] or "", two[4] or one[4]
+            tip = f"{case.name(person)}: {one[1]} → {two[1]}{f', {told}' if told else ''}"
+            paths.append(f'<a href="#p-{esc(person)}" class="move{state}" data-who="{esc(person)}" data-year="{when}" style="--l:{far * (1.1 + 3 * bend * bend):.0f}">'
                          f'<title>{esc(tip)}</title><path d="M{x1:.0f} {y1:.0f}Q{cx:.0f} {cy:.0f} {x2:.0f} {y2:.0f}"/>'
                          + (f'<path class="tip" d="{arrow(cx, cy, x2, y2)}"/>' if far > 60 else "") + "</a>")
     marks, taken = [], [(px - 7, py - 7, px + 7, py + 7) for px, py in (pixel(*spot) for spot in spots.values())]
     people = {name: [] for name in used}
     for person, walk in steps.items():
-        for _, name, _, _ in walk:
+        for _, name, *_ in walk:
             if person not in people[name]:
                 people[name].append(person)
     for name in sorted(used, key=lambda n: -len(people[n])):
@@ -455,8 +465,8 @@ def world_map(case, words):
              + (f'<label>{words["until"]} <output id="when">{dates[-1]}</output><input type="range" id="until" min="{dates[0] - 1}" max="{dates[-1]}" value="{dates[-1]}"></label>'
                 f'<button type="button" id="play">{words["play"]}</button>' if len(dates) > 1 else "") + "</div>") if who else ""
     rows = "".join(f'<li data-who="{esc(p)}"><a href="#p-{esc(p)}">{esc(case.name(p))}</a>: '
-                   + " → ".join(esc(name) + (f' <span class="soft">{year}</span>' if year else "") + (f' <span class="word">({words["possibly"]})</span>' if doubt else "")
-                                for year, name, doubt, _ in walk) + "</li>" for p, walk in steps.items() if len(walk) > 1)
+                   + " → ".join(esc(name) + (f' <span class="soft">{esc(told)}</span>' if told else "") + (f' <span class="word">({words["possibly"]})</span>' if doubt else "")
+                                for _, name, doubt, _, told in walk) + "</li>" for p, walk in steps.items() if len(walk) > 1)
     return (f'{tools}<div class="scroll"><svg class="map" viewBox="0 0 1000 {height:.0f}" role="group" aria-label="{words["map"]}">'
             f'<rect class="sea" width="1000" height="{height:.0f}"/><path class="land" d="{"".join(ground)}"/>{"".join(paths)}{"".join(marks)}</svg></div>'
             f'<p class="soft">{words["map_note"]}</p><h3>{words["moves"]}</h3><ul class="moves">{rows}</ul>')
@@ -477,7 +487,8 @@ def lifelines(case, words):
     for p, row in case.people.items():
         born, died = (row.get("birth_estimate") or "").strip(), (row.get("death_estimate") or "").strip()
         if year_of(born):
-            lives.append((year_of(born), year_of(died), exact(born) is None, bool(died) and exact(died) is None, p))
+            lives.append((year_of(born), year_of(died), exact(born) is None or (p, "birth") in case.unsure,
+                          bool(died) and (exact(died) is None or (p, "death") in case.unsure), p))
     if len(lives) < 2:
         return ""
     lives.sort(key=lambda one: one[:1])
@@ -490,6 +501,7 @@ def lifelines(case, words):
                 marks.setdefault(p.strip(), []).append((year, aid))
     first = min(one[0] for one in lives) // 10 * 10
     last = -(-max([one[1] or one[0] + 30 for one in lives]) // 10) * 10
+    last = max(last, first + 10)
     side, high = 190, 30
     scale = (1000 - side - 20) / (last - first)
 
@@ -521,8 +533,8 @@ def figures(case, words, is_memory):
     steps = moves(case)
     found = [(len(case.people), words["n_people"], "#people"),
              (len({level[p] for p in linked}) if linked else 0, words["n_generations"], "#tree"),
-             (len({name for walk in steps.values() for _, name, _, _ in walk}), words["n_places"], "#map"),
-             (len(papers), words["n_documents"], "#documents"),
+             (len({one[1] for walk in steps.values() for one in walk}), words["n_places"], "#map"),
+             (len(case.artifacts), words["n_sources"], "#documents"),
              (len(case.artifacts) - len(papers), words["n_memories"], "#memories")]
     return [(f"{n:,}", text, address) for n, text, address in found if n > 1]
 
@@ -535,7 +547,8 @@ def facts(case, words):
     parents, children, _ = family(case)
     out = []
     ages = [(died - born, p) for p, row in case.people.items()
-            if (born := exact((row.get("birth_estimate") or "").strip())) and (died := exact((row.get("death_estimate") or "").strip())) and died >= born]
+            if (born := exact((row.get("birth_estimate") or "").strip())) and (died := exact((row.get("death_estimate") or "").strip())) and died >= born
+            and not {(p, "birth"), (p, "death")} & case.unsure]
     if len(ages) > 2:
         # Without the days of the year an age may be one year less.
         age, p = max(ages)

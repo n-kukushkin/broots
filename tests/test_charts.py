@@ -142,7 +142,10 @@ class ChartsTest(unittest.TestCase):
         found = dict((text, number) for number, text in charts.facts(case, book.WORDS))
         self.assertEqual(found[book.WORDS["f_links"]], "2 / 3")
         self.assertIsNone(charts.exact("about 1890"))
-        self.assertIsNone(charts.exact("1890?"))
+        for text in ("1890?", "c1890", "abt 1890", "bef. 1890", "by 1890", "1890s", "1890/10", "1890-1895", "around 1890"):
+            self.assertIsNone(charts.exact(text), text)
+        for text in ("1890", "1890-05-01", "1 May 1890", "May 1, 1890", "May 1890", "01.05.1890"):
+            self.assertEqual(charts.exact(text), 1890, text)
         self.assertEqual(charts.exact("1 May 1920"), 1920)
         self.assertAlmostEqual(charts.distance((0, 0), (0, 180)), 20015, delta=1)
 
@@ -166,6 +169,42 @@ class ChartsTest(unittest.TestCase):
         self.assertIn('<option value="P-1" selected>', text)
         self.assertIn('<option value="2" selected>', text)
         self.assertEqual(run("--for", "P-5").returncode, 2)
+
+
+    def test_a_year_beside_doubt_is_not_a_death(self):
+        for text in ("unknown, still alive in 2019", "not known, letter of 1995", "last seen 2001", "alive in 2019"):
+            self.assertFalse(family.known_death(text), text)
+            self.assertNotIn("Dov", book.Book(self.case(RECORD.replace("### P-4 Dov Alder\n- living: no", f"### P-4 Dov Alder\n- died: {text} [S-1]"))).html())
+        for text in ("1943", "about 1920, Old Haven", "yes", "March 1943"):
+            self.assertTrue(family.known_death(text), text)
+
+    def test_two_answers_about_living_are_a_mistake(self):
+        with self.assertRaisesRegex(ValueError, "two different lines"):
+            self.case(RECORD.replace("- living: yes", "- living: no\n- living: yes"))
+
+    def test_a_story_that_points_to_a_hidden_person_is_left_out(self):
+        for name in ("opening", "P-1"):
+            (self.dir / "stories" / f"{name}.md").write_text("[Lily](P-5), born in Boston.", encoding="utf-8")
+        case = self.case()
+        self.assertEqual(case.stories, {})
+        self.assertNotIn("Boston", book.Book(case).html())
+
+    def test_dates_from_a_tree_are_not_shown_as_proven(self):
+        case = self.case(RECORD.replace("### P-4 Dov Alder\n- living: no", "### P-4 Dov Alder\n- living: no\n- born: 1800 [S-4]\n- died: 1899 [S-4]") + "### S-4 Tree\n- kind: online tree\n")
+        shown = book.Book(case)
+        self.assertEqual(shown.short("P-4"), "1800? – 1899?")
+        self.assertRegex(shown.timeline(), r"Born: [^\n]*Dov Alder</a> <span class=\"word\">\(possibly\)")
+        self.assertFalse(any("Dov" in text for _, text in charts.facts(case, shown.w)))
+
+    def test_the_map_keeps_the_words_of_the_record(self):
+        self.assertIn('<span class="soft">before 1920</span>', charts.world_map(self.case(RECORD.replace("1 May 1920", "before 1920")), book.WORDS))
+
+    def test_two_short_lives_in_one_year(self):
+        text = RECORD.replace("1 May 1920", "1900").replace("1990 [S-1]", "1900 [S-1]").replace("about 1890", "").replace("1895", "1900")
+        self.assertIn('class="lives"', book.Book(self.case(text)).html())
+
+    def test_only_web_addresses_become_links(self):
+        self.assertEqual(book.Book.web({"public_link": "javascript:alert(1)"}), "")
 
 
 class DemonstrationTest(unittest.TestCase):

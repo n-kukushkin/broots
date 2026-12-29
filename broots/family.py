@@ -122,6 +122,8 @@ class Record:
                     for name, value, number in one["fields"]:
                         if name == "living" and value.strip().casefold() not in YES | NO | {"", "unknown"}:
                             self.errors.append(f"line {number}: write \"living: yes\", \"living: no\" or \"living: unknown\" (in English)")
+                    if len({value.strip().casefold() for value in every(one, "living")}) > 1:
+                        self.errors.append(f"line {one['line']}: {key} has two different lines \"living:\", keep one")
                     if first(one, "died") and not first(one, "living") and not known_death(first(one, "died")):
                         self.notes.append(f"line {one['line']}: {key} stays out of the book until you write \"living: no\"")
         for key, one in self.sources.items():
@@ -183,9 +185,9 @@ class Record:
         people, sources, claims, links, events, latest = [], [], [], [], [], {}
         cited = {ref: set() for ref in self.sources}
 
-        def claim(pid, text, refs, against=(), status=None):
+        def claim(pid, text, refs, against=(), status=None, kind="fact"):
             nonlocal latest
-            latest = {"claim_id": f"C-{len(claims) + 1}", "claim_text": text, "subject_person_ids": pid, "claim_type": "fact",
+            latest = {"claim_id": f"C-{len(claims) + 1}", "claim_text": text, "subject_person_ids": pid, "claim_type": kind,
                       "artifact_ids": ";".join(refs), "contradicting_artifact_ids": ";".join(against),
                       "supporting_independence_groups": ";".join(sorted({self.origin(r) for r in refs})),
                       "status": status or self.status(refs)}
@@ -207,7 +209,7 @@ class Record:
                     dates.setdefault(name, date_of(common or original))
                     shown = f"{common} ({original})" if common else original
                     if shown and shown.casefold() not in YES:
-                        claim(pid, f"{born if name == 'born' else died}: {shown}", good, bad)
+                        claim(pid, f"{born if name == 'born' else died}: {shown}", good, bad, kind="birth" if name == "born" else "death")
                 elif name == "lived":
                     claim(pid, f"{lived}: {value}", good, bad)
                 elif name == "because":
@@ -319,10 +321,14 @@ def cite(text):
     return text[:found.start()].strip(), re.findall(r"S-\d+", good), re.findall(r"S-\d+", bad)
 
 
+# Words after which a year is not the year of a death: "unknown, still alive in 2019". The Russian ones: unknown, not, alive, letter, last.
+NOT_A_DEATH = re.compile(r"\b(?:un\w+|not?|never|alive|living|lives|lived|still|last|seen|letter|census|\u043d\u0435\w*|\u0436\u0438\w+|\u043f\u0438\u0441\u044c\u043c\w+|\u043f\u043e\u0441\u043b\u0435\u0434\w+)\b", re.I)
+
+
 def known_death(text):
-    """An empty line, a dash or "unknown" says nothing about a death. A year or "yes" does."""
+    """An empty line, a dash or "unknown" says nothing about a death. A year or "yes" does. In doubt the person counts as living."""
     value = cite(text)[0]
-    return value.casefold() in YES or bool(re.search(r"\d{4}", value))
+    return value.casefold() in YES or bool(re.search(r"\d{4}", value)) and not NOT_A_DEATH.search(value)
 
 
 def date_of(text):

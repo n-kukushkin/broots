@@ -43,7 +43,7 @@ Where did the three who crossed the ocean come from? The reader is a grandchild 
 - living: no
 - born: about 1860, Montevago Alto [S-3]
 - parent: P-6 possibly [S-15]
-- because: The coopers' list of 1858 names Pietro Bellandi "with a son Luigi", but no age and no mother. The marriage entry of Luigi would settle it.
+- because: The coopers' list of 1868 names Pietro Bellandi "with a son Luigi", but no age and no mother. The marriage entry of Luigi would settle it.
 - spouse: P-5 [S-3]
 - fact: Cooper in Montevago Alto [S-2, S-3]
 
@@ -54,7 +54,7 @@ Where did the three who crossed the ocean come from? The reader is a grandchild 
 
 ### P-6 Pietro Bellandi
 - living: no
-- fact: Master cooper in Montevago Alto in 1858 [S-15]
+- fact: Master cooper in Montevago Alto in 1868 [S-15]
 
 ### P-7 Ramon Ferreyra
 - living: no
@@ -226,7 +226,7 @@ Where did the three who crossed the ocean come from? The reader is a grandchild 
 - place: Buenos Aires
 - kept: Civil registry of Buenos Aires (invented), section 4, 1915
 - people: P-10, P-11, P-12, P-13
-- says: "Patrick Halloran, ship's carpenter, in this port since 1908, before that at Liverpool, son of Michael and of Bridget Keane; and Karin Lindqvist, in this city since 1911"
+- says: "Patrick Halloran, ship's carpenter, in this port since 1908, for two years before that at Liverpool, son of Michael and of Bridget Keane; and Karin Lindqvist, in this city since 1911"
 
 ### S-9 Birth entry of Thomas
 - kind: document
@@ -270,7 +270,7 @@ Where did the three who crossed the ocean come from? The reader is a grandchild 
 
 ### S-15 Coopers of Montevago Alto
 - kind: document
-- date: 1858
+- date: 1868
 - place: Montevago Alto
 - kept: Town archive of Montevago Alto (invented), trades, bundle 3
 - picture: documents/coopers-list.svg
@@ -384,7 +384,7 @@ Where did the three who crossed the ocean come from? The reader is a grandchild 
 - 2026-12-21 | Births of Montevago Alto | 1887-1891, all pages | found S-3; no other Domenico Bellandi | marriage of Luigi and Assunta
 - 2026-12-22 | Baptisms of Ballinveagh | 1882-1886, all pages | found S-6 | Patrick's years in Liverpool
 - 2026-12-23 | Crew lists of Liverpool | 1906-1908, Halloran and Holleran, index only | nothing | the lists themselves
-- 2026-12-24 | Trades of Montevago Alto | 1850-1870 | found S-15 | marriage of Luigi, 1880-1888
+- 2026-12-24 | Trades of Montevago Alto | 1850-1880 | found S-15 | marriage of Luigi, 1880-1888
 
 ## Corrections
 - Ancona -> Montevago Alto | the tree named a provincial capital; the marriage names the town [S-2]

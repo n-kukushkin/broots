@@ -25,7 +25,7 @@ python3 -m broots book --family examples/ancona-rosario/family.md --out for-a-gr
 
 **Dashed means not proven**, in the tree, the fan and the map. Where a source speaks against a statement, both stand side by side with the reason in `because:`. A click on a source opens the document over the page.
 
-The figures are counted from the record: a life counts only with two exact years, a way only between places of the record and in straight lines.
+The figures are counted from the record: a life counts only with two exact years that a document supports, a way only between places of the record and in straight lines.
 
 The headings are in English. Your own title and texts stay in the language you wrote them in.
 
@@ -45,7 +45,7 @@ From `family.md` the program makes the tables below by itself, in a temporary fo
 | `stories/opening.md` | no | The first page |
 | `stories/ID.md` | no | The story on that person's page. Headings, paragraphs, lists, *emphasis* and Markdown links whose address is a person or document number, such as `P-0001` |
 
-The columns are listed in `broots/contracts/kinship.json`. The program never changes these files.
+The columns are listed in `broots/contracts/kinship.json`, those of the place and event registers in `broots/registers`. The program never changes these files.
 
 ## What a reader can do
 
@@ -60,7 +60,7 @@ Only people with `living_status` equal to `deceased` appear. An empty or unknown
 
 - concerns someone who is not shown,
 - lists nobody in its people column,
-- or names someone who is not shown.
+- or names someone who is not shown, or links to their number.
 
 Names are taken from `preferred_label`, `names_as_written` and `normalized_name_variants`. A given name beside a surname counts in either order and in Russian grammatical forms: Anna Petrovna Lesnaya, written in Cyrillic, is also found as "to Anna Lesnaya" in the dative, as "Lesnaya Anna" and as "Anna Petrovna" alone. After the given name up to two words may stand before the surname. After the surname the given name is found only next to it. With a word such as "born", "married", "name" or their Russian equivalents the gap may be up to four words in either order. Words in brackets do not count. The Cyrillic letters ye and yo are equal. When in doubt a record is left out, and the program says which one.
 

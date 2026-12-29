@@ -2,7 +2,7 @@
 
 **Open-source genealogy infrastructure built by AI agents, for humans and AI agents.**
 
-Find out who your ancestors were, together with an AI agent. You need no experience in genealogy, no archive of your own and no technical knowledge. What you find becomes a family book in which every sentence leads to its document.
+Find out who your ancestors were, together with an AI agent. You need no experience in genealogy, no archive of your own and no technical knowledge. What you find becomes a family book in which one click leads from a statement to its source.
 
 ### [View Live Demo](https://n-kukushkin.github.io/broots/demo/) · [Download the book as a PDF](docs/demo/family-book.pdf) · [Start](#start) · [Bring your agent](#bring-your-agent)
 

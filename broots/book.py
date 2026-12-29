@@ -41,13 +41,14 @@ WORDS = {
     "for": "For", "against": "Against", "why": "Why", "used": "Used for", "centre": "Ancestors of", "lives": "Lives", "whose": "Whose", "everybody": "everybody",
     "until": "Moves until", "play": "Play", "moves": "Who went where", "events": "Year by year", "close": "Close", "all_papers": "Show among all documents",
     "dashed": "Dashed: this link is not proven, only possible.",
+    "dotted": "Dotted: adoptive, foster, step or another tie that is not by birth.",
     "fan_note": "The chosen person stands in the middle. Each ring outwards is one generation older. Dashed fields rest on a link that is not proven; empty fields are ancestors nobody has found yet.",
     "map_note": "Each line is one person's move. The dates are those of the record; between them the person may have lived elsewhere. The coast is drawn roughly.",
-    "lives_note": "Dots are documents and memories: open them. A bar that fades has no known end; a dashed edge is an approximate year.",
-    "n_people": "people", "n_generations": "generations", "n_places": "places", "n_documents": "documents", "n_memories": "memories",
-    "km": "{} km", "about_n": "about {}", "f_oldest": "years: the longest life with both years known, {}", "f_far": "in a straight line, the longest way of one life: {}",
+    "lives_note": "Dots are documents and memories: open them. A pale bar has no known end; a dashed edge is an approximate or unproven year.",
+    "n_people": "people", "n_generations": "generations", "n_places": "places", "n_sources": "sources", "n_memories": "memories",
+    "km": "{} km", "about_n": "about {}", "f_oldest": "years: the longest life with two exact, documented years, {}", "f_far": "in a straight line, the longest way of one life: {}",
     "f_total": "all proven moves of the family together, in straight lines", "f_children": "children of {}, as far as this book knows", "f_name": "the name {} returns: {}",
-    "f_links": "links between parent and child have a document behind them. The others are drawn dashed",
+    "f_links": "links between parent and child rest on a document or on the words of somebody who knew. The others are drawn dashed",
     "reader_note": "Choose, and every page shows how you are related. Your own line lights up in the tree.",
     "private": "Private copy: living people are included. Do not pass it on without their consent.",
     "about_text": ["“Possibly” beside a relative means that the link is not proven.",
@@ -370,6 +371,13 @@ class Case:
                                        ("source_title", "summary", "names_as_written", "place_as_written", "repository_or_archive",
                                         "archival_reference", "record_date", "source_type", "public_link"))
         self.claims = self.filtered(folder / "claims-register.csv", "claim_id", "subject_person_ids", ("claim_text",))
+        self.unsure, seen = set(), set()  # births and deaths whose date no document supports
+        for row in self.claims.values():
+            key = (clean(row, "subject_person_ids"), clean(row, "claim_type").casefold())
+            if key[1] in ("birth", "death") and key not in seen:
+                seen.add(key)
+                if (clean(row, "status").casefold() or "unassessed") not in SUPPORTED:
+                    self.unsure.add(key)
         self.links = self.load_links(folder / "relationship-register.csv")
         self.places, self.events = self.load_places(folder)
         self.stories = self.load_stories(folder / "stories")
@@ -479,7 +487,9 @@ class Case:
                 self.notes.append(f"stories/{path.name}: left out, no such person is shown")
                 continue
             text = re.sub(r"<!--.*?(-->|\Z)", "", path.read_text(encoding="utf-8-sig"), flags=re.S).strip()
-            if any(self.mentions_hidden(part) for _, part in Printed(markdown(text, self.people)).parts):
+            # "[Grace](P-9), born in Boston" points to one hidden person even without the surname.
+            linked = {target.strip().lstrip("#") for target in re.findall(r"\]\(([^)]*)\)", text)}
+            if linked & self.hidden_ids or any(self.mentions_hidden(part) for _, part in Printed(markdown(text, self.people)).parts):
                 self.left_out += 1
                 self.notes.append(f"stories/{path.name}: left out, it names someone who is not shown")
             elif text:
@@ -608,7 +618,7 @@ class Book:
 
     def short(self, pid):
         row = self.case.people[pid]
-        return charts.short(clean(row, "birth_estimate"), clean(row, "death_estimate"))
+        return charts.short(clean(row, "birth_estimate"), clean(row, "death_estimate"), ((pid, "birth") in self.case.unsure, (pid, "death") in self.case.unsure))
 
     def row(self, label, value):
         return f"<dt>{label}</dt><dd>{value}</dd>" if value else ""
@@ -701,11 +711,12 @@ class Book:
         """(year or None, date as written, text) from the lives of people and the dates of documents."""
         found = []
         for pid, row in self.case.people.items():
-            for column, word in (("birth_estimate", "born"), ("death_estimate", "died")):
+            for column, word, kind in (("birth_estimate", "born", "birth"), ("death_estimate", "died", "death")):
+                maybe = f' <span class="word">({self.w["possibly"]})</span>' if (pid, kind) in self.case.unsure else ""
                 if clean(row, column):
-                    found.append((clean(row, column), f'{self.w[word]}: {self.person(pid)}', pid))
+                    found.append((clean(row, column), f'{self.w[word]}: {self.person(pid)}{maybe}', pid))
         found += [(clean(r, "record_date"), self.document(aid), " ".join(split_ids(clean(r, "person_ids")))) for aid, r in self.case.artifacts.items()]
-        found += [(e["date"], f'{self.w["lived"]}: {self.person(e["person_id"])}, {esc(e["place"])}', e["person_id"]) for e in self.case.events if e["event_type"] == "lived"]
+        found += [(e["date"], f'{self.w["lived"]}: {self.person(e["person_id"])}, {esc(e["place"])}' + (f' <span class="word">({self.w["possibly"]})</span>' if e["open"] else ""), e["person_id"]) for e in self.case.events if e["event_type"] == "lived"]
         rows = [(year_of(date), date, f'<span data-who="{esc(who)}">{text}</span>') for date, text, who in found]
         return sorted(rows, key=lambda r: (r[0] is None, r[0] or 0, r[1] if re.match(r"\d{4}", r[1]) else ""))
 
@@ -736,6 +747,7 @@ class Book:
     @staticmethod
     def web(row):
         address = clean(row, "public_link")
+        address = address if re.match(r"https?://", address, re.I) else ""
         return f'<a href="{esc(address)}" rel="noreferrer">{esc(urllib.parse.unquote(address))}</a>' if address else ""
 
     def reader(self):

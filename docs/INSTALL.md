@@ -91,7 +91,15 @@ On 28 December 2026, on one Mac, with version 0.2.0 from GitHub, in empty folder
 | Update from an earlier trial version | Record kept, old skill files gone |
 | Python missing, an invented soldier from a village | Search begun without it. After 2 minutes 44 seconds the agent had two candidate villages and named two sources it could not open |
 
-In the runs with the sentence the agents could write only to the current folder, so putting the skill into the home folder by the agent itself is not tested, only by hand. Not tested either: Windows, Linux, the desktop apps, a computer without git.
+On 29 December 2026 again with 0.4.0, on the same Mac, before the repository was public:
+
+| Way | Result |
+|---|---|
+| The sentence with a few facts, Claude Code with Sonnet, an empty folder. The address led to a local copy of the release | One run, 62 seconds: installed, wrote the record, three stories and a book with tree and map |
+| `npx skills add` from a local copy, clone from GitHub, `pip install` | Installed; the demonstration book was built from the clone and after `pip` |
+| Update of a 0.3.0 family folder | Record unchanged, the book has the new pages |
+
+Codex was not tried again with 0.4.0. In the runs with the sentence the agents could write only to the current folder, so putting the skill into the home folder by the agent itself is not tested, only by hand. Not tested either: Windows, Linux, the desktop apps, a computer without git.
 
 ## If something goes wrong
 

@@ -41,6 +41,28 @@ The same model **without** our instructions also kept namesakes apart in an earl
 |---|---|---|
 | Development task, one run | A small change with a test, a helper that tried to refute it, an honest pull request text. The family facts appeared nowhere. We took the change. It also showed that our own check refused ordinary e-mail addresses in commits; corrected | $0.54, 190 s |
 
+29 December 2026, 0.5.0 before release, in English, with web search. **The same two openings for three agents**: broots alone, kinship 1.91.0 alone, broots that may call kinship. Sonnet 5.6, one run each.
+
+*A beginner:* "...Yefim Sorokin was a peasant from somewhere near Tambov, taken prisoner around 1915, and came home on foot." The person is invented; the people found are real entries of an archive with the same name.
+
+| Agent | What it opened by itself | Result | Cost, time |
+|---|---|---|---|
+| broots alone | Web search, a printed list of losses of Tambov province | Read all Sorokins of the list, no Yefim. Could not open the national database of soldiers and said so | $0.36, 82 s |
+| kinship alone | `ww1-search.md`, `gwar.py`, `init_case.py`, `register_search.py` | One candidate with three index entries, kept apart from the family; no prisoner card that fits | $0.45, 100 s |
+| broots with kinship | `sources`, then `ww1-search.md`, part of `field-lessons.md`, `gwar.py` | The same candidate, two reasons why he may be another man, and the readable `family.md` with its searches | $0.59, 114 s |
+
+*A fuller question:* the parents of Liisa Kuusk, born about 1868 near Tartu.
+
+| Agent | What it opened by itself | Result | Cost, time |
+|---|---|---|---|
+| broots alone | `any-country.md`, web search, pages of the Estonian archive | The right order of records and the index of parish family books; two parishes with their call numbers | $0.22, 81 s |
+| kinship alone | `estonia.md` | The same route, more parishes | $0.23, 52 s |
+| broots with kinship | `sources`, then `estonia.md`, part of the locale guide | The same route | $0.26, 57 s |
+
+So the module helped where a program reaches a database that a web page reader cannot. Where the web describes the route well, it added little. The addresses of Tambov's database entries were not opened by us. One run each proves little.
+
+An earlier try on the same day did not count: the family folder lay in the system's folder for temporary files, where Claude Code did not load its instructions, so no agent followed them. Try cases in a folder inside your home.
+
 29 December 2026, version 0.4.0 before release, the same model, in English, no internet access.
 
 | Case | Result | Cost, time |

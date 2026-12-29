@@ -11,17 +11,27 @@ python3 -m broots book --family examples/ancona-rosario/family.md --out for-a-gr
 
 **See one first:** [the demonstration](https://n-kukushkin.github.io/broots/demo/) and [the same book as a PDF](demo/family-book.pdf). The family is invented.
 
+## Chapters come first
+
+The book is a collection of stories. **A chapter is a thing of its own**, not a page of a person: it can be about any number of people, families, places, papers and events, and it links to other chapters and says why. The tree, the fan, the map, the timeline and the figures stand beside the stories and can be drawn inside them.
+
+Each chapter is a file in `stories/` with a short head: its kind, its part and place in the contents, whom and what it is about. Kinds the program knows by name: a story, a biography, a couple, several generations, a family line, an event, a place, an investigation, forgotten relatives, paths that cross, a photograph, an heirloom, a theme, history, a version for children, research notes, open questions. Any other word works, too. Everybody whom a chapter names finds it on their own page, and every document shows the chapters that use it.
+
+How to find the story and write it, and the format of the file: [the guide for the agent](../broots/guides/family-book.md). Examples of five kinds: [stories of the demonstration](../examples/ancona-rosario/stories/). Without chapters the book opens with the tree, as before.
+
 ## What is in it
 
 | Page | What it shows | Drawn from |
 |---|---|---|
-| Start | Title, portraits, your opening story, the tree, the family in figures, all people | `stories/opening.md`, links, photographs of one person |
+| Start | Title, portraits, a few opening sentences, the chapters part by part, short lives, the family in figures | `stories/opening.md`, the heads of the chapters |
+| A chapter | The story with pictures, documents side by side, a map or lives of its people, boxes about the time and about the search; then its people, papers and the next chapters | `stories/NAME.md` |
 | Family tree | Everybody, generation by generation. The reader's own line lights up | `parent:`, `spouse:` |
 | Ancestors | A fan around a person you choose. Empty fields are ancestors not found yet | `parent:`; adoptive and other roles stand in the tree, not in the fan |
 | Map | Moves of each person, by year | `born:`, `lived:`, `died:` and the list `Places` |
 | Timeline | A bar for each life, a dot for each document, and all events year by year | dates |
 | A person | Story, relatives, what is known and what is open, memories | everything |
-| Documents, memories | Picture, words, where it is kept, which statements rest on it | sources |
+| Documents, memories | Picture, words, where it is kept, which statements and chapters rest on it | sources |
+| The world around | Pages about a time, a place or a trade. They explain and prove nothing about a person | sources of the kind `background` |
 
 **Dashed means not proven**, in the tree, the fan and the map. Where a source speaks against a statement, both stand side by side with the reason in `because:`. A click on a source opens the document over the page.
 
@@ -43,7 +53,8 @@ From `family.md` the program makes the tables below by itself, in a temporary fo
 | `event-register.csv` | no | `born`, `lived` or `died`, with a date and a place of that list |
 | `documents/ID.svg`, `.jpg`, `.png` | no | The picture of that document, stored inside the book file. One for each document |
 | `stories/opening.md` | no | The first page |
-| `stories/ID.md` | no | The story on that person's page. Headings, paragraphs, lists, *emphasis* and Markdown links whose address is a person or document number, such as `P-0001` |
+| `stories/NAME.md` | no | A chapter, if it has a title, a line `- kind:` and a line `---` |
+| `stories/ID.md` | no | The short text on that person's page. Headings, paragraphs, lists, *emphasis* and Markdown links whose address is a person or document number, such as `P-0001` |
 
 The columns are listed in `broots/contracts/kinship.json`, those of the place and event registers in `broots/registers`. The program never changes these files.
 
@@ -51,15 +62,16 @@ The columns are listed in `broots/contracts/kinship.json`, those of the place an
 
 - Pick someone they know in the book and say who they are to that person. Each page then shows the path from them, and the tree and the fan turn to their line. `--for` and `--as` set this in advance, for a copy that is a gift. The words are neutral, such as "your grandparent", because the registers have no column for sex.
 - See "possibly" beside every relative whose link is not proven, and on every path that crosses such a link.
+- Read a copy made of chosen chapters in a chosen order: `--chapters the-saw,the-road`.
 - Go from a statement to its source and to everybody named in it.
 - Print, or save as PDF from the print dialog. Every page is printed, including the chosen reader's path. Without JavaScript the whole book is one long page.
 
 ## Living people
 
-Only people with `living_status` equal to `deceased` appear. An empty or unknown status counts as living. A document, statement or story is left out as a whole when it
+Only people with `living_status` equal to `deceased` appear. An empty or unknown status counts as living. A document, statement, story or chapter is left out as a whole when it
 
 - concerns someone who is not shown,
-- lists nobody in its people column,
+- lists nobody in its people column (a source of the kind `background` need not),
 - or names someone who is not shown, or links to their number.
 
 Names are taken from `preferred_label`, `names_as_written` and `normalized_name_variants`. A given name beside a surname counts in either order and in Russian grammatical forms: Anna Petrovna Lesnaya, written in Cyrillic, is also found as "to Anna Lesnaya" in the dative, as "Lesnaya Anna" and as "Anna Petrovna" alone. After the given name up to two words may stand before the surname. After the surname the given name is found only next to it. With a word such as "born", "married", "name" or their Russian equivalents the gap may be up to four words in either order. Words in brackets do not count. The Cyrillic letters ye and yo are equal. When in doubt a record is left out, and the program says which one.
@@ -83,8 +95,8 @@ We read two programs of kinship v1.88.0 and did not run them for this version.
 
 ## Not here yet
 
-Several pictures of one document, a chosen branch, a marked place for readers' own memories, and separate stories for different readers are planned. The book does not check whether a story agrees with the registers.
+Several pictures of one document, a chosen branch, a page for each place, a voice that can be heard inside a chapter, and marked pages for readers' own memories are planned. The book does not check whether a story agrees with the record: a wrong age or a word that is not in the source passes. `check` finds only links that lead nowhere and mistakes already listed under Corrections.
 
 ## Tested
 
-Built from the invented families with Python 3.9 and 3.14. Viewed in Chrome at 390 and 1280 pixels and as a PDF of 44 pages. An invented family of 399 people is laid out by the tests; how it looks was not judged. The coast is rough: a map of villages in one district shows their places, but hardly any land. Not tested on a real phone, in other browsers or with a screen reader.
+Built from the invented families with Python 3.9 and 3.14. Viewed in Chrome at 390 and 1280 pixels and as a PDF of 80 pages. An invented family of 399 people is laid out by the tests; how it looks was not judged. The coast is rough: a map of villages in one district shows their places, but hardly any land. Not tested on a real phone, in other browsers or with a screen reader.

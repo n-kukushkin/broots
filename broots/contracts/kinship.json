@@ -7,11 +7,21 @@
     "assets/search-log.csv": ["search_id", "query", "source_or_domain", "result_status", "next_step"]
   },
   "script_options": {
+    "scripts/find_sources.py": ["--suggest", "--limit", "--year", "--record", "--region"],
+    "scripts/gwar.py": [],
+    "scripts/htr_search.py": [],
+    "scripts/scan_montage.py": [],
+    "scripts/familysearch.py": [],
+    "scripts/table_index.py": ["--name-column", "--variant"],
+    "scripts/check_gedcom.py": [],
+    "scripts/gedcom_sources.py": [],
+    "scripts/source_followups.py": ["--case-dir", "--person"],
     "scripts/audit_evidence.py": ["--case-dir", "--json", "--strict", "--report"],
     "scripts/init_case.py": ["--case-dir", "--research-question", "--subject-label"],
     "scripts/register_add.py": ["--case-dir", "--register", "--json"]
   },
   "runs": [
-    {"script": "scripts/audit_evidence.py", "case": "evals/behavior/resume-case/case", "args": ["--case-dir", "{case}", "--strict", "--json"], "exit_code": 0}
+    {"script": "scripts/audit_evidence.py", "case": "evals/behavior/resume-case/case", "args": ["--case-dir", "{case}", "--strict", "--json"], "exit_code": 0},
+    {"script": "scripts/find_sources.py", "case": "evals/behavior/resume-case/case", "args": ["--suggest", "--limit", "3", "--year", "1880", "--record", "parish", "--region", "ukraine", "odessa"], "exit_code": 0}
   ]
 }

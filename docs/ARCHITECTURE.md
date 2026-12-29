@@ -53,6 +53,16 @@ A hosted service may exist beside it one day: long searches while your computer 
 
 Dependencies point one way: the archive uses broots, and broots may use upstream projects. The interface to kinship is its CSV registers and script options, listed in `broots/contracts/kinship.json`.
 
+## Knowledge of a place comes from modules
+
+broots itself knows how to search, not what an archive in one province keeps. That lies in [modules](MODULES.md): text guides with a small file that says for which places, years and topics each is worth opening. `broots sources` compares the question with these words and names at most five guides, with the lines to read. It runs in every case, from the first sentence, and the agent never reads a whole library.
+
+kinship is the first module. Its map, `broots/modules/kinship.json`, is ours; its guides stay in its own release, fixed by commit and digest. `upstream check` compares both: a guide or a section that is gone, and a guide that is new and has no line in the map. Any other module is added by address and version, without a change in broots.
+
+## The book is made of chapters
+
+A chapter (`broots/chapters.py`) is a file with a head and stands beside people and sources, not below them. The pages of people, documents and the timeline point to it. The program decides nothing about the story; it draws, links and leaves out a chapter that touches a living person.
+
 ## Three modes, one set of records
 
 Simple, Research and Advanced differ in how many agents work, not in what a fact or a source is. Simple keeps one text file. Research moves it into kinship registers. Advanced adds a work queue and one owner per file over the same registers. No program here may require a second session. See [modes](MODES.md).
@@ -64,6 +74,7 @@ Simple, Research and Advanced differ in how many agents work, not in what a fact
 | Starting from one message, existing archives, writing a book | Works |
 | `start`, `privacy` | Works |
 | `impact` | Works on any `relationship-register.csv` with the same columns |
+| `sources` for the rest of the world | Works with the modules you add, or says that none fits |
 | Source guides for the former Russian Empire and USSR, evidence audit, register templates | Come from kinship. We do not rewrite them |
 
 We share its table format because it is documented and good enough, and because people can then move between the two projects. If kinship stopped, broots would keep working and lose the source guides and the evidence audit.

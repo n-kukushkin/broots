@@ -32,6 +32,12 @@ class EnglishOnlyTest(unittest.TestCase):
             self.assertFalse(check.LOCALIZED.search(name), name)
         self.assertTrue(check.CODES.search("\\" + "u0430"))
 
+    def test_a_module_may_hold_names_in_other_scripts_but_no_text(self):
+        word = "\\" + "u0430" + "\\" + "u0431"
+        self.assertTrue(check.search_words("broots/modules/x.json", f'["riga", "{word}", "{word} {word}"]'))
+        self.assertFalse(check.search_words("broots/modules/x.json", f'"use": "{word} {word} {word} {word}"'))
+        self.assertFalse(check.search_words("broots/registers/x.json", f'"{word}"'))
+
     def test_commits_of_others_keep_their_address(self):
         line = "history, commit 0a930f500f84:3: email address"
         for me, expected in (("somebody@example.org", True), ("1+x@users.noreply.github.com", False)):

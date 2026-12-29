@@ -10,7 +10,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import revisit
+from . import chapters, revisit
 from .impact import NON_BIOLOGICAL
 
 REGISTERS = Path(__file__).resolve().parent / "registers"
@@ -19,14 +19,19 @@ SOURCE = {"kind", "date", "place", "kept", "link", "people", "says", "picture", 
 CITED = {"born", "died", "lived", "parent", "spouse", "fact"}
 YES, NO = {"yes", "true"}, {"no", "false"}
 # These lead to evidence but do not prove anything by themselves.
-KINDS = {"document", "index", "memory", "first-hand memory", "first hand memory", "photograph", "photo", "online tree"}
-WEAK = re.compile(r"memory|tree|guess|photo|picture", re.I)
+KINDS = {"document", "index", "memory", "first-hand memory", "first hand memory", "photograph", "photo", "online tree", "object", "background"}
+WEAK = re.compile(r"memory|tree|guess|photo|picture|object|background", re.I)
 # The Russian words, as codes: memories, story, from the words of, oral, tree, pedigree, guess.
 # The same said in brackets after "document" or "index": then the kind itself is wrong.
 ASIDE = re.compile(r"\b(?:story|told|\u0432\u043e\u0441\u043f\u043e\u043c\u0438\u043d\u0430\u043d\u0438|\u0440\u0430\u0441\u0441\u043a\u0430\u0437|\u0441\u043e \u0441\u043b\u043e\u0432|\u043f\u0430\u043c\u044f\u0442[\u044c\u0438]\b|\u0443\u0441\u0442\u043d|\u0434\u0435\u0440\u0435\u0432[\u043e\u0430]\b|\u0434\u0440\u0435\u0432[\u043e\u0430]\b|\u0440\u043e\u0434\u043e\u0441\u043b\u043e\u0432\u043d|\u0434\u043e\u0433\u0430\u0434\u043a|\u043f\u0440\u0435\u0434\u043f\u043e\u043b\u043e\u0436\u0435\u043d\u0438)", re.I)
 FIRST_HAND = re.compile(r"first[- ]hand", re.I)
 # Persian and Arabic digits; Hijri in Russian and Persian, Shamsi in Persian.
 OTHER_CALENDAR = re.compile(r"[\u0660-\u0669\u06f0-\u06f9]|hijri|jalali|shamsi|hebrew|\bA\.?H\.?\b|\bS\.?H\.?\b|\u0445\u0438\u0434\u0436\u0440|\u0647\u062c\u0631\u06cc|\u0634\u0645\u0633\u06cc", re.I)
+
+
+def pointed(value):
+    """Numbers of people in a "people:" line. A part without a number stays as it is: a source with "p 3" must not lose somebody in silence."""
+    return [one for part in re.split(r"[;,]", value) if part.strip() for one in ([pid.upper() for pid in re.findall(r"P-\d+", part, re.I)] or [part.strip()])]
 
 
 class Record:
@@ -130,13 +135,13 @@ class Record:
             for name, value, number in one["fields"]:
                 if name == "kind" and value.strip() and re.sub(r"\s*\([^()]*\)$", "", value.strip()).casefold() not in KINDS:
                     self.errors.append(f"line {number}: the kind must be one of (in English): document, index, memory, "
-                                       "first-hand memory, photograph, online tree")
+                                       "first-hand memory, photograph, object, background, online tree")
                 if name == "kind" and re.match(r"(?:document|index)\b", value.strip(), re.I) and ASIDE.search(value):
                     self.errors.append(f"line {number}: the words in brackets speak of a memory, a tree or a guess. "
                                        "Write that kind instead: memory, online tree; put a guess into the person as \"guess:\"")
                 if name == "opened" and value.strip().casefold() not in YES | NO | {""}:
                     self.errors.append(f"line {number}: write \"opened: yes\" or \"opened: no\" (in English)")
-                refs = re.findall(r"P-\d+", value) if name == "people" else re.findall(r"S-\d+", value) if name == "same as" else []
+                refs = pointed(value) if name == "people" else re.findall(r"S-\d+", value) if name == "same as" else []
                 for ref in refs:
                     if ref not in self.people and ref not in self.sources or ref == key:
                         self.errors.append(f"line {number}: there is no {ref} to point to")
@@ -170,15 +175,28 @@ class Record:
     def repeated(self):
         """Places that still state a value withdrawn in Corrections: (file, line, text, wrong value)."""
         texts = [(self.path.name, [row for row in self.lines if not re.match(r"[-*]\s+(says|written as)\s*:", row[2])])]
+        told = {}  # an investigation may speak of a mistake on purpose
         for path in sorted((self.path.parent / "stories").glob("*.md")):
             texts.append((f"stories/{path.name}", revisit.lines_of(path.read_text(encoding="utf-8-sig"))))
+            told[f"stories/{path.name}"] = {one.casefold() for one in chapters.Chapter(path.stem, path.read_text(encoding="utf-8-sig"))["mistakes"]}
         found = []
         for _, text in self.corrections:
             wrong = correction(text)
             if wrong:
                 pattern = [withdrawn(wrong[0])]
-                found += [(name, number, shown, wrong[0]) for name, rows in texts for number, _, shown, _ in revisit.matches(rows, pattern)]
+                found += [(name, number, shown, wrong[0]) for name, rows in texts for number, _, shown, _ in revisit.matches(rows, pattern) if wrong[0].casefold() not in told.get(name, ())]
         return found
+
+    def chapter_problems(self):
+        """What the chapters in stories/ point to and is not in the record."""
+        found = {path.stem: chapters.Chapter(path.stem, path.read_text(encoding="utf-8-sig"))
+                 for path in sorted((self.path.parent / "stories").glob("*.md")) if path.stem != "opening" and not chapters.PERSON_FILE.fullmatch(path.stem)}
+        lines = []
+        for name, one in found.items():
+            if not one.whole:
+                lines.append(f"stories/{name}.md: not in the book. Begin it with \"# Title\", \"- kind: story\" and a line \"---\" before the text")
+            lines += [f"stories/{name}.md: {problem}" for problem in one.problems(self.people, self.sources, found)]
+        return lines
 
     def tables(self, born="Born", died="Died", lived="Lived"):
         """Rows for the registers, by file name."""
@@ -237,7 +255,7 @@ class Record:
                            "death_estimate": "" if dates.get("died", "").casefold() in YES else dates.get("died", ""),
                            "places": "; ".join(every(one, "place"))})
         for ref, one in self.sources.items():
-            about = set(re.findall(r"P-\d+", " ".join(every(one, "people")))) | cited[ref]
+            about = {pid for value in every(one, "people") for pid in pointed(value)} | cited[ref]
             original, _, common = (part.strip() for part in first(one, "date").partition("="))
             link = first(one, "link")
             sources.append({"artifact_id": ref, "source_title": one["name"], "source_type": first(one, "kind") or "not stated",
@@ -371,7 +389,7 @@ def main(argv=None):
     texts = [record.path, *(record.path.parent / "stories").glob("*.md")]
     if book.exists() and book.stat().st_mtime < max(path.stat().st_mtime for path in texts):
         lines.append("book.html is older than the record or a story: build it again")
-    lines += [f"note: {one}" for one in record.notes]
+    lines += [f"note: {one}" for one in record.notes + record.chapter_problems()]
     print("\n".join([f"{args.file}: {len(record.people)} people, {len(record.sources)} sources, {len(record.searches)} searches, "
                      f"{len(record.corrections)} corrections.", *lines, *([] if lines else ["Nothing to correct."])]))
     return 1 if record.errors or repeated else 0

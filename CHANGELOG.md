@@ -1,5 +1,18 @@
 # Changes
 
+## 0.5.0, December 2026
+
+- **The book is a collection of stories.** A chapter is a file of its own about any number of people, families, places, documents and events, linked with other chapters. Seventeen kinds have names, any other word works. Before, a story could only belong to one person.
+- Inside a chapter: boxes about the time and the search, a question whose answer opens at a touch, two documents side by side, a map, lives and a tree of the people it is about, a version for children.
+- The guide for writing was ten short points. It now shows how to find what moves a story, where to begin and end, what to leave out, how to write for children and how to test each sentence.
+- "Three Harbours" has five chapters: a mystery with a version for children, a migration, an investigation that ends open, and a thing that was kept.
+- **Modules of knowledge.** `broots sources "one sentence"` finds the few guides that fit the place, the years, the faith and the kind of record, in every case and not only in large ones. kinship is the first module; anybody can write one for another country without changing broots: [how](docs/MODULES.md).
+- `upstream check` names new guides of kinship, and missing sections and programs. Six programs of kinship that failed when broots started them now run.
+- Sources of the kind `background` (about a time or a place) and `object` (a thing that was kept).
+- `broots book --chapters a,b` makes a copy with chosen chapters.
+
+To move from 0.4.0 write "update broots". Texts named `P-2.md` stay on the page of that person. Other texts in `stories/` become chapters when you give them a head.
+
 ## 0.4.0, December 2026
 
 - **The book is new.** A first page with an opening story, a family tree, a fan of ancestors, a map of moves with a year slider, a line for each life, and the family in figures. What is not proven is dashed everywhere.

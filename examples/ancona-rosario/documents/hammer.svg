@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 460" role="img" aria-label="A cooper's hammer hanging on the wall beside a door, an illustration">
+<rect width="520" height="460" fill="#f6efdf"/>
+<defs><linearGradient id="h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e4a28"/><stop offset=".45" stop-color="#b98a55"/><stop offset="1" stop-color="#6a4726"/></linearGradient></defs>
+<path d="M0 0H300V460H0Z" fill="#d9cdb4"/><path d="M300 0H330V460H300Z" fill="#8a6b48"/><path d="M330 0H520V460H330Z" fill="#a98459"/><path d="M345 0V460M425 0V460" stroke="#7d5d3a" stroke-width="2"/><circle cx="352" cy="250" r="9" fill="#cda24a"/>
+<path d="M160 122Q168 260 158 384Q150 396 140 384Q134 250 142 122Z" transform="translate(9 5)" fill="#00000025"/><path d="M160 122Q168 260 158 384Q150 396 140 384Q134 250 142 122Z" fill="url(#h)" stroke="#3f2915"/>
+<path d="M88 92L104 86H176L226 100Q232 108 226 114L176 128H104L88 122Z" transform="translate(9 6)" fill="#00000025"/><path d="M88 92L104 86H176L226 100Q232 108 226 114L176 128H104L88 122Z" fill="#4a4d50" stroke="#24272a" stroke-width="2"/><path d="M92 95V119M106 90H174" stroke="#8d9397" stroke-width="3"/>
+<path d="M146 88Q140 60 151 46Q162 60 156 88" fill="none" stroke="#4a3018" stroke-width="4"/><circle cx="151" cy="45" r="6" fill="#2b2b2b"/><circle cx="149" cy="43" r="2" fill="#8d9397"/>
+<text x="474" y="418" font-size="11" letter-spacing="1" text-anchor="end" fill="#a33" font-family="sans-serif">INVENTED FOR A DEMONSTRATION</text></svg>

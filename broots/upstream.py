@@ -127,8 +127,13 @@ def clean_environment():
     return environment
 
 
+# Isolated Python does not look beside the script, where programs of one project keep what they share. The folder was
+# compared with its fingerprint, so that one place is added back; the current folder and PYTHONPATH stay out.
+START = "import os,runpy,sys;p=sys.argv[1];sys.argv=sys.argv[1:];sys.path.insert(0,os.path.dirname(p));runpy.run_path(p,run_name='__main__')"
+
+
 def run_python(directory, script, *args, **kwargs):
-    return subprocess.run([sys.executable, "-I", "-B", str(Path(directory) / script), *map(str, args)],
+    return subprocess.run([sys.executable, "-I", "-B", "-c", START, str(Path(directory) / script), *map(str, args)],
                           env=clean_environment(), **kwargs)
 
 
@@ -166,6 +171,22 @@ def check_contract(directory, contract, execute=False):
     return problems
 
 
+def routes(name):
+    """The file of broots that says when to open which guide of this project, if there is one."""
+    path = ROOT / "modules" / f"{name}.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def check_routes(name, directory):
+    """(guides, sections and programs that are gone, guides that are new and that no question leads to yet)"""
+    from .knowledge import Module  # it builds on this file
+    manifest = routes(name)
+    if manifest is None:
+        return [], []
+    module = Module(Path(directory), manifest, name)
+    return module.problems(), module.unknown()
+
+
 def upstream_tests(directory):
     """Run the project's own test suite on a disposable copy. Returns (passed, last output line)."""
     with tempfile.TemporaryDirectory() as temporary:
@@ -200,6 +221,8 @@ def check(name, lock, ref, source=None, execute=False, run_tests=False, contract
         report["problems"].append("no contract for this project: compatibility is unknown")
     else:
         report["problems"] += check_contract(directory, contract, execute)
+    gone, report["new_guides"] = check_routes(name, directory)
+    report["problems"] += gone
     license_file = directory / entry["license_file"]
     actual = hashlib.sha256(license_file.read_bytes()).hexdigest() if license_file.exists() else None
     if actual != entry["license_sha256"]:

@@ -18,7 +18,7 @@ broots = "broots.__main__:main"
 packages = ["broots"]
 
 [tool.setuptools.package-data]
-broots = ["guides/*.md", "guides/countries/*.md", "registers/*.csv", "contracts/*.json", "upstream.lock.json", "land.json"]
+broots = ["guides/*.md", "guides/countries/*.md", "registers/*.csv", "contracts/*.json", "modules/*.json", "upstream.lock.json", "land.json"]
 
 [tool.setuptools.dynamic]
 version = {attr = "broots.__version__"}

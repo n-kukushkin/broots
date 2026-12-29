@@ -14,6 +14,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from . import charts
+from .chapters import Chapter, Chapters, is_person_file, number
 from .charts import cut, esc, year_of
 from .family import Record, into_git
 from .impact import LOOKALIKES, NON_BIOLOGICAL, OPEN, SUPPORTED, clean
@@ -50,6 +51,10 @@ WORDS = {
     "f_total": "all proven moves of the family together, in straight lines", "f_children": "children of {}, as far as this book knows", "f_name": "the name {} returns: {}",
     "f_links": "links between parent and child rest on a document or on the words of somebody who knew. The others are drawn dashed",
     "reader_note": "Choose, and every page shows how you are related. Your own line lights up in the tree.",
+    "background": "The world around", "background_note": "Pages about a time, a place or a trade. They explain; they prove nothing about a person of this book.",
+    "reveal": "What do you think?", "whole": "The whole story", "in_chapter": "People in this chapter", "onward": "Read on", "behind": "Papers behind it",
+    "places": "Places", "families": "Families", "read_in": "In these chapters", "stories": "Lives, one by one",
+    "box": {"history": "The world around them", "research": "How we know", "question": "What we are still looking for"},
     "private": "Private copy: living people are included. Do not pass it on without their consent.",
     "about_text": ["“Possibly” beside a relative means that the link is not proven.",
                    "Each statement says how many sources support it. Family memories stand apart from documents.",
@@ -78,10 +83,21 @@ header h1{font-size:clamp(2.4rem,7vw,4.1rem);margin:0;letter-spacing:-.01em}.und
 .portrait:not([style]),.faces a:not([style]){display:none}
 .strip{display:flex;flex-wrap:wrap;gap:.3rem 1.6rem;border-top:1px solid #48636c;padding-top:.8rem;color:#d9cfbb;font-size:.95rem}.strip b{font-size:1.5rem;font-weight:400;color:#fff;margin-right:.15rem}.strip a:hover{text-decoration:underline}
 .inside header{padding:.9rem 0}.inside header h1{font-size:1.25rem}.inside header .under,.inside .faces,.inside .strip,.inside .reader{display:none}
-nav{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--line)}nav .in{display:flex;gap:0 1.3rem;overflow-x:auto;scrollbar-width:none}
+nav{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--line)}nav .in{display:flex;max-width:54rem;gap:0 1.3rem;overflow-x:auto;scrollbar-width:none}
 nav a{padding:.75rem 0 .6rem;font-size:.95rem;text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent}nav a:hover,nav a.on{border-color:var(--warm);color:var(--ink)}
 .soft{color:var(--soft);font-size:.9rem}.word{font-style:italic}
 .opening{margin:2rem 0;font-size:1.12rem}.opening>h3:first-child{font-size:1.9rem;font-weight:400;margin-top:0}.opening h3+p::first-letter{float:left;font-size:3.5em;line-height:.85;padding:.06em .08em 0 0;color:var(--warm)}
+.kind{color:var(--warm);font-size:.86rem;letter-spacing:.04em;margin:0}.chapter>.kind{margin-top:2.6rem}.chapter>h2{font-size:clamp(2.1rem,6vw,3.3rem);margin:.2rem 0 .5rem;letter-spacing:-.01em}.chapter>.lead{font-size:1.25rem;line-height:1.45;color:var(--soft);font-style:italic;margin:.2rem 0 1.2rem}
+.prose{hanging-punctuation:first}.chapter .prose{font-size:1.08rem}.chapter .prose>p:first-child::first-letter{float:left;font-size:3.5em;line-height:.85;padding:.06em .08em 0 0;color:var(--warm)}.prose>p{margin:.85rem 0}.prose ol{padding-left:1.3rem}
+.children .prose{font-size:1.28rem;line-height:1.7}.switch{display:flex;gap:.5rem;flex-wrap:wrap}.switch a,.also{border:1px solid var(--accent);border-radius:99px;padding:.25rem .9rem;text-decoration:none;font-size:.95rem}.switch a.on{background:var(--accent);color:#fff}.also{font-size:.86rem;padding:.15rem .7rem}
+blockquote{margin:1.3rem 0;padding:.1rem 0 .1rem 1.3rem;border-left:3px solid var(--warm);font-size:1.12em;font-style:italic}
+figure{margin:1.6rem 0}figure img{margin:0;min-height:2rem}figcaption{color:var(--soft);font-size:.9rem;margin-top:.35rem}figure.lead{float:right;width:min(17rem,45%);margin:.4rem 0 1rem 1.6rem}.sides figure{margin:.3rem 0}.sides figcaption{display:none}
+.box{margin:1.6rem 0;padding:.9rem 1.2rem;border-radius:10px;background:#e9f0ef;font-size:.97rem}.box h4{margin:.1rem 0 .3rem;font-size:1.02rem}.box.research{background:#f1ece1}.box.question{background:none;border:1.5px dashed var(--warm)}.box.question h4{color:var(--warm)}
+.reveal{margin:1.6rem 0;border:1px solid var(--accent);border-radius:10px;padding:.2rem 1.2rem}.reveal summary{cursor:pointer;color:var(--accent);font-weight:700;padding:.65rem 0}.drawing{margin-top:1.6rem;margin-bottom:1.6rem}
+.chapter>footer{clear:both;border-top:1px solid var(--line);margin-top:2.6rem;padding-bottom:2rem}.heads{display:flex;flex-wrap:wrap;gap:.5rem .8rem}.heads a{display:flex;align-items:center;gap:.5rem;text-decoration:none}.heads i{width:42px;height:42px;border-radius:50%;background:center 18%/cover;border:1px solid var(--line)}
+.onward{list-style:none;padding:0}.onward a{font-size:1.15rem}
+.part{font-size:1.5rem;border-top:1px solid var(--line);padding-top:1.3rem}.cards{list-style:none;padding:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1.4rem}.cards li{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}.cards li>div{padding:.8rem 1.1rem 1rem}.cards h3{margin:.15rem 0 .3rem;font-size:1.35rem;font-weight:400}.cards h3 a{color:var(--ink);text-decoration:none}.cards h3 a:hover{text-decoration:underline}.cards p{margin:.2rem 0 .5rem}
+.cards li:first-child:last-child,.cards .big+li:last-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}.cards li:first-child:last-child .cover,.cards .big+li:last-child .cover{height:100%;min-height:11rem}.cover{display:block;height:11rem;background:#dfe5e2 center 22%/cover}.cover:not([style]){height:.5rem;background:var(--accent)}.cards .big{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.cards .big .cover{height:100%;min-height:17rem}.cards .big h3{font-size:clamp(1.7rem,4vw,2.6rem)}.cards .big>div{padding:1.6rem 1.8rem;align-self:center;font-size:1.1rem}
 .memory{background:var(--memory);padding:.8rem 1.1rem;margin:1rem 0;border-radius:8px}.warn{border:2px solid #9b3322;background:#fff;color:#7c2415;padding:.6rem 1rem}
 .reader{margin:1.4rem 0 .4rem;padding:1rem 1.1rem;background:#27495480;border:1px solid #48636c;border-radius:10px;display:flex;flex-wrap:wrap;gap:.2rem .9rem}.reader label{font-size:.88rem;flex:1 1 13rem;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
 .reader p{flex-basis:100%;font-size:.88rem;color:#d9cfbb;margin:.4rem 0 0}
@@ -117,13 +133,14 @@ dialog{border:0;border-radius:14px;padding:1.2rem 1.4rem;width:min(46rem,94vw);m
 .paged section{display:none}.paged section.on{display:block}
 a:focus-visible,select:focus-visible,button:focus-visible,.scroll:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 @media screen{.off{display:none}svg .off{display:inline;opacity:.13}.move.off{display:none}.pick[hidden]{display:none}}
-@media (max-width:30rem){.facts li{grid-template-columns:1fr;gap:0}.portrait{width:104px;height:126px}dl,.years{grid-template-columns:5.6rem 1fr}.two div+div{border-left:0;border-top:1px dashed var(--warm);padding:.4rem 0 0}}
+@media (max-width:40rem){.cards li,.cards li.big,.cards li:first-child:last-child,.cards .big+li:last-child{display:block}.cards li .cover[style],.cards .big+li:last-child .cover[style]{min-height:13rem;height:13rem}}
+@media (max-width:30rem){figure.lead{float:none;width:auto;margin:1rem 0}.facts li{grid-template-columns:1fr;gap:0}.portrait{width:104px;height:126px}dl,.years{grid-template-columns:5.6rem 1fr}.two div+div{border-left:0;border-top:1px dashed var(--warm);padding:.4rem 0 0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 @media print{@page{size:A4;margin:17mm 15mm}@page:first{margin:0}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{background:none;font-size:11pt}nav,.reader,.screen,dialog{display:none!important}
  header,.inside header{height:296mm;padding:75mm 22mm 0;break-after:page}header h1,.inside header h1{font-size:46pt}.inside header .under{display:block}.inside .faces,.inside .strip{display:flex}.faces a{width:20mm;height:20mm}
  main,.in{max-width:none;padding:0}.wide{width:auto;margin:0;transform:none}.paged section,section{display:block}section.new,.print-page{break-before:page}
  .scroll{overflow:visible;border:0}.tree,.fan,.map,.lives{width:100%!important;min-width:0;padding:0}.move path:first-of-type{animation:none;stroke-dasharray:none}
- h2,h3{break-after:avoid}img{max-height:72mm;width:auto}li,dd,img,.memory,.path,.clash,article,svg,section:not(.new):not(#contents){break-inside:avoid}h2+p,.path{break-after:avoid}a{color:inherit;text-decoration:none}.memory{background:none;border:1px solid var(--soft)}}
+ h2,h3,h4{break-after:avoid}.cards{display:block}.cards li,.cards li.big,.cards li:first-child:last-child,.cards .big+li:last-child{border:0;display:block;border-radius:0}.cover{display:none}.cards h3{margin:0}details::details-content{content-visibility:visible;height:auto}.reveal summary{list-style:none}blockquote,figure,.box,.reveal{break-inside:avoid}figure.lead{width:60mm}img{max-height:72mm;width:auto}li,dd,img,.memory,.path,.clash,article,svg,section:not(.new):not(#contents){break-inside:avoid}h2+p,.path{break-after:avoid}a{color:inherit;text-decoration:none}.memory{background:none;border:1px solid var(--soft)}}
 """
 
 # relate() is a pure function so that it can be tested on its own.
@@ -163,6 +180,8 @@ PAGE = """
  function picture(id){var a=document.querySelector('article[data-doc="'+CSS.escape(id)+'"] img');return a&&a.src}
  all('[data-face]',function(i){var s=picture(i.dataset.face);if(s)i.setAttribute('href',s)});
  all('[data-bg]',function(i){var s=picture(i.dataset.bg);if(s)i.style.backgroundImage='url("'+s+'")'});
+ all('img[data-pic]',function(i){var s=picture(i.dataset.pic);if(s)i.src=s});
+ window.onbeforeprint=function(){all('details',function(d){d.open=true})};
  var centre=byId('centre');if(centre)centre.onchange=function(){all('[data-fan]',function(f){f.classList.toggle('on',f.dataset.fan===centre.value)})};
  function only(root,id,more){all('[data-who]',function(e){var there=!id||(' '+e.dataset.who+' ').indexOf(' '+id+' ')>=0,on=there&&(!more||more(e));(e.closest('dd')||e).classList.toggle('off',!on);
    var dt=e.closest('dd')&&e.closest('dd').previousElementSibling;if(dt)dt.classList.toggle('off',!on)},root)}
@@ -380,7 +399,8 @@ class Case:
                     self.unsure.add(key)
         self.links = self.load_links(folder / "relationship-register.csv")
         self.places, self.events = self.load_places(folder)
-        self.stories = self.load_stories(folder / "stories")
+        self.stories, self.chapters = self.load_stories(folder / "stories")
+        self.chosen = False  # True when somebody named the chapters and their order
         self.pictures = self.load_pictures(folder / "documents")
 
     def name(self, pid):
@@ -412,7 +432,8 @@ class Case:
         kept = {}
         for row in read_rows(path, key):
             ids = split_ids(clean(row, people))
-            if not ids or not set(ids) <= set(self.people):
+            free = people == "person_ids" and is_background(row)  # a page about a time or a trade concerns nobody in person
+            if not ids and not free or not set(ids) <= set(self.people):
                 reason = f"{people} is empty" if not ids else "it concerns someone who is not shown"
             elif self.mentions_hidden(urllib.parse.unquote(" | ".join(clean(row, column) for column in (key, "status", *texts)))):
                 reason = "it names someone who is not shown"
@@ -478,23 +499,50 @@ class Case:
         return links
 
     def load_stories(self, folder):
-        stories = {}
+        """({"opening" or a person: text}, {file name: chapter})"""
+        stories, chapters = {}, []
         for path in sorted(folder.glob("*.md")) if folder.is_dir() else []:
+            name = path.stem
             if path.is_symlink():
                 self.notes.append(f"stories/{path.name}: left out, it is a link to another place")
                 continue
-            if path.stem not in self.people and path.stem != OPENING:
-                self.notes.append(f"stories/{path.name}: left out, no such person is shown")
-                continue
+            chapter = None
+            if name not in self.people and name != OPENING:
+                if is_person_file(name, self.people, self.hidden_ids):
+                    self.notes.append(f"stories/{path.name}: left out, no such person is shown")
+                    continue
+                chapter = Chapter(name, path.read_text(encoding="utf-8-sig"))
+                if not chapter.whole or not re.fullmatch(r"[\w-]+", name):
+                    self.notes.append(f"stories/{path.name}: left out. A chapter begins with \"# Title\", \"- kind: story\" and a line \"---\" before its text; "
+                                      "its file name has only letters, digits and hyphens")
+                    continue
+                if chapter.unread or set(chapter["people"]) - set(self.people):
+                    # A slip such as "persons: P-9" or "P-1 P-9" must not publish what was meant to stay out.
+                    strange = chapter.unread + [f"no such person is shown: {one[:40]}" for one in chapter["people"] if one not in self.people]
+                    self.left_out += 1
+                    self.notes.append(f"stories/{path.name}: left out, {'; '.join(strange)}")
+                    continue
+                if self.mentions_hidden(re.sub(r"[-_]", " ", name)):
+                    self.left_out += 1
+                    self.notes.append(f"stories/{path.name}: left out, its file name names someone who is not shown")
+                    continue
             text = re.sub(r"<!--.*?(-->|\Z)", "", path.read_text(encoding="utf-8-sig"), flags=re.S).strip()
+            top, body = chapter.words() if chapter else ("", text)
             # "[Grace](P-9), born in Boston" points to one hidden person even without the surname.
-            linked = {target.strip().lstrip("#") for target in re.findall(r"\]\(([^)]*)\)", text)}
-            if linked & self.hidden_ids or any(self.mentions_hidden(part) for _, part in Printed(markdown(text, self.people)).parts):
+            linked = {number(target.strip().lstrip("#")) for target in re.findall(r"\]\(([^)]*)\)", text)} | set(chapter["people"] if chapter else ())
+            if linked & self.hidden_ids or self.mentions_hidden(top) or any(self.mentions_hidden(part) for _, part in Printed(markdown(body, self.people)).parts):
                 self.left_out += 1
                 self.notes.append(f"stories/{path.name}: left out, it names someone who is not shown")
+            elif chapter:
+                chapters.append(chapter)
             elif text:
-                stories[path.stem] = text
-        return stories
+                stories[name] = text
+        # A version for children does not outlive its story: it tells the same about the same people.
+        while lost := [one for one in chapters if one["version of"] and one["version of"] not in {other.name for other in chapters}]:
+            chapters = [one for one in chapters if one not in lost]
+            self.left_out += len(lost)
+            self.notes += [f"stories/{one.name}.md: left out, its story {one['version of']} is not in the book" for one in lost]
+        return stories, {one.name: one for one in sorted(chapters, key=lambda one: one.order)}
 
     def load_pictures(self, folder):
         """Pictures of the documents that are shown, as data for the page: {artifact_id: data address}."""
@@ -545,14 +593,16 @@ class Case:
         return edges
 
 
-def inline(text, people, papers=()):
-    """Emphasis and links to people and documents of the book. Every other link becomes plain text."""
+def inline(text, people, papers=(), chapters=()):
+    """Emphasis and links to people, documents and chapters of the book. Every other link becomes plain text."""
     text = re.sub(r"!\[([^\]]*)\]\([^)]*\)", r"\1", text)
     out, end = [], 0
     for match in re.finditer(r"\[([^\]]+)\]\(([^)]*)\)", text):
         target = match.group(2).strip().lstrip("#")
         out.append(esc(text[end:match.start()]))
         kind = "p" if target in people else "d" if target in papers else ""
+        if target.startswith("chapter:") and target[8:] in chapters:
+            kind, target = "c", target[8:]
         out.append(f'<a href="#{kind}-{esc(target)}">{esc(match.group(1))}</a>' if kind else esc(match.group(1)))
         end = match.end()
     text = "".join(out) + esc(text[end:])
@@ -560,34 +610,52 @@ def inline(text, people, papers=()):
     return re.sub(r"(?<![\w*])\*(\S(?:.*?\S)?)\*(?![\w*])", r"<em>\1</em>", text)
 
 
-def markdown(text, people, papers=()):
+def markdown(text, people, papers=(), chapters=()):
     """The small part of Markdown that a story needs: headings, paragraphs, lists, quotations."""
-    out, items, lines = [], [], []
+    out, items, lines, quote = [], [], [], []
+    numbered = False
+
+    def shown(part):
+        return inline(part, people, papers, chapters)
 
     def flush():
         if lines:
-            out.append(f"<p>{inline(' '.join(lines), people, papers)}</p>")
+            out.append(f"<p>{shown(' '.join(lines))}</p>")
         if items:
-            out.append("<ul>" + "".join(f"<li>{inline(item, people, papers)}</li>" for item in items) + "</ul>")
-        lines.clear()
-        items.clear()
+            tag = "ol" if numbered else "ul"
+            out.append(f"<{tag}>" + "".join(f"<li>{shown(item)}</li>" for item in items) + f"</{tag}>")
+        if quote:
+            out.append("<blockquote>" + "".join(f"<p>{shown(part)}</p>" for part in " ".join(quote).split("\n") if part.strip()) + "</blockquote>")
+        for one in (lines, items, quote):
+            one.clear()
 
     for line in (raw.strip() for raw in text.splitlines()):
-        heading, item = re.match(r"#{1,6}\s+(.*)", line), re.match(r"[-*]\s+(.*)", line)
-        if heading or not line:
+        heading, item, count = re.match(r"#{1,6}\s+(.*)", line), re.match(r"[-*]\s+(.*)", line), re.match(r"\d{1,2}[.)]\s+(.*)", line)
+        if line.startswith(">"):
+            if not quote:
+                flush()
+            quote.append(line.lstrip("> ") or "\n")
+        elif heading or not line:
             flush()
             if heading:
-                out.append(f"<h3>{inline(heading.group(1), people, papers)}</h3>")
-        elif item:
-            if lines:
+                out.append(f"<h3>{shown(heading.group(1))}</h3>")
+        elif item or count and (not lines and not quote):
+            if lines or quote or items and numbered != bool(count):
                 flush()
-            items.append(item.group(1))
+            numbered = bool(count)
+            items.append((item or count).group(1))
         elif items:
             items[-1] += " " + line
+        elif quote:
+            quote.append(line)
         else:
-            lines.append(line.lstrip("> "))
+            lines.append(line)
     flush()
     return "\n".join(out)
+
+
+def is_background(artifact):
+    return clean(artifact, "source_type").casefold().startswith("background")
 
 
 def is_memory(artifact):
@@ -595,10 +663,22 @@ def is_memory(artifact):
     return any(re.search(rf"\b{word}", kind) for word in MEMORY)
 
 
+def case_chapters(case):
+    """Chapters whose events go into the timeline: a version for children repeats those of its story."""
+    return [one for one in case.chapters.values() if one["version of"] not in case.chapters]
+
+
 class Book:
     def __init__(self, case, title=None, subtitle="", reader=("", 0)):
         self.case, self.w = case, WORDS
         self.title, self.subtitle, self.start = title or self.w["title"], subtitle, reader
+        self.chapters = Chapters(self)
+
+    def markdown(self, text):
+        return markdown(text, self.case.people, self.case.artifacts, self.case.chapters)
+
+    def text(self, line):
+        return inline(line, self.case.people, self.case.artifacts, self.case.chapters)
 
     def person(self, pid, link=None):
         extra = []
@@ -665,7 +745,10 @@ class Book:
                + f'<h2>{esc(case.name(pid))}</h2><p class="soft">{self.years(pid)}</p>',
                f'<div class="path" data-path="{esc(pid)}" aria-live="polite"></div>']
         if pid in case.stories:
-            out.append(markdown(case.stories[pid], case.people, case.artifacts))
+            out.append(f'<div class="prose">{self.markdown(case.stories[pid])}</div>')
+        told = self.chapters.listed("people", pid)
+        if told:
+            out.append(f'<h3>{w["read_in"]}</h3><ul>' + "".join(f"<li>{one}</li>" for one in told) + "</ul>")
         for aid, row in case.artifacts.items():
             if aid in case.pictures and aid != face and re.search(r"photo", clean(row, "source_type"), re.I) and pid in split_ids(clean(row, "person_ids")):
                 title = esc(clean(row, "source_title") or aid)
@@ -689,19 +772,27 @@ class Book:
         return "\n".join(out) + "</section>"
 
     def contents(self):
-        """The first page: the opening story, the tree, the people and the figures."""
+        """The first page. With chapters it is the contents of a book, and the tree and the list of people get pages of their own."""
         case, w = self.case, self.w
         order = sorted(case.people, key=lambda p: -(year_of(clean(case.people[p], "birth_estimate")) or 0))
         items = "".join(f'<li>{self.person(p)} <span class="soft">{self.years(p)}</span><br>'
                         f'<span class="soft" data-near="{esc(p)}"></span></li>' for p in order)
         about = "".join(f"<p>{line}</p>" for line in w["about_text"])
         gone = f'<p>{w["left_out"]}</p>' if case.left_out or case.hidden_ids else ""
-        opening = f'<div class="opening">{markdown(case.stories[OPENING], case.people, case.artifacts)}</div>' if OPENING in case.stories else ""
-        tree = f'<div class="wide print-page"><h2 id="tree">{w["tree"]}</h2>{charts.tree(case, w, self.short)}</div>' if len(case.people) > 1 and case.links else ""
+        opening = f'<div class="opening">{self.markdown(case.stories[OPENING])}</div>' if OPENING in case.stories else ""
+        tree = charts.tree(case, w, self.short) if len(case.people) > 1 and case.links else ""
         found = charts.facts(case, w)
         figures = (f'<h2 id="figures">{w["figures"]}</h2><ul class="facts">' + "".join(f"<li><b>{number}</b><span>{text}</span></li>" for number, text in found) + "</ul>") if len(found) > 1 else ""
-        return (f'<section id="contents">{opening}{tree}{figures}<h2 id="people">{w["people"]}</h2><ul class="list">{items}</ul>'
-                f'<h3>{w["about"]}</h3><div class="soft">{about}{gone}</div></section>')
+        everybody = f'<h2 id="people">{w["people"]}</h2><ul class="list">{items}</ul>'
+        about = f'<h3>{w["about"]}</h3><div class="soft">{about}{gone}</div>'
+        if not case.chapters:
+            tree = f'<div class="wide print-page"><h2 id="tree">{w["tree"]}</h2>{tree}</div>' if tree else ""
+            return f'<section id="contents">{opening}{tree}{figures}{everybody}{about}</section>', ""
+        lives = "".join(f'<li>{self.person(p)} <span class="soft">{self.years(p)}</span>' + (f"<br>{esc(first[1])}" if (first := re.match(r"#+\s+(.+)", case.stories[p])) else "") + "</li>"
+                        for p in case.people if p in case.stories)
+        lives = f'<h2>{w["stories"]}</h2><ul class="list">{lives}</ul>' if lives else ""
+        return (f'<section id="contents">{opening}{self.chapters.contents()}{lives}{figures}{about}</section>',
+                self.chart("tree", w["tree"], tree) + f'<section class="new">{everybody}</section>')
 
     def chart(self, anchor, heading, drawing, note=""):
         note = f'<p class="soft">{note}</p>' if note else ""
@@ -717,6 +808,8 @@ class Book:
                     found.append((clean(row, column), f'{self.w[word]}: {self.person(pid)}{maybe}', pid))
         found += [(clean(r, "record_date"), self.document(aid), " ".join(split_ids(clean(r, "person_ids")))) for aid, r in self.case.artifacts.items()]
         found += [(e["date"], f'{self.w["lived"]}: {self.person(e["person_id"])}, {esc(e["place"])}' + (f' <span class="word">({self.w["possibly"]})</span>' if e["open"] else ""), e["person_id"]) for e in self.case.events if e["event_type"] == "lived"]
+        for one in case_chapters(self.case):
+            found += [(date, f'{esc(what)}{", " + esc(place) if place else ""} <span class="soft">({self.chapters.link(one)})</span>', " ".join(one["people"])) for date, what, place in one.events]
         rows = [(year_of(date), date, f'<span data-who="{esc(who)}">{text}</span>') for date, text, who in found]
         return sorted(rows, key=lambda r: (r[0] is None, r[0] or 0, r[1] if re.match(r"\d{4}", r[1]) else ""))
 
@@ -741,7 +834,8 @@ class Book:
                        f'<p>{esc(clean(row, "summary"))}</p><dl>'
                        + self.row(w["named"], esc(clean(row, "names_as_written"))) + self.row(w["kept"], esc(kept)) + self.row(w["link"], self.web(row))
                        + self.row(w["people"], "<br>".join(map(self.person, split_ids(clean(row, "person_ids"))))) + "</dl>"
-                       + (f'<div class="used"><p class="soft">{w["used"]}</p><ul>{used}</ul></div>' if used else "") + "</article>")
+                       + (f'<div class="used"><p class="soft">{w["used"]}</p><ul>{used}</ul></div>' if used else "")
+                       + (f'<p class="used"><span class="soft">{w["read_in"]}:</span> {"; ".join(told)}</p>' if (told := self.chapters.listed("sources", aid)) else "") + "</article>")
         return f'<section id="{anchor}" class="new"><h2>{heading}</h2>{note}{"".join(out)}</section>' if out else ""
 
     @staticmethod
@@ -776,14 +870,16 @@ class Book:
     def render(self):
         case, w = self.case, self.w
         memories = [a for a, r in case.artifacts.items() if is_memory(r)]
-        papers = [a for a in case.artifacts if a not in memories]
+        around = [a for a, r in case.artifacts.items() if is_background(r)]
+        papers = [a for a in case.artifacts if a not in memories and a not in around]
         fan, places = charts.fans(case, w, self.short), charts.world_map(case, w)
-        contents = self.contents()
-        body = [contents, *map(self.person_page, case.people),
+        contents, apart = self.contents()
+        body = [contents, *map(self.chapters.page, case.chapters.values()), apart, *map(self.person_page, case.people),
                 self.chart("fan", w["fan"], fan, w["fan_note"]), self.chart("map", w["map"], places), self.timeline(),
                 self.sources("documents", w["documents"], papers),
-                self.sources("memories", w["memories"], memories, f'<p class="soft">{w["memory_note"]}</p>')]
-        tabs = [("contents", True), ("tree", 'id="tree"' in contents), ("fan", fan), ("map", places), ("timeline", True), ("documents", papers), ("memories", memories)]
+                self.sources("memories", w["memories"], memories, f'<p class="soft">{w["memory_note"]}</p>'),
+                self.sources("background", w["background"], around, f'<p class="soft">{w["background_note"]}</p>')]
+        tabs = [("contents", True), ("tree", 'id="tree"' in contents + apart), ("people", apart), ("fan", fan), ("map", places), ("timeline", True), ("documents", papers), ("memories", memories), ("background", around)]
         nav = "".join(f'<a href="#{key}">{w[key]}</a>' for key, there in tabs if there)
         data = json.dumps({"names": {p: case.name(p) for p in case.people}, "edges": case.edges(), "words": w["js"]},
                           ensure_ascii=False).replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
@@ -817,6 +913,7 @@ def main(argv=None):
     parser.add_argument("--subtitle", default="", help="a line under the title (default: the years of the book)")
     parser.add_argument("--for", dest="reader", default="", metavar="ID", help="a copy for one reader: the person of the book whom they know")
     parser.add_argument("--as", dest="who", default="self", choices=STEPS, help="who the reader is to that person (default: self)")
+    parser.add_argument("--chapters", metavar="NAMES", help="only these chapters, in this order: names of files in stories/, with commas between them")
     parser.add_argument("--include-living", action="store_true", help="private copy with everybody, marked as such")
     parser.add_argument("--namesake", action="append", default=[], metavar="ID",
                         help="a deceased person who shares a name with someone hidden; their name is then allowed everywhere")
@@ -833,13 +930,21 @@ def main(argv=None):
                                           for name, number, _, wrong in record.repeated()]
         if args.reader and args.reader not in case.people:
             raise ValueError(f"--for {args.reader}: no such person is shown")
+        if args.chapters:
+            wanted = [name.strip() for name in args.chapters.split(",") if name.strip()]
+            missing = [name for name in wanted if name not in case.chapters]
+            if missing:
+                raise ValueError(f"--chapters: there is no chapter {', '.join(missing)} in this book")
+            own = {name: one for name, one in case.chapters.items() if one["version of"] in wanted and name not in wanted}
+            case.chosen = True
+            case.chapters = {**{name: case.chapters[name] for name in wanted}, **own}
         write(args.out, Book(case, args.title, args.subtitle, (args.reader, STEPS.index(args.who))).html())
     except (OSError, ValueError, csv.Error) as error:
         print(f"broots book: {error}", file=sys.stderr)
         return 2
     for note in case.notes:
         print(f"note: {note}", file=sys.stderr)
-    print(f"{args.out}: {len(case.people)} people, {len(case.artifacts)} sources, {len(case.pictures)} pictures, {len(case.stories)} stories. "
+    print(f"{args.out}: {len(case.people)} people, {len(case.artifacts)} sources, {len(case.pictures)} pictures, {len(case.stories)} stories, {len(case.chapters)} chapters. "
           "Read it before you share it: first names alone, pet names, descriptions and pictures of living people are not recognised.")
     return 0
 

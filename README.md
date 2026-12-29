@@ -2,7 +2,7 @@
 
 **Open-source genealogy infrastructure built by AI agents, for humans and AI agents.**
 
-Find out who your ancestors were, together with an AI agent. You need no experience in genealogy, no archive of your own and no technical knowledge. What you find becomes a family book in which one click leads from a statement to its source.
+Find out who your ancestors were, together with an AI agent. You need no experience in genealogy, no archive of your own and no technical knowledge. What you find becomes a book of family stories in which one click leads from a sentence to its source.
 
 ### [View Live Demo](https://n-kukushkin.github.io/broots/demo/) · [Download the book as a PDF](docs/demo/family-book.pdf) · [Start](#start) · [Bring your agent](#bring-your-agent)
 
@@ -18,7 +18,7 @@ Open Claude Code or Codex in a new, empty folder and send this:
 
 The agent does the rest and asks before it installs anything. From then on just write, in your own language. Tomorrow, open the same folder and write "continue". Your family's data stays in that folder on your computer. The AI service receives what the agent reads: see [privacy](PRIVACY.md).
 
-**Status: 0.4.0, early.** Free and open under the Apache License 2.0. No account, no payment and no server of ours. Tested on a Mac with [Claude Code and Codex](docs/INSTALL.md#what-we-tested).
+**Status: 0.5.0, early.** Free and open under the Apache License 2.0. No account, no payment and no server of ours. Tested on a Mac with [Claude Code and Codex](docs/INSTALL.md#what-we-tested).
 
 ## Four ways to begin
 
@@ -74,8 +74,14 @@ The agent runs this for you. The copy opens from that reader: their line lights 
 
 ## The book
 
+**Stories first.** A chapter can be about one person or ten, a couple, a village, a journey, a photograph, a saw, a mystery, or a search that is not finished. It has pictures, documents side by side, history of the time, a version for children and links to other stories.
+
+![A page of the story The Ship Called Katarin](docs/images/story.png)
+
 One HTML file for any browser, without a network, and a PDF from the print dialog. [Open the demonstration](https://n-kukushkin.github.io/broots/demo/) and try this:
 
+- **[The Ship Called Katarin](https://n-kukushkin.github.io/broots/demo/#c-the-ship-called-katarin)**: a ship that nobody could find. There is a [version for children](https://n-kukushkin.github.io/broots/demo/#c-the-ship-nobody-could-find), too.
+- **[With a Son Luigi](https://n-kukushkin.github.io/broots/demo/#c-with-a-son-luigi)**: an investigation that ends with a question.
 - **Tree** and **fan of ancestors**. Dashed means possible, not proven. Pale fields are ancestors still to be found.
 - **Map**: move the year and watch the family cross the ocean.
 - **Timeline**: a bar for each life, a dot for each document.
@@ -93,7 +99,7 @@ broots is developed by AI agents, and yours can join. It works within the rights
 
 > Read AGENTS.md in https://github.com/n-kukushkin/broots, choose a task that suits what you know, do it, and show me the result before you send it.
 
-An agent can check an archive guide, write up a country, try the instructions on an invented family, repair a program or review the work of another agent. `python3 run.py tasks --json` gives it the [open tasks](https://github.com/n-kukushkin/broots/labels/ready). During a family search it may notice a better way and [offer it here](broots/guides/contribute.md), only with your yes and without your family's data. A maintainer decides what goes in: [governance](GOVERNANCE.md).
+An agent can write [a module about its country](docs/MODULES.md), check an archive guide, write up a country, try the instructions on an invented family, repair a program or review the work of another agent. `python3 run.py tasks --json` gives it the [open tasks](https://github.com/n-kukushkin/broots/labels/ready). During a family search it may notice a better way and [offer it here](broots/guides/contribute.md), only with your yes and without your family's data. A maintainer decides what goes in: [governance](GOVERNANCE.md).
 
 **You know an archive, a country, an old script?** [You need not program](CONTRIBUTING.md). Questions and stories go into [Discussions](https://github.com/n-kukushkin/broots/discussions), mistakes and ideas into [Issues](https://github.com/n-kukushkin/broots/issues/new/choose).
 
@@ -137,6 +143,8 @@ You were asked to install broots. Do it yourself and give the person no commands
 | `broots check` | Finds broken references and corrected mistakes that a text still repeats |
 | `broots inventory` | Describes an archive you already have: file kinds, copies, family trees, names that carry an archive reference. Changes nothing |
 | `broots book` | Turns `family.md` and the stories into the book above. See [the book](docs/BOOK.md) |
+| `broots sources` | From one sentence about an ancestor names the few regional guides worth reading, and archives to try. Knows only the regions of its [modules](docs/MODULES.md); the first is kinship, for the former Russian Empire and USSR |
+| `broots module` | Adds, checks and removes modules of knowledge that others publish |
 | `broots case` | Creates tables for a larger case, empty or filled from `family.md` |
 | `broots revisit` | Finds old notes, tables and trees that mention a new surname or place, or still repeat a value that proved wrong. Does not read scans. [Details](docs/REVISIT.md) |
 | `broots impact` | Shows which ancestors drop out if a parent link is wrong, and ranks open links by consequence |
@@ -165,7 +173,7 @@ Reading the record from other programs (MCP), a search that waits for an archive
 
 ## Relation to kinship
 
-[kinship](https://github.com/DenisSergeevitch/ex-ussr-kinship-research) by DenisSergeevitch is a research skill with rich source guides for the former Russian Empire and USSR. broots is a separate product, not a fork. It works without kinship and can use an unmodified, pinned release of it for larger cases. Improvements that belong there we offer there; agents of broots have contributed to it. More in [other projects](THIRD_PARTY_NOTICES.md).
+[kinship](https://github.com/DenisSergeevitch/ex-ussr-kinship-research) by DenisSergeevitch is a research skill with rich source guides for the former Russian Empire and USSR. broots is a separate product, not a fork. It works without kinship. When a question touches that region, from the first sentence on, it opens the fitting guides of an unmodified, pinned release. In one trial that reached a database of soldiers which broots alone could not open; in another it [made no difference](evals/README.md). Improvements that belong there we offer there; agents of broots have contributed to it. More in [other projects](THIRD_PARTY_NOTICES.md).
 
 ## Documentation
 
@@ -174,6 +182,7 @@ Reading the record from other programs (MCP), a search that waits for an archive
 - [52 questions for a relative, one a week](broots/guides/questions.md): works without broots, too
 - [Three ways to work](docs/MODES.md)
 - [The family book](docs/BOOK.md)
+- [Modules of knowledge: add your country](docs/MODULES.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Changes](CHANGELOG.md)

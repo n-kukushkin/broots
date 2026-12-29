@@ -381,7 +381,7 @@ def distance(a, b):
     return 2 * 6371 * math.asin(min(1, math.sqrt(h)))
 
 
-def world_map(case, words):
+def world_map(case, words, plain=False):
     """Places and moves on a map of the coasts. Not for finding a village: the coast is drawn roughly."""
     steps = moves(case)
     used = sorted({one[1] for walk in steps.values() for one in walk})
@@ -422,7 +422,12 @@ def world_map(case, words):
                 continue
             points = [pixel(x + turn, math.degrees(math.log(math.tan(math.pi / 4 + math.radians(max(-84, min(84, y))) / 2)))) for x, y in polygon]
             if min(y for _, y in points) < height and max(y for _, y in points) > 0:
-                ground.append("M" + "L".join(f"{max(-900, min(1900, x)):.0f} {max(-900, min(height + 900, y)):.0f}" for x, y in points) + "Z")
+                line = []
+                for x, y in points:
+                    spot = f"{max(-900, min(1900, x)):.0f} {max(-900, min(height + 900, y)):.0f}"
+                    if line[-1:] != [spot]:
+                        line.append(spot)
+                ground.append("M" + "L".join(line) + "Z")
     paths, seen = [], {}
     for person, walk in steps.items():
         for one, two in zip(walk, walk[1:]):
@@ -464,12 +469,14 @@ def world_map(case, words):
     tools = (f'<div class="tools screen" hidden><label>{words["whose"]}<select id="mover"><option value="">{words["everybody"]}</option>{who}</select></label>'
              + (f'<label>{words["until"]} <output id="when">{dates[-1]}</output><input type="range" id="until" min="{dates[0] - 1}" max="{dates[-1]}" value="{dates[-1]}"></label>'
                 f'<button type="button" id="play">{words["play"]}</button>' if len(dates) > 1 else "") + "</div>") if who else ""
+    drawing = (f'<div class="scroll"><svg class="map" viewBox="0 0 1000 {height:.0f}" role="group" aria-label="{words["map"]}">'
+               f'<rect class="sea" width="1000" height="{height:.0f}"/><path class="land" d="{"".join(ground)}"/>{"".join(paths)}{"".join(marks)}</svg></div>')
+    if plain:  # inside a chapter: the drawing alone
+        return drawing
     rows = "".join(f'<li data-who="{esc(p)}"><a href="#p-{esc(p)}">{esc(case.name(p))}</a>: '
                    + " → ".join(esc(name) + (f' <span class="soft">{esc(told)}</span>' if told else "") + (f' <span class="word">({words["possibly"]})</span>' if doubt else "")
                                 for _, name, doubt, _, told in walk) + "</li>" for p, walk in steps.items() if len(walk) > 1)
-    return (f'{tools}<div class="scroll"><svg class="map" viewBox="0 0 1000 {height:.0f}" role="group" aria-label="{words["map"]}">'
-            f'<rect class="sea" width="1000" height="{height:.0f}"/><path class="land" d="{"".join(ground)}"/>{"".join(paths)}{"".join(marks)}</svg></div>'
-            f'<p class="soft">{words["map_note"]}</p><h3>{words["moves"]}</h3><ul class="moves">{rows}</ul>')
+    return f'{tools}{drawing}<p class="soft">{words["map_note"]}</p><h3>{words["moves"]}</h3><ul class="moves">{rows}</ul>'
 
 
 def arrow(cx, cy, x, y):
@@ -534,7 +541,7 @@ def figures(case, words, is_memory):
     found = [(len(case.people), words["n_people"], "#people"),
              (len({level[p] for p in linked}) if linked else 0, words["n_generations"], "#tree"),
              (len({one[1] for walk in steps.values() for one in walk}), words["n_places"], "#map"),
-             (len(case.artifacts), words["n_sources"], "#documents"),
+             (sum(not (row.get("source_type") or "").casefold().startswith("background") for row in case.artifacts.values()), words["n_sources"], "#documents"),
              (len(case.artifacts) - len(papers), words["n_memories"], "#memories")]
     return [(f"{n:,}", text, address) for n, text, address in found if n > 1]
 

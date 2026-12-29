@@ -14,6 +14,7 @@ Where did the three who crossed the ocean come from? The reader is a grandchild 
 - parent: P-3 [S-1]
 - spouse: P-9 [S-11]
 - fact: She kept the accounts of a cooperative bakery for thirty-one years [S-13]
+- fact: The hammer of her father was with her from 1996 to 2003 [S-42]
 
 ### P-2 Domingo Bellandi
 - written as: Domenico Bellandi
@@ -29,6 +30,7 @@ Where did the three who crossed the ocean come from? The reader is a grandchild 
 - spouse: P-3 [S-2]
 - fact: At his marriage he named his town, Montevago Alto, and his father Luigi [S-2]
 - fact: He sailed from Genoa on 14 September 1909 as a cooper, aged 20 [S-5]
+- fact: He brought a cooper's hammer from home and never worked with it in Rosario [S-13, S-40]
 
 ### P-3 Elvira Ferreyra
 - living: no
@@ -87,8 +89,10 @@ Where did the three who crossed the ocean come from? The reader is a grandchild 
 - parent: P-13 [S-6, S-8]
 - spouse: P-11 [S-8]
 - fact: Ship's carpenter, later carpenter at the railway works [S-8, S-9]
+- fact: His saw had the word KATARIN cut into the handle [S-31, S-32]
 
 ### P-11 Karin Lindqvist
+- written as: Katarin
 - living: no
 - born: 2 February 1890, Ekeryda [S-7]
 - lived: 1909-1911, Gothenburg [S-7]
@@ -99,6 +103,7 @@ Where did the three who crossed the ocean come from? The reader is a grandchild 
 - parent: P-15 [S-7]
 - spouse: P-10 [S-8]
 - fact: In her first year she kept the linen of a house with eleven rooms [S-16]
+- guess: The word KATARIN on the handle of Patrick's saw is her name, as he said it. In every paper she is Karin [S-16, S-31, S-32]
 
 ### P-12 Michael Halloran
 - living: no
@@ -133,6 +138,7 @@ Where did the three who crossed the ocean come from? The reader is a grandchild 
 - parent: P-9 [S-12]
 - parent: P-1 [S-12]
 - fact: She taught mathematics in Boston and wrote down what her parents told her [S-13, S-17]
+- fact: From 1985 to 2011 she looked for a ship called the Katarin [S-33]
 
 ### P-18 Luis Bellandi
 - living: no
@@ -141,6 +147,7 @@ Where did the three who crossed the ocean come from? The reader is a grandchild 
 - parent: P-2 [S-28]
 - parent: P-3 [S-28]
 - fact: Had a small photographic studio in Rosario [S-28]
+- fact: The hammer of his father hung in his studio from 1971 to 1996 [S-40, S-42]
 
 ### P-19 Daniel Halloran
 - living: no
@@ -148,6 +155,7 @@ Where did the three who crossed the ocean come from? The reader is a grandchild 
 - died: 2011, Rosario [S-27]
 - parent: P-9 [S-29]
 - parent: P-1 [S-29]
+- fact: The saw of Patrick was found in his shed after his death, oiled [S-32, S-33]
 
 ### P-20 Grace Whitcomb
 - living: yes
@@ -282,7 +290,7 @@ Where did the three who crossed the ocean come from? The reader is a grandchild 
 - place: Buenos Aires
 - kept: at home, a copy sent by the family in Sweden
 - picture: documents/letter-karin.svg
-- says: "There is a carpenter from Ireland who says my name as if it had two more letters."
+- says: "There is a carpenter from Ireland who says my name as if it had two more letters." A copy; it reached Nora in 2009. In the margin, in her pencil: "Karin, 5. Kathleen, 8. Katherine, 9", and under it "7"
 
 ### S-17 Death notice of Nora, Boston
 - kind: document
@@ -379,12 +387,97 @@ Where did the three who crossed the ocean come from? The reader is a grandchild 
 - kept: at home
 - says: Private. Grace is living, so neither she nor this paper gets into the book
 
+### S-31 Thomas about the name of the ship
+- kind: memory
+- date: 1985, written down by Nora
+- people: P-9, P-10
+- says: "The Katarin. It was cut into the handle of the saw. I saw it every day. I learned my letters from it."
+
+### S-32 The saw of Patrick Halloran
+- kind: object
+- date: found in 2011
+- place: Rosario
+- kept: at home
+- people: P-10, P-11, P-19
+- picture: documents/saw-handle.svg
+- says: On the handle, cut with the point of a knife: KATARIN
+
+### S-33 Nora's page called Ships
+- kind: document
+- date: 1985-2011
+- kept: at home, in Nora's notebooks
+- people: P-17, P-10
+- picture: documents/nora-ships.svg
+- says: Eleven names of ships, all struck out, each with a reason. Last line, 2011: "Katarin", struck out, "5 + 2 = 7. It was never a ship." The picture shows the page before its last entry
+
+### S-34 The name Karin
+- kind: background
+- link: https://en.wikipedia.org/wiki/Karin_(given_name)
+- says: "In most of its Western forms, Karin was originally a Swedish form of Katherine"
+
+### S-35 The Immigrants' Hotel in Buenos Aires
+- kind: background
+- link: https://en.wikipedia.org/wiki/Hotel_de_Inmigrantes
+- says: The older Rotonda de Retiro was used from 1877 to 1911 and could take 800 people. The hotel was finished by 1911. It was free, a stay of up to five days was expected, the bedrooms held 250, and the bunks had leather that could be cleaned instead of mattresses
+
+### S-36 Moving records of Swedish parishes
+- kind: background
+- link: https://www.ellisisland.se/english/genealogy_moving.asp
+- says: Whoever moved asked the parish priest for a permit and it went to the priest of the next parish. The moves stand in the "moving out" and the "moving in" books
+
+### S-37 The road from Sweden to America
+- kind: background
+- link: https://en.wikipedia.org/wiki/Swedish_emigration_to_the_United_States
+- says: The majority of Swedish emigrants to the United States travelled from Gothenburg to Hull, by train to Liverpool, and there boarded the big ships
+
+### S-38 Coopers of Montevago Alto, the later list
+- kind: document
+- date: 1874
+- place: Montevago Alto
+- kept: Town archive of Montevago Alto (invented), trades, bundle 3
+- people: P-6
+- picture: documents/coopers-list-1874.svg
+- says: "4. Bellandi Pietro". No son is named, and no Luigi has a line of his own
+
+### S-39 Records of the Marche
+- kind: background
+- link: https://www.myheritage.com/wiki/Marche_family_history_records
+- says: The Papal States did not adopt civil registration, so parish registers remained the main record of births, marriages and deaths. The French kept civil registers there from 1808 to 1814. The Marche became part of Italy in 1860
+
+### S-40 Luis about the hammer
+- kind: first-hand memory
+- date: 1994, recorded by Nora
+- people: P-18, P-2
+- says: "We moved house twice. Both times the hammer went up first, before the beds. And both times he took off his shoe and drove the nail in with the heel. I said, Father, you have a hammer. He said, not that one."; "There are three hammers in the studio, they are for that"
+
+### S-41 The hammer
+- kind: object
+- kept: at home
+- people: P-2
+- picture: documents/hammer.svg
+- says: A cooper's hammer without a mark or a date
+
+### S-42 Nora's card about the hammer
+- kind: document
+- date: 11 January 2004
+- place: Boston
+- kept: at home, in Nora's notebooks
+- people: P-17, P-1, P-18
+- says: On the front: "Hammer up, by the door. Used a shoe." On the back: "Domingo to 1959, Elvira to 1971, Luis to 1996, Rosa to 2003"
+
+### S-43 The cooper's trade
+- kind: background
+- link: https://en.wikipedia.org/wiki/Cooper_(profession)
+- says: A cooper makes wooden, staved vessels, held together with wooden or metal hoops: casks, barrels, buckets, tubs
+
 ## Searches
 - 2026-12-20 | Marriages of San Telmo Martir, Rosario | 1915-1921, Bellandi and Belandi, all pages | found S-2 | births in Montevago Alto
 - 2026-12-21 | Births of Montevago Alto | 1887-1891, all pages | found S-3; no other Domenico Bellandi | marriage of Luigi and Assunta
 - 2026-12-22 | Baptisms of Ballinveagh | 1882-1886, all pages | found S-6 | Patrick's years in Liverpool
 - 2026-12-23 | Crew lists of Liverpool | 1906-1908, Halloran and Holleran, index only | nothing | the lists themselves
 - 2026-12-24 | Trades of Montevago Alto | 1850-1880 | found S-15 | marriage of Luigi, 1880-1888
+- 2026-12-25 | Baptisms of the parish of Montevago Alto | 1855-1865 | nothing: the volume for 1858-1863 is marked missing in the inventory | a second copy
+- 2026-12-26 | Births in the town hall of Montevago Alto | 1861-1866, all pages | no Luigi Bellandi | marriage of Luigi, 1880-1888
 
 ## Corrections
 - Ancona -> Montevago Alto | the tree named a provincial capital; the marriage names the town [S-2]
@@ -392,6 +485,8 @@ Where did the three who crossed the ocean come from? The reader is a grandchild 
 ## Open questions
 - Was Pietro the father of Luigi?
 - On which ship did Patrick come?
+- Who cut the word into the saw, and when?
+- How did Elvira come from San Telmo de los Sauces to Rosario?
 
 ## Next step
 The marriage of Luigi and Assunta, Montevago Alto, 1880-1888.

@@ -31,6 +31,11 @@ COMMON = {
 COMMON = {name: set(words.split()) for name, words in COMMON.items()}
 
 
+def search_words(name, line):
+    """In a module, names of places and records in other scripts are what the search compares: up to three words, never a sentence."""
+    return re.match(r"broots/modules/[\w-]+\.json$", name) and all(len(text.split()) <= 3 for text in re.findall(r'"([^"]*)"', line) if CODES.search(text))
+
+
 def foreign(text):
     """Why a line is not English, or None."""
     for letter in text:
@@ -102,7 +107,7 @@ def problems(history=True):
             continue
         for number, line in enumerate(text.split("\n"), 1):
             reason = foreign(line) if name not in ("ci/check.py", "tests/test_check.py") else None  # they quote what they look for
-            if not reason and not name.endswith(".py") and CODES.search(line) and name != "CONTRIBUTING.md":
+            if not reason and not name.endswith(".py") and CODES.search(line) and name != "CONTRIBUTING.md" and not search_words(name, line):
                 reason = "foreign letters written as codes"
             if reason:
                 found.append(f"{name}:{number}: {reason}")

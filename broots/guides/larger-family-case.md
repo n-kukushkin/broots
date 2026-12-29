@@ -12,7 +12,7 @@
 
 Status is `hypothesis`, `unresolved`, `single-source`, `corroborated` or `contradicted`. Several values in one cell are separated by `;`.
 
-For the former Russian Empire and USSR, kinship, a separate project, has detailed guides to sources and evidence and uses the same tables. `python3 run.py upstream install kinship` downloads a tested version; ask the person first.
+`python3 run.py sources` leads to the guides of every module for the question at hand (see step 7 of the main instructions). kinship, a separate project for the former Russian Empire and USSR, uses the same tables: its programs `register_add.py`, `register_search.py` and `audit_evidence.py` work on this case. Run them as `python3 run.py upstream run kinship -- scripts/audit_evidence.py --case-dir CASE`.
 
 ## Order of work
 

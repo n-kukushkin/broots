@@ -101,6 +101,10 @@ On 29 December 2026 again with 0.4.0, on the same Mac, before the repository was
 
 Codex was not tried again with 0.4.0. In the runs with the sentence the agents could write only to the current folder, so putting the skill into the home folder by the agent itself is not tested, only by hand. Not tested either: Windows, Linux, the desktop apps, a computer without git.
 
+Version 0.5.0 was not installed again in all these ways. Its new instructions ran twice in ready family folders with Claude Code: see [the trials](../evals/README.md).
+
+One trap: Claude Code did not load the instructions of a family folder that lay in the system's folder for temporary files. Keep it in your home folder.
+
 ## If something goes wrong
 
 - **Too many questions about permissions:** open the agent in the family folder itself. Agents write there more freely than elsewhere.

@@ -9,6 +9,8 @@ usage: broots COMMAND ...
   revisit           find old notes that mention a new name, or repeat a value that proved wrong
   case FOLDER       make tables for a larger case, empty or filled from family.md
   book              build one HTML family book from family.md or from the tables
+  sources           find the guides, programs and catalogues that fit one question, in any installed module
+  module            add, check or list modules of knowledge about countries and eras
   impact            show which ancestors depend on each parent link
   privacy           look for private data in files and git history before publishing
   tasks             list open tasks of the project for those who want to help
@@ -18,11 +20,11 @@ usage: broots COMMAND ...
 """
 import sys
 
-from . import book, family, impact, inventory, privacy, revisit, start, tasks, upstream
+from . import book, family, impact, inventory, knowledge, privacy, revisit, start, tasks, upstream
 
 COMMANDS = {"start": start.main, "update": start.update, "check": family.main, "case": start.case, "inventory": inventory.main, "book": book.main,
             "impact": impact.main, "upstream": upstream.main, "privacy": privacy.main,
-            "revisit": revisit.main, "tasks": tasks.main}
+            "revisit": revisit.main, "tasks": tasks.main, "sources": knowledge.main, "module": knowledge.manage}
 
 
 def main():

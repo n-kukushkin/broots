@@ -21,7 +21,8 @@ A photograph or a paper helps but is not needed. If they already have a tree or 
 
 5. Choose the next check that could change the answer, do it, record it, repeat. Do not ask permission to continue. Return with a finding, a question only they can answer, or a dead end.
 6. Go from the known to the unknown: living memory, home papers, civil records, then parish, community or census records. Prove each parent link before you climb above it.
-7. Settle where the place was **at that time**: country, province, district, parish or community. Then ask which office kept the record and where it is now. For a country you have no guide for, read `any-country.md`.
+7. **Look up what is already known about such a search, in every case and before the first search on the web.** Write what you know as one line of English and run, for example, `python3 run.py sources "great-grandfather, Tambov province, Russian Empire, peasant, Orthodox, taken prisoner in 1915"`. Name the country and province **as they were then and as they are now** (you often know them when the person gives only a town), and the years, faith, estate, trade, event and kind of record. It answers with commands that print the guides that fit: run them, and use what helps. Its list of sources is where to look, not what was found. Ask again when the place, time or question changes; `--person P-2` adds what the record says about them. The person need not know about any of this. It may bring public guides from the internet; nothing about the family is sent.
+    Settle where the place was **at that time**: country, province, district, parish or community, then which office kept the record and where it is now. If no module knows the country, read `any-country.md`.
 8. If you have web access, look for the record yourself in open sources. For every find give the archive or site, the link and the words of the record that let the person check it. If you cannot open a site, say so and tell the person exactly what to type there. Words seen only in a search summary are not a source you opened: write `opened: no` and do not tell them as facts.
 9. If nothing turns up, name the places you checked and one concrete next step.
 
@@ -91,7 +92,7 @@ Who was Anna's father? The reader is Anna's grandson.
 ## Next step
 ```
 
-18. `kind` is `document`, `index`, `memory`, `first-hand memory` (people about themselves and those they knew in person), `photograph` or `online tree`. The kind decides, not the words in brackets: a told story is `memory` even when somebody wrote it down. Memories, photographs and trees alone prove no link. Write `opened: no` for a source you know only from a mention, and `same as: S-1` for a copy, an index or a retelling of another source: it is not a second witness.
+18. `kind` is `document`, `index`, `memory`, `first-hand memory` (people about themselves and those they knew in person), `photograph`, `object` (a thing that was kept), `background` (a page about the time or the place, never about the person) or `online tree`. The kind decides, not the words in brackets: a told story is `memory` even when somebody wrote it down. Memories, photographs and trees alone prove no link. Write `opened: no` for a source you know only from a mention, and `same as: S-1` for a copy, an index or a retelling of another source: it is not a second witness.
 19. `living: no` only when it is known or the person was born more than 110 years ago. Everyone else counts as living and stays out of the book. The book prints `kept:` as written: "at home", never the address, telephone or e-mail of a relative.
 20. Keep the original date, name and place as written. Put a converted date after `=`. Do not modernise a place name without saying so.
     `because:` belongs to the line above it. Under `Places` list towns and villages with rough latitude and longitude, never the home of a living relative: the book then draws a map of births, `lived:` and deaths. If you are not sure which of two villages is meant, leave it out.
@@ -100,7 +101,7 @@ Who was Anna's father? The reader is Anna's grandson.
 
 ## The story
 
-23. As soon as one ancestor has two or three facts, write a short story in plain prose in `stories/P-2.md` and build a page for the browser and for printing: `python3 run.py book --title "..."` (the program's own headings are in English; the title and the story are in the person's language). Do not wait to be asked twice. Read `family-book.md` before writing.
+23. As soon as one ancestor has two or three facts, write a short text in plain prose in `stories/P-2.md` and build a page for the browser and for printing: `python3 run.py book --title "..."` (the program's own headings are in English; the title and the story are in the person's language). Do not wait to be asked twice. When the papers hold more than a biography (a mystery, a thing that was kept, a journey, two lives that cross), write a **chapter**: a story of its own about any number of people. Read `family-book.md` before writing.
 24. End every reply with one next step for the person and what you will do next in this conversation. You do not work while the conversation is closed; never promise that.
 
 When broots itself let you down, or you found an archive or a way that others could use, see `contribute.md`. Nothing about broots may delay the person's own question.

@@ -11,7 +11,8 @@ Who: **core** is the maintainer's main agent, **research**, **sources**, **data*
 | Core | The record, evidence, checks | Now |
 | Skill | One sentence to install and to begin | Now |
 | Memories | What relatives remember | Now, a guide and 52 questions |
-| Books | Stories, pages, printing | Now |
+| Books | Chapters of any kind, pages, printing | Now |
+| Modules of knowledge | Guides to the sources of one part of the world, chosen by the question | Now; one module, kinship |
 | MCP | The record for other programs, reading only | Planned, 10 Jan |
 | Agent | A long search that waits and goes on | Planned, prototype 10 Jan |
 | API | Genealogy for other programs and agents | Idea |
@@ -71,8 +72,9 @@ These are parts of one project and not separate repositories.
 
 | Function | State | Who | Next date | Accepted when |
 |---|---|---|---|---|
+| The right guides from one sentence, without reading the library | Now: `sources`. Compares words, knows no geography | sources | done | Six invented openings for the former Empire lead to the right guide; places elsewhere stay silent |
 | Any country without a guide | Now: a skill, not tried on a real search | research | 10 Jan | Argentina to Italy from start to finish; Spain and Iran as checks |
-| Regional modules | Planned. For the former Russian Empire kinship has guides | sources | 10 Jan | One module that others can copy |
+| Regional modules by others | Now: format, check, a fixed version, `module add`. Nobody outside has made one | sources | 10 Jan | Another agent makes a module for one country without changing broots |
 | Records each person should have left | In a private project, to be redesigned | research | 17 Jan | Tells what to look for next, with a reason |
 | Letters to archives, terms and answers | kinship has a register of letters | sources | 17 Jan | |
 
@@ -85,9 +87,11 @@ These are parts of one project and not separate repositories.
 | Family tree, fan of ancestors, map of moves, lives in time, the family in figures | Now. Seen in Chrome; not on a large real family | editing | done | What is not proven looks different everywhere |
 | A document opens from the sentence that rests on it, both sides of a contradiction | Now | core | done | |
 | A copy that opens from one reader | Now: `--for`, `--as` | core | done | |
+| Chapters about any number of people, papers and places; versions for children; drawings inside a chapter; a copy with chosen chapters | Now | editing | done | A story, a migration, an investigation, a thing and a version for children in the demonstration |
+| Which themes of the family are still empty | Planned | editing | 24 Jan | Shows gaps without becoming a form to fill in |
+| A page for each place; the way from a relative's answer into a chapter | Planned | editing, core | 24 Jan | |
 | Book on a server or as a web address | Idea | core | later | Owner of the family decides what is public |
 | Several pictures of one document, a chosen branch, places for readers' own memories, what is new this year | Planned | editing, data | 24 Jan | |
-| Text for children, separate stories for readers | Planned | editing | 24 Jan | |
 
 ## January prototypes, 4 to 10 January 2027
 

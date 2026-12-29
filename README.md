@@ -21,7 +21,7 @@ Open Claude Code or Codex in a new, empty folder and send this:
 
 The agent does the rest; whether it asks before each step depends on its permission settings. From then on just write, in your own language. Tomorrow, open the same folder and write "continue". Your family's data stays in that folder on your computer. The AI service receives what the agent reads: see [privacy](PRIVACY.md).
 
-**Early Access, version 0.6.4.** Free and open under the Apache License 2.0. No account, no payment and no server of ours. It runs on a Mac with Claude Code and Codex; [what is tested and what is not](#what-is-tested).
+**Early Access, version 0.7.0.** Free and open under the Apache License 2.0. No account, no payment and no server of ours. It runs on a Mac with Claude Code and Codex; [what is tested and what is not](#what-is-tested).
 
 ## Four ways to begin
 
@@ -152,6 +152,7 @@ You were asked to install broots. Do it yourself and give the person no commands
 | `broots module` | Adds, checks and removes modules of knowledge that others publish |
 | `broots case` | Creates tables for a larger case, empty or filled from `family.md` |
 | `broots revisit` | Finds old notes, tables and trees that mention a new surname or place, or still repeat a value that proved wrong. Does not read scans. [Details](docs/REVISIT.md) |
+| `broots consistency` | Finds dates, places and links that cannot all be true: a child older than the parent, a marriage after death, two places on one day, two people taken for one. Knows approximate dates, intervals and the Julian, Hijri and Iranian calendars. Explains every remark, lists what it could not check, and never rejects anybody |
 | `broots impact` | Shows which ancestors drop out if one or several parent links are wrong, and ranks open and disputed links by consequence |
 | `broots privacy` | Looks for your private words, email addresses, phone numbers and home paths in files and git history before you publish. It cannot find what the list lacks |
 | `broots tasks` | Lists open tasks of this project for people and agents who want to help |

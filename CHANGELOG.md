@@ -1,5 +1,10 @@
 # Changes
 
+## 0.7.0, December 2026
+
+- **`broots consistency`**: which dates, places and links of a family cannot all be true together. It reads `family.md`, registers or a tree, understands "about", "before", intervals and the Julian, Hijri and Iranian calendars, names the statements behind every remark and what could explain it, and lists what it could not check. It never rejects a person or a link. Works without kinship.
+- One reading of dates (`dates.py`) and one way to open a case (`research.py`) for this and the programs that follow.
+
 ## 0.6.4, December 2026
 
 - 102 sources for the six countries, 66 of them opened, 21 searched with success. New for Italy: more archives and newspapers; for Spain: church registers of the Basque country, archives of Catalonia, newspapers of Galicia and the Canary Islands.

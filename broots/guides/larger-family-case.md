@@ -18,6 +18,7 @@ Status is `hypothesis`, `unresolved`, `single-source`, `corroborated` or `contra
 
 1. Write the question, and what would prove or disprove the answer, before searching.
 2. List the records each ancestor should have left (birth, marriage, death, census, service). Mark each: found, searched and empty, not searched, does not survive.
+   Run `python3 run.py consistency CASE` too. A remark is a question for the records, not a verdict: "conflict" means two statements exclude each other, "unusual" only that it is seldom. Read what it lists under "Not checked".
 3. Run `python3 run.py impact --case-dir CASE --root PERSON`. It shows which open link holds up the most ancestors.
 4. Read books page by page when it matters. Machine search over scans gives places to look, never proof of absence. Record the two separately.
 5. After a correction, find every place that repeated the old value: `python3 run.py revisit FOLDER VALUE --withdrawn`. It matches whole words: for a name give every grammatical form. For a new surname or place run it without `--withdrawn`, with every spelling you know. An empty result says nothing about scans.

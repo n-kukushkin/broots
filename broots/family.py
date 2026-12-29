@@ -306,15 +306,18 @@ class Record:
                             "public_link": link if re.match(r"https?://[^\s@]+$", link) else "",
                             "person_ids": ";".join(sorted(about)), "summary": " ".join(every(one, "says")),
                             "independence_group": self.origin(ref)})
-        searches = []
-        for number, text in self.searches:
-            parts = [part.strip() for part in text.split("|")] + [""] * 5
-            searches.append({"search_id": f"L-{len(searches) + 1}", "timestamp": parts[0], "source_or_domain": parts[1],
-                             "query": parts[2], "result_status": parts[3], "next_step": parts[4]})
         places = [{"place_id": f"L-{i}", "place_name": name, "latitude": lat, "longitude": lon}
                   for i, (name, lat, lon) in enumerate(sorted(set(self.places.values())), 1)]
         return {"place-register.csv": places, "event-register.csv": events, "person-register.csv": people, "artifact-register.csv": sources, "claims-register.csv": claims,
-                "relationship-register.csv": links, "search-log.csv": searches}
+                "relationship-register.csv": links, "search-log.csv": self.search_rows()}
+
+    def search_rows(self):
+        rows = []
+        for _, text in self.searches:
+            parts = [part.strip() for part in text.split("|")] + [""] * 5
+            rows.append({"search_id": f"L-{len(rows) + 1}", "timestamp": parts[0], "source_or_domain": parts[1],
+                         "query": parts[2], "result_status": parts[3], "next_step": parts[4]})
+        return rows
 
     def inside(self, path):
         """A record from somebody else must not bring other files of this computer into a book."""

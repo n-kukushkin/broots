@@ -154,6 +154,7 @@ You were asked to install broots. Do it yourself and give the person no commands
 | `broots case` | Creates tables for a larger case, empty or filled from `family.md` |
 | `broots revisit` | Finds old notes, tables and trees that mention a new surname or place, or still repeat a value that proved wrong. Does not read scans. [Details](docs/REVISIT.md) |
 | `broots consistency` | Finds dates, places and links that cannot all be true: a child older than the parent, a marriage after death, two places on one day, two people taken for one. Knows approximate dates, intervals and the Julian, Hijri and Iranian calendars. Explains every remark, lists what it could not check, and never rejects anybody |
+| `broots coverage` | Says from the search log what was really read, in part or not at all, which "nothing found" cannot be relied on and why, what to look at again after a new spelling, date, place or person, and what is left. It can only be as true as the log |
 | `broots impact` | Shows which ancestors drop out if one or several parent links are wrong, and ranks open and disputed links by consequence |
 | `broots privacy` | Looks for your private words, email addresses, phone numbers and home paths in files and git history before you publish. It cannot find what the list lacks |
 | `broots tasks` | Lists open tasks of this project for people and agents who want to help |

@@ -85,7 +85,7 @@ flowchart TB
 | Source | `S-1` | what it is, where it lies, its origin | An index and a copy count as their original |
 | Judgement | the status | a word from a short list | A program never raises it. Whatever comes from a file of somebody else begins as "imported", which is open |
 
-`research.py` opens any of the three stores as one `Research`: people, links, dated events, sources, searches. `dates.py` is the only place that reads a date. A new program takes a `Research` and returns plain data; the command line, an agent and later an MCP server only show it. `consistency.py` is the first built this way.
+`research.py` opens any of the three stores as one `Research`: people, links, dated events, sources, searches. `dates.py` is the only place that reads a date. A new program takes a `Research` and returns plain data; the command line, an agent and later an MCP server only show it. `consistency.py` is the first built this way, `coverage.py` the second: it reads how far each search went out of the words of the search log, and what is not written there counts as not done.
 
 Rows are the border between the parts. A store turns itself into rows; no program behind the border knows which store they came from. That is why the tree can be added without a second set of rules for the book, and why the private archive the project grew out of can use the same core through a small bridge.
 
@@ -126,6 +126,7 @@ Simple, Research and Advanced differ in how many agents work, not in what a fact
 | Starting from one message, existing archives, writing a book | Works |
 | `start`, `privacy` | Works |
 | `consistency` | Works. It has its own reading of dates and calendars |
+| `coverage` | Works on `family.md`, registers and a tree with `family.md` beside it |
 | `impact` | Works on any `relationship-register.csv` with the same columns |
 | `sources` for the rest of the world | Works with the modules you add, or says that none fits |
 | Source guides for the former Russian Empire and USSR, evidence audit, register templates | Come from kinship. We do not rewrite them |

@@ -84,7 +84,7 @@ Who was Anna's father? The reader is Anna's grandson.
 - Tabriz | 38.1, 46.3
 
 ## Searches
-- 2026-12-28 | site or archive, book | years, spellings, all pages or an index | found S-3, or nothing | next
+- 2026-12-28 | site or archive, book | 1884-1886, all pages, spellings: Gavrilov, Gavriloff | found S-3, or nothing | next
 
 ## Corrections
 - 1898 -> 1901 | the baptism entry names the year [S-3]
@@ -93,6 +93,8 @@ Who was Anna's father? The reader is Anna's grandson.
 ## Decisions of the person
 ## Next step
 ```
+
+In `Searches` write each search only as far as it really went; the next session and the program read these words, and only in English. The second place names one book or database, the same way on every visit. The third has the years and `all pages`, `pages 3, 5-9` or `frames 12-140 of 200`; where it applies `skipped: pages 4-5`, `frame 57 illegible`, `index only`, `not opened`; and `spellings: Gavrilov, Gavriloff`, or `every name` when you read all entries whoever they named. The fourth says `found S-3`, `nothing`, `partly read`, `blocked: why`, or is empty for a search still to do. Before you report that something is not there, and before you end a long search, run `python3 run.py coverage`: it names the empty searches that cannot be relied on, with the reason, and what is left.
 
 18. `kind` is `document`, `index`, `memory`, `first-hand memory` (people about themselves and those they knew in person), `photograph`, `object` (a thing that was kept), `background` (a page about the time or the place, never about the person) or `online tree`. The kind decides, not the words in brackets: a told story is `memory` even when somebody wrote it down. Memories, photographs and trees alone prove no link. Write `opened: no` for a source you know only from a mention, and `same as: S-1` for a copy, an index or a retelling of another source: it is not a second witness.
 19. `living: no` only when it is known or the person was born more than 110 years ago. Everyone else counts as living and stays out of the book. The book prints `kept:` as written: "at home", never the address, telephone or e-mail of a relative.

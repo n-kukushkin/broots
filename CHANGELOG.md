@@ -1,5 +1,9 @@
 # Changes
 
+## Not released yet
+
+- **`broots coverage`**: what was planned, what was really checked and what is left. It joins the visits to one source, finds pages that were skipped, illegible or never reached, and says why an empty result cannot be relied on: not every page, one spelling, years that miss the event, an index instead of the book, a source found and not opened. After a new spelling, date, place or person it names the empty searches to repeat. It reads the search lines you already write; pages and spellings are written inside them. Works without kinship.
+
 ## 0.7.2, December 2026
 
 - **Search queries and original names were missing** where they were written in Cyrillic, Persian or with special Latin letters: our own conversion had dropped the letters. Found by a review with Codex. Every search we call successful now shows what was typed, letter for letter, and a test refuses a query with a gap. Names of archives stand in their own language beside the English ones.

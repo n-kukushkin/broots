@@ -1,4 +1,4 @@
-# Lives in .github/workflows/tests.yml. Reading rights only and no secrets: it runs the code of strangers.
+# Reading rights only and no secrets: it runs the code of strangers.
 name: tests
 on:
   push:

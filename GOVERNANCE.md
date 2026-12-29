@@ -19,7 +19,7 @@ A refusal comes with a reason. You may ask once more with new arguments, and you
 
 ## How a change goes in
 
-1. The checks of [CONTRIBUTING.md](CONTRIBUTING.md#code) must pass. GitHub runs them once `ci/github-tests.yml` is switched on; until then a maintainer does.
+1. The checks of [CONTRIBUTING.md](CONTRIBUTING.md#code) must pass. GitHub runs them. For a first contribution a maintainer reads the change and then starts them.
 2. The maintainer, or a reviewer who knows the country or subject, reads the change. We aim to answer within a week; this is a wish, not a promise.
 3. Changes are merged as one commit with the name of the author. `main` always works.
 

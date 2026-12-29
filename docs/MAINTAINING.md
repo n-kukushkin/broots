@@ -20,11 +20,11 @@ Titles, texts, code, file names, pictures and links in issues and pull requests 
 - Read the whole difference **before** running anything of it. Look first at `.github`, `ci`, `.githooks`, `SKILL.md`, `broots/guides`, and anything that starts a process, opens the network or writes files.
 - Run it only in a container or a temporary user without keys, without your home folder and without a network.
 - Instructions are code here: a sentence in `SKILL.md` acts on the computers of all users. Ask of each one what the worst agent could make of it.
-- The checks on GitHub, `ci/github-tests.yml` and `ci/github-weekly.yml`, work from `.github/workflows` once the owner has switched them on. They have read rights and no secrets. Never use `pull_request_target`.
+- The checks on GitHub, `tests.yml` and `weekly.yml` in `.github/workflows`, have read rights and no secrets. Never use `pull_request_target`.
 
 ## A pull request
 
-1. Do the checks pass? On GitHub, or in isolation on your side while they are not switched on there. Read the change first.
+1. Do the checks on GitHub pass? Read the change first; for a first contribution start them by hand after that.
 2. Private data: `python3 run.py privacy`, then your own eyes, pictures too. If something real is found, hide it first and explain afterwards. Deleting a comment does not delete it from forks and e-mails: say so honestly.
 3. Is it needed, and is it the smallest way? Does another project do it already?
 4. Does the claim hold? Open every link. Repeat one step of a search. Run the example.

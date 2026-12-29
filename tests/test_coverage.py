@@ -174,6 +174,16 @@ class CoverageTest(unittest.TestCase):
             with self.subTest(scope=scope):
                 self.assertTrue(self.run_on(f"2026-01-01 | Births of Elmford | 1884, {scope}, spellings: Oak, Oake | nothing |").negative[0]["reliable"])
 
+    def test_a_large_letter_does_not_hide_a_limit(self):
+        for said in ("all pages OMITTING pages 40-45", "all pages EXCL pages 40-45", "all pages Visually", "all pages SKIM ONLY", "pages 1-90 of 90 HASTILY", "pages 1-90 of 90, pages 45-40 skipped",
+                     "pages 1-50, 90-51 of 90", "all pages, no pages read", "scope: pages 1-50 of 50, not read 45-40, page by page", "scope: pages 50-1 of 50, page by page"):
+            with self.subTest(said):
+                self.assertEqual([False], [one["reliable"] for one in self.run_on(f"2026-01-01 | Births of Elmford | 1884, {said}, spellings: Oak, Oake | nothing |").negative])
+        self.assertIn("45-40 runs backwards", self.reasons("2026-01-01 | Births of Elmford | 1884, scope: pages 1-50 of 50, not read 45-40, page by page, spellings: Oak, Oake | nothing |"))
+        for said in ("all pages of Elmford", "the whole book of St Mary, Dublin", "all pages, Oak family", "pages 1-90 of 90 in Rome", "at GARO, all pages"):
+            with self.subTest(said):
+                self.assertEqual([True], [one["reliable"] for one in self.run_on(f"2026-01-01 | Births of Elmford | 1884, {said}, spellings: Oak, Oake | nothing |").negative])
+
     def test_a_stated_scope_has_one_form(self):
         line = "2026-01-01 | Births of Elmford | 1884, scope: {}, spellings: Oak, Oake | nothing |"
         self.assertEqual([], self.run_on(line.format("pages 1-120 of 120, page by page")).negative[0]["reasons"])

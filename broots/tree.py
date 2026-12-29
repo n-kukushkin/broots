@@ -666,7 +666,10 @@ def run(args):
                 mine.update({key: other[key] for key in ("status", "source_ids", "why")})
             there = exchange.link_keys(tree)
             names = {row["xref"]: row["name"] for row in theirs.people}
-            lost = [f"{names.get(a, a)} {kind} {names.get(b, b)}: {row['status']}. {row['why']}" for (family, kind, a, b), row in exchange.link_keys(theirs).items()
+            kept = {id(other) for _, other in exchange.pairs(tree, theirs)}
+            lost = [f"{names.get(fact['owner'], fact['owner'])} {WORDS.get(fact['kind'], fact['kind'])}: {brief(said(fact))}: {fact['status']}. {fact['why']}" for fact in theirs.facts
+                    if id(fact) not in kept and fact["kind"] not in POINTERS and fact["status"] not in exchange.UNDECIDED]
+            lost += [f"{names.get(a, a)} {kind} {names.get(b, b)}: {row['status']}. {row['why']}" for (family, kind, a, b), row in exchange.link_keys(theirs).items()
                     if (family, kind, a, b) not in there and row["status"] not in exchange.UNDECIDED]
             print("\n".join(["Decided before, and not in the family of this file:"] * bool(lost) + [f"  {line}" for line in lost]))
         if order(records) != order(exchange.visible(tree) if whole else tree.records_out()):

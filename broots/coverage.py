@@ -29,7 +29,7 @@ EVERY_NAME = re.compile(r"(?<!not )\b(?:all|every) (?:entry|entries|names?|recor
 SKIPPED, ILLEGIBLE = "skipped|skipping|except|without|not read|not filmed|missing|omitted|left out", "illegible|unreadable|faded|damaged|torn|blurred"
 BEFORE = re.compile(rf"\b(?:(?P<skipped>{SKIPPED})|(?P<illegible>{ILLEGIBLE}))\b[\s:]*(?:(?:are|is|the)\s+)?$", re.I)
 AFTER = re.compile(rf"^[\s(]*(?:(?:are|is|were|was)\s+)?(?:(?P<skipped>{SKIPPED})|(?P<illegible>{ILLEGIBLE}))\b(?!\s*:)", re.I)
-PARTIAL = re.compile(rf"\b(?:partly|partial(?:ly)?|skimmed|not (?:all|every)|(?:some|several) (?:{ANY_UNIT}) (?:skipped|not read|missing)|(?:first|last) \d+ (?:{ANY_UNIT}))\b", re.I)
+PARTIAL = re.compile(rf"\b(?:partly|partial(?:ly)?|skimmed|not (?:all|every)|(?:some|several) (?:{ANY_UNIT}) (?:skipped|not read|missing)|(?:first|last) \d+ (?:{ANY_UNIT})|no (?:{ANY_UNIT}) (?:were |was )?(?:read|opened|viewed|checked|searched))\b", re.I)
 BAD_READING = re.compile(rf"\b(?:{ILLEGIBLE})\b", re.I)
 INDEX = re.compile(r"\b(?:index(?:es|ed)?|database|ocr|machine[- ](?:search|read)\w*|full[- ]text)\b", re.I)
 AND_BOOK = re.compile(r"\b(?:and|then|checked against) the (?:book|original|register|pages)\b", re.I)
@@ -97,6 +97,12 @@ def family_name(name):
     return words[0] if PATRONYMIC.fullmatch(words[-1]) else words[-1]
 
 
+def backwards(text):
+    """The first range that ends before it begins, "45-40". Nobody can say what it means, so it is never counted as nothing."""
+    ends = ((item[0], *map(int, re.findall(r"\d+", item[0]))) for item in re.finditer(ONE, text or ""))
+    return next((one[0] for one in ends if one[-1] < one[1]), "")
+
+
 def numbers_in(text):
     found = set()
     for item in re.finditer(ONE, text or ""):
@@ -114,6 +120,9 @@ def stated_scope(text):
     rest = text[:found.start()] + " ; " + text[found.end():]
     if not said or SCOPED.search(rest):
         return None, "its form is another one" if not said else "it is there twice", rest
+    wrong = backwards(said[0])
+    if wrong:
+        return None, f"{wrong} runs backwards", rest
     unit, total = next(unit for unit in UNITS if said[unit]), int(said["total"])
     read, skipped, illegible = (numbers_in(said[part]) for part in ("read", "skipped", "illegible"))
     everything = read | skipped | illegible
@@ -127,16 +136,16 @@ def stated_scope(text):
 
 def not_understood(text, known):
     """Words and numbers of a line that may limit what was read. known(word) tells a name of the record."""
-    text = WHOLE.sub(" ", STATED.sub(lambda one: " ; " + one[1], NO_FIND.sub(" ", EVERY_NAME.sub(" ", text))))
+    text = WHOLE.sub(" \v ", STATED.sub(lambda one: " ; " + one[1], NO_FIND.sub(" ", EVERY_NAME.sub(" ", text))))
     text = re.sub(r"\b[PSA]-\d+\b", " ", YEARS.sub(" ", text))
     strange, begins, before = [], True, ""
-    for one in re.finditer(r"[^\W_]+(?:[-'\u2019][^\W_]+)*|[.;:|]|[^\s\w,\"'()&/-]", text):
+    for one in re.finditer(r"[^\W_]+(?:[-'\u2019][^\W_]+)*|[.;:|\v]|[^\s\w,\"'()&/-]", text):
         word = one[0]
-        if word in ".;:|":
+        if word in ".;:|\v":  # \v: here stood "all pages" or a list of pages. A large word right after it is more often a limit than a name
             begins = word != "." or before not in A_NUMBER_OF
             continue
         small = word.casefold()
-        a_name = word[0].isalpha() and not word.islower() and small not in LIMITS and (not begins or known(word))  # at the beginning of a sentence every word is large
+        a_name = word[0].isalpha() and not word.islower() and small not in LIMITS and (known(word) or not begins and not (word.isupper() and len(word) > 4))  # at the beginning of a sentence every word is large, and OMITTING is no name
         if small not in HARMLESS and small not in A_NUMBER_OF and not a_name and not (word.isdigit() and before in A_NUMBER_OF):
             strange.append(word)
         begins, before = False, small
@@ -164,7 +173,8 @@ def pages(text):
             read[unit] |= numbers
         if one["total"]:
             total[unit] = max(total.get(unit, 0), int(one["total"]))
-        rest += text[done:one.start()] + " "
+        wrong = backwards(one["list"])
+        rest += text[done:one.start()] + f" \v {wrong} "
         done = cut or one.end() + (after.end() if after and not before else 0)
     return read, bad, total, rest + text[done:]
 
@@ -252,10 +262,11 @@ def visit(row, case, index):
     one.years = tuple((int(a), int(b if len(b) == 4 else a[:2] + b) if b else int(a)) for a, b in spans)
     for item in re.split(r",|/|&|\band\b|\bor\b", lists[1]) if lists else []:
         item = item.strip(" \"'")
-        if not item or re.match(r"[a-z0-9]", item):
+        if not item.strip() or re.match(r"[a-z0-9]", item):
             break
-        item = " ".join(word for word in item.split() if not word.islower())  # "Vale only on page 1": the small words are weighed below
-        one.names[form(item.split()[-1])] = item
+        item = " ".join(word for word in item.partition("\v")[0].split() if not word.islower())  # "Vale only on page 1": the small words are weighed below
+        if item:
+            one.names[form(item.split()[-1])] = item
     if not one.names:  # no list: the family names of the record, and words close to them, that stand in the line
         for word in re.findall(r"[^\W\d_]+", "; ".join((goal, rest))):
             if not word.islower() and close_to(form(word), surnames):

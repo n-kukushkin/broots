@@ -7,6 +7,8 @@
 
 GEDCOM has no word for "rejected". So a rejected parent is taken out of the family of that child alone: the other parent and the other children stay
 together. A program that does not know "_BROOTS" may drop it: then the decisions are lost, but the rejected ancestor does not come back.
+Two people who are both parents of a child stay in one family even if you rejected that they were a couple: GEDCOM cannot say it otherwise.
+Then the wedding is left out, and a program without "_BROOTS" may still show them as partners.
 """
 import hashlib
 import json

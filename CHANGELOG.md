@@ -5,7 +5,7 @@
 An independent review of 0.10.2 found four faults. All were reproduced, corrected and got tests.
 
 - **GEDCOM: a rejected parent does not come back.** `tree export` leaves rejected links and statements out of the families and carries every status, source and reason to another broots, which restores the same tables. New: `--as source`, `--as research` (default), `--as verified`, and `--plain` for sites. `tree compare` and `tree take` show and take decisions of another installation. A file changed by another program is noticed.
-- **Coverage: "all pages except the last ten" is not all pages.** A reading counts as complete only when the program understands every word of the line; anything else leaves it open and is named. New: `scope: pages 1-39, 46-120 of 120, not read 40-45, page by page`.
+- **Coverage: "all pages except the last ten" is not all pages.** A reading counts as complete only when the program understands every word of the line; anything else leaves it open and is named, also a limit in capitals or a range written backwards. New: `scope: pages 1-39, 46-120 of 120, not read 40-45, page by page`.
 - **Kin: two shared parents are two ties.** Siblings are certain through a proven father although the mother is only supposed, and `kin` says so. Numbers of people and the order of lines change nothing.
 - **Where: an unknown border confirms nothing.** A row whose first or last year is not known is only possible beyond what is known. This concerned rows of Argentina, Azerbaijan, Germany, Iran, Italy and Spain.
 

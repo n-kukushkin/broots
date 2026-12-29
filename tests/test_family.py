@@ -266,6 +266,21 @@ class OtherCountriesTest(unittest.TestCase):
             self.assertEqual(code, 0, said.getvalue())
             return out.read_text(encoding="utf-8")
 
+    def test_what_is_forgotten_when_a_family_is_told(self):
+        def told(people):
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / "family.md"
+                path.write_text("# Family record\n## People\n" + people + "\n## Sources\n### S-1 Told in the conversation\n- kind: memory\n- says: words\n", encoding="utf-8")
+                return "\n".join(family.Record(path).left_out())
+        teller = "### P-1 ? The one who tells\n- living: yes\n- parent: P-2 [S-1]\n### P-2 Odd Vik\n"
+        self.assertEqual("", told(teller + "- living: unknown\n"))
+        self.assertIn("no card", told("### P-2 Odd Vik\n- living: unknown\n"))
+        self.assertIn("connected to nobody: P-3 Liv", told(teller + "- living: unknown\n### P-3 Liv\n"))
+        self.assertIn("without a reason: P-2", told(teller + "- living: no\n"))
+        for reason in ("- died: yes [S-1]", "- because: they said that he is dead", "- born: 1890 [S-1]"):
+            self.assertEqual("", told(teller + f"- living: no\n{reason}\n"), reason)
+        self.assertEqual("", told(teller + "- living: no\n### P-12 Per Vik\n- living: no\n- born: 1921 [S-1]\n- died: 1990 [S-1]\n- parent: P-2 [S-1]\n"))
+
     def test_italy_to_argentina(self):
         page = self.page("ancona-rosario")
         self.assertIn("Kingdom of Italy", page)

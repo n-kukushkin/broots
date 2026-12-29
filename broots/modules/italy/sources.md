@@ -69,6 +69,76 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - searched for: "Giuseppe Verdi", Italy filter
 - result: 13 matches, incl. Giuseppe Verdi (10 Oct 1813 - 27 Jan 1901) and others abroad.
 
+### CDEC Digital Library: persons (Jews in Italy) (CDEC Digital Library \u2013 Persone)
+
+- id: it-cdec-persone
+- link: https://digital-library.cdec.it/cdec-opac/search/person
+- checked: 2026-12-29
+- holds: person authority files, Shoah victims, partisans, links to archive, photo and audiovisual items; Jews and Jewish history in Italy; contemporary era
+- kept by: Fondazione CDEC (Centre of Contemporary Jewish Documentation)
+- search by name: yes
+- images of the originals: partly
+- access: free; account: none; browser not needed
+- how: Advanced search fields: first name, surname, birth place, birth date, occupation, residence.
+- gaps: Persons connected with CDEC holdings and projects only; unknown data are marked [?].
+- limits: Cookie banner; not accepted.
+- programs: not stated
+- searched for: apSurname=Levi apName=Primo
+- result: 1 person: Levi, Primo, Torino 31 July 1919 - Torino 11 April 1987; types partigiano, vittima della Shoah, voce di indice; documents in the historical, audiovisual and photo archives.
+- note: The domain nomidellashoah.it served online-casino advertising on 2026-12-29: do not use it.
+
+### LeBI: biographical lexicon of Italian Military Internees (1943-1945) (LeBI \u2013 Lessico Biografico degli Internati Militari Italiani)
+
+- id: it-lebi-imi
+- link: https://www.lessicobiograficoimi.it/
+- checked: 2026-12-29
+- holds: military internees, birth date and place; Italian soldiers held in Nazi camps; 1943-1945
+- kept by: ANRP (National Association of Veterans of Imprisonment and Internment)
+- search by name: yes
+- access: free; account: none; browser not needed
+- how: Home form: surname, first name, birth place, birth year, button "Cerca".
+- gaps: Only persons entered in the database so far.
+- limits: Privacy page concerns historical use of personal data.
+- programs: not stated
+- searched for: Rossi / Mario
+- result: Two pages of results, 10 entries on the first, each with birth date and place, e.g. Mario Rossi, born 06-05-1897, Saluzzo (Cuneo). The first entry was Mario De Rossi: surname matching is not exact.
+- note: Surname field "Rossi" (q), first name field "Mario" (n). Entry details not opened.
+
+### Storia e Memoria di Bologna: persons, incl. Certosa cemetery and war dead (Storia e Memoria di Bologna \u2013 Persone)
+
+- id: it-bologna-storia-memoria
+- link: https://www.storiaememoriadibologna.it/ricerca-avanzata/persone
+- checked: 2026-12-29
+- holds: biographies, cemetery burials (Certosa), war dead, partisans; Bologna; mainly 19th-20th century
+- kept by: Comune di Bologna, Museo del Risorgimento
+- search by name: yes
+- access: free; account: none; browser not needed
+- how: Advanced search > Persone: surname, first name, sex, birth and death dates and places, scenario.
+- gaps: Persons described in the museum's projects, not a register of all burials.
+- limits: robots.txt disallows /search/; the advanced search path used here is not listed. Municipal legal notes show a CC BY 4.0 licence.
+- programs: not stated
+- searched for: Cognome=Carducci Nome=Giosu\u00e8
+- result: Result: Carducci Giosue, shown with "Bologna, 16 Febbraio 1907".
+- note: Person page not opened.
+
+### Waldensian and Methodist cultural heritage portal (Patrimonio Culturale Metodista e Valdese)
+
+- id: it-valdese-patrimonio
+- link: https://patrimonioculturalevaldese.org/
+- checked: 2026-12-29
+- holds: persons, families, archival items, photographs, periodicals; Waldensian valleys and Methodist and Waldensian communities; 1421-2026 (date filter)
+- kept by: Waldensian Church, Union of Methodist and Waldensian Churches
+- search by name: yes
+- images of the originals: partly
+- access: free; account: none; browser needed
+- how: Magnifier icon, type the name, Enter; filter by category (Persona, Famiglia).
+- gaps: Catalogue of heritage items, not an index of parish registers; terms of use not read.
+- limits: Cookie banner; not accepted.
+- programs: not stated
+- searched for: Arnaud Henri
+- result: 13 pages of results matching one or more terms in the title, incl. "Henri Arnaud", portraits, medal and seal of Henri Arnaud.
+- note: FamilySearch also lists a Waldensian church records collection (seen in web search results, not opened).
+
 ## Opened: read, no search carried out
 
 ### Internet Culturale: Italian digital libraries and newspaper archive (Internet Culturale \u2013 Emeroteca Digitale Italiana)
@@ -148,6 +218,36 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - gaps: Modern distribution only; not historical evidence of kinship.
 - note: Useful only as a lead to where a surname is concentrated.
 
+### Paolo Cresci Foundation for the history of Italian emigration (Fondazione Paolo Cresci per la storia dell'emigrazione italiana)
+
+- id: it-cresci
+- link: https://www.fondazionepaolocresci.it/archivio/
+- checked: 2026-12-29
+- holds: letters, postcards, photographs, emigrant documents; Italian emigration, mostly Lucca and Garfagnana; 19th-20th century
+- kept by: Fondazione Paolo Cresci (Lucca)
+- search by name: not stated
+- images of the originals: not stated
+- access: not stated; account: not stated; browser not stated
+- how: Read the archive page; no name search was tried.
+- gaps: Mostly material from Lucca and Garfagnana.
+- programs: not stated
+- note: Home and archive pages read; terms of use not checked.
+
+### Eparchy of Lungro (Italo-Albanians, Arbereshe) (Eparchia di Lungro degli Italo Albanesi dell'Italia Continentale)
+
+- id: it-eparchy-lungro
+- link: https://www.eparchialungro.it/
+- checked: 2026-12-29
+- holds: parish directory, diocesan contacts; Arbereshe parishes of mainland Italy; not stated
+- kept by: Eparchy of Lungro
+- search by name: no
+- images of the originals: no
+- access: not stated; account: not stated; browser not needed
+- how: Find the parish on the site and ask the parish or the eparchy about its registers.
+- gaps: No online registers or genealogy service seen on the home page.
+- programs: not stated
+- note: Home page only.
+
 ## Found: not opened yet, check before you rely on it
 
 ### La Stampa historical archive (Archivio storico La Stampa)
@@ -203,3 +303,58 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - holds: directory of collections; Italy
 - kept by: FamilySearch
 - note: Not opened.
+
+### Tessmann digital library: South Tyrol newspapers (Digitale Landesbibliothek Te\u00dfmann)
+
+- id: it-tessmann
+- link: https://digital.tessmann.it/
+- checked: 2026-12-29
+- holds: digitised newspapers, periodicals, books; South Tyrol and historical Tyrol (German-speaking); not stated
+- kept by: Landesbibliothek Dr. Friedrich Tessmann, Bolzano
+- access: not stated; account: not stated; browser not stated
+- how: A person searches in a browser.
+- limits: robots.txt disallows ClaudeBot and other AI agents from the whole site; only robots.txt was read.
+- programs: terms forbid
+- note: No page requested beyond robots.txt.
+
+### State Archive of Ancona: military service rolls, name database (Archivio di Stato di Ancona \u2013 Ruoli matricolari del Distretto militare di Ancona)
+
+- id: it-as-ancona-ruoli
+- link: https://archiviodistatoancona.cultura.gov.it/patrimonio-documentario/elenco-alfabetico-d
+- checked: 2026-12-29
+- holds: military service rolls; Ancona military district; call-up classes 1874-1945
+- kept by: State Archive of Ancona
+- search by name: not stated
+- images of the originals: not stated
+- access: not stated; account: not stated; browser not stated
+- how: Ask the archive or open the site in a browser.
+- programs: not stated
+- note: Web search results describe a name-indexed database of 242,728 records; whether it is public online is not confirmed. Site timed out.
+
+### State Archive of Verona: conscription database (Archivio di Stato di Verona \u2013 Banca dati militari di leva)
+
+- id: it-as-verona-leva
+- link: https://archiviodistatoverona.cultura.gov.it/?page_id=59
+- checked: 2026-12-29
+- holds: conscription records; Province of Verona; not stated
+- kept by: State Archive of Verona
+- search by name: not stated
+- images of the originals: not stated
+- access: not stated; account: not stated; browser not stated
+- how: Open in a browser.
+- programs: not stated
+- note: Known from web search results; site timed out.
+
+### Partisans of Italy: recognition commission files (I Partigiani d'Italia \u2013 Schedario Ricompart)
+
+- id: it-partigiani
+- link: https://partigianiditalia.cultura.gov.it/
+- checked: 2026-12-29
+- holds: partisan recognition cards; Italy; 1943-1945 (Resistance)
+- kept by: Italian Ministry of Culture, Central State Archive fonds
+- search by name: yes
+- images of the originals: partly
+- access: not stated; account: not stated; browser not stated
+- how: Search by name in a browser.
+- programs: not stated
+- note: Name search and card images as described in web search results; site timed out.

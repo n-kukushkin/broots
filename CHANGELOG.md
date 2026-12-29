@@ -1,5 +1,12 @@
 # Changes
 
+## 0.8.3, December 2026
+
+- **`broots check` names what is easily forgotten when a family is told:** no card for the one who tells, somebody connected to nobody, "living: no" without a reason. Before, such a record passed as clean. Found by twelve told families that we had not seen before; one of twelve had gone wrong.
+- The four rules for a told family stand in the skill itself, so an agent that reads only a part of its guide meets them too.
+- **22 more sources for Argentina and Italy**, 7 of them with a search that returned a record. Together 124 sources in six countries: 78 opened, 28 searched.
+- One question asks one thing, and papers at home wait until the family is understood.
+
 ## 0.8.2, December 2026
 
 - **One sentence to check broots in any program**, in the README and the installation guide: is it installed, which version, is it followed in this conversation, where are the notes, what works here. An agent without broots must say so instead of guessing.

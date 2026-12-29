@@ -1,6 +1,6 @@
 {
   "name": "broots",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "description": "Research your own family history with an AI agent, from one sentence to a family book",
   "author": {"name": "n-kukushkin", "url": "https://github.com/n-kukushkin"},
   "license": "Apache-2.0",

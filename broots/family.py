@@ -187,6 +187,31 @@ class Record:
             if not correction(text):
                 self.errors.append(f"line {number}: write the correction as \"- wrong value -> right value | why\"")
 
+    def left_out(self):
+        """What an agent forgets when a family is told: the one who tells, a link, the reason why somebody counts as dead."""
+        if not any("memory" in first(one, "kind").casefold() for one in self.sources.values()):
+            return []
+        near = {key: set() for key in self.people}
+        for key, one in self.people.items():
+            for other in re.findall(r"^P-\d+", "\n".join(every(one, "parent") + every(one, "spouse")), re.M):
+                if other in near:
+                    near[key].add(other)
+                    near[other].add(key)
+        named = lambda keys: ", ".join(f"{key} {self.people[key]['name']}" for key in keys[:5]) + (f" and {len(keys) - 5} more" if len(keys) > 5 else "")
+        lines = []
+        if self.people and not any(first(one, "living").casefold() in YES for one in self.people.values()):
+            lines.append("nobody here is living, so the one who tells has no card. Make one (\"### P-9 ? The one who tells\", living: yes) and link the family to it")
+        alone = [key for key in self.people if not near[key]] if len(self.people) > 1 else []
+        if alone:
+            lines.append(f"connected to nobody: {named(alone)}. If they told who this is, add the parent or spouse line; a namesake or a candidate stays alone")
+        born = lambda key: next((int(year) for year in re.findall(r"(?<!\d)\d{4}(?!\d)", first(self.people[key], "born"))), 9999)
+        children = {key: [other for other in near[key] if any(value.startswith(key) and not value[len(key):len(key) + 1].isdigit() for value in every(self.people[other], "parent"))] for key in near}
+        no_reason = [key for key, one in self.people.items() if first(one, "living").casefold() in NO and not first(one, "died") and not first(one, "because")
+                     and born(key) > LONG_AGO and all(born(child) > LONG_AGO + 15 for child in children[key])]
+        if no_reason:
+            lines.append(f"\"living: no\" without a reason: {named(no_reason)}. Did they say so? Then write \"died: yes [S-1]\" or \"because: ...\". If not, write \"living: unknown\": the living are protected")
+        return lines
+
     def origin(self, ref):
         """A copy, an index or a retelling of a source is not a second source."""
         seen = set()
@@ -384,6 +409,8 @@ def cite(text):
     return text[:found.start()].strip(), re.findall(r"S-\d+", good), re.findall(r"S-\d+", bad)
 
 
+LONG_AGO = 1915  # somebody born before this year is taken for dead without a further reason
+
 # Words that make a line about a year something else than a date of death: "unknown, still alive in 2019". The Russian ones: unknown, not, alive, letter, last, born, left.
 NOT_A_DEATH = re.compile(r"\b(?:un\w+|not?|never|alive|living|lives|lived|still|last|seen|letter|census|born|birth|baptised|moved|left|emigrated|married|divorced|"
                          r"\u043d\u0435\w*|\u0436\u0438\w+|\u043f\u0438\u0441\u044c\u043c\w+|\u043f\u043e\u0441\u043b\u0435\u0434\w+|\u0440\u043e\u0434\w+|\u0443\u0435\u0445\w+)\b", re.I)
@@ -458,7 +485,7 @@ def main(argv=None):
     texts = [record.path, *(record.path.parent / "stories").glob("*.md")]
     if book.exists() and book.stat().st_mtime < max(path.stat().st_mtime for path in texts):
         lines.append("book.html is older than the record or a story: build it again")
-    lines += [f"note: {one}" for one in record.notes + record.chapter_problems()]
+    lines += [f"note: {one}" for one in record.notes + record.left_out() + record.chapter_problems()]
     print("\n".join([f"{args.file}: {len(record.people)} people, {len(record.sources)} sources, {len(record.searches)} searches, "
                      f"{len(record.corrections)} corrections.", *lines, *([] if lines else ["Nothing to correct."])]))
     return 1 if record.errors or repeated else 0

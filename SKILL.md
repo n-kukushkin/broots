@@ -51,7 +51,9 @@ Python 3.9 or newer runs the checks and builds the family book. The search, the 
 
 ## 3. Work
 
-Read `FOLDER/AGENTS.md` completely and follow it. If it is not there, read `SKILL/broots/guides/start.md`; the other guides lie beside it. It covers the first questions, the search, evidence, privacy, the record and the story. Run the programs from the family folder: `python3 run.py check`. In a folder without `run.py` use `python3 SKILL/run.py`.
+**When they name relatives, four things come before all else**, also if you have read nothing further: their message goes whole and unchanged into `says:` of a source; everyone named or implied, and the person who tells, gets a card and a link; your reply begins with a small scheme of who is whose; then at most three questions, one thing each. `living: no` only if they said so or the years leave no doubt.
+
+Read `FOLDER/AGENTS.md` completely, from the first line, and follow it: a search for one word in it misses the rules. If it is not there, read `SKILL/broots/guides/start.md`; the other guides lie beside it. It covers the first questions, the search, evidence, privacy, the record and the story. Run the programs from the family folder: `python3 run.py check`. In a folder without `run.py` use `python3 SKILL/run.py`.
 
 Go straight on with what the person asked. If they only asked to install broots, say it is ready and ask whom they would like to know more about.
 

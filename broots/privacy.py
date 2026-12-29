@@ -23,7 +23,7 @@ GENERIC = {
 }
 ALLOWED_EMAIL = re.compile(r"(?:noreply@anthropic\.com|git@github\.com|[^@]+@users\.noreply\.github\.com"
                            r"|[^@]+@(?:[\w-]+\.)*example\.(?:com|org|net))\Z", re.I)
-TIME_ZONE = re.compile(r"^(?:(?:author|committer|tagger) .*|Date: .*) (?!\+0000)[+-]\d{4}$", re.M)
+TIME_ZONE = re.compile(r"^(?:(?:author|committer|tagger) .*|Date: .*) (?!\+0000)[+-]\d{4}\r?$", re.M)
 
 
 class PrivacyError(Exception):

@@ -68,7 +68,7 @@ class PrivacyTests(unittest.TestCase):
                 (self.root / name).unlink()
 
     def test_links_are_checked_and_a_link_to_a_folder_is_not_an_error(self):
-        os.symlink(self.root.parent, self.root / "folder")
+        os.symlink("..", self.root / "folder")
         self.assertEqual(self.scan("a.md", "ok")[0], 0)
         os.symlink(cyr("../~Zernov~"), self.root / "link")
         self.assertEqual(self.scan("a.md", "ok")[0], 1)

@@ -33,7 +33,7 @@ COMMON = {name: set(words.split()) for name, words in COMMON.items()}
 
 def search_words(name, line):
     """In a module, names of places and records in other scripts are what the search compares: up to three words, never a sentence."""
-    return re.match(r"broots/modules/[\w-]+\.json$", name) and all(len(text.split()) <= 3 for text in re.findall(r'"([^"]*)"', line) if CODES.search(text))
+    return re.match(r"broots/modules/(?:[\w-]+|[\w-]+/broots-module)\.json$", name) and all(len(text.split()) <= 3 for text in re.findall(r'"([^"]*)"', line) if CODES.search(text))
 
 
 def foreign(text):

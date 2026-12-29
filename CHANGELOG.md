@@ -7,7 +7,8 @@
 - **A newer export does not overwrite your work.** `tree compare` lists the differences, `tree take` takes those you choose, and what both sides changed stays to be looked at. Every change has a reason in a journal, and `tree undo` takes it back.
 - `tree case` makes the tables for the book and for `impact`, `tree show --record` the lines for `family.md`.
 - **Tell us what it was like.** Once, after a first real result, your agent may ask. `broots feedback` shows the complete text, refuses names and dates of your family, and sends nothing before your yes to that very text. No statistics, no hidden sending.
-- It needs neither kinship nor MyHeritage. Not possible yet: joining two records of one person, or dividing one.
+- The first country of our own: Argentina, a module that comes with broots. Each source says whether we found it, opened it or searched it with success. More follow at once.
+- `tree` needs neither kinship nor MyHeritage. Not possible yet: joining two records of one person, or dividing one.
 
 ## 0.5.3, December 2026
 

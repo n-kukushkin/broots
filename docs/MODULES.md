@@ -26,6 +26,18 @@ The agent runs this in every case, whatever its size, and prints only the lines 
 
 Improvements to these guides belong to kinship itself: send them there.
 
+## Countries that come with broots
+
+`broots/modules/COUNTRY/` is a module like any other and is used without a download. Its `sources.json` holds one entry for each source, `sources.md` is made from it by `python3 ci/countries.py`. Every source has a level, and the level is what counts:
+
+| Level | Means |
+|---|---|
+| `searched` | A real search returned a record or an image. The entry says what was looked for and what came back |
+| `opened` | The page of the source was opened and read; what it holds and asks for is confirmed. No search |
+| `found` | Known from a link or a description. A lead for you, not a promise |
+
+`python3 ci/countries.py --count` counts them. To correct or add a source, change `sources.json`, run the script and send both files. Examples are of public people long dead or of common surnames, never of a family that is being researched.
+
 ## Write a module
 
 You need no permission and no change in broots. An empty folder and three files are enough.

@@ -152,6 +152,8 @@ def modules(download=False, notes=None):
     for path in sorted(SHIPPED.glob("*.json")):
         manifest = json.loads(path.read_text(encoding="utf-8"))
         result.append((manifest, lock, manifest["name"], True))
+    for path in sorted(SHIPPED.glob(f"*/{MANIFEST}")):  # countries that broots itself describes
+        result.append((load(path.parent), None, path.parent, False))
     for name, entry in sorted(registry().items()):
         if "path" in entry:
             folder = Path(entry["path"])
@@ -168,7 +170,7 @@ def modules(download=False, notes=None):
             notes.append(f"{where}: not used, {wrong[0]}")
             continue
         if lock is None:
-            module = Module(where, manifest, str(where), programs)
+            module = Module(where, manifest, "comes with broots" if where.parent == SHIPPED else str(where), programs)
         else:
             entry = lock[where]
             folder = upstream.cache_dir() / where / entry["commit"]
@@ -395,7 +397,7 @@ def save(entries):
 
 
 def not_shipped(name):
-    if name in {path.stem for path in SHIPPED.glob("*.json")}:
+    if name in {path.stem for path in SHIPPED.glob("*.json")} | {path.parent.name for path in SHIPPED.glob(f"*/{MANIFEST}")}:
         raise ValueError(f"{name} is the name of a module that comes with broots")
 
 

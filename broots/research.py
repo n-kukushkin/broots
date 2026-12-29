@@ -27,6 +27,7 @@ class Person:
     name: str
     sex: str = ""  # M, F or empty: the record does not say
     living: str = "unknown"
+    also: tuple = ()  # other ways the name is written
 
 
 @dataclass
@@ -84,13 +85,18 @@ class Research:
     events_of: dict = field(default_factory=dict, repr=False)
 
 
+def split_names(text):
+    return [name.strip() for name in text.split(";") if name.strip()]  # not at commas: "Oak, Ann" is one name
+
+
 def from_tables(tables, place):
     """Rows of the registers, by the name of the file."""
     case = Research(str(place))
     spots = {clean(row, "place_name"): (float(row["latitude"]), float(row["longitude"])) for row in tables.get("place-register.csv", []) if str(row.get("latitude") or "") and str(row.get("longitude") or "")}
     for row in tables["person-register.csv"]:
         person = clean(row, "person_id")
-        case.people[person] = Person(person, clean(row, "preferred_label"), clean(row, "sex")[:1].upper(), clean(row, "living_status").casefold() or "unknown")
+        case.people[person] = Person(person, clean(row, "preferred_label"), clean(row, "sex")[:1].upper(), clean(row, "living_status").casefold() or "unknown",
+                                     tuple(split_names(clean(row, "names_as_written"))))
     for row in tables.get("claims-register.csv", []):
         kind, about = KIND.get(clean(row, "claim_type").casefold(), ""), split_ids(clean(row, "subject_person_ids"))
         if kind in ("birth", "death") and len(about) == 1:
@@ -121,6 +127,10 @@ def from_tree(tree, place):
     for fact in facts:
         if fact["kind"] in ("HUSB", "WIFE") and fact["value"] in ids:
             couples[fact["owner"]].append(ids[fact["value"]])
+        elif fact["kind"] == "NAME" and fact["owner"] in ids:
+            person, name = case.people[ids[fact["owner"]]], " ".join(fact["value"].replace("/", " ").split())
+            if name and name != person.name and name not in person.also:
+                person.also += (name,)
         elif fact["kind"] == "SEX" and fact["owner"] in ids and fact["value"][:1].upper() in ("M", "F"):
             case.people[ids[fact["owner"]]].sex = fact["value"][0].upper()
     for fact in facts:

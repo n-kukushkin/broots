@@ -8,7 +8,7 @@
 - `artifact-register.csv`: one row per source, including memories (`source_type` "family memory").
 - `claims-register.csv`: one row per statement, with the sources for and against it.
 - `relationship-register.csv`: `person_a_id` is the parent, `relationship_type` is `parent-of`, `person_b_id` is the child.
-- `search-log.csv`: every search, including empty ones.
+- `search-log.csv`: every search, including empty ones. One book or database has one `source_or_domain`; years, pages and spellings go into `query` or `filters`, written as in the main instructions; `result_status` is `found`, `not-found`, `partial`, `blocked` or empty for a search still to do.
 
 Status is `hypothesis`, `unresolved`, `single-source`, `corroborated` or `contradicted`. Several values in one cell are separated by `;`.
 
@@ -18,6 +18,7 @@ Status is `hypothesis`, `unresolved`, `single-source`, `corroborated` or `contra
 
 1. Write the question, and what would prove or disprove the answer, before searching.
 2. List the records each ancestor should have left (birth, marriage, death, census, service). Mark each: found, searched and empty, not searched, does not survive.
+   `python3 run.py coverage CASE` says from the search log which of these were never searched, which empty results cannot be relied on and what to read again after a new find.
    Run `python3 run.py consistency CASE` too. A remark is a question for the records, not a verdict: "conflict" means two statements exclude each other, "unusual" only that it is seldom. Read what it lists under "Not checked".
 3. Run `python3 run.py impact --case-dir CASE --root PERSON`. It shows which open link holds up the most ancestors.
 4. Read books page by page when it matters. Machine search over scans gives places to look, never proof of absence. Record the two separately.

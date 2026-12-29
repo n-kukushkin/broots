@@ -1,5 +1,15 @@
 # Changes
 
+## 0.8.0, December 2026
+
+- **Tell everything in one breath.** From the first message of an outside user, who dictated four relatives and got a general reply. The agent now writes the words down whole, gives everybody a place, also those without a name, shows a small scheme of who is who, says what it read differently ("Valery" for a mother) and only then asks, three questions at most. We tried six invented stories before and after, one run each with Claude Sonnet 5.6: before, the one who tells was missing from the record in five of six, no scheme was shown, and relatives without a named link hung in the air; after, a scheme every time, the words kept whole, every person connected.
+- **`broots kin`**: the family seen from the one who tells it: the ancestors as a small scheme, how everybody else is connected, by blood or by marriage, and who is connected to nobody.
+- **`broots about`** and a line in the first reply: is broots connected, which version, and what works here.
+- **A package for Claude Cowork**, attached to the release, and the rule that a family folder there belongs in the folder the person connected, not in the home of a cloud computer.
+- "Continue" means another search now, not only a question, and the agent does not promise work between messages.
+
+- **`broots coverage`**: what was planned, what was really checked and what is left. It joins the visits to one source, finds pages that were skipped, illegible or never reached, and says why an empty result cannot be relied on: not every page, one spelling, years that miss the event, an index instead of the book, a source found and not opened. After a new spelling, date, place or person it names the empty searches to repeat. It reads the search lines you already write; pages and spellings are written inside them. Works without kinship.
+
 ## 0.7.2, December 2026
 
 - **Search queries and original names were missing** where they were written in Cyrillic, Persian or with special Latin letters: our own conversion had dropped the letters. Found by a review with Codex. Every search we call successful now shows what was typed, letter for letter, and a test refuses a query with a gap. Names of archives stand in their own language beside the English ones.

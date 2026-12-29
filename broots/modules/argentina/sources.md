@@ -20,6 +20,22 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - tried: Surname "Gardel", no years: 313 rows (e.g. GARDELLA, GARDELLINI) with age, nationality, arrival date, ship, port of embarkation. Surname "Gardes", 1893-1893: no results.
 
+### Find a Grave: Argentine cemeteries (volunteer database) (Find a Grave)
+
+- id: ar-findagrave
+- link: https://www.findagrave.com/memorial/search
+- checked: 2026-12-29
+- holds: graves, memorials, headstone photos; Worldwide; used here for Argentina
+- kept by: Ancestry (volunteer-contributed)
+- search by name: yes
+- images of the originals: partly
+- access: free; account: none for searching; browser needed
+- how: Search by first name, last name and location.
+- gaps: Volunteer entries only; no completeness for any cemetery.
+- limits: Terms of use not read.
+- programs: not stated
+- tried: "Carlos Gardel", Argentina: 3 matches, incl. Carlos Gardel (11 Dec 1890 - 24 Jun 1935), Cementerio de la Chacarita, plot Calle 33 y 6.
+
 ## Opened: read, no search carried out
 
 ### CEMLA passenger arrivals search (CEMLA - Centro de Estudios Migratorios Latinoamericanos: Buscador)
@@ -33,8 +49,8 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - access: account: none; browser needed
 - how: Enter surname (required), optional first name and date range, solve the CAPTCHA, press Buscar.
 - gaps: Coverage years not confirmed from the search page (form default range 1800-1960).
-- limits: Every search requires a CAPTCHA: a person must run it.
-- programs: not stated
+- limits: Every search requires a CAPTCHA: a person must run it. robots.txt is reported (by a second check, 2026-12-29) to disallow Claude bots: do not open the site programmatically.
+- programs: terms forbid
 - note: No test search: CAPTCHA is not solved by the tool.
 
 ### FamilySearch: Argentina, National Census, 1895 (Argentina, censo nacional, 1895)
@@ -94,6 +110,36 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - access: free; account: none; browser not needed
 - gaps: Cultural magazines rather than newspapers with notices; limited genealogical value.
 
+### FamilySearch: Catholic Church Records, Buenos Aires (Catholic Church Records, Buenos Aires)
+
+- id: ar-fs-church-1972912
+- link: https://www.familysearch.org/en/search/collection/1972912
+- checked: 2026-12-29
+- holds: baptisms, confirmations, marriages, deaths; Buenos Aires province (as of late 20th century); 1635-2017 (page title says 1635-1981)
+- kept by: FamilySearch
+- search by name: partly
+- images of the originals: yes
+- access: free; account: free; browser needed
+- gaps: Only part of the records is indexed; browse images otherwise (about 978,000 images for Buenos Aires, 420,000 for Cordoba).
+- limits: Record viewing normally needs a free account; not created.
+- programs: not stated
+- note: Collection page read in a browser without signing in.
+
+### FamilySearch: Catholic Church Records, Cordoba (Catholic Church Records, Cordoba)
+
+- id: ar-fs-church-1974182
+- link: https://www.familysearch.org/en/search/collection/1974182
+- checked: 2026-12-29
+- holds: baptisms, confirmations, marriages, deaths; Cordoba province; 1557-1974
+- kept by: FamilySearch
+- search by name: partly
+- images of the originals: yes
+- access: free; account: free; browser needed
+- gaps: Only part of the records is indexed; browse images otherwise (about 978,000 images for Buenos Aires, 420,000 for Cordoba).
+- limits: Record viewing normally needs a free account; not created.
+- programs: not stated
+- note: Collection page read in a browser without signing in.
+
 ## Found: not opened yet, check before you rely on it
 
 ### FamilySearch: Argentina, National Census, 1869 (Primer censo nacional 1869)
@@ -108,34 +154,6 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - access: free; account: free; browser needed
 - programs: not stated
 - note: Known from search results only.
-
-### FamilySearch: Catholic Church Records, Buenos Aires (Argentina, Buenos Aires, Catholic Church Records)
-
-- id: ar-fs-church-1972912
-- link: https://www.familysearch.org/en/search/collection/1972912
-- checked: 2026-12-29
-- holds: baptisms, marriages, burials; Buenos Aires province; 1635-2017
-- kept by: FamilySearch
-- search by name: partly
-- images of the originals: partly
-- access: free; account: free; browser needed
-- gaps: Only part of the records is indexed.
-- programs: not stated
-- note: From search results; page not opened.
-
-### FamilySearch: Catholic Church Records, Cordoba (Argentina, Cordoba, Catholic Church Records)
-
-- id: ar-fs-church-1974182
-- link: https://www.familysearch.org/en/search/collection/1974182
-- checked: 2026-12-29
-- holds: baptisms, marriages, burials; Cordoba province; 1557-1974
-- kept by: FamilySearch
-- search by name: partly
-- images of the originals: partly
-- access: free; account: free; browser needed
-- gaps: Only part of the records is indexed.
-- programs: not stated
-- note: From search results; page not opened.
 
 ### FamilySearch: Parish registers, Santa Fe (Argentina, Santa Fe, registros parroquiales)
 
@@ -185,4 +203,14 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - holds: finding aids, fonds descriptions; National
 - kept by: Archivo General de la Nacion (Argentina)
 - search by name: partly
-- note: Linked from the AGN research-resources page.
+- note: Linked from the AGN research-resources page. On 2026-12-29 https://atom.mininterior.gob.ar/ showed a WAF "Website Not Found" page for an archive browse URL.
+
+### City of Buenos Aires cemeteries (Recoleta, Chacarita, Flores) (Cementerios de la Ciudad de Buenos Aires)
+
+- id: ar-caba-cemeteries
+- link: https://buenosaires.gob.ar/cementerio-de-la-chacarita
+- checked: 2026-12-29
+- holds: burials; City of Buenos Aires
+- kept by: Government of the City of Buenos Aires
+- gaps: No official online name search was found in one web search; this does not prove there is none.
+- note: Ask the cemetery administration.

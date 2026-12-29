@@ -80,3 +80,19 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - limits: Record viewing normally needs a free account; not created.
 - programs: not stated
 - note: About page read without signing in.
+
+## Found: not opened yet, check before you rely on it
+
+### Hemeroteca Digital, National Library of Spain (Hemeroteca Digital - Biblioteca Nacional de Espana)
+
+- id: es-bne-hemeroteca
+- link: https://hemerotecadigital.bne.es/hd/es/advanced
+- checked: 2026-12-29
+- holds: newspapers, magazines; Spain and Spanish-language press
+- kept by: Biblioteca Nacional de Espana
+- search by name: yes
+- images of the originals: yes
+- access: free; account: none; browser needed
+- limits: A Cloudflare human-verification check appeared in a browser and scripted requests get HTTP 403: a person must pass it.
+- programs: not stated
+- note: Search not performed; the check was not completed by the tool.

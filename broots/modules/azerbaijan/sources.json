@@ -27,7 +27,7 @@
  {
   "id": "az-baku-jewish-cemetery",
   "name": "Jewish cemeteries of Baku grave search",
-  "native": "-",
+  "native": "",
   "url": "https://evreyskoekladbishevbaku.com/",
   "owner": "Private grave-care service",
   "territory": "Baku and Absheron",
@@ -210,7 +210,7 @@
  {
   "id": "az-vgd-forum",
   "name": "VGD forum thread on Azerbaijan archives",
-  "native": "-",
+  "native": "",
   "url": "https://forum.vgd.ru/488/54806/",
   "owner": "(vgd.ru)",
   "territory": "Azerbaijan",
@@ -235,7 +235,7 @@
  {
   "id": "ru-rgia",
   "name": "Russian State Historical Archive online finding aid",
-  "native": ",",
+  "native": "",
   "url": "https://fgurgia.ru/",
   "owner": "RGIA, St Petersburg",
   "territory": "Russian Empire incl. Caucasus (central institutions)",

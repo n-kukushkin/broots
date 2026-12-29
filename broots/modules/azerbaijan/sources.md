@@ -21,7 +21,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - tried: Query ' ': 18 forms found, including entries with birth places in Iran (Mashhad district, Dargaz)
 - note: Useful for the Azerbaijan-Iran route
 
-### Jewish cemeteries of Baku grave search (-)
+### Jewish cemeteries of Baku grave search
 
 - id: az-baku-jewish-cemetery
 - link: https://evreyskoekladbishevbaku.com/
@@ -133,7 +133,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - note: Helps convert old Baku street names found in documents
 
-### VGD forum thread on Azerbaijan archives (-)
+### VGD forum thread on Azerbaijan archives
 
 - id: az-vgd-forum
 - link: https://forum.vgd.ru/488/54806/
@@ -149,7 +149,7 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - note: About 69 pages of discussion
 
-### Russian State Historical Archive online finding aid (,)
+### Russian State Historical Archive online finding aid
 
 - id: ru-rgia
 - link: https://fgurgia.ru/

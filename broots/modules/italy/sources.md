@@ -51,3 +51,19 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - limits: Site states that reproduction or distribution of data and images is not allowed without written permission of Istoreco.
 - programs: terms forbid
 - tried: "Battisti Cesare": the rows of that name came back
+
+## Opened: read, no search carried out
+
+### Internet Culturale: Italian digital libraries and newspaper archive (Internet Culturale - Emeroteca Digitale Italiana)
+
+- id: it-internet-culturale
+- link: https://www.internetculturale.it/
+- checked: 2026-12-29
+- holds: digitised newspapers, books, maps; Italy
+- kept by: ICCU, Italian Ministry of Culture
+- search by name: partly
+- images of the originals: yes
+- access: free; account: none; browser needed
+- limits: The search URL answered with a CAPTCHA page: a person must run searches.
+- programs: not stated
+- note: Home page read; search not performed.

@@ -38,6 +38,23 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - tried: Surname Schmidt, province 15wp (Greater Poland), births 1880-1881: 42 records returned (incl. variants such as Szmitt; e.g. Krobia 1880 act 133)
 - note: Essential for ancestors from territories Germany lost in 1920 and 1945
 
+### Bremen Passenger Lists database (Bremer Passagierlisten)
+
+- id: de-bremen-passenger-lists
+- link: https://www.public-juling.de/passagierlisten/?lang=en
+- checked: 2026-12-29
+- holds: passenger name, home town, ship, departure date, destination; Departures from Bremen/Bremerhaven (emigrants from Germany and Central/Eastern Europe); 1832-1939 (complete series only 1907/08, 1913/14, 1920-1939)
+- kept by: Project with Bremen Chamber of Commerce and Bremen Staatsarchiv
+- search by name: yes
+- images of the originals: no
+- access: free; account: none; browser not needed
+- how: Open database > Family name > Search (exact or Soundex); also by ship, date, destination, home town
+- gaps: Most lists before 1920 are lost
+- limits: Copies of originals from the Chamber of Commerce archive
+- programs: not stated
+- tried: Family name 'Grosz': results include Anna Grosz from Homolicz, ship Gotha, 14 Nov 1908, Bremen to Buenos Aires; database states 738102 entries
+- note: Reached from passagierlisten.de; key source for Germany-Argentina route. Gaps confirmed by Bremen State Archive guide https://www.staatsarchiv.bremen.de/sixcms/media.php/13/Leitfaden%2BAuswanderungsquellen%2B2026-02-27.pdf
+
 ## Opened: read, no search carried out
 
 ### Archion Protestant church book portal (Archion Kirchenbuchportal)
@@ -68,9 +85,9 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - access: free; account: none; browser needed
 - how: Fonds > Germany > diocese > parish > register > browse page images
 - gaps: Only participating archives; legally protected books are not shown
-- limits: robots.txt disallows /browse/ and /viewer/churchRegister/; images licensed CC BY-NC-ND 2.0, no commercial reuse
-- programs: not stated
-- note: JavaScript required for viewer; robots.txt excludes browse and viewer paths, so scripted page reading should not be done
+- limits: robots.txt disallows Claude bots (reported by another project session on 2026-12-29) and excludes /browse/ and /viewer/churchRegister/: do not open programmatically; use by a person in a browser only. Images CC BY-NC-ND 2.0, no commercial reuse
+- programs: terms forbid
+- note: JavaScript required for viewer; level reflects pages read before the robots restriction was noted
 
 ### Hessian Civil Registration Archive (digitised duplicate registers) (Hessisches Personenstandsarchiv (Arcinsys, LAGIS))
 
@@ -135,6 +152,68 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: terms forbid
 - note: Not searched by script because of robots.txt; program_access value reflects robots.txt, not a read of legal terms
 
+### Poznan Project marriage index (Poznan Project)
+
+- id: pl-poznan-project
+- link: https://poznan-project.psnc.pl/
+- checked: 2026-12-29
+- holds: marriage index: Catholic, Protestant, civil registry; Historical Greater Poland (Prussian Province of Posen); 1800-1899
+- kept by: Volunteer project (L. Bielecki), search engine hosted by PSNC
+- search by name: yes
+- images of the originals: no
+- access: free; account: none; browser needed
+- how: Start page > surname search or extended search (groom and bride)
+- gaps: About three quarters of marriages of the period, per the site
+- limits: Results load by script
+- programs: not stated
+- note: Over 1 million records per the site
+
+### BaSIA Database of Archival Indexing System (BaSIA (WTG Gniazdo))
+
+- id: pl-basia
+- link: https://basia.famula.pl/en/
+- checked: 2026-12-29
+- holds: indexed civil and church records from state archives; Greater Poland and other former Prussian areas
+- kept by: Wielkopolskie Towarzystwo Genealogiczne Gniazdo
+- search by name: yes
+- images of the originals: partly
+- access: free; account: none; browser needed
+- how: Enter first and last name, relation, years, place radius
+- gaps: Indexed units only
+- programs: not stated
+- note: Interface in Polish, German, English, French
+
+### Federal Archives finding aid and military personnel records (Bundesarchiv - invenio; Abteilung PA)
+
+- id: de-bundesarchiv-invenio
+- link: https://www.bundesarchiv.de/im-archiv-recherchieren/
+- checked: 2026-12-29
+- holds: finding aid, military personnel and casualty files, NSDAP membership cards, restitution and migration files; Germany; 1871-present
+- kept by: Bundesarchiv
+- search by name: partly
+- images of the originals: partly
+- access: account: free; browser needed
+- how: Research page > invenio or written enquiry
+- gaps: Personal information often needs a written request
+- limits: invenio shows a proof-of-work anti-bot page; not bypassed
+- programs: not stated
+- note: Only the research landing page was read
+
+### Odessa Digital Library (Black Sea Germans) (Odessa3)
+
+- id: de-odessa3
+- link: https://www.odessa3.org/
+- checked: 2026-12-29
+- holds: transcribed church records, passenger lists, village lists; Germans from Russia: Black Sea region, Bessarabia, Caucasus; 19th-20th century
+- kept by: Volunteer project
+- search by name: yes
+- images of the originals: no
+- access: free; account: none; browser not needed
+- how: Start page > collections or search
+- gaps: Volunteer transcriptions
+- programs: not stated
+- note: Route Germany - Russian Empire / USSR (incl. German colonies in Elizavetpol governorate to be checked)
+
 ## Found: not opened yet, check before you rely on it
 
 ### Emigration from Southwest Germany database (Auswanderung aus Suedwestdeutschland (Landesarchiv Baden-Wuerttemberg, LEO-BW))
@@ -166,3 +245,123 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - limits: Scripted request blocked by Incapsula; not bypassed
 - programs: not stated
 - note: Holds Prussian civil registers for territories ceded in 1920 and 1945
+
+### CompGen GEDBAS family tree database (GEDBAS)
+
+- id: de-gedbas
+- link: https://gedbas.genealogy.net/
+- checked: 2026-12-29
+- holds: user-submitted family trees; German-speaking countries and emigrants
+- kept by: CompGen
+- search by name: yes
+- images of the originals: no
+- access: free; account: none; browser needed
+- how: Open in a browser > search by name
+- gaps: User trees, unverified
+- limits: Anubis anti-bot check; not bypassed
+- programs: not stated
+
+### CompGen local heritage books online (Online-Ortsfamilienbucher)
+
+- id: de-ofb
+- link: https://www.online-ofb.de/
+- checked: 2026-12-29
+- holds: reconstructed families of a locality from church and civil records; German places incl. former eastern territories and German settlements abroad
+- kept by: CompGen
+- search by name: yes
+- images of the originals: no
+- access: free; account: none; browser needed
+- how: Open in a browser > choose place or search surname
+- gaps: Only places with a compiled book
+- limits: Anubis anti-bot check; not bypassed
+- programs: not stated
+
+### CompGen historical address books (Adressbucher (genealogy.net))
+
+- id: de-adressbuecher
+- link: https://adressbuecher.genealogy.net/
+- checked: 2026-12-29
+- holds: address book entries; German cities and districts
+- kept by: CompGen
+- search by name: yes
+- images of the originals: partly
+- access: free; account: none; browser needed
+- how: Open in a browser > search surname and place
+- gaps: Selected books
+- limits: Anubis anti-bot check; not bypassed
+- programs: not stated
+
+### CompGen gravestone project (Grabsteine (genealogy.net))
+
+- id: de-grabsteine
+- link: https://grabsteine.genealogy.net/
+- checked: 2026-12-29
+- holds: gravestone photos with names and dates; Germany and neighbouring areas
+- kept by: CompGen
+- search by name: yes
+- images of the originals: yes
+- access: free; account: none; browser needed
+- how: Open in a browser > search surname
+- gaps: Volunteer coverage of selected cemeteries
+- limits: Anubis anti-bot check; not bypassed
+- programs: not stated
+
+### German War Graves Commission grave search (Volksbund Deutsche Kriegsgraberfursorge - Grabersuche Online)
+
+- id: de-volksbund
+- link: https://www.volksbund.de/erinnern-gedenken/graebersuche-online
+- checked: 2026-12-29
+- holds: war grave and missing entries; German war dead worldwide, incl. former USSR; 1914-1945
+- kept by: Volksbund Deutsche Kriegsgraberfursorge
+- search by name: yes
+- images of the originals: no
+- access: free; account: none; browser needed
+- how: Open in a browser > name, birth date
+- gaps: Not all war dead recorded
+- limits: Bot check on scripted access; not bypassed
+- programs: not stated
+
+### German Newspaper Portal (Deutsches Zeitungsportal (Deutsche Digitale Bibliothek))
+
+- id: de-zeitungsportal
+- link: https://www.deutsche-digitale-bibliothek.de/newspaper
+- checked: 2026-12-29
+- holds: newspapers with full text: notices, obituaries; Germany incl. former territories; 17th century - 1990s
+- kept by: Deutsche Digitale Bibliothek
+- search by name: yes
+- images of the originals: yes
+- access: free; account: none; browser needed
+- how: Open in a browser > full-text search
+- gaps: OCR errors in Fraktur; in-copyright decades restricted
+- limits: Anubis anti-bot check denied scripted access; DDB offers an API with its own key and terms (not verified)
+- programs: API
+
+### Meyers Gazetteer of the German Empire (Meyers Orts- und Verkehrslexikon (Meyers Gazetteer))
+
+- id: de-meyersgaz
+- link: https://www.meyersgaz.org/
+- checked: 2026-12-29
+- holds: place names, civil registry office, parishes; German Empire borders of 1871-1918; c. 1912
+- kept by: Volunteer/FamilySearch-supported project
+- search by name: no
+- images of the originals: yes
+- access: free; account: none; browser needed
+- how: Search old place name > see Standesamt and parish
+- gaps: Places only
+- limits: Response was not readable by script; not opened
+- programs: not stated
+- note: Key for border changes: maps old place name to jurisdiction
+
+### Hamburg Passenger Lists (Emigration Office) (Hamburger Passagierlisten, Staatsarchiv Hamburg 373-7 I, VIII)
+
+- id: de-hamburg-passenger-lists
+- link: https://www.staatsarchiv.bremen.de/sixcms/media.php/13/Leitfaden%2BAuswanderungsquellen%2B2026-02-27.pdf
+- checked: 2026-12-29
+- holds: passenger and emigration lists; Departures via Hamburg; 1850-1934
+- kept by: Staatsarchiv Hamburg; index at Ancestry and FamilySearch
+- search by name: yes
+- images of the originals: yes
+- access: paid: Ancestry subscription; FamilySearch access free with account (conditions not verified); account: free; browser needed
+- how: Search on FamilySearch or Ancestry; originals in Staatsarchiv Hamburg
+- programs: not stated
+- note: url is the Bremen State Archive guide that describes these lists

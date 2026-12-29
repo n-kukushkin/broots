@@ -148,7 +148,7 @@ You were asked to install broots. Do it yourself and give the person no commands
 | `broots book` | Turns `family.md` and the stories into the book above. See [the book](docs/BOOK.md) |
 | `broots tree` | A family tree in open tables. Takes a GEDCOM file in and gives it out without losing anything, compares two versions, takes only the changes you choose, remembers and undoes every change. What comes from a file stays "imported" until a source proves it |
 | `broots feedback` | Shows what you want to tell us, without your family, and sends it only after your yes |
-| `broots sources` | From one sentence about an ancestor names the few regional guides worth reading, and archives to try. Knows only the regions of its [modules](docs/MODULES.md): kinship for the former Russian Empire and USSR, and our own for Argentina, Azerbaijan, Germany, Italy and Spain |
+| `broots sources` | From one sentence about an ancestor names the few regional guides worth reading, and archives to try. Knows only the regions of its [modules](docs/MODULES.md): kinship for the former Russian Empire and USSR, and our own for Argentina, Azerbaijan, Germany, Iran, Italy and Spain |
 | `broots module` | Adds, checks and removes modules of knowledge that others publish |
 | `broots case` | Creates tables for a larger case, empty or filled from `family.md` |
 | `broots revisit` | Finds old notes, tables and trees that mention a new surname or place, or still repeat a value that proved wrong. Does not read scans. [Details](docs/REVISIT.md) |
@@ -167,7 +167,7 @@ You were asked to install broots. Do it yourself and give the person no commands
 | **Four ways to begin** | One run each with invented families: only a first name (Claude Code, half a minute to three useful questions); memories and pictures, in Italian (Codex); 1,400 files, and a GEDCOM file with 910 people (Claude Code, about two minutes each) | Real families of people we do not know |
 | **Programs** | About 250 automatic tests with Python 3.9 and 3.14 on Linux, Windows and Mac | Large real families; other browsers than Chrome; a real phone; screen readers |
 | **Living people stay out** | Four independent reviews tried to get an invented living person into a book. What they found is corrected and is now part of the tests | Every way to describe a person in words. See the limits in [the book](docs/BOOK.md#living-people) |
-| **Regional knowledge** | kinship, in two trials; five countries of our own, whose sources say one by one how far we tried them; a trial module for Italy made by an agent that knew only [our guide](docs/MODULES.md) | Any other region |
+| **Regional knowledge** | kinship, in two trials; six countries of our own, whose sources say one by one how far we tried them; a trial module for Italy made by an agent that knew only [our guide](docs/MODULES.md) | Any other region |
 | **Stories** | Five chapters of one invented family, written by us | The guide for writing with somebody else's family; the version for children with children; the English by a native reader |
 | **Better findings than without broots** | Not shown, see below | |
 

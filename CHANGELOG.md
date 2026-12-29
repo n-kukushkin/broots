@@ -1,5 +1,9 @@
 # Changes
 
+## Not released yet
+
+- **Iran**, the sixth country, and more sources for Argentina, Germany, Italy and Spain.
+
 ## 0.6.2, December 2026
 
 - `broots feedback status` no longer starts another program on Windows with an old Python. The automatic tests of 0.6.0 and 0.6.1 stopped there; nothing else was affected.

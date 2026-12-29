@@ -77,5 +77,32 @@
   "checked": "2026-12-29",
   "example": "\"Battisti Cesare\": the rows of that name came back",
   "notes": ""
+ },
+ {
+  "id": "it-internet-culturale",
+  "name": "Internet Culturale: Italian digital libraries and newspaper archive",
+  "native": "Internet Culturale - Emeroteca Digitale Italiana",
+  "url": "https://www.internetculturale.it/",
+  "owner": "ICCU, Italian Ministry of Culture",
+  "territory": "Italy",
+  "years": "",
+  "records": [
+   "digitised newspapers",
+   "books",
+   "maps"
+  ],
+  "name_search": "partly",
+  "images": "yes",
+  "gaps": "",
+  "cost": "free",
+  "account": "none",
+  "browser": "needed",
+  "program_access": "not stated",
+  "limits": "The search URL answered with a CAPTCHA page: a person must run searches.",
+  "how": "",
+  "level": "opened",
+  "checked": "2026-12-29",
+  "example": "",
+  "notes": "Home page read; search not performed."
  }
 ]

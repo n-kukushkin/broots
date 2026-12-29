@@ -1,8 +1,10 @@
 # Changes
 
-## Not released yet
+## 0.6.3, December 2026
 
-- **Iran**, the sixth country, and more sources for Argentina, Germany, Italy and Spain.
+- **Iran**, the sixth country, and more sources for the other five.
+- **How to search in each of the six countries**: who recorded births, marriages and deaths in which years, and what a record says.
+- **Six ways back** from the country of arrival to the place of birth: from Argentina to Italy, Spain and Germany; from Azerbaijan to Iran and to the Russian Empire; from Germany to the Russian Empire. Each says what would prove the link wrong and what was not checked. None has been tried on a real family yet; the two from Azerbaijan rest on the weakest sources.
 
 ## 0.6.2, December 2026
 

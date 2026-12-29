@@ -67,3 +67,19 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - limits: The search URL answered with a CAPTCHA page: a person must run searches.
 - programs: not stated
 - note: Home page read; search not performed.
+
+### Born in Trentino database (1815-1923) (Nati in Trentino)
+
+- id: it-nati-trentino
+- link: https://www.natitrentino.mondotrentino.net/
+- checked: 2026-12-29
+- holds: births/baptisms index; Trentino (under Austria until 1918); 1815-1923
+- kept by: Autonomous Province of Trento with the Diocesan Archive of Trento
+- search by name: yes
+- images of the originals: no
+- access: free; account: none; browser needed
+- how: Front page, accept the notice, search by surname, name, parents, parish.
+- gaps: Index; digitised register photographs can be viewed only at the Diocesan Archive.
+- limits: Before searching the user must undertake to observe the deontological rules for historical-research processing: a person must accept.
+- programs: not stated
+- note: Search not run: the tool does not accept terms for the user.

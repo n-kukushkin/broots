@@ -51,6 +51,21 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - programs: not stated
 - tried: "Santiago Ramon y Cajal": 48 results from the General Administration Archive, National Historical Archive and others, with dates and reference numbers.
 
+### Dokuklik: sacramental registers of the Basque diocesan archives (Dokuklik - Sakramentu erregistroak / Registros sacramentales)
+
+- id: es-dokuklik-sacramental
+- link: https://www.artxibo.euskadi.eus/webartxi00-container/eu/ad53aArchivoHistoricoWar/sacramentales/maintSimple?locale=eu
+- checked: 2026-12-29
+- holds: baptisms, marriages, deaths; Basque Country (dioceses of Vitoria, San Sebastian, Bilbao); 16th/17th century onwards (test returned 1625 onwards)
+- kept by: Basque Government with the diocesan archives of Vitoria, San Sebastian and Bilbao
+- search by name: yes
+- images of the originals: no
+- access: free; account: none; browser needed
+- how: Front page, Dokuklik menu, sacramental registers: first name, two surnames, town, parish, years.
+- gaps: Index entries with parents, town and parish; images not seen in the results list.
+- programs: not stated
+- tried: Name "Miguel", surname "Unamuno": 100 baptisms, 17 marriages, 15 deaths, with date, person, father, mother, town and parish.
+
 ## Opened: read, no search carried out
 
 ### Documentary Centre of Historical Memory (Centro Documental de la Memoria Historica (CDMH), Salamanca)

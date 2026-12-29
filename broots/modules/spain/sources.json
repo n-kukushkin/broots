@@ -81,6 +81,33 @@
   "notes": ""
  },
  {
+  "id": "es-dokuklik-sacramental",
+  "name": "Dokuklik: sacramental registers of the Basque diocesan archives",
+  "native": "Dokuklik - Sakramentu erregistroak / Registros sacramentales",
+  "url": "https://www.artxibo.euskadi.eus/webartxi00-container/eu/ad53aArchivoHistoricoWar/sacramentales/maintSimple?locale=eu",
+  "owner": "Basque Government with the diocesan archives of Vitoria, San Sebastian and Bilbao",
+  "territory": "Basque Country (dioceses of Vitoria, San Sebastian, Bilbao)",
+  "years": "16th/17th century onwards (test returned 1625 onwards)",
+  "records": [
+   "baptisms",
+   "marriages",
+   "deaths"
+  ],
+  "name_search": "yes",
+  "images": "no",
+  "gaps": "Index entries with parents, town and parish; images not seen in the results list.",
+  "cost": "free",
+  "account": "none",
+  "browser": "needed",
+  "program_access": "not stated",
+  "limits": "",
+  "how": "Front page, Dokuklik menu, sacramental registers: first name, two surnames, town, parish, years.",
+  "level": "searched",
+  "checked": "2026-12-29",
+  "example": "Name \"Miguel\", surname \"Unamuno\": 100 baptisms, 17 marriages, 15 deaths, with date, person, father, mother, town and parish.",
+  "notes": ""
+ },
+ {
   "id": "es-cdmh",
   "name": "Documentary Centre of Historical Memory",
   "native": "Centro Documental de la Memoria Historica (CDMH), Salamanca",

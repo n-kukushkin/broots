@@ -104,5 +104,30 @@
   "checked": "2026-12-29",
   "example": "",
   "notes": "Home page read; search not performed."
+ },
+ {
+  "id": "it-nati-trentino",
+  "name": "Born in Trentino database (1815-1923)",
+  "native": "Nati in Trentino",
+  "url": "https://www.natitrentino.mondotrentino.net/",
+  "owner": "Autonomous Province of Trento with the Diocesan Archive of Trento",
+  "territory": "Trentino (under Austria until 1918)",
+  "years": "1815-1923",
+  "records": [
+   "births/baptisms index"
+  ],
+  "name_search": "yes",
+  "images": "no",
+  "gaps": "Index; digitised register photographs can be viewed only at the Diocesan Archive.",
+  "cost": "free",
+  "account": "none",
+  "browser": "needed",
+  "program_access": "not stated",
+  "limits": "Before searching the user must undertake to observe the deontological rules for historical-research processing: a person must accept.",
+  "how": "Front page, accept the notice, search by surname, name, parents, parish.",
+  "level": "opened",
+  "checked": "2026-12-29",
+  "example": "",
+  "notes": "Search not run: the tool does not accept terms for the user."
  }
 ]

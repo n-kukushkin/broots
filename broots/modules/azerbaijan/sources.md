@@ -226,3 +226,19 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - gaps: Lists officials and notable residents only; the direct PDF link answered 410 Gone on 2026-12-29
 - programs: not stated
 - note: Link from a search result; repository address may have changed
+
+### First General Census of the Russian Empire 1897, vol. 61 Baku Governorate
+
+- id: ru-census-1897-baku
+- link: https://www.prlib.ru/en/node/436609
+- checked: 2026-12-29
+- holds: published population statistics; Baku Governorate; 1897
+- kept by: Presidential Library (Russia)
+- search by name: no
+- images of the originals: yes
+- access: free; account: none; browser needed
+- how: Open in a browser > view volume
+- gaps: Statistics only, no names
+- limits: Site shows a browser security check; not bypassed
+- programs: not stated
+- note: Title from a search result; useful to learn which communities lived where

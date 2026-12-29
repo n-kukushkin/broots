@@ -363,5 +363,30 @@
   "checked": "2026-12-29",
   "example": "",
   "notes": "Link from a search result; repository address may have changed"
+ },
+ {
+  "id": "ru-census-1897-baku",
+  "name": "First General Census of the Russian Empire 1897, vol. 61 Baku Governorate",
+  "native": "",
+  "url": "https://www.prlib.ru/en/node/436609",
+  "owner": "Presidential Library (Russia)",
+  "territory": "Baku Governorate",
+  "years": "1897",
+  "records": [
+   "published population statistics"
+  ],
+  "name_search": "no",
+  "images": "yes",
+  "gaps": "Statistics only, no names",
+  "cost": "free",
+  "account": "none",
+  "browser": "needed",
+  "program_access": "not stated",
+  "limits": "Site shows a browser security check; not bypassed",
+  "how": "Open in a browser > view volume",
+  "level": "found",
+  "checked": "2026-12-29",
+  "example": "",
+  "notes": "Title from a search result; useful to learn which communities lived where"
  }
 ]

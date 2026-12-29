@@ -21,6 +21,23 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - tried: Query 'Taj al-Saltanah' (Qajar princess): 5544 results, first ones portraits of Taj al-Saltanah, daughter of Nasir al-Din Shah
 - note: Result count includes broad keyword matches
 
+### The National Archives (UK) Discovery: consular registers and files on Iran (The National Archives - Discovery (FO 560, FO 799, FO 923))
+
+- id: ir-tna-discovery
+- link: https://discovery.nationalarchives.gov.uk/
+- checked: 2026-12-29
+- holds: consular registers of births, baptisms, marriages, deaths, consular correspondence, India Office files (partner catalogue entries); Iran: British consulates (Bushire, Isfahan, various); British subjects and protected persons; 1849-1951
+- kept by: The National Archives, Kew
+- search by name: partly
+- images of the originals: no
+- access: free catalogue; copies paid; account: none; browser not needed
+- how: Discovery search > 'Persia consulate register' > open series FO 560 / FO 799 / FO 923 > order copies
+- gaps: Covers people registered with British consulates, not the general population; catalogue searches descriptions only
+- limits: API terms: ask access by e-mail with your IP address; at most 3000 calls a day and 1 per second; making a request counts as accepting the terms. Ask before wiring the API into a tool
+- programs: API
+- tried: 'Persia consulate register of deaths' returned 74 descriptions incl. FO 560 (Bushire registers 1849-1947), FO 799 (Isfahan 1892-1951), FO 923 (various consulates 1889-1950)
+- note: Catalogue search found series, not a named person; test queries went to the API before its terms page was read
+
 ## Opened: read, no search carried out
 
 ### National Organization for Civil Registration of Iran
@@ -83,6 +100,53 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - gaps: Covers mainly Europeans and Christians, not the Muslim majority
 - limits: CC BY-NC-SA; linked databases may be paid (Findmypast)
 - programs: not stated
+
+### Ottoman Archive catalogue (Turkish State Archives) (Devlet Arsivleri Baskanligi - Osmanli Arsivi katalog)
+
+- id: ir-ottoman-archive
+- link: https://katalog.devletarsivleri.gov.tr/
+- checked: 2026-12-29
+- holds: passport, nationality, population and police files; Ottoman Empire incl. Iranian subjects and pilgrims in Ottoman lands (Iraq, Istanbul); to 1920s
+- kept by: Presidency of the Republic of Turkey, State Archives
+- search by name: partly
+- images of the originals: partly
+- access: free search; copies may be paid; account: free; browser needed
+- how: Register as researcher > search 'Iran tebaasi' with name or place
+- gaps: Iran-related coverage not verified
+- limits: Catalogue search requires a researcher account or e-Devlet; none was created
+- programs: not stated
+- note: Only the sign-in page was opened
+
+### Foundation for Iranian Studies oral history and archives
+
+- id: ir-fis-oral-history
+- link: https://fis-iran.org/
+- checked: 2026-12-29
+- holds: oral history interviews, Pahlavi-era primary sources, journals; Iran; diaspora; 20th century
+- kept by: Foundation for Iranian Studies (USA)
+- search by name: partly
+- images of the originals: partly
+- access: free; account: none; browser not needed
+- how: Start page > Oral History > interview list
+- gaps: Interviews with notable public figures only
+- programs: not stated
+- note: Home page states interviews with 180 notable figures
+
+### Noormags journal article database
+
+- id: ir-noormags
+- link: https://www.noormags.ir/
+- checked: 2026-12-29
+- holds: Persian journal articles on local history, families, documents; Iran
+- kept by: Computer Research Center of Islamic Sciences (Noor)
+- search by name: partly
+- images of the originals: yes
+- access: account: free; browser needed
+- how: Search family or place name in Persian
+- gaps: Secondary literature, not registers; hosted in Iran, not an external archive
+- limits: Full text requires account or purchase
+- programs: not stated
+- note: Only the home page was read
 
 ## Found: not opened yet, check before you rely on it
 
@@ -177,3 +241,49 @@ Made by ci/countries.py from sources.json. The level says how far we went oursel
 - gaps: Not verified
 - limits: Only a redirect page was received
 - programs: not stated
+
+### Qatar Digital Library (British Library India Office Records on the Gulf and Persia) (- Qatar Digital Library)
+
+- id: ir-qdl
+- link: https://www.qdl.qa/en
+- checked: 2026-12-29
+- holds: India Office files, consular and residency correspondence, maps; Persian Gulf, southern Iran; 18th century - 1950s
+- kept by: Qatar National Library and British Library
+- search by name: partly
+- images of the originals: yes
+- access: free; account: none; browser needed
+- how: Open in a browser > search name or place
+- gaps: Political and administrative files; people appear incidentally
+- limits: Cloudflare challenge on scripted access; not bypassed
+- programs: not stated
+
+### Digital Persian Archive (- asnad.org)
+
+- id: ir-asnad
+- link: https://www.asnad.org/
+- checked: 2026-12-29
+- holds: marriage contracts, deeds, endowments, decrees, other historical documents; Iran and Persianate world; medieval - 20th century
+- kept by: University of Marburg / University of Bamberg project
+- search by name: partly
+- images of the originals: yes
+- access: free; account: none; browser needed
+- how: Open in a browser > search by name, place or document type
+- gaps: Surviving legal and official documents only
+- limits: robots.txt disallows ClaudeBot and other AI agents; not opened by script; for use by a person in a browser
+- programs: terms forbid
+
+### Princeton University Digital Library (Persian and Middle East collections) (Digital PUL)
+
+- id: ir-princeton-dpul
+- link: https://dpul.princeton.edu/
+- checked: 2026-12-29
+- holds: digitised ephemera, photographs, manuscripts; Middle East incl. Iran
+- kept by: Princeton University Library
+- search by name: partly
+- images of the originals: yes
+- access: free; account: none; browser needed
+- how: Open in a browser > keyword search
+- gaps: Iran genealogical value not verified
+- limits: Search page shows a human verification check; not bypassed
+- programs: not stated
+- note: Home page was readable; search was not

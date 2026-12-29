@@ -126,6 +126,16 @@
  },
  "guides": [
   {
+   "file": "search.md",
+   "use": "who recorded births, marriages and deaths in which years, what each record says, and the order of steps",
+   "base": true
+  },
+  {
+   "file": "way-back.md",
+   "use": "only a name and a place after emigration are known: which record names the place of birth, step by step",
+   "base": true
+  },
+  {
    "file": "sources.md",
    "use": "where to look: archives, databases, church books, newspapers, with access and how far we tried them ourselves",
    "base": true

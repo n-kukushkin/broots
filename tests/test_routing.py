@@ -28,7 +28,7 @@ class RoutingTest(unittest.TestCase):
                 ("Vicenza, Veneto, Italy", "1868", "death", "Catholic", "it-veneto-parish"), ("Veneto", "1872", "birth", "", "it-veneto-civil"),
                 ("Strasbourg, Alsace", "1890", "marriage", "", "fr-alsace-german"), ("Strasbourg", "1860", "birth", "", "fr-alsace-french-1793"),
                 ("a town in the province of Posen", "1875", "birth", "", "pl-posen-civil"), ("K\u00f6nigsberg, Prussia", "1880", "birth", "", "ru-koenigsberg-civil"),
-                ("Spain", "1865", "birth", "Catholic", "es-parish-before-1871"), ("Spaniards abroad", "1885", "birth", "", "es-consular"),
+                ("Spaniards abroad", "1885", "birth", "", "es-consular"),
                 ("Nakhchivan", "1900", "birth", "Shia", "az-nakhchivan-muslim"), ("village in Baku governorate", "1880", "marriage", "Muslim", "az-baku-gov-muslim")):
             with self.subTest(place=place, date=date):
                 self.assertEqual([right], ids(routing.route(place, date, event, religion)))
@@ -52,6 +52,16 @@ class RoutingTest(unittest.TestCase):
         self.assertEqual(([], ["it-most-civil"]), (ids(south), ids(south, "outside")))
         self.assertTrue(any("Naples" in place for place in south["depends_on_region"]))
         self.assertNotIn("it-most-civil", ids(routing.route("Rome, Italy", "1868", "birth"), "fits", "maybe", "outside"))
+
+    def test_only_the_country_is_never_a_sure_answer(self):
+        for place, date, strange in (("Zara, Dalmatia, Italy", "1930", ["Zara", "Dalmatia"]), ("Trento, Italy", "1890", ["Trento"]), ("Breslau, Silesia, Germany", "1880", ["Breslau", "Silesia"]),
+                                     ("Haderslev, Schleswig, Germany", "1880", ["Haderslev", "Schleswig"]), ("Santa Isabel, Fernando Poo, Spain", "1950", ["Santa Isabel", "Fernando Poo"]), ("Spain", "1865", [])):
+            data = routing.route(place, date, "birth", "Catholic")
+            self.assertEqual(([], strange), (data["fits"], data["not_recognised"]), place)
+            self.assertTrue(data["maybe"] or data["outside"])
+            self.assertNotIn("LOOK HERE", routing.shown(data, {}))
+        self.assertIn("not Zara or Dalmatia", routing.shown(routing.route("Zara, Dalmatia, Italy", "1930", "birth"), {}))
+        self.assertEqual(["es-parish-before-1871"], ids(routing.route("Spain", "1865", "baptism", "Catholic"), "maybe"))
 
     def test_a_name_inside_a_longer_name(self):
         both = routing.route("Buenos Aires", "1890", "birth")

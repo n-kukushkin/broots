@@ -1,5 +1,9 @@
 # Changes
 
+## 0.9.1, December 2026
+
+- **`broots where` no longer gives a sure answer when it knows only the country.** "Zara, Dalmatia, Italy" in 1930 led to an Italian town hall as if that were certain. Now it says which part of the place it did not recognise and asks who held it in that year. Found with twenty questions written by somebody who had not seen our rows; no sure answer was wrong otherwise; one, Tabriz in 1890, was imprecise and is not corrected yet.
+
 ## 0.9.0, December 2026
 
 - **`broots where`: which archive to ask.** Give a place, a year, an event and the religion; it names who wrote the record, which state held the place, who has the book now, and the page that says so. "Trentino, 1900, birth" leads to the parish and the archive in Trento, not to an Italian registry office. 42 rows for Argentina, Italy, Germany and lands it lost, Spain, Iran and Azerbaijan.

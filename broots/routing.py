@@ -51,7 +51,7 @@ def problems(found, sources=None):
 
 
 def named(place, found):
-    """{row id: narrowness} for the rows whose place is named. "Buenos Aires province" does not name the city, though the words are in it."""
+    """(rows whose place is named, whether any is, the parts of the place that no row knows). "Buenos Aires province" does not name the city, though the words are in it."""
     text = f" {plain(place)} "
     places = sorted({(at.start(), at.start() + len(name) + 1) for row in found for name in map(plain, [*row["names"], *row["except"]]) if name
                      for at in re.finditer(re.escape(f" {name} "), text)})
@@ -59,7 +59,8 @@ def named(place, found):
     here = {text[a:b].strip() for a, b in longest}
     direct = {row["id"] for row in found if here & set(map(plain, row["names"]))}
     countries = {row["country"] for row in found if row["id"] in direct}
-    return [row for row in found if not here & set(map(plain, row["except"])) and (row["id"] in direct or row["rank"] == 0 and row["country"] in countries)], bool(direct)
+    strange = [part.strip() for part in re.split(r"[,;()]", place) if plain(part) and not any(f" {name} " in f" {plain(part)} " for name in here)]
+    return [row for row in found if not here & set(map(plain, row["except"])) and (row["id"] in direct or row["rank"] == 0 and row["country"] in countries)], bool(direct), strange
 
 
 def event_of(word):
@@ -99,8 +100,8 @@ def route(place, date="", event="", religion="", found=None):
     """What to look for and where, as data. "fits" is the answer; everything else says how far it can be trusted."""
     found = rows() if found is None else found
     span, wanted = dates.of(date), event_of(event) if event else ""
-    here, known = named(place, found)
-    data = {"asked": {"place": place, "date": date, "event": event, "religion": religion}, "place_known": known, "fits": [], "maybe": [], "cautions": [], "outside": [], "depends_on_region": [], "ask": []}
+    here, known, strange = named(place, found)
+    data = {"asked": {"place": place, "date": date, "event": event, "religion": religion}, "place_known": known, "fits": [], "maybe": [], "cautions": [], "outside": [], "depends_on_region": [], "not_recognised": strange, "ask": []}
     if not known:
         data["ask"].append("the region and country, as they were then and as they are now")
         data["covered"] = sorted({row["country"] for row in found})
@@ -113,9 +114,10 @@ def route(place, date="", event="", religion="", found=None):
     top = max((row["rank"] for row, *_ in good), default=None)
     good = [one for one in good if one[0]["rank"] == top]
     for row, time, why, faith in good:
+        broad = "" if top else f"only the country was recognised, not {' or '.join(strange)}: a region may have a history of its own" if strange else "this is the answer for the country in general: a region may have a history of its own"
         only = f"only if the family was {row['religion']}" if faith is None else ""
-        sure = time == "yes" and faith and (row["keeper"] or row["where_now"])
-        data["fits" if sure else "maybe"].append(shown_row(row, time, "; ".join(filter(None, (why, only)))))
+        sure = top and time == "yes" and faith and (row["keeper"] or row["where_now"])
+        data["fits" if sure else "maybe"].append(shown_row(row, time, "; ".join(filter(None, (broad, why, only)))))
     if not good:
         near = [one for one in chosen if one[0]["rank"] == max(row["rank"] for row, *_ in chosen)] if chosen else []
         data["outside"] = [shown_row(row, time, why) for row, time, why, _ in near]
@@ -128,12 +130,12 @@ def route(place, date="", event="", religion="", found=None):
         data["ask"].append("the event: birth, marriage, death")
     if any(faith is None for *_, faith in good):
         data["ask"].append("the religion of the family")
-    if not any(row["rank"] for row in here) and data["depends_on_region"]:
-        data["ask"].append("the region or town")
+    if top == 0:
+        data["ask"].append("which state and province held the place in that year" if strange else "the region or town")
     if len({row["place"] for row, *_ in good}) > 1:
         data["ask"].append("which of these it was: " + "; ".join(sorted({row["place"] for row, *_ in good})))
     church = [row for row in here if row["religion"] != "any" and row["rank"] == top and suits(row) and faith_fits(religion, row["religion"]) is not False]
-    data["church_too"] = bool(data["fits"] and all(one["religion"] == "any" for one in data["fits"]) and wanted in ("birth", "marriage", "death") and church)
+    data["church_too"] = bool(good and all(row["religion"] == "any" for row, *_ in good) and wanted in ("birth", "marriage", "death") and church)
     return data
 
 
@@ -180,7 +182,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="broots where", description="Who recorded an event in this place and time, and where the record is now.")
     parser.add_argument("place", help="as narrow as known, with region and country: \"Strasbourg, Alsace\"")
     parser.add_argument("--date", default="", help="a year or any date, for example 1890, \"about 1890\", \"between 1870 and 1880\"")
-    parser.add_argument("--event", default="", help="birth, marriage, death, household, arrival, naturalisation")
+    parser.add_argument("--event", default="", help="birth (or baptism), marriage, death (or burial), household, arrival, naturalisation")
     parser.add_argument("--religion", default="", help="the religion of the family, if known")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)

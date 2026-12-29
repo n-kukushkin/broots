@@ -21,7 +21,7 @@ Open Claude Code or Codex in a new, empty folder and send this:
 
 The agent does the rest; whether it asks before each step depends on its permission settings. From then on just write, in your own language. Tomorrow, open the same folder and write "continue". Your family's data stays in that folder on your computer. The AI service receives what the agent reads: see [privacy](PRIVACY.md).
 
-**Early Access, version 0.5.2.** Free and open under the Apache License 2.0. No account, no payment and no server of ours. It runs on a Mac with Claude Code and Codex; [what is tested and what is not](#what-is-tested).
+**Early Access, version 0.5.3.** Free and open under the Apache License 2.0. No account, no payment and no server of ours. It runs on a Mac with Claude Code and Codex; [what is tested and what is not](#what-is-tested).
 
 ## Four ways to begin
 

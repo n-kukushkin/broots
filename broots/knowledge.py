@@ -117,6 +117,8 @@ def shape(data):
             wrong.append(f"guide {number}: names of files have letters, digits, dots, hyphens and / only")
         elif not all(words_only(guide.get(key, [])) for key in ("places", "topics")) or not all(isinstance(guide.get(key, ""), str) for key in ("use", "section")):
             wrong.append(f"{guide['file']}: \"places\" and \"topics\" are lists of words, \"use\" and \"section\" are text")
+        elif any(re.search(r"[\x00-\x1f\x7f\u2028\u2029]", guide.get(key, "")) for key in ("use", "section")):
+            wrong.append(f"{guide['file']}: \"use\" and \"section\" are one line each")
         elif set(guide) - GUIDE:
             wrong.append(f"{guide['file']}: unknown words {sorted(set(guide) - GUIDE)}")
         elif not (guide.get("places") or guide.get("topics") or guide.get("base")):
@@ -392,6 +394,11 @@ def save(entries):
     os.replace(draft, home() / "modules.json")
 
 
+def not_shipped(name):
+    if name in {path.stem for path in SHIPPED.glob("*.json")}:
+        raise ValueError(f"{name} is the name of a module that comes with broots")
+
+
 def add(source, ref=None, programs=False, name=None):
     """Register a folder on this computer or a public git repository. The version is fixed by commit and fingerprint."""
     if re.match(r"https://", source):
@@ -400,6 +407,7 @@ def add(source, ref=None, programs=False, name=None):
         draft = name or re.sub(r"\.git$", "", source.rstrip("/").split("/")[-1]).casefold()
         if not upstream.NAME.match(draft):
             raise ValueError("give the module a name with --name: small letters, digits, hyphens")
+        not_shipped(draft)
         commit = upstream.resolve(draft, source, ref)
         folder, digest = upstream.materialize(draft, commit)
         manifest = load(folder)
@@ -418,8 +426,7 @@ def add(source, ref=None, programs=False, name=None):
     wrong = wrong or module.problems()
     if wrong:
         raise ValueError("the module needs corrections\n  " + "\n  ".join(wrong))
-    if module.name in {path.stem for path in SHIPPED.glob("*.json")}:
-        raise ValueError(f"{module.name} is the name of a module that comes with broots")
+    not_shipped(module.name)
     entries = registry()
     entries[module.name] = entry
     save(entries)

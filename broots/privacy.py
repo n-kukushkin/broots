@@ -17,7 +17,7 @@ import urllib.parse
 from pathlib import Path
 
 GENERIC = {
-    "email address": re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[^\W\d_]{2,}"),
+    "email address": re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[^\W\d_]{2,}"),
     "home directory path": re.compile(r"(?:/Users/|/home/|[A-Z]:\\Users\\)(?!runner\b|<)[\w.-]+"),
     "phone number": re.compile(r"(?<![\w.])(?:\+\d[\d\s()-]{8,}\d|8[\s(-]+\d{3}[\s)-]+\d{3}[\s-]?\d{2}[\s-]?\d{2}(?!\d))"),
 }

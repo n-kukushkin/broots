@@ -6,11 +6,12 @@ An ancestor is lost only when no other path leads to them. The same couple can
 enter a pedigree twice, and then one broken link does not remove them.
 """
 import argparse
-import csv
 import json
 import sys
 from collections import defaultdict
 from pathlib import Path
+
+from . import textio
 
 # A single direct record is a sound basis but not a corroborated one, so it is
 # reported separately and can be treated as open with --strict-status.
@@ -34,38 +35,58 @@ def load_links(case_dir):
     """Return ({(child, parent): {"ids", "status", "against"}}, [notes on rows that were not used])."""
     path = Path(case_dir) / "relationship-register.csv"
     links, notes = {}, []
-    with open(path, encoding="utf-8-sig", newline="") as handle:
-        for row in csv.DictReader(handle):
-            kind, number = clean(row, "relationship_type").casefold(), clean(row, "relationship_id")
-            if kind in LOOKALIKES:
-                notes.append(f"{number}: skipped, write {kind} as parent-of")
-            if kind != "parent-of":
-                continue
-            role, status = clean(row, "biological_legal_household").casefold(), clean(row, "status").casefold()
-            status = status or "unassessed"
-            if status == "contradicted" or role in NON_BIOLOGICAL:
-                notes.append(f"{number}: left out as {'contradicted' if status == 'contradicted' else role}")
-                continue
-            parent, child = clean(row, "person_a_id"), clean(row, "person_b_id")
-            if not parent or not child:
-                notes.append(f"{number}: skipped, a person id is missing")
-                continue
-            if parent == child:
-                raise ValueError(f"{number}: a person cannot be their own parent")
-            if status not in SUPPORTED | OPEN:
-                notes.append(f"{number}: unknown status {status!r}, treated as open")
-            link = links.setdefault((child, parent), {"ids": [], "status": status, "against": []})
-            if link["status"] != status:
-                raise ValueError(f"{child} <- {parent}: two rows with different statuses")
-            link["ids"].append(number)
-            link["against"] += [one.strip() for one in clean(row, "contradicting_artifact_ids").replace(",", ";").split(";")
-                                if one.strip() and one.strip() not in link["against"]]
+    for row in textio.table(path):
+        kind, number = clean(row, "relationship_type").casefold(), clean(row, "relationship_id")
+        if kind in LOOKALIKES:
+            notes.append(f"{number}: skipped, write {kind} as parent-of")
+        if kind != "parent-of":
+            continue
+        role, status = clean(row, "biological_legal_household").casefold(), clean(row, "status").casefold()
+        status = status or "unassessed"
+        if status == "contradicted" or role in NON_BIOLOGICAL:
+            notes.append(f"{number}: left out as {'contradicted' if status == 'contradicted' else role}")
+            continue
+        parent, child = clean(row, "person_a_id"), clean(row, "person_b_id")
+        if not parent or not child:
+            notes.append(f"{number}: skipped, a person id is missing")
+            continue
+        if parent == child:
+            raise ValueError(f"{number}: a person cannot be their own parent")
+        if status not in SUPPORTED | OPEN:
+            notes.append(f"{number}: unknown status {status!r}, treated as open")
+        link = links.setdefault((child, parent), {"ids": [], "status": status, "against": []})
+        if link["status"] != status:
+            raise ValueError(f"{child} <- {parent}: two rows with different statuses")
+        link["ids"].append(number)
+        link["against"] += [one.strip() for one in clean(row, "contradicting_artifact_ids").replace(",", ";").split(";")
+                            if one.strip() and one.strip() not in link["against"]]
     return links, notes
 
 
 def find_cycle(links, root):
     """A person of this pedigree who is their own ancestor, or None."""
     return next((p for p in sorted(ancestors(links, root) | {root}) if p in ancestors(links, p)), None)
+
+
+def circle(parents):
+    """Somebody who is their own ancestor in {child: {parents}}, or None. Reads every link once."""
+    state = {}
+    for start in list(parents):
+        if start in state:
+            continue
+        state[start], path = 1, [(start, iter(parents[start]))]
+        while path:
+            person, above = path[-1]
+            up = next(above, None)
+            if up is None:
+                state[person] = 2
+                path.pop()
+            elif state.get(up) == 1:
+                return up
+            elif up not in state:
+                state[up] = 1
+                path.append((up, iter(parents.get(up, ()))))
+    return None
 
 
 def ancestors(links, root, without=frozenset()):

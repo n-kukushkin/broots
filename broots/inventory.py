@@ -5,7 +5,6 @@ carry an archive reference or a year, names that say nothing, and whatever could
 not be read. Nothing is written, moved or uploaded, and links are not followed.
 """
 import argparse
-import codecs
 import hashlib
 import json
 import os
@@ -14,6 +13,8 @@ import stat
 import sys
 import unicodedata
 from collections import Counter, defaultdict
+
+from .textio import encoding_of
 
 KINDS = {
     "family tree": ".ged .gedcom .gdz",
@@ -133,25 +134,11 @@ def identical(by_size, problems):
     return sorted(groups, key=lambda g: (-g[0] * (len(g[1]) - 1), g[1]))
 
 
-def gedcom_encoding(start):
-    if start.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
-        return "utf-16"
-    if start.startswith(codecs.BOM_UTF8):
-        return "utf-8-sig"
-    try:
-        codecs.getincrementaldecoder("utf-8")().decode(start)
-        return "utf-8"
-    except UnicodeDecodeError:
-        return "cp1251"
-
-
 def read_gedcom(path):
     """Count people, families, source records and people with at least one source."""
-    with open(path, "rb") as handle:
-        start = handle.read(HEAD)
     count = Counter()
     record, sourced, header = None, False, False
-    with open(path, encoding=gedcom_encoding(start), errors="replace") as handle:
+    with open(path, encoding=encoding_of(path), errors="replace") as handle:
         for line in handle:
             parts = line.split(None, 2)
             if len(parts) < 2 or not parts[0].isdigit():

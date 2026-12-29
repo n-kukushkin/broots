@@ -1,6 +1,6 @@
 # Privacy
 
-**What broots sends:** nothing about your family. It has no accounts, no statistics and no server. `broots upstream` contacts GitHub to download other projects or list their releases, only when you run it, and `broots tasks` reads the public list of tasks there (with your `GITHUB_TOKEN`, if you set one). With the skill your agent may ask GitHub whether there is a new version.
+**What broots sends:** nothing about your family. It has no accounts, no statistics and no server. `broots upstream` contacts GitHub to download other projects or list their releases, only when you run it. `broots sources` and `broots module add` download public guides from there, and never send your question. And `broots tasks` reads the public list of tasks there (with your `GITHUB_TOKEN`, if you set one). With the skill your agent may ask GitHub whether there is a new version.
 
 **What your AI service receives:** everything the agent reads or you write to it. That may include documents about living people. Check the terms of the service, especially storage and training, before you give it such papers.
 

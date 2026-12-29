@@ -1,0 +1,57 @@
+"""Reading and writing files in one place: letters of old programs, tables with a stray quote, a write that never leaves half a file."""
+import codecs
+import csv
+import os
+import re
+from pathlib import Path
+
+csv.field_size_limit(2 ** 31 - 1)  # a cemetery register may name thousands of people in one field
+
+
+def encoding_of(path):
+    """The whole file decides: old Windows letters may first stand far below an English beginning."""
+    with open(path, "rb") as handle:
+        start = handle.read(4)
+        if start.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+            return "utf-16"
+        decoder, part = codecs.getincrementaldecoder("utf-8")(), start
+        try:
+            while part:
+                decoder.decode(part)
+                part = handle.read(1 << 20)
+            decoder.decode(b"", True)
+        except UnicodeDecodeError:
+            return "cp1251"
+    return "utf-8-sig" if start.startswith(codecs.BOM_UTF8) else "utf-8"
+
+
+def decode(data):
+    if data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        return data.decode("utf-16", "replace")
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return data.decode("cp1251", "replace")
+
+
+def table(path):
+    """Rows of a register. A quotation mark that was never closed would swallow the rows after it, and people with them: that is an error."""
+    with open(path, encoding="utf-8-sig", newline="") as handle:
+        try:
+            rows = list(csv.DictReader(handle, strict=True))
+        except csv.Error as error:
+            raise ValueError(f"{Path(path).name}: a quotation mark is not closed or stands in a wrong place ({error})")
+    for row in rows:
+        for column, value in row.items():
+            if column and isinstance(value, str) and "\n" in value.strip() and re.search(r"(?:^|_)(?:id|ids|status|label|type)$", column):
+                raise ValueError(f"{Path(path).name}: {column} {value.split()[0][:40]!r} goes on over several lines. Look for a quotation mark that is not closed")
+    return [row for row in rows if any(isinstance(value, str) and value.strip() for value in row.values())]
+
+
+def replace(path, text):
+    """Write a file completely or not at all."""
+    path = Path(path)
+    draft = path.with_name(f"{path.name}.{os.getpid()}.part")
+    with open(draft, "xb") as handle:  # never a file that somebody else left here
+        handle.write(text.encode("utf-8"))
+    os.replace(draft, path)

@@ -17,7 +17,8 @@ import zipfile
 import zlib
 from collections import Counter
 
-from .inventory import DATALESS, HEAD, gedcom_encoding, walk
+from .inventory import DATALESS, walk
+from .textio import decode
 
 PLAIN = {".txt", ".md", ".json", ".jsonl"}
 TABLES = {".csv": ",", ".tsv": "\t"}
@@ -49,10 +50,6 @@ def pattern(word, whole):
     before = r"(?<!\d)" if word[0].isdigit() else r"(?<![^\W\d_])"
     after = r"(?!\d)" if word[-1].isdigit() else r"(?![^\W\d_])" if whole else ""
     return re.compile(before + r"\s+".join(map(re.escape, word.split())) + after)
-
-
-def decode(data):
-    return data.decode(gedcom_encoding(data[:HEAD]), errors="replace")
 
 
 def untag(text):

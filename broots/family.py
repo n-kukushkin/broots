@@ -8,10 +8,11 @@ import csv
 import re
 import shutil
 import sys
+from collections import Counter
 from pathlib import Path
 
 from . import chapters, revisit
-from .impact import NON_BIOLOGICAL
+from .impact import NON_BIOLOGICAL, circle
 
 REGISTERS = Path(__file__).resolve().parent / "registers"
 PERSON = {"written as", "born", "died", "place", "living", "parent", "spouse", "lived", "fact", "guess", "because", "note"}
@@ -57,7 +58,10 @@ class Record:
         for number, raw in enumerate(self.path.read_text(encoding="utf-8-sig").splitlines(), 1):
             line = raw.strip()
             heading = re.match(r"(#{1,6})\s+(.*)", line)
-            if heading and len(heading[1]) < 3:
+            if heading and section not in ("people", "sources") and re.match(r"[PS]-\d+\b", heading[2]):
+                self.errors.append(f"line {number}: {heading[2].split()[0]} is not read. People stand under \"## People\", sources under \"## Sources\"")
+                entry, last = None, None
+            elif heading and len(heading[1]) < 3:
                 section, entry, last = heading[2].strip().casefold(), None, None
             elif heading and section in ("people", "sources"):
                 entry, last = self.entry(section, number, heading[2]), None
@@ -152,6 +156,9 @@ class Record:
                             self.errors.append(f"line {number}: write \"living: yes\", \"living: no\" or \"living: unknown\" (in English)")
                     if len({value.strip().casefold() for value in every(one, "living")}) > 1:
                         self.errors.append(f"line {one['line']}: {key} has two different lines \"living:\", keep one")
+                    twice = [ref for ref, times in Counter(re.match(r"P-\d+", value)[0] for value in every(one, "parent") if re.match(r"P-\d+", value)).items() if times > 1]
+                    if twice:
+                        self.errors.append(f"line {one['line']}: {key} has two lines \"parent: {twice[0]}\", keep one")
                     if first(one, "died") and not first(one, "living") and not known_death(first(one, "died")):
                         self.notes.append(f"line {one['line']}: {key} stays out of the book until you write \"living: no\"")
         for key, one in self.sources.items():
@@ -171,6 +178,11 @@ class Record:
                         self.errors.append(f"line {number}: there is no {ref} to point to")
             if not first(one, "kind"):
                 self.notes.append(f"line {one['line']}: {key} has no kind, so it proves nothing yet")
+        parents = {key: {re.match(r"P-\d+", value)[0] for value in every(one, "parent") if re.match(r"P-\d+", value) and not any(re.search(rf"\b{role}\b", value) for role in NON_BIOLOGICAL)}
+                   for key, one in self.people.items()}
+        looped = circle(parents)
+        if looped:
+            self.notes.append(f"{looped} is recorded as their own ancestor: one of the parent lines is wrong")
         for number, text in self.corrections:
             if not correction(text):
                 self.errors.append(f"line {number}: write the correction as \"- wrong value -> right value | why\"")
@@ -196,17 +208,21 @@ class Record:
         return "corroborated" if len(strong) > 1 else "single-source" if strong else "family-memory" if any(
             "memory" in first(self.sources[ref], "kind").casefold() for ref in refs) else "unresolved" if refs else "unassessed"
 
+    def texts(self):
+        """The files in stories/. A link that leads out of the family folder is not followed."""
+        return [path for path in sorted((self.path.parent / "stories").glob("*.md")) if self.inside(path)]
+
     def repeated(self):
         """Places that still state a value withdrawn in Corrections: (file, line, text, wrong value)."""
         texts = [(self.path.name, [row for row in self.lines if not re.match(r"[-*]\s+(says|written as)\s*:", row[2])])]
         told = {}  # an investigation may speak of a mistake on purpose
-        for path in sorted((self.path.parent / "stories").glob("*.md")):
+        for path in self.texts():
             texts.append((f"stories/{path.name}", revisit.lines_of(path.read_text(encoding="utf-8-sig"))))
             told[f"stories/{path.name}"] = {one.casefold() for one in chapters.Chapter(path.stem, path.read_text(encoding="utf-8-sig"))["mistakes"]}
         found = []
         for _, text in self.corrections:
             wrong = correction(text)
-            if wrong:
+            if wrong and len(revisit.plain(wrong[0]).strip()) > 1:
                 pattern = [withdrawn(wrong[0])]
                 found += [(name, number, shown, wrong[0]) for name, rows in texts for number, _, shown, _ in revisit.matches(rows, pattern) if wrong[0].casefold() not in told.get(name, ())]
         return found
@@ -214,7 +230,7 @@ class Record:
     def chapter_problems(self):
         """What the chapters in stories/ point to and is not in the record."""
         found = {path.stem: chapters.Chapter(path.stem, path.read_text(encoding="utf-8-sig"))
-                 for path in sorted((self.path.parent / "stories").glob("*.md")) if path.stem != "opening" and not chapters.PERSON_FILE.fullmatch(path.stem)}
+                 for path in self.texts() if path.stem != "opening" and not chapters.PERSON_FILE.fullmatch(path.stem)}
         lines = []
         for name, one in found.items():
             if not one.whole:
@@ -239,6 +255,8 @@ class Record:
             dates, latest, placed = {}, {}, set()
             for name, text, _ in one["fields"]:
                 value, good, bad = cite(text)
+                if name in CITED:
+                    latest = {}  # a "because:" belongs to the line right above it
                 if name in ("born", "died", "lived") and self.where(value) and (name == "lived" or name not in placed):
                     placed.add(name)
                     events.append({"event_id": f"E-{len(events) + 1}", "person_id": pid, "event_type": name, "date": date_of(value.partition("=")[2].strip() or value),
@@ -363,14 +381,38 @@ def cite(text):
     return text[:found.start()].strip(), re.findall(r"S-\d+", good), re.findall(r"S-\d+", bad)
 
 
-# Words after which a year is not the year of a death: "unknown, still alive in 2019". The Russian ones: unknown, not, alive, letter, last.
-NOT_A_DEATH = re.compile(r"\b(?:un\w+|not?|never|alive|living|lives|lived|still|last|seen|letter|census|\u043d\u0435\w*|\u0436\u0438\w+|\u043f\u0438\u0441\u044c\u043c\w+|\u043f\u043e\u0441\u043b\u0435\u0434\w+)\b", re.I)
+# Words that make a line about a year something else than a date of death: "unknown, still alive in 2019". The Russian ones: unknown, not, alive, letter, last, born, left.
+NOT_A_DEATH = re.compile(r"\b(?:un\w+|not?|never|alive|living|lives|lived|still|last|seen|letter|census|born|birth|baptised|moved|left|emigrated|married|divorced|"
+                         r"\u043d\u0435\w*|\u0436\u0438\w+|\u043f\u0438\u0441\u044c\u043c\w+|\u043f\u043e\u0441\u043b\u0435\u0434\w+|\u0440\u043e\u0434\w+|\u0443\u0435\u0445\w+)\b", re.I)
+# Before the year of a death may stand only what belongs to a date. The Russian words mean the same as the English ones.
+NEAR = set(("about around circa c ca before by after between and "
+        "or in on the of early late probably possibly perhaps "
+        "winter spring summer autumn fall beginning end mid "
+        "de \u0432 \u043e\u043a\u043e\u043b\u043e \u043e\u043a \u0434\u043e \u043f\u043e\u0441\u043b\u0435 \u043c\u0435\u0436\u0434\u0443 \u0438 \u0438\u043b\u0438 \u043f\u0440\u0438\u043c\u0435\u0440\u043d\u043e \u0437\u0438\u043c\u043e\u0439 "
+        "\u0437\u0438\u043c\u0430 \u0432\u0435\u0441\u043d\u043e\u0439 \u0432\u0435\u0441\u043d\u0430 \u043b\u0435\u0442\u043e\u043c \u043b\u0435\u0442\u043e \u043e\u0441\u0435\u043d\u044c\u044e \u043e\u0441\u0435\u043d\u044c \u043d\u0430\u0447\u0430\u043b\u0435 "
+        "\u043d\u0430\u0447\u0430\u043b\u043e \u043a\u043e\u043d\u0446\u0435 \u043a\u043e\u043d\u0435\u0446 ").split())
+MONTHS = tuple(("jan feb mar apr may jun jul aug sep oct nov dec \u044f\u043d\u0432 "
+        "\u0444\u0435\u0432 \u043c\u0430\u0440 \u0430\u043f\u0440 \u043c\u0430\u0439 \u043c\u0430\u044f \u043c\u0430\u0435 \u0438\u044e\u043d \u0438\u044e\u043b \u0430\u0432\u0433 \u0441\u0435\u043d \u043e\u043a\u0442 \u043d\u043e\u044f \u0434\u0435\u043a ").split())
+# After the year: a place, or the word "year". "2015 moved to Canada" is a sentence.
+AFTER = {"in", "at", "near", "or", "and", "aged", "\u0432", "\u0438\u043b\u0438", "\u0433", "\u0433\u043e\u0434", "\u0433\u043e\u0434\u0430", "\u0433\u043e\u0434\u0443", "\u0433\u0433"}
 
 
 def known_death(text):
-    """An empty line, a dash or "unknown" says nothing about a death. A year or "yes" does. In doubt the person counts as living."""
-    value = cite(text)[0]
-    return value.casefold() in YES or bool(re.search(r"\d{4}", value)) and not NOT_A_DEATH.search(value)
+    """A year where a date of death is expected, or "yes". An empty line, "unknown" or a sentence says nothing certain. In doubt the person counts as living."""
+    value = cite(text)[0].strip()
+    if value.casefold() in YES:
+        return True
+    year = re.search(r"(?<!\d)\d{4}(?!\d)", value)
+    if not year or NOT_A_DEATH.search(value):
+        return False
+    words = re.findall(r"\w+", value[:year.start()].casefold())
+    for at, word in enumerate(words):
+        day = at > 0 and re.fullmatch(r"\d{1,2}", words[at - 1])
+        foreign_month = day and words[at + 1:] in ([], ["de"], ["of"])  # "12 brezna 1950": a month of any language
+        if not (word in NEAR or word.startswith(MONTHS) or re.fullmatch(r"\d{1,2}(?:st|nd|rd|th)?", word) or foreign_month):
+            return False
+    after = re.match(r"\s+([^\W\d_]+)", value[year.end():])
+    return not after or after[1].casefold() in AFTER
 
 
 def date_of(text):

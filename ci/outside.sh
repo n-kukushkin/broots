@@ -30,6 +30,8 @@ P
 TOOLS=$(dirname "$(xcrun --find git 2>/dev/null || command -v git)")
 cd "$WORK/change"
 # The checks themselves come from here, the change cannot weaken them.
+test ! -L ci || { echo "the change makes ci a link: refused" >&2; exit 2; }
+rm -rf ci/check.py
 cp "$REPO/ci/check.py" ci/check.py
 for step in "ci/check.py" "-m unittest discover -s tests"; do
   env -i PATH="$TOOLS:$PATH" HOME="$WORK/home" TMPDIR="$WORK/tmp" LANG=en_US.UTF-8 sandbox-exec -f "$WORK/profile" python3 -B $step

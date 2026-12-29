@@ -28,6 +28,10 @@ COMMANDS = {"start": start.main, "update": start.update, "check": family.main, "
 
 
 def main():
+    # An agent on Windows reads the output through a pipe, which knows only Western letters unless told otherwise.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace") if stream.isatty() else stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     if len(sys.argv) > 1 and sys.argv[1] in COMMANDS:
         return COMMANDS[sys.argv[1]](sys.argv[2:])
     if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help", "help"):

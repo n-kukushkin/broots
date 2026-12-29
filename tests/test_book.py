@@ -8,7 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from broots import book
+from broots import book, names
+from broots.case import bare
 from letters import cyr
 
 EXAMPLE = Path(__file__).resolve().parent.parent / "examples" / "gavrilov"
@@ -128,12 +129,12 @@ class BookTest(unittest.TestCase):
         exif = b"Exif\0\0II*\0\x08\0\0\0\x01\0\x12\x01\x03\0\x01\0\0\0\x06\0\0\0\0\0\0\0" + b"Gertrude Vance"
         part = lambda kind, body: b"\xff" + kind + (len(body) + 2).to_bytes(2, "big") + body
         rest = part(b"\xdb", b"table") + b"\xff\xda\0\x02scan\xff\xd9"
-        bare = book.bare(b"\xff\xd8" + part(b"\xe0", b"JFIF") + part(b"\xe1", exif) + part(b"\xfe", b"by Gertrude Vance") + rest + b"trailer Gertrude Vance")
-        self.assertNotIn(b"Gertrude", bare)
-        self.assertTrue(bare.endswith(rest) and b"JFIF" in bare and b"\x01\x12\0\x03\0\0\0\x01\0\x06" in bare)
+        clean = bare(b"\xff\xd8" + part(b"\xe0", b"JFIF") + part(b"\xe1", exif) + part(b"\xfe", b"by Gertrude Vance") + rest + b"trailer Gertrude Vance")
+        self.assertNotIn(b"Gertrude", clean)
+        self.assertTrue(clean.endswith(rest) and b"JFIF" in clean and b"\x01\x12\0\x03\0\0\0\x01\0\x06" in clean)
         chunk = lambda kind, body: len(body).to_bytes(4, "big") + kind + body + b"csum"
         png = [b"\x89PNG\r\n\x1a\n", chunk(b"IHDR", b"x"), chunk(b"tEXt", b"Gertrude Vance"), chunk(b"IEND", b"")]
-        self.assertEqual(book.bare(b"".join(png)), png[0] + png[1] + png[3])
+        self.assertEqual(bare(b"".join(png)), png[0] + png[1] + png[3])
 
     def test_what_only_resembles_a_hidden_name_stays(self):
         for name, text, variants in ((cyr("~Lesnoj Pyotr Ivanovich~"), cyr("~Lesnoj Sergej Ivanovich~"), ""), (cyr("~Pyotr Ivanovich Lesnoj~"), cyr("~Sergej Ivanovich Lesnoj~"), ""),
@@ -238,8 +239,8 @@ class BookTest(unittest.TestCase):
                      cyr("<text>~Anna~</text ><text>~Les~\n~naya~</text>"), cyr("<text>~An~<!-- x -->~na Les~<!-- > -->~naya~</text>"),
                      cyr("<text><![CDATA[~Anna~]]></text><text><![CDATA[~Lesnaya~]]></text>")):
             with self.subTest(text):
-                self.assertTrue(book.spelled_out(text, book.name_pairs(cyr("~Anna Petrovna Lesnaya~"))))
-        self.assertFalse(book.spelled_out(cyr("<text>~Pyotr Dub~</text>"), book.name_pairs(cyr("~Anna Petrovna Lesnaya~"))))
+                self.assertTrue(names.spelled_out(text, names.name_pairs(cyr("~Anna Petrovna Lesnaya~"))))
+        self.assertFalse(names.spelled_out(cyr("<text>~Pyotr Dub~</text>"), names.name_pairs(cyr("~Anna Petrovna Lesnaya~"))))
 
     def test_file_paths_are_not_printed(self):
         text = self.page("P-1,Old Oak,deceased,1900\n", "", "A-1,Paper,private-scans/scan.jpg,letter,1950,P-1,Text\n")

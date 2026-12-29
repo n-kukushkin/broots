@@ -2,11 +2,10 @@
 import argparse
 import hashlib
 import json
-import os
 import sys
 from pathlib import Path
 
-from . import __version__
+from . import __version__, textio
 from .family import Record, into_git
 
 PACKAGE = Path(__file__).resolve().parent
@@ -57,17 +56,19 @@ def write_new(folder, files, allow_git=False):
     if taken:
         raise ValueError(f"{folder} already has {', '.join(taken[:5])}; nothing was changed. "
                          "To bring an older broots folder to this version use: update")
-    for name, text in files.items():
-        put(folder / name, text)
+    try:
+        for name, text in files.items():
+            put(folder / name, text)
+    except OSError:
+        for name in files:  # none of them was here before
+            (folder / name).unlink(missing_ok=True)
+        raise
     return folder
 
 
 def put(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
-    draft = path.with_name(f"{path.name}.{os.getpid()}.part")
-    with open(draft, "xb") as handle:  # never a file that somebody else left here
-        handle.write(text.encode("utf-8"))
-    os.replace(draft, path)
+    textio.replace(path, text)
 
 
 def digest(text):
@@ -103,7 +104,7 @@ def bring_up_to_date(folder):
     for name, text in files.items():
         path = folder / name
         now = path.read_bytes().decode("utf-8", "replace") if path.exists() else None
-        if now is None or name.startswith(OWN) or now == text or name == "run.py" and now.startswith("# Runs broots from this folder") or digest(now) == known.get(name):
+        if now is None or now == text or name.startswith(OWN) and not name.endswith(".md") or name == "run.py" and now.startswith("# Runs broots from this folder") or digest(now) == known.get(name):
             put(path, text)
         else:
             put(folder / OWN / "new" / name, text)
@@ -141,7 +142,7 @@ def main(argv=None):
 
 def update(argv=None):
     parser = argparse.ArgumentParser(prog="broots update", description="Bring a family folder to this version of broots. "
-                                     "Your record, stories, documents and every instruction you changed stay as they are.")
+                                     "Your record, stories, documents and every instruction you changed stay as they are; the programs in .broots are replaced.")
     parser.add_argument("folder")
     args = parser.parse_args(argv)
     try:

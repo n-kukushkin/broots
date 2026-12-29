@@ -1,5 +1,18 @@
 # Changes
 
+## 0.5.3, December 2026
+
+An independent audit of the whole program.
+
+- **Living people.** `died: moved to Canada in 2015` counted as a death, because it holds a year, and the person came into the book. Now only a date counts, in any language and calendar; in doubt a person counts as living, and `check` says so. If you wrote sentences after `died:`, build your book again and look.
+- A quotation mark that was never closed in a table swallowed the rows after it without a word. Now it is an error with the name of the file.
+- `check` names people written under a wrong heading, two lines for one parent, and a person who is their own ancestor. It does not follow links out of the family folder.
+- `update` keeps the guides you changed, as it promised.
+- Old files whose Windows letters begin far below are searched as they should be. Output through a pipe on Windows no longer stops at a letter that is not Western.
+- A book is written completely or not at all. Hostile text of any length no longer slows the program down.
+- A module can no longer add a second line to its description, and the name of a shipped module is refused before anything is downloaded. The script for testing outside changes does not follow a link out of its folder.
+- `book.py` was a thousand lines; now looks, names, the case and the prose are files of their own. The books it makes are the same to the byte.
+
 ## 0.5.2, December 2026
 
 - **Disputed links.** `broots impact` listed only links that were not proven. A proven link with a source against it was missing from the queue; now it is there, with the numbers of those sources. `--link` can be repeated to test both parents at once.

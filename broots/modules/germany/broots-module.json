@@ -126,13 +126,13 @@
  },
  "guides": [
   {
-   "file": "search.md",
-   "use": "who recorded births, marriages and deaths in which years, what each record says, and the order of steps",
+   "file": "way-back.md",
+   "use": "read this first if the place of birth before emigration is not known, otherwise skip it: which record names that place, step by step",
    "base": true
   },
   {
-   "file": "way-back.md",
-   "use": "only a name and a place after emigration are known: which record names the place of birth, step by step",
+   "file": "search.md",
+   "use": "who recorded births, marriages and deaths in which years, what each record says, and the order of steps",
    "base": true
   },
   {

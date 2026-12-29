@@ -1,6 +1,6 @@
 # From the country of arrival back to the place of birth
 
-Checked: 2026-12-29. Written from laws, guides and catalogues; not yet tried on a real family.
+Checked: 2026-12-29. Written from laws, guides and catalogues; tried once each with a person whose life is published, not yet with an ordinary family.
 
 ## Azerbaijan -> Iran
 

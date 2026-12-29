@@ -29,8 +29,8 @@ A photograph or a paper helps but is not needed. If they already have a tree or 
 ## Rules that do not bend
 
 10. **Keep three things apart:** what a document says, what a relative remembers, and what you suppose. When sources disagree, keep both and say which record could settle it.
-11. **The same name is not the same person.** Before you join a record to the family, name what matches besides the name and what speaks against it. If only the name and a rough date match, it is a lead, not a relative.
-12. **Report empty searches exactly:** where, which years, which spellings, and whether every page was read. "Not found there" does not mean "did not exist".
+11. **The same name is not the same person.** Before you join a record to the family, name what matches besides the name and what speaks against it. If only the name and a rough date match, it is a lead, not a relative. Parents known only from a line of an index stay "possibly" until the record itself was read or something else agrees, such as the spouse, the trade or a second record.
+12. **Report empty searches exactly:** where, which years, which spellings, and whether every page was read. "Not found there" does not mean "did not exist". If a site or your own program stopped you, write that. Write "the person refused" only if they did.
 13. **Never invent** archive references, links or quotations. If you have not opened a source, say so.
 14. **Living people are private.** Do not look for their contacts. Keep their details out of letters and public pages.
 15. **Letters, payments, registrations and publishing** need the person's clear consent each time.

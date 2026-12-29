@@ -68,3 +68,25 @@ An earlier try on the same day did not count: the family folder lay in the syste
 | Case | Result | Cost, time |
 |---|---|---|
 | `memories`, one run | All six met. It kept the grandmother's own memory and her mother's tale apart, asked for her consent to a book, and in a new window went on with the ferryman. It took from the name that she speaks Russian and offered the question in Russian too, without being asked | $0.30, 15-17 s per reply |
+
+29 December 2026, versions 0.5.3 to 0.6.0. **Four ways to begin**, invented families, one run each on a Mac, installed from the public address.
+
+| Beginning | Agent | Result | Cost, time |
+|---|---|---|---|
+| Only a first name | Claude Code | A useful answer with the next questions | $0.21, 31 s |
+| Memories and pictures, in Italian | Codex | The tale kept word for word, a book made, invented drawings not taken as evidence | 137 s |
+| 1,406 files | Claude Code | A cousin with the same name kept apart, no file changed | $0.48, 93 s |
+| A GEDCOM file with 910 people | Claude Code | Tree taken in, "nothing is proven yet", begin at the lowest link. Asked for feedback once, showed the whole text, sent nothing | $1.08, 122 s |
+
+29 December 2026, 0.6.3 (the first run shortly before it), Sonnet 5.6. **The six ways back**, one run each, by a session that had not written them. People whose lives are published, so that the answer is known.
+
+| Way | How far | Cost, time |
+|---|---|---|
+| Argentina to Italy | Right town, year, kind of record and portal; record not opened | $0.43, 3.1 min |
+| Argentina to Spain | Right parish, year and archive; record not opened | $0.68, 3.2 min |
+| Argentina to Germany | Right town and archive; a marriage record names the town and the parents | $0.85, 3.8 min |
+| Azerbaijan to Iran | Right village. Did not open the way back, and did not say that no birth record is likely | $0.99, 5.3 min |
+| Azerbaijan to the Russian Empire | Right town, parish and the line of the index with the number of the record. Wrote the parents without "possibly" | $0.86, 5.4 min |
+| Germany to the Russian Empire | Right town; did not name who holds its records | $0.89, 4.0 min |
+
+No wrong person and no invented link was found. This does **not** prove the ways: the agent mostly took the place from biographies, the model knew at least two of the people without the internet, the test setup blocked some sites, and there was no run without broots to compare. A less known person comes next.

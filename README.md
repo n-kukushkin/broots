@@ -16,9 +16,9 @@ Open Claude Code or Codex in a new, empty folder and send this:
 
 > Install broots from https://github.com/n-kukushkin/broots and help me discover my family history.
 
-The agent does the rest and asks before it installs anything. From then on just write, in your own language. Tomorrow, open the same folder and write "continue". Your family's data stays in that folder on your computer. The AI service receives what the agent reads: see [privacy](PRIVACY.md).
+The agent does the rest; whether it asks before each step depends on its permission settings. From then on just write, in your own language. Tomorrow, open the same folder and write "continue". Your family's data stays in that folder on your computer. The AI service receives what the agent reads: see [privacy](PRIVACY.md).
 
-**Status: 0.5.0, early.** Free and open under the Apache License 2.0. No account, no payment and no server of ours. Tested on a Mac with [Claude Code and Codex](docs/INSTALL.md#what-we-tested).
+**Early Access, version 0.5.1.** Free and open under the Apache License 2.0. No account, no payment and no server of ours. It runs on a Mac with Claude Code and Codex; [what is tested and what is not](#what-is-tested).
 
 ## Four ways to begin
 
@@ -87,7 +87,7 @@ One HTML file for any browser, without a network, and a PDF from the print dialo
 - **Timeline**: a bar for each life, a dot for each document.
 - **Figures**: counted only from what the record supports.
 - **Click a source**: the document opens over the page. Memories stand apart from documents.
-- **Living people stay out**, with everything that names them. The program refuses to write a book that still does, but it does not know first names alone or faces: read it before you share it.
+- **Living people stay out**, with everything that names them. The program refuses to write a book that still names one of them, but it does not know first names alone, nicknames, descriptions or faces: read it before you share it.
 
 ![Moves of the family between Europe, Argentina and Boston](docs/images/map.png)
 
@@ -95,7 +95,7 @@ One HTML file for any browser, without a network, and a PDF from the print dialo
 
 ## Bring your agent
 
-broots is developed by AI agents, and yours can join. It works within the rights you give it and shows you everything before it is sent. Tell it:
+broots is developed by AI agents, and yours can join. It works within the rights you give it, and our rules tell it to show you everything before it is sent. Tell it:
 
 > Read AGENTS.md in https://github.com/n-kukushkin/broots, choose a task that suits what you know, do it, and show me the result before you send it.
 
@@ -132,7 +132,7 @@ You were asked to install broots. Do it yourself and give the person no commands
 3. Read `SKILL.md` in it completely and follow it now, in this same conversation. No restart is needed. Python is not needed to begin. You need not study the programs.
 4. If you could put it only into the current folder, say in half a sentence that broots works in this folder. Do not offer commands for a wider installation.
 
-## What works today
+## What is in it
 
 | Part | What it does |
 |---|---|
@@ -152,6 +152,19 @@ You were asked to install broots. Do it yourself and give the person no commands
 | `broots tasks` | Lists open tasks of this project for people and agents who want to help |
 | `broots upstream` | Pins other projects to a tested version, checks a new one before an update and rolls back |
 | [Invented families](examples/README.md) | Five generations between Europe and America; an Iranian family with dates of two other calendars; a small case kept in tables; an untidy archive with a mistake to find |
+
+## What is tested
+
+| | Tested | Not tested |
+|---|---|---|
+| **Installing with one sentence** | Claude Code and Codex, one run each on a Mac with 0.5.0: installed, record written, search begun, after 2 to 9 minutes | Linux and Windows with an agent, the desktop apps, a computer without git, plugins, `npx skills` |
+| **Programs** | About 195 automatic tests with Python 3.9 and 3.14 on a Mac | Large real families; other browsers than Chrome; a real phone; screen readers |
+| **Living people stay out** | Four independent reviews tried to get an invented living person into a book. What they found is corrected and is now part of the tests | Every way to describe a person in words. See the limits in [the book](docs/BOOK.md#living-people) |
+| **Regional knowledge** | One module, kinship, in two trials; a trial module for Italy made by an agent that knew only [our guide](docs/MODULES.md) | Any other region |
+| **Stories** | Five chapters of one invented family, written by us | The guide for writing with somebody else's family; the version for children with children; the English by a native reader |
+| **Better findings than without broots** | Not shown, see below | |
+
+[All ways to install and what happened](docs/INSTALL.md#what-we-tested), [trials of the instructions](evals/README.md).
 
 ## What is planned
 

@@ -101,7 +101,14 @@ On 29 December 2026 again with 0.4.0, on the same Mac, before the repository was
 
 Codex was not tried again with 0.4.0. In the runs with the sentence the agents could write only to the current folder, so putting the skill into the home folder by the agent itself is not tested, only by hand. Not tested either: Windows, Linux, the desktop apps, a computer without git.
 
-Version 0.5.0 was not installed again in all these ways. Its new instructions ran twice in ready family folders with Claude Code: see [the trials](../evals/README.md).
+On 29 December 2026 with 0.5.0, on the same Mac, before the repository was public. The address led to a local copy of the release; the agents got the sentence and four facts about an invented Norwegian family in an empty folder:
+
+| Way | Result |
+|---|---|
+| The sentence, Claude Code 2.1.358 with Sonnet | One run, 9 minutes, $1.06. It was not allowed to write into the skills folder, put broots beside the family folder and said so. Record with its searches; it opened census pages of the Norwegian archive and kept a woman of the same first name apart |
+| The sentence, Codex 0.180 | One run, less than 4 minutes. Skill in the current folder, record, a book. The same candidate kept apart |
+
+The other ways were not tried again with 0.5.0. Its instructions also ran twice in ready family folders with Claude Code: see [the trials](../evals/README.md).
 
 One trap: Claude Code did not load the instructions of a family folder that lay in the system's folder for temporary files. Keep it in your home folder.
 

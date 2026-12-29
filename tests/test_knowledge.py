@@ -109,7 +109,8 @@ class KnowledgeTest(unittest.TestCase):
 
     def test_a_broken_manifest_is_named_and_stops_nothing(self):
         for wrong in ([], {"format": 1}, {**ISLAND, "guides": 5}, {**ISLAND, "guides": [{"file": 5, "use": "x", "base": True}]}, {**ISLAND, "places": ["kest"]},
-                      {**ISLAND, "guides": [{"file": "x;touch y;.md", "use": "x", "base": True}]}, {**ISLAND, "finder": {"program": "../tool.py"}}, {**ISLAND, "unless": 3}):
+                      {**ISLAND, "guides": [{"file": "x;touch y;.md", "use": "x", "base": True}]}, {**ISLAND, "finder": {"program": "../tool.py"}}, {**ISLAND, "unless": 3},
+                      {**ISLAND, "finder": {"program": None}}, {**ISLAND, "look_for_new": ["."]}):
             self.manifest()
             knowledge.add(str(self.module), programs=True)
             (self.module / knowledge.MANIFEST).write_text(json.dumps(wrong), encoding="utf-8")

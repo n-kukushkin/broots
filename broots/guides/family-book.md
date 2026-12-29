@@ -73,6 +73,8 @@ Historical background needs a page you opened. Three sentences are enough, and o
 
 Say a doubt once, where it matters. Keep a gap in the story only if it works there. Test: remove the sentence. If the story is poorer, put it back. If not, move it to the block "What we are still looking for" at the end. Never hide in a note that a scene stands on a guess: rebuild the scene.
 
+**The solution of a mystery must not be surer than the note that explains it.** Let a person of the story be certain ("It was never a ship", Nora wrote) and let the book say how certain it is ("We write *possibly*"). The reader gets the moment and the truth. Look at every sentence after the discovery: each plain "it was" needs the same proof as a fact, and the record must not carry the solution as a proven line.
+
 A mistake in a paper is not an event in a life. A wrong day or a misspelt name belongs to the source page, unless it changed what happened to the person, or is what the story is about.
 
 ## 6. Voices and contradictions

@@ -218,9 +218,12 @@ PATRONYMIC = re.compile(r".+(\u043e\u0432\u0438\u0447|\u0435\u0432\u0438\u0447|\
 RENAMED = re.compile(r"\u0437\u0430\u043c\u0443\u0436.*|\u043c\u0443\u0436\u0443|\u0443\u0440\u043e\u0436\u0434.*|\u0440\u043e\u0436\u0434\u0435\u043d.*|\u0434\u0435\u0432\u0438\u0447.*|\u0431\u044b\u0432\u0448.*|nee|born|married|maiden|formerly|known|called|name|alias|aka|\u0438\u043c\u044f|\u0438\u043c\u0435\u043d\u0438|\u0444\u0430\u043c\u0438\u043b\u0438\u044f|\u0444\u0430\u043c\u0438\u043b\u0438\u0438|\u0436\u0435")
 
 
+FIELD = "\x1f"  # divides the fields of a row when they are searched for names together
+
+
 def fold(text):
     """Lower case without accents, apostrophes and invisible characters, so that yo equals ye and a soft hyphen disappears."""
-    text = "".join(c for c in unicodedata.normalize("NFKD", re.sub("['’\u02bc`]", "", html.unescape(text))) if unicodedata.category(c) not in ("Mn", "Cf")).casefold()
+    text = "".join(c for c in unicodedata.normalize("NFKD", re.sub("['\u2018\u2019\u02bc`]|(?<=\\w)[*]+(?=\\w)", "", html.unescape(text))) if unicodedata.category(c) not in ("Mn", "Cf")).casefold()
     return re.sub(r"(?<=\w)[-‐‑]\s+(?=\w)", "", text)  # a word broken at the end of a line
 
 
@@ -235,17 +238,64 @@ def forms(word):
     return re.compile(base + f"[{VOWELS}]*(?:\u043c|\u043c\u0438|\u0445|\u0433\u043e|\u043c\u0443|e?s)?")
 
 
+class Close(tuple):
+    """A pair that counts only side by side. "Anne Abramovich" may be a second name and a surname, or a name and a patronymic
+    that brothers share: "Gertrude Abramovich" must be found, "Lesnoy Sergey Ivanovich" is somebody else."""
+
+    def __eq__(self, other):
+        return isinstance(other, Close) and tuple.__eq__(self, other)
+
+    def __hash__(self):
+        return hash(("close", *self))
+
+
+# Family names that a register may put first without a comma: Lesnaya Anna. The Russian endings are written as codes.
+FAMILY_FIRST = re.compile(r".{2,}(?:\u043e\u0432\u0430?|\u0435\u0432\u0430?|\u0438\u043d\u0430?|\u044b\u043d\u0430?|\u0430\u044f|\u043e\u0438|\u0438\u0438|\u044b\u0438|\u044b\u0445|\u043a\u043e|\u0443\u043a|\u044e\u043a|ova?|eva?|aya|skiy|sky)")
+TITLES = {"mr", "mrs", "ms", "miss", "dr", "sir", "lady"}
+
+
+def name_words(name):
+    words = re.findall(r"[^\W\d_]+", re.sub(r"[\u00ad\u200b-\u200f'\u2018\u2019\u02bc`]", "", unicodedata.normalize("NFC", name)))
+    words = [fold(w) for w in [w for w in words if not w.islower()] or words]
+    return [w for w in words if w not in TITLES] or words
+
+
 def name_pairs(name):
     """Pairs of words that together give a person away; a single word when the register has no more."""
-    words = re.findall(r"[^\W\d_]+", re.sub(r"[\u00ad\u200b-\u200f'’\u02bc`]", "", unicodedata.normalize("NFC", name)))
-    words = [fold(w) for w in [w for w in words if not w.islower()] or words]
-    fathers = [i for i, w in enumerate(words) if i and PATRONYMIC.fullmatch(w)]
+    words = name_words(name)
     if len(words) < 2:
         return {(w, "") for w in words}
+    before, _, after = name.partition(",")
+    family, given = name_words(before), name_words(after)
+    if len(family) == 1 and given:  # "Vance, Gertrude Anne": people write "Gertrude Anne Vance"
+        return {(one, family[0]) for one in given} | (name_pairs(after) if len(given) > 1 else set())
+    fathers = [i for i, w in enumerate(words) if i and PATRONYMIC.fullmatch(w)]
     if len(words) > 2 and fathers:  # the given name stands before the patronymic
         given = words[fathers[0] - 1]
-        return {(given, w) for i, w in enumerate(words) if i != fathers[0] - 1}
-    return {(a, b) for i, a in enumerate(words) for b in words[i + 1:]}
+        pairs = {(given, w) for i, w in enumerate(words) if i != fathers[0] - 1}
+        if fathers[0] == len(words) - 1 and not words[-1].endswith(("\u043d\u0430", "na")):
+            pairs |= {Close((w, words[-1])) for w in words[:-2]}
+        return pairs
+    pairs = {(a, b) for i, a in enumerate(words) for b in words[i + 1:]}
+    if len(words) == 2 and FAMILY_FIRST.fullmatch(words[0]):
+        pairs.add((words[1], words[0]))
+    return pairs
+
+
+@lru_cache(maxsize=None)
+def pieces(word):
+    """Every run of at least six letters in a word, and the word itself."""
+    word = word[:80]
+    return {word[a:b] for a in range(len(word)) for b in range(a + 6, len(word) + 1)} | {word}
+
+
+def run_together(text, joined):
+    """True if both names stand in an address or a handle without a gap: gertrudevance@example.com, @GertrudeVance."""
+    for chunk in text.split():
+        chunk = chunk.strip(".,:;!?()[]\"")
+        if re.search(r"[@/:._\d-]|[^\W\d_][A-Z]", chunk) and any(not joined.isdisjoint(pieces(word)) for word in re.findall(r"[^\W\d_]+", fold(chunk))):
+            return True
+    return False
 
 
 def mentions_anywhere(text, pairs):
@@ -274,9 +324,11 @@ def mentions(text, pairs):
         index.setdefault(pair[0][0], []).append(pair)
         if pair[1]:
             index.setdefault(pair[1][0], []).append((pair[1], pair[0], pair))
-    for part in re.split(r"[|;!?]", fold(text)):
+    for part in re.sub(r"(?<=\w)\.(?=[^\W\d_])", " ", fold(text)).split(FIELD):
         words, stops, commas = [], set(), set()
-        for token in re.findall(r"[^\W\d_]+|[.,]", part):
+        for token in re.findall(r"[^\W\d_]+|[.,;!?|]", part):
+            if token in TITLES:
+                continue
             words.append(token) if token.isalpha() else (stops if token == "." else commas).add(len(words))
         for i, word in enumerate(words):
             candidates = index.get(word[0], ())
@@ -290,7 +342,9 @@ def mentions(text, pairs):
                     continue
                 if not pair[1]:
                     return pair
-                if len(pair) == 3 and reach < 5:  # surname first: only side by side
+                if isinstance(pair[-1], Close) and (i + 1 in stops or i + 1 not in commas):
+                    near = []  # "Sergey Ivanovich Lesnoy" is a brother; "Abramovich, Gertrude" is she
+                elif isinstance(pair, Close) or len(pair) == 3 and reach < 5:  # surname first: only side by side
                     near = words[i + 1:i + 2] if i + 1 not in stops else []
                 else:
                     near = words[i + 1:i + 1 + reach]
@@ -336,8 +390,43 @@ class Printed(HTMLParser):
             self.parts[-1][1] += text
 
 
+def bare(data):
+    """A photograph without what the camera wrote into it: place, owner, date, comments. Only the way it is turned stays."""
+    if data.startswith(b"\xff\xd8"):
+        out, at = [data[:2]], 2
+        while data[at:at + 1] == b"\xff" and at + 4 <= len(data) and data[at + 1] != 0xDA:
+            kind, size = data[at + 1], 2 + int.from_bytes(data[at + 2:at + 4], "big")
+            part = data[at:at + size]
+            if kind == 0xE1 and part[4:10] == b"Exif\0\0":
+                order = "big" if part[10:12] == b"MM" else "little"
+                start = 10 + int.from_bytes(part[14:18], order)
+                for i in range(int.from_bytes(part[start:start + 2], order)):
+                    tag = part[start + 2 + 12 * i:start + 14 + 12 * i]
+                    turn = int.from_bytes(tag[8:10], order)
+                    if int.from_bytes(tag[:2], order) == 0x112 and 1 < turn < 9:
+                        out.append(b"\xff\xe1\0\x22Exif\0\0MM\0*\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01\0" + bytes([turn]) + bytes(6))
+            elif kind not in {0xE1, 0xFE, *range(0xE3, 0xEE), 0xEF}:  # colours stay
+                out.append(part)
+            at += size
+        # Phones append further pictures and videos, with their own notes, after the end of the first one.
+        end = data.rfind(b"\xff\xd9") if data.count(b"\xff\xd8\xff") == 1 else data.find(b"\xff\xd9", at)
+        return b"".join(out) + data[at:end + 2 if end > 0 else None]
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        out, at = [data[:8]], 8
+        while at + 12 <= len(data):
+            size = 12 + int.from_bytes(data[at:at + 4], "big")
+            if data[at + 4:at + 8] not in (b"tEXt", b"iTXt", b"zTXt", b"eXIf", b"tIME"):
+                out.append(data[at:at + size])
+            at += size
+        return b"".join(out)
+    return data
+
+
 def split_ids(text):
     return [part.strip() for part in re.split(r"[;,]", text) if part.strip()]
+
+
+csv.field_size_limit(2 ** 31 - 1)  # a cemetery register may name thousands of people in one field
 
 
 def read_rows(path, key, required=False):
@@ -374,11 +463,12 @@ class Case:
         self.people = {clean(r, "person_id"): r for r in shown}
         hidden = [r for r in rows if clean(r, "person_id") not in self.people]
         self.hidden_ids = {clean(r, "person_id") for r in hidden}
+        self.hidden_numbers = self.joined = None
         self.hidden_pairs = set().union(*map(self.names, hidden))
         for pid in namesakes:
             if pid not in self.people:
                 raise ValueError(f"--namesake {pid}: no such person is shown")
-            own = " | ".join(clean(self.people[pid], column) for column in NAMES)
+            own = FIELD.join(clean(self.people[pid], column) for column in NAMES)
             allowed = {pair for pair in self.hidden_pairs if mentions(own, {pair})}
             self.hidden_pairs -= allowed
             self.notes.append(f"{pid}: their name is allowed, although {len(allowed)} name forms of hidden people match it")
@@ -409,13 +499,32 @@ class Case:
     @staticmethod
     def names(row):
         """Name pairs of one person from every name column."""
-        return set().union(*(name_pairs(name) for column in NAMES for name in re.split(r"[;|\n]", clean(row, column))))
+        found = set()
+        for name in [name for column in NAMES for name in re.split(r"[;|\n]", clean(row, column))]:
+            pairs, maiden = name_pairs(name), re.match(r"\s*(\w+)", fold(name))
+            if maiden and RENAMED.fullmatch(maiden[1]) and all(not pair[1] for pair in pairs):
+                # "nee Stone" is no name by itself: her parents are called Stone too.
+                pairs = {(own, pair[0]) for pair in pairs for own in name_words(clean(row, "preferred_label")) if own != pair[0]}
+            found |= pairs
+        return found
 
     def mentions_hidden(self, text):
         folded = fold(text)
         numbers = (i for i in self.hidden_ids if not i.isdigit())
-        return (any(re.search(rf"(?<![\w-]){re.escape(fold(i))}(?![\w-])", folded) for i in numbers)
-                or mentions(text, self.hidden_pairs) is not None)
+        return (any(re.search(rf"(?<![\w-]){re.escape(fold(i))}(?![\w-])", folded) for i in numbers) or self.points_hidden(text)
+                or mentions(text, self.hidden_pairs) is not None or run_together(text, self.hidden_joined()))
+
+    def hidden_joined(self):
+        if self.joined is None:
+            self.joined = {one + other for a, b in self.hidden_pairs if a and b for one, other in ((a, b), (b, a))}
+        return self.joined
+
+    def points_hidden(self, text):
+        """The number of a hidden person in any dress: (<P-3>), #p-P-3, person:p_3."""
+        if self.hidden_numbers is None:
+            numbers = [{int(found[1]) for found in (re.fullmatch(r"P-(\d+)", one) for one in ids) if found} for ids in (self.hidden_ids, self.people)]
+            self.hidden_numbers = numbers[0] - numbers[1]
+        return any(int(number) in self.hidden_numbers for number in re.findall(r"(?<![^\W_])(?:[Pp][-\u2010-\u2015_]|P\s?[.#]?\s?|(?i:person)\W{0,2}(?:p\W{0,2})?)(\d+)", urllib.parse.unquote(html.unescape(text))))
 
     def check(self, page):
         """Refuse a finished page that still names a hidden person anywhere."""
@@ -435,7 +544,7 @@ class Case:
             free = people == "person_ids" and is_background(row)  # a page about a time or a trade concerns nobody in person
             if not ids and not free or not set(ids) <= set(self.people):
                 reason = f"{people} is empty" if not ids else "it concerns someone who is not shown"
-            elif self.mentions_hidden(urllib.parse.unquote(" | ".join(clean(row, column) for column in (key, "status", *texts)))):
+            elif self.mentions_hidden(urllib.parse.unquote(FIELD.join(clean(row, column) for column in (key, "status", *texts)))):
                 reason = "it names someone who is not shown"
             else:
                 kept[clean(row, key)] = row
@@ -522,7 +631,8 @@ class Case:
                     self.left_out += 1
                     self.notes.append(f"stories/{path.name}: left out, {'; '.join(strange)}")
                     continue
-                if self.mentions_hidden(re.sub(r"[-_]", " ", name)):
+                words = re.sub(r"(?<=[a-z])(?=[A-Z])|[-_\d]+", " ", name)
+                if self.points_hidden(name.upper()) or self.mentions_hidden(words) or mentions_anywhere(words, self.hidden_pairs) or run_together(name + ".md", self.hidden_joined()):
                     self.left_out += 1
                     self.notes.append(f"stories/{path.name}: left out, its file name names someone who is not shown")
                     continue
@@ -530,7 +640,7 @@ class Case:
             top, body = chapter.words() if chapter else ("", text)
             # "[Grace](P-9), born in Boston" points to one hidden person even without the surname.
             linked = {number(target.strip().lstrip("#")) for target in re.findall(r"\]\(([^)]*)\)", text)} | set(chapter["people"] if chapter else ())
-            if linked & self.hidden_ids or self.mentions_hidden(top) or any(self.mentions_hidden(part) for _, part in Printed(markdown(body, self.people)).parts):
+            if linked & self.hidden_ids or self.points_hidden(text) or self.mentions_hidden(top) or any(self.mentions_hidden(part) for _, part in Printed(markdown(body, self.people)).parts):
                 self.left_out += 1
                 self.notes.append(f"stories/{path.name}: left out, it names someone who is not shown")
             elif chapter:
@@ -573,7 +683,7 @@ class Case:
                 self.left_out += 1
                 self.notes.append(f"documents/{path.name}: left out, it names someone who is not shown")
             else:
-                pictures[path.stem] = f"data:image/{kind};base64,{base64.b64encode(data).decode('ascii')}"
+                pictures[path.stem] = f"data:image/{kind};base64,{base64.b64encode(bare(data)).decode('ascii')}"
         return pictures
 
     def relatives(self, pid):

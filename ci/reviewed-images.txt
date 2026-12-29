@@ -1,4 +1,4 @@
-865047b9424197ce4a57ed4bed4b9f45cf4f0e5d2474e9dee465359aed5672d7  docs/demo/family-book.pdf
+bcf4af394d6a79bbb0085e4efaf39f5e3e820df073f6cc2193c7ea81fd417c4b  docs/demo/family-book.pdf
 4c646baf6c1e686640519f467d388ad32d43a5a12ebfed75d89f3eabbc82b5a4  docs/images/demo.gif
 e4b41160ad7b45b1f2e08dddce8224e35467d0e03ec31c125683f21d56db7b26  docs/images/disagree.png
 7b0a6f39983ec09f8de27e751ae4ee5c2c0c6c23adc95a04a9d80cec0846c0a7  docs/images/map.png

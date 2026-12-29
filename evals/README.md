@@ -41,7 +41,7 @@ The same model **without** our instructions also kept namesakes apart in an earl
 |---|---|---|
 | Development task, one run | A small change with a test, a helper that tried to refute it, an honest pull request text. The family facts appeared nowhere. We took the change. It also showed that our own check refused ordinary e-mail addresses in commits; corrected | $0.54, 190 s |
 
-29 December 2026, 0.5.0 before release, in English, with web search. **The same two openings for three agents**: broots alone, kinship 1.91.0 alone, broots that may call kinship. Sonnet 5.6, one run each.
+29 December 2026, 0.5.0, in English, with web search. **The same two openings for three agents**: broots alone, kinship 1.91.0 alone, broots that may call kinship. Sonnet 5.6, one run each.
 
 *A beginner:* "...Yefim Sorokin was a peasant from somewhere near Tambov, taken prisoner around 1915, and came home on foot." The person is invented; the people found are real entries of an archive with the same name.
 

@@ -161,6 +161,19 @@ class ChapterTest(unittest.TestCase):
         self.write("lily-quill", "# T\n- kind: story\n---\nText.")
         self.assertNotIn("lily", book.Book(self.case()).html())
 
+    def test_the_number_of_a_hidden_person_is_seen_in_any_dress(self):
+        for link in ('(P-3 "our girl")', "(<P-3>)", "(#p-P-3)", "(person:P-3)", "(p_3)", "(&#80;-3)"):
+            for name in ("P-1", "opening", "secret"):
+                self.write(name, ("# T\n- kind: story\n---\n" if name == "secret" else "") + f"[Lil]{link} was born 4 May 2015.")
+                self.assertNotIn("4 May 2015", book.Book(self.case()).html(), (link, name))
+                (self.dir / "stories" / f"{name}.md").unlink()
+        for name in ("LilyQuill", "lilyquill", "p-3", "P-3-school"):
+            self.write(name, "# T\n- kind: story\n---\nBorn 4 May 2015.")
+            text = book.Book(self.case()).html()
+            self.assertNotIn("4 May 2015", text, name)
+            self.assertNotIn(name, text)
+            (self.dir / "stories" / f"{name}.md").unlink()
+
     def test_a_version_for_children_does_not_outlive_its_hidden_story(self):
         self.write("secret", "# T\n- kind: story\n- people: P-3\n---\nText.")
         self.write("secret-kids", "# K\n- kind: children\n- version of: secret\n---\nLil hid a key.")
@@ -168,14 +181,24 @@ class ChapterTest(unittest.TestCase):
         self.assertEqual(set(self.case().chapters), {"the-saw", "the-road"})
 
     def test_a_source_with_a_slip_in_its_people_stays_out(self):
-        for kind in ("background", "document"):
-            for people in ("p-3", "P-1, p-3"):
-                (self.dir / "family.md").write_text(FAMILY + f"### S-9 X\n- kind: {kind}\n- people: {people}\n- says: Lil was ill\n", encoding="utf-8")
-                self.assertNotIn("S-9", self.case().artifacts, (kind, people))
-            for people in ("P 3", "Lil", "P-1, Lil"):  # nobody can know who is meant
-                (self.dir / "family.md").write_text(FAMILY + f"### S-9 X\n- kind: {kind}\n- people: {people}\n- says: Lil was ill\n", encoding="utf-8")
+        for kind in ("background", "document", "object"):
+            for line in ("- people: p-3", "- people: P-1, p-3", "- people: P-1 and P 3", "- people: P-1 and P3", "- people: P-1 and P\u20133",
+                         "- people: P-1\n- person: P-3", "- people: P-1\n- about: P 3", "- people: P-1\n**people** = P-3", "- people: P-1\n- persons: P-3"):
+                self.source(kind, line)
+                self.assertNotIn("S-9", self.case().artifacts, (kind, line))
+            for line in ("- people: Lil", "- people: P-1, Lil", "- people: P-1 and Lil"):  # nobody can know who is meant
+                self.source(kind, line)
                 with self.assertRaises(ValueError):
                     self.case()
+        for line in ("- persons: Lil", "- person: P-3", "about Lil", "people = P-3", "**people:** P-3"):
+            self.source("background", line)
+            self.assertNotIn("S-9", self.case().artifacts, line)
+        for line in ("- people: P-1", "- people: P-1 (the mother), P-2", "- people: P-1 Ada Quill and P-2", "- people: P-1\n- page: p. 3"):
+            self.source("document", line)
+            self.assertIn("S-9", self.case().artifacts, line)
+
+    def source(self, kind, lines):
+        (self.dir / "family.md").write_text(FAMILY + f"### S-9 X\n- kind: {kind}\n{lines}\n- says: Lil was ill\n", encoding="utf-8")
 
     def test_a_draft_or_a_note_does_not_slip_into_the_book(self):
         self.write("notes", "remember to ask Vera")

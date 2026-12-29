@@ -79,9 +79,9 @@ A saw of that age ought to be brown. This one was not: the blade had been wiped 
 
 KATARIN.
 
-Seven letters. Take away the two in the middle and you have what her priest called her, and the clerk who married her, and the clerk who wrote down her son. In all the papers that survive she is Karin. Only one man gave her two letters more, and he did not work with paper.
+Seven letters. Take away the two in the middle and you have what her priest called her, and the clerk who married her, and the clerk who wrote down her son. In all the papers that survive she is Karin. Only one man, as she told her sister, gave her two letters more, and he did not work with paper.
 
-Thomas had learned to read from that handle. Every day he spelled out his mother's name, and he took it for the name of a ship.
+Thomas had learned to read from that handle. If Nora saw it rightly, he spelled out his mother's name every day, and took it for the name of a ship.
 
 ## The twelfth line
 
@@ -91,20 +91,22 @@ Nora went back to the page she had begun twenty-six years before. Below the elev
 
 > 5 + 2 = 7. It was never a ship.
 
-The ship on which Patrick came is still missing. But the name has been moved. In the family record it stands now under Karin Lindqvist, on the line for the ways in which her name was written.
+The ship on which Patrick came is still missing. But the name has been moved. In the family record it stands now under Karin Lindqvist, among the things that are still open.
 
-Every other spelling on such lines was made by a clerk.
+If it is hers, it is the only time her name was written by somebody who was not a clerk.
 
 ::: history Where the two letters had gone
 Karin began as [a Swedish form of Katherine](S-34). Somewhere on the way north the long name had lost its middle, long before a smith in Ekeryda gave what was left of it to his daughter.
 
-So the carpenter was not adding anything. He was putting it back.
+So if it was the carpenter who cut that word, he was not adding anything. He was putting it back.
 :::
 
 ::: research How we know, and what we do not
-Three things meet here. Thomas saw the word on his father's saw when he was a child. Karin's letter says that a carpenter from Ireland gave her name two more letters. The word on the saw is her name with two more letters.
+Three things meet here. Thomas saw the word on his father's saw when he was a child. Karin's letter says that a carpenter from Ireland gave her name two more letters. The word on the saw is her name with two more letters. That is why we believe Nora.
 
-Nobody wrote down who cut it, or when: before the wedding, or after thirty years. And a ship called the Katarin may still turn up in a list that nobody has read. We would be sorry, but we would print it.
+It is not proof. Nobody wrote down who cut the word, or when: before the wedding, or after thirty years. And a ship called the Katarin may still turn up in a list that nobody has read. We would be sorry, but we would print it.
+
+Nora wrote *never*. We write *possibly*.
 :::
 
 ::: question What we are still looking for

@@ -1,5 +1,14 @@
 # Changes
 
+## 0.5.1, December 2026, first public version
+
+- **Living people.** Independent reviews found slips that could carry a living person into a book: a chapter or a source with a mistyped number (`persons: P-3`, `P-1 and P 3`), a link written in an unusual way, a version for children whose story was left out, a file named after the person. a name run together or turned round in an email address (`vance.gertrude@`, `@GertrudeVance`), a register that puts the family name first, a surname that looks like a patronymic. All these are now left out, and the program says so. If you made a book with 0.5.0 or earlier, build it again and look.
+- Photographs go into the book without what the camera or a program wrote into them: place, owner, date, comments.
+- A record with thousands of people in one source is read, and large records are checked much faster.
+- A story should not be surer than its evidence: the guide says how to keep the effect and the doubt, and "The Ship Called Katarin" shows it.
+- `broots module run` starts a program of a module you allowed. Broken manifests are named and stop nothing else.
+- The README says what is tested in this version and what is not.
+
 ## 0.5.0, December 2026
 
 - **The book is a collection of stories.** A chapter is a file of its own about any number of people, families, places, documents and events, linked with other chapters. Seventeen kinds have names, any other word works. Before, a story could only belong to one person.
@@ -25,7 +34,7 @@ To move from 0.4.0 write "update broots". Texts named `P-2.md` stay on the page 
 
 To move from 0.3.0 write "update broots". An old `family.md` works as it is; build the book again to get the new pages.
 
-## 0.3.0, December 2026, first public version
+## 0.3.0, December 2026
 
 - Open under the Apache License 2.0.
 - **Agents can take part.** `AGENTS.md` for agents that develop broots, `broots tasks` with the open tasks as text or JSON, and a guide for offering an improvement found during a search, only with the user's yes and without family data.

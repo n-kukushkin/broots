@@ -29,9 +29,20 @@ FIRST_HAND = re.compile(r"first[- ]hand", re.I)
 OTHER_CALENDAR = re.compile(r"[\u0660-\u0669\u06f0-\u06f9]|hijri|jalali|shamsi|hebrew|\bA\.?H\.?\b|\bS\.?H\.?\b|\u0445\u0438\u0434\u0436\u0440|\u0647\u062c\u0631\u06cc|\u0634\u0645\u0633\u06cc", re.I)
 
 
-def pointed(value):
-    """Numbers of people in a "people:" line. A part without a number stays as it is: a source with "p 3" must not lose somebody in silence."""
-    return [one for part in re.split(r"[;,]", value) if part.strip() for one in ([pid.upper() for pid in re.findall(r"P-\d+", part, re.I)] or [part.strip()])]
+PERSON_NUMBER = re.compile(r"(?<![^\W_])P\s*[-\u2010-\u2015_.#]?\s*(\d+)", re.I)
+
+
+def pointed(value, names=lambda pid: ""):
+    """(numbers of people in a "people:" line, parts that say more than numbers). Whoever is written down must not get lost in silence."""
+    numbers, strange = [], []
+    for part in filter(None, (one.strip() for one in re.split(r"[;,]", value))):
+        found = ["P-" + digits for digits in PERSON_NUMBER.findall(part)]
+        known = {"and", "with"} | {word for pid in found for word in re.findall(r"\w+", names(pid).casefold())}
+        rest = re.findall(r"\w+", re.sub(r"\([^()]*\)", " ", PERSON_NUMBER.sub(" ", part)).casefold())
+        numbers += found
+        if not found or set(rest) - known:
+            strange.append(part)
+    return numbers, strange
 
 
 class Record:
@@ -60,6 +71,7 @@ class Record:
                 elif last and raw[:1].isspace():
                     last[1] += " " + line
                 else:
+                    entry.setdefault("unread", []).append(line)
                     self.notes.append(f"line {number}: not read, write it as \"- fact: ...\"")
             elif section in ("corrections", "searches") and re.match(r"[-*]\s", line):
                 (self.corrections if section == "corrections" else self.searches).append((number, line[1:].strip()))
@@ -95,6 +107,17 @@ class Record:
         """The place of the list that a statement names; the longest name wins."""
         return next((self.places[name][0] for name in sorted(self.places, key=len, reverse=True)
                      if re.search(rf"(?<!\w){re.escape(name)}(?!\w)", text, re.I)), "")
+
+    def names(self, pid):
+        one = self.people.get(pid)
+        return " ".join([one["name"], *every(one, "written as")]) if one else ""
+
+    def slips(self, source):
+        """People in lines of a source that the program does not know, such as "persons: P-3". A page that needs no people and has such a line stays out."""
+        lost = [f"{key}: {value}" for key, value, _ in source["fields"] if key not in SOURCE] + source.get("unread", [])
+        found = {"P-" + digits for line in lost
+                 for digits in (PERSON_NUMBER if re.match(r"\W*(people|persons?|about|who|names?)\b", line, re.I) else re.compile(r"(?<![^\W_])P[-\u2010-\u2015_](\d+)", re.I)).findall(line)}
+        return found or ({"not read"} if lost and first(source, "kind").casefold().startswith("background") else set())
 
     def verify(self):
         for store, known in ((self.people, PERSON), (self.sources, SOURCE)):
@@ -141,7 +164,8 @@ class Record:
                                        "Write that kind instead: memory, online tree; put a guess into the person as \"guess:\"")
                 if name == "opened" and value.strip().casefold() not in YES | NO | {""}:
                     self.errors.append(f"line {number}: write \"opened: yes\" or \"opened: no\" (in English)")
-                refs = pointed(value) if name == "people" else re.findall(r"S-\d+", value) if name == "same as" else []
+                refs, strange = pointed(value, self.names) if name == "people" else (re.findall(r"S-\d+", value) if name == "same as" else [], [])
+                self.errors += [f"line {number}: write the numbers of people, for example \"P-1, P-2\": {part[:60]!r}" for part in strange]
                 for ref in refs:
                     if ref not in self.people and ref not in self.sources or ref == key:
                         self.errors.append(f"line {number}: there is no {ref} to point to")
@@ -255,7 +279,7 @@ class Record:
                            "death_estimate": "" if dates.get("died", "").casefold() in YES else dates.get("died", ""),
                            "places": "; ".join(every(one, "place"))})
         for ref, one in self.sources.items():
-            about = {pid for value in every(one, "people") for pid in pointed(value)} | cited[ref]
+            about = {pid for value in every(one, "people") for pid in pointed(value, self.names)[0]} | cited[ref] | self.slips(one)
             original, _, common = (part.strip() for part in first(one, "date").partition("="))
             link = first(one, "link")
             sources.append({"artifact_id": ref, "source_title": one["name"], "source_type": first(one, "kind") or "not stated",

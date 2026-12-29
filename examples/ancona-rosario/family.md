@@ -92,7 +92,6 @@ Where did the three who crossed the ocean come from? The reader is a grandchild 
 - fact: His saw had the word KATARIN cut into the handle [S-31, S-32]
 
 ### P-11 Karin Lindqvist
-- written as: Katarin
 - living: no
 - born: 2 February 1890, Ekeryda [S-7]
 - lived: 1909-1911, Gothenburg [S-7]
@@ -103,7 +102,7 @@ Where did the three who crossed the ocean come from? The reader is a grandchild 
 - parent: P-15 [S-7]
 - spouse: P-10 [S-8]
 - fact: In her first year she kept the linen of a house with eleven rooms [S-16]
-- guess: The word KATARIN on the handle of Patrick's saw is her name, as he said it. In every paper she is Karin [S-16, S-31, S-32]
+- guess: The word KATARIN on the handle of Patrick's saw may be her name, as he said it. Nobody wrote down who cut it. In every paper she is Karin [S-16, S-31, S-32]
 
 ### P-12 Michael Halloran
 - living: no

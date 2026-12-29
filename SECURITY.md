@@ -1,6 +1,6 @@
 # Security
 
-broots is in early development. Only the latest release and `main` are supported.
+broots is an Early Access version. Only the latest release and `main` are supported.
 
 ## Reporting
 

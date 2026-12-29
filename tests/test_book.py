@@ -113,6 +113,34 @@ class BookTest(unittest.TestCase):
                            ("Rose O'Neil", "Rose ONeil"), ("Rose ONeil", "Rose O’Neil's")):
             self.assertTrue(self.hidden(name, text), (name, text))
 
+    def test_a_hidden_name_in_an_address_a_register_or_another_order(self):
+        for name, text in (("Gertrude Anne Abramovich", "Gertrude Abramovich"), ("Gertrude Anne Abramovich", "Abramovich Gertrude Anne"),
+                           (cyr("~Mariya Anna Yankovich~"), cyr("~Mariya Yankovich~")), ("Gertrude Vance", "write to vance.gertrude@example.com"),
+                           ("Gertrude Vance", "see example.com/u/vance.gertrude"), ("Gertrude Vance", "gertrudevance@example.com"),
+                           ("Gertrude Vance", "by @GertrudeVance"), ("Gertrude Anne Vance", "gertrudeannevance90@example.com"),
+                           ("Gertrude Vance", "Gertrude; Vance"), ("Gertrude Vance", "Gertrude! Vance"), ("Gertrude Vance", "Ger**trude** Van*ce*"),
+                           ("Gertrude Vance", "Vance, Mrs Gertrude"), ("Una O'Brien", "Una O\u2018Brien"), (cyr("~Lesnaya Anna~"), cyr("~Anna Mariya Lesnaya~")),
+                           ("Gertrude Vance", "see person P 2"), ("Gertrude Vance", "see P.2"), ("Gertrude Vance", "see P 0002"), ("Gertrude Vance", "see P0002")):
+            self.assertTrue(self.hidden(name, text), (name, text))
+        self.assertTrue(self.hidden("X1", "Gertrude Anne Vance", '"Vance, Gertrude"'))
+
+    def test_a_photograph_says_nothing_but_the_picture(self):
+        exif = b"Exif\0\0II*\0\x08\0\0\0\x01\0\x12\x01\x03\0\x01\0\0\0\x06\0\0\0\0\0\0\0" + b"Gertrude Vance"
+        part = lambda kind, body: b"\xff" + kind + (len(body) + 2).to_bytes(2, "big") + body
+        rest = part(b"\xdb", b"table") + b"\xff\xda\0\x02scan\xff\xd9"
+        bare = book.bare(b"\xff\xd8" + part(b"\xe0", b"JFIF") + part(b"\xe1", exif) + part(b"\xfe", b"by Gertrude Vance") + rest + b"trailer Gertrude Vance")
+        self.assertNotIn(b"Gertrude", bare)
+        self.assertTrue(bare.endswith(rest) and b"JFIF" in bare and b"\x01\x12\0\x03\0\0\0\x01\0\x06" in bare)
+        chunk = lambda kind, body: len(body).to_bytes(4, "big") + kind + body + b"csum"
+        png = [b"\x89PNG\r\n\x1a\n", chunk(b"IHDR", b"x"), chunk(b"tEXt", b"Gertrude Vance"), chunk(b"IEND", b"")]
+        self.assertEqual(book.bare(b"".join(png)), png[0] + png[1] + png[3])
+
+    def test_what_only_resembles_a_hidden_name_stays(self):
+        for name, text, variants in ((cyr("~Lesnoj Pyotr Ivanovich~"), cyr("~Lesnoj Sergej Ivanovich~"), ""), (cyr("~Pyotr Ivanovich Lesnoj~"), cyr("~Sergej Ivanovich Lesnoj~"), ""),
+                                     ("Gertrude Vance", "Arthur Stone and Mabel Stone", "nee Stone"), ("Ann Lee", "planned sleeves", ""),
+                                     ("Gertrude Vance", "see p. 2 of the book", ""), ("Gertrude Vance", "George Vance. Gertrude Stone", "")):
+            self.assertFalse(self.hidden(name, text, variants), (name, text))
+
     def test_other_people_are_not_taken_for_the_hidden_one(self):
         for text in (cyr("~Anton Lesnoj~"), cyr("~Mariya Petrovna Lesnaya~"), cyr("~Anna Petrova~"), cyr("~Anna zhila u reki~. ~Lesnaya doroga vela v selo~"),
                      cyr("~Pyotr Lesnoj~. ~Anna Dubova~"), cyr("~Petr Lesnoj i Anna Dubova~"), cyr("~Anna Dubova~, ~Pyotr Lesnoj~"), cyr("~Anna Dubova~, ~Mariya i Pyotr Lesnoj~")):

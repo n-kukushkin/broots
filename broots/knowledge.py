@@ -79,6 +79,13 @@ class Module:
         return sorted(there - known)
 
 
+def load(folder):
+    try:
+        return json.loads((Path(folder) / MANIFEST).read_text(encoding="utf-8"))
+    except RecursionError:
+        raise ValueError(f"{MANIFEST} cannot be read") from None
+
+
 def words_only(value):
     return isinstance(value, list) and all(isinstance(one, str) and one.strip() for one in value)
 
@@ -94,10 +101,10 @@ def shape(data):
         wrong.append("\"places\" is a list of lists: [[\"japan\", \"nihon\"], [\"osaka\"]]")
     if not all(isinstance(data.get(key, {}), dict) for key in ("unless", "ignore")) or not all(map(words_only, data.get("unless", {}).values() if isinstance(data.get("unless", {}), dict) else ())):
         wrong.append("\"unless\" is {\"place\": [\"other word\"]}, \"ignore\" is {\"file\": \"reason\"}")
-    if not words_only(data.get("look_for_new", [])) or any(".." in one or one.startswith("/") for one in data.get("look_for_new", []) if isinstance(one, str)):
+    if not words_only(data.get("look_for_new", [])) or any(not re.fullmatch(r"[\w*][\w*./-]*", one) or ".." in one for one in data.get("look_for_new", []) if isinstance(one, str)):
         wrong.append("\"look_for_new\" is a list of patterns inside the module")
     finder = data.get("finder")
-    if finder is not None and not (isinstance(finder, dict) and SAFE.fullmatch(str(finder.get("program", ""))) and words_only(finder.get("args", []))
+    if finder is not None and not (isinstance(finder, dict) and isinstance(finder.get("program"), str) and SAFE.fullmatch(finder["program"]) and words_only(finder.get("args", []))
                                    and all(isinstance(finder.get(key, {}), dict) and all(map(words_only, finder.get(key, {}).values())) for key in ("record", "regions"))
                                    and isinstance(finder.get("words", []), list) and all(map(words_only, finder.get("words", []))) and isinstance(finder.get("year", ""), str)):
         wrong.append("\"finder\" needs a \"program\" and lists of words")
@@ -147,7 +154,7 @@ def modules(download=False, notes=None):
         if "path" in entry:
             folder = Path(entry["path"])
             try:
-                result.append((json.loads((folder / MANIFEST).read_text(encoding="utf-8")), None, folder, entry.get("programs", False)))
+                result.append((load(folder), None, folder, entry.get("programs", False)))
             except (OSError, ValueError) as error:
                 notes.append(f"{name}: not used, {error}")
         else:
@@ -395,7 +402,7 @@ def add(source, ref=None, programs=False, name=None):
             raise ValueError("give the module a name with --name: small letters, digits, hyphens")
         commit = upstream.resolve(draft, source, ref)
         folder, digest = upstream.materialize(draft, commit)
-        manifest = json.loads((folder / MANIFEST).read_text(encoding="utf-8"))
+        manifest = load(folder)
         manifest = {**manifest, "name": draft} if isinstance(manifest, dict) else {}
         licenses = sorted(path for path in folder.iterdir() if path.name.upper().startswith("LICENSE"))
         if not licenses:
@@ -404,7 +411,7 @@ def add(source, ref=None, programs=False, name=None):
                  "license_sha256": hashlib.sha256(licenses[0].read_bytes()).hexdigest(), "manifest": manifest, "programs": programs}
     else:
         folder = Path(source).expanduser().resolve()
-        manifest = json.loads((folder / MANIFEST).read_text(encoding="utf-8"))
+        manifest = load(folder)
         entry = {"path": str(folder), "programs": programs}
     wrong = shape(manifest)
     module = None if wrong else Module(folder, manifest, source)
@@ -488,7 +495,7 @@ def manage(argv=None):
             print(f"{args.source} is no longer used. Its files were not touched.")
         elif args.action == "check":
             folder = Path(args.source).expanduser()
-            data = json.loads((folder / MANIFEST).read_text(encoding="utf-8"))
+            data = load(folder)
             wrong = shape(data)
             if wrong:
                 print("\n".join(f"must be corrected: {one}" for one in wrong))

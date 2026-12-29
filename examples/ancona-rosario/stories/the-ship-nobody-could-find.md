@@ -46,12 +46,14 @@ Count the letters. Then cover up two of them with your finger, the T and the A i
 ::: reveal Say it out loud, then press here
 KARIN.
 
-It was not a ship at all. It was Grandmother.
+Then it was not a ship at all. It was Grandmother!
 :::
 
 Nora went back to her list and wrote at the bottom:
 
 > 5 + 2 = 7. It was never a ship.
+
+Was she right? We think so. But nobody wrote down who cut the letters, so we cannot be quite sure.
 
 And the real ship, the one that Patrick came on? Nobody has found it yet. You could.
 

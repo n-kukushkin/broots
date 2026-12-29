@@ -1,0 +1,343 @@
+"""Read family.md, the single record of a small case, and turn it into the tables that the book is built from.
+
+The person and the agent keep one readable file. Nobody fills in tables by hand.
+The format is described in broots/guides/start.md.
+"""
+import argparse
+import csv
+import re
+import shutil
+import sys
+from pathlib import Path
+
+from . import revisit
+from .impact import NON_BIOLOGICAL
+
+REGISTERS = Path(__file__).resolve().parent / "registers"
+PERSON = {"written as", "born", "died", "place", "living", "parent", "spouse", "fact", "guess", "note"}
+SOURCE = {"kind", "date", "place", "kept", "link", "people", "says", "picture", "same as", "opened", "note"}
+CITED = {"born", "died", "parent", "spouse", "fact"}
+YES, NO = {"yes", "true"}, {"no", "false"}
+# These lead to evidence but do not prove anything by themselves.
+KINDS = {"document", "index", "memory", "first-hand memory", "first hand memory", "photograph", "photo", "online tree"}
+WEAK = re.compile(r"memory|tree|guess|photo|picture", re.I)
+# The Russian words, as codes: memories, story, from the words of, oral, tree, pedigree, guess.
+# The same said in brackets after "document" or "index": then the kind itself is wrong.
+ASIDE = re.compile(r"\b(?:story|told|\u0432\u043e\u0441\u043f\u043e\u043c\u0438\u043d\u0430\u043d\u0438|\u0440\u0430\u0441\u0441\u043a\u0430\u0437|\u0441\u043e \u0441\u043b\u043e\u0432|\u043f\u0430\u043c\u044f\u0442[\u044c\u0438]\b|\u0443\u0441\u0442\u043d|\u0434\u0435\u0440\u0435\u0432[\u043e\u0430]\b|\u0434\u0440\u0435\u0432[\u043e\u0430]\b|\u0440\u043e\u0434\u043e\u0441\u043b\u043e\u0432\u043d|\u0434\u043e\u0433\u0430\u0434\u043a|\u043f\u0440\u0435\u0434\u043f\u043e\u043b\u043e\u0436\u0435\u043d\u0438)", re.I)
+FIRST_HAND = re.compile(r"first[- ]hand", re.I)
+# Persian and Arabic digits; Hijri in Russian and Persian, Shamsi in Persian.
+OTHER_CALENDAR = re.compile(r"[\u0660-\u0669\u06f0-\u06f9]|hijri|jalali|shamsi|hebrew|\bA\.?H\.?\b|\bS\.?H\.?\b|\u0445\u0438\u0434\u0436\u0440|\u0647\u062c\u0631\u06cc|\u0634\u0645\u0633\u06cc", re.I)
+
+
+class Record:
+    """family.md as people, sources, corrections and searches. Mistakes are collected, not guessed at."""
+
+    def __init__(self, path):
+        self.path = Path(path)
+        self.people, self.sources, self.corrections, self.searches = {}, {}, [], []
+        self.errors, self.notes, self.lines = [], [], []
+        section, entry, last = "", None, None
+        for number, raw in enumerate(self.path.read_text(encoding="utf-8-sig").splitlines(), 1):
+            line = raw.strip()
+            heading = re.match(r"(#{1,6})\s+(.*)", line)
+            if heading and len(heading[1]) < 3:
+                section, entry, last = heading[2].strip().casefold(), None, None
+            elif heading and section in ("people", "sources"):
+                entry, last = self.entry(section, number, heading[2]), None
+            elif not line:
+                last = None
+            elif entry is not None:
+                item = re.match(r"[-*]\s+([A-Za-z -]+?)\s*:\s*(.*)", line)
+                if item:
+                    last = [item[1].casefold(), item[2], number]
+                    entry["fields"].append(last)
+                elif last and raw[:1].isspace():
+                    last[1] += " " + line
+                else:
+                    self.notes.append(f"line {number}: not read, write it as \"- fact: ...\"")
+            elif section in ("corrections", "searches") and re.match(r"[-*]\s", line):
+                (self.corrections if section == "corrections" else self.searches).append((number, line[1:].strip()))
+            if section not in ("corrections", "decisions of the person", "searches"):
+                self.lines.append((number, "", line, line))
+        self.verify()
+
+    def entry(self, section, number, text):
+        kind, store = ("P", self.people) if section == "people" else ("S", self.sources)
+        found = re.fullmatch(rf"({kind}-\d+)[.:]?\s+(.+)", text.strip())
+        if not found:
+            self.errors.append(f"line {number}: write the heading as \"### {kind}-1 Name\"")
+            return {"fields": []}
+        if found[1] in store:
+            self.errors.append(f"line {number}: {found[1]} is used twice")
+        store[found[1]] = {"name": found[2].strip(), "fields": [], "line": number}
+        return store[found[1]]
+
+    def verify(self):
+        for store, known in ((self.people, PERSON), (self.sources, SOURCE)):
+            for key, one in store.items():
+                for field in one["fields"]:
+                    if field[0] not in known:
+                        self.notes.append(f"line {field[2]}: \"{field[0]}\" is not a known word, so the program ignores it")
+                    if store is self.people and field[0] in CITED | {"guess"}:
+                        value, good, bad = cite(field[1])
+                        for ref in good + bad:
+                            if ref not in self.sources:
+                                self.errors.append(f"line {field[2]}: there is no source {ref}")
+                        if field[0] in CITED and not good:
+                            self.notes.append(f"line {field[2]}: {key} \"{field[0]}\" names no source")
+                        if field[0] in ("born", "died") and "=" not in value and OTHER_CALENDAR.search(value):
+                            self.notes.append(f"line {field[2]}: add the common date after \"=\", or the timeline puts it in the wrong place")
+                        if field[0] in ("parent", "spouse"):
+                            other = re.match(r"P-\d+", value)
+                            if not other or other[0] not in self.people:
+                                self.errors.append(f"line {field[2]}: \"{field[0]}\" must begin with the number of a person in this file")
+                            elif value[len(other[0]):].strip(" ,()").casefold() not in {
+                                    "", "possibly", self.people[other[0]]["name"].casefold(), *NON_BIOLOGICAL,
+                                    *(f"{a} {b}" for role in NON_BIOLOGICAL for a, b in (("possibly", role), (role, "possibly")))}:
+                                self.errors.append(f"line {field[2]}: after {other[0]} write only \"possibly\" or one of: "
+                                                   + ", ".join(sorted(NON_BIOLOGICAL)) + " (in English); put the rest into a fact")
+                            elif other[0] == key:
+                                self.errors.append(f"line {field[2]}: {key} cannot be their own {field[0]}")
+            if store is self.people:
+                for key, one in store.items():
+                    for name, value, number in one["fields"]:
+                        if name == "living" and value.strip().casefold() not in YES | NO | {"", "unknown"}:
+                            self.errors.append(f"line {number}: write \"living: yes\", \"living: no\" or \"living: unknown\" (in English)")
+                    if first(one, "died") and not first(one, "living") and not known_death(first(one, "died")):
+                        self.notes.append(f"line {one['line']}: {key} stays out of the book until you write \"living: no\"")
+        for key, one in self.sources.items():
+            for name, value, number in one["fields"]:
+                if name == "kind" and value.strip() and re.sub(r"\s*\([^()]*\)$", "", value.strip()).casefold() not in KINDS:
+                    self.errors.append(f"line {number}: the kind must be one of (in English): document, index, memory, "
+                                       "first-hand memory, photograph, online tree")
+                if name == "kind" and re.match(r"(?:document|index)\b", value.strip(), re.I) and ASIDE.search(value):
+                    self.errors.append(f"line {number}: the words in brackets speak of a memory, a tree or a guess. "
+                                       "Write that kind instead: memory, online tree; put a guess into the person as \"guess:\"")
+                if name == "opened" and value.strip().casefold() not in YES | NO | {""}:
+                    self.errors.append(f"line {number}: write \"opened: yes\" or \"opened: no\" (in English)")
+                refs = re.findall(r"P-\d+", value) if name == "people" else re.findall(r"S-\d+", value) if name == "same as" else []
+                for ref in refs:
+                    if ref not in self.people and ref not in self.sources or ref == key:
+                        self.errors.append(f"line {number}: there is no {ref} to point to")
+            if not first(one, "kind"):
+                self.notes.append(f"line {one['line']}: {key} has no kind, so it proves nothing yet")
+        for number, text in self.corrections:
+            if not correction(text):
+                self.errors.append(f"line {number}: write the correction as \"- wrong value -> right value | why\"")
+
+    def origin(self, ref):
+        """A copy, an index or a retelling of a source is not a second source."""
+        seen = set()
+        while ref in self.sources and ref not in seen:
+            seen.add(ref)
+            other = re.search(r"S-\d+", first(self.sources[ref], "same as"))
+            if not other:
+                return ref
+            ref = other[0]
+        return min(seen or {ref})
+
+    def proves(self, ref):
+        kind = first(self.sources[ref], "kind")
+        return bool(kind) and first(self.sources[ref], "opened").casefold() not in NO and (
+            bool(FIRST_HAND.search(kind)) or not WEAK.search(kind))
+
+    def status(self, refs):
+        strong = {self.origin(ref) for ref in refs if self.proves(ref)}
+        return "corroborated" if len(strong) > 1 else "single-source" if strong else "family-memory" if any(
+            "memory" in first(self.sources[ref], "kind").casefold() for ref in refs) else "unresolved" if refs else "unassessed"
+
+    def repeated(self):
+        """Places that still state a value withdrawn in Corrections: (file, line, text, wrong value)."""
+        texts = [(self.path.name, [row for row in self.lines if not re.match(r"[-*]\s+(says|written as)\s*:", row[2])])]
+        for path in sorted((self.path.parent / "stories").glob("*.md")):
+            texts.append((f"stories/{path.name}", revisit.lines_of(path.read_text(encoding="utf-8-sig"))))
+        found = []
+        for _, text in self.corrections:
+            wrong = correction(text)
+            if wrong:
+                pattern = [withdrawn(wrong[0])]
+                found += [(name, number, shown, wrong[0]) for name, rows in texts for number, _, shown, _ in revisit.matches(rows, pattern)]
+        return found
+
+    def tables(self, born="Born", died="Died"):
+        """Rows for the registers, by file name."""
+        people, sources, claims, links = [], [], [], []
+        cited = {ref: set() for ref in self.sources}
+
+        def claim(pid, text, refs, against=(), status=None):
+            claims.append({"claim_id": f"C-{len(claims) + 1}", "claim_text": text, "subject_person_ids": pid, "claim_type": "fact",
+                           "artifact_ids": ";".join(refs), "contradicting_artifact_ids": ";".join(against),
+                           "supporting_independence_groups": ";".join(sorted({self.origin(r) for r in refs})),
+                           "status": status or self.status(refs)})
+
+        for pid, one in self.people.items():
+            dates = {}
+            for name, text, _ in one["fields"]:
+                value, good, bad = cite(text)
+                if name in CITED | {"guess"}:
+                    for ref in good + bad:
+                        cited[ref].add(pid)
+                if name in ("born", "died"):
+                    original, _, common = (part.strip() for part in value.partition("="))
+                    dates.setdefault(name, date_of(common or original))
+                    shown = f"{common} ({original})" if common else original
+                    if shown and shown.casefold() not in YES:
+                        claim(pid, f"{born if name == 'born' else died}: {shown}", good, bad)
+                elif name in ("fact", "guess"):
+                    claim(pid, value, good, bad, "hypothesis" if name == "guess" else None)
+                elif name in ("parent", "spouse"):
+                    other = re.match(r"P-\d+", value)[0]
+                    rest = value[len(other):].casefold()
+                    role = next((word for word in sorted(NON_BIOLOGICAL) if re.search(rf"\b{word}\b", rest)), "")
+                    for ref in good + bad:
+                        cited[ref].add(other)
+                    status = "hypothesis" if "possibly" in rest else self.status(good)
+                    links.append({"relationship_id": f"R-{len(links) + 1}", "person_a_id": other if name == "parent" else pid,
+                                  "relationship_type": "parent-of" if name == "parent" else "spouse-of",
+                                  "person_b_id": pid if name == "parent" else other, "biological_legal_household": role,
+                                  "supporting_artifact_ids": ";".join(good), "contradicting_artifact_ids": ";".join(bad),
+                                  "independence_groups": ";".join(sorted({self.origin(r) for r in good})),
+                                  "status": "unresolved" if status == "family-memory" else status})
+            living = first(one, "living").casefold()
+            people.append({"person_id": pid, "preferred_label": one["name"], "names_as_written": ";".join(every(one, "written as")),
+                           "living_status": "deceased" if living in NO or not living and known_death(first(one, "died")) else "living" if living in YES else "unknown",
+                           "birth_estimate": dates.get("born", ""),
+                           "death_estimate": "" if dates.get("died", "").casefold() in YES else dates.get("died", ""),
+                           "places": "; ".join(every(one, "place"))})
+        for ref, one in self.sources.items():
+            about = set(re.findall(r"P-\d+", " ".join(every(one, "people")))) | cited[ref]
+            original, _, common = (part.strip() for part in first(one, "date").partition("="))
+            link = first(one, "link")
+            sources.append({"artifact_id": ref, "source_title": one["name"], "source_type": first(one, "kind") or "not stated",
+                            "record_date": f"{common} ({original})" if common else original, "place_as_written": first(one, "place"),
+                            "repository_or_archive": first(one, "kept"), "source_url_or_path": link,
+                            "public_link": link if re.match(r"https?://[^\s@]+$", link) else "",
+                            "person_ids": ";".join(sorted(about)), "summary": " ".join(every(one, "says")),
+                            "independence_group": self.origin(ref)})
+        searches = []
+        for number, text in self.searches:
+            parts = [part.strip() for part in text.split("|")] + [""] * 5
+            searches.append({"search_id": f"L-{len(searches) + 1}", "timestamp": parts[0], "source_or_domain": parts[1],
+                             "query": parts[2], "result_status": parts[3], "next_step": parts[4]})
+        return {"person-register.csv": people, "artifact-register.csv": sources, "claims-register.csv": claims,
+                "relationship-register.csv": links, "search-log.csv": searches}
+
+    def inside(self, path):
+        """A record from somebody else must not bring other files of this computer into a book."""
+        return self.path.parent.resolve() in path.resolve().parents
+
+    def write_case(self, folder, **words):
+        """Write the tables, stories and pictures into a new or empty folder."""
+        if self.errors:
+            raise ValueError(f"{self.path.name} needs corrections; nothing was written\n  " + "\n  ".join(self.errors))
+        folder = Path(folder)
+        if folder.exists() and any(folder.iterdir()):
+            raise ValueError(f"{folder} is not empty; nothing was changed")
+        folder.mkdir(parents=True, exist_ok=True)
+        for name, rows in self.tables(**words).items():
+            header = (REGISTERS / name).read_text(encoding="utf-8").strip().split(",")
+            header += [key for key in ("public_link",) if any(key in row for row in rows)]
+            with open(folder / name, "w", encoding="utf-8", newline="") as handle:
+                table = csv.DictWriter(handle, header)
+                table.writeheader()
+                table.writerows(rows)
+        stories = self.path.parent / "stories"
+        for path in sorted(stories.glob("*.md")) if stories.is_dir() else []:
+            if not self.inside(path):
+                self.notes.append(f"stories/{path.name}: left out, it lies outside the family folder")
+                continue
+            (folder / "stories").mkdir(exist_ok=True)
+            shutil.copyfile(path, folder / "stories" / path.name)
+        for ref, one in self.sources.items():
+            if not first(one, "picture"):
+                continue
+            picture = self.path.parent / first(one, "picture")
+            if picture.exists() and not self.inside(picture):
+                self.notes.append(f"{ref}: the picture is left out, it lies outside the family folder. Copy it into the folder")
+            elif picture.is_file():
+                (folder / "documents").mkdir(exist_ok=True)
+                shutil.copyfile(picture, folder / "documents" / f"{ref}{picture.suffix.lower()}")
+            else:
+                self.notes.append(f"{ref}: there is no picture {first(one, 'picture')}")
+
+
+def every(entry, name):
+    return [value.strip() for key, value, _ in entry["fields"] if key == name and value.strip()]
+
+
+def first(entry, name):
+    return next(iter(every(entry, name)), "")
+
+
+def into_git(out, record):
+    """A warning when private data leaves its folder for one that git may publish."""
+    def under(path):
+        path = Path(path).expanduser().resolve()
+        return next((place for place in (path, *path.parents) if (place / ".git").exists()), None)
+    place = under(out)
+    return [f"{out} is inside the git repository {place}: do not publish it by accident"] if place and place != under(record) else []
+
+
+def cite(text):
+    """("born in 1901", ["S-1"], ["S-4"]) from "born in 1901 [S-1; against S-4]"."""
+    found = re.search(r"\[([^\[\]]*S-\d+[^\[\]]*)\]\s*$", text)
+    if not found:
+        return text.strip(), [], []
+    good, _, bad = found[1].partition("against")
+    return text[:found.start()].strip(), re.findall(r"S-\d+", good), re.findall(r"S-\d+", bad)
+
+
+def known_death(text):
+    """An empty line, a dash or "unknown" says nothing about a death. A year or "yes" does."""
+    value = cite(text)[0]
+    return value.casefold() in YES or bool(re.search(r"\d{4}", value))
+
+
+def date_of(text):
+    """The date without the place: everything up to the comma that follows the year."""
+    year = re.search(r"\d{4}", text)
+    return text[:text.find(",", year.end())].strip() if year and "," in text[year.end():] else text
+
+
+def withdrawn(value):
+    """A corrected value in any Russian grammatical form: Podgorye, iz Podgorya, pod Podgoryem."""
+    def one(word):
+        stem = word.rstrip("\u0430\u0435\u0438\u043e\u0443\u044b\u044d\u044e\u044f\u044c\u0439")
+        return re.escape(stem) + "[\u0430\u0435\u0438\u043e\u0443\u044b\u044d\u044e\u044f\u044c\u0439]*(?:\u043c|\u043c\u0438|\u0445|\u0433\u043e|\u043c\u0443)?" if re.fullmatch("[\u0430-\u044f-]{3,}", stem) else re.escape(word)
+
+    words = revisit.plain(value).split()
+    if not re.search("[\u0430-\u044f]", " ".join(words)):
+        return revisit.pattern(value, True)
+    return re.compile(r"(?<![^\W_])" + r"\s+".join(map(one, words)) + r"(?![^\W_])")
+
+
+def correction(text):
+    found = re.match(r"(.+?)\s*(?:->|→)\s*([^|]+)", text)
+    return (found[1].strip().strip('"«»“”'), found[2].strip()) if found else None
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="broots check", description="Check family.md: broken references, statements without a "
+                                     "source, corrected mistakes that a text still repeats, and a book that is out of date.")
+    parser.add_argument("file", nargs="?", default="family.md")
+    args = parser.parse_args(argv)
+    try:
+        record = Record(args.file)
+        repeated = record.repeated()
+    except (OSError, ValueError) as error:
+        print(f"broots check: {error}", file=sys.stderr)
+        return 2
+    lines = [f"must be corrected: {one}" for one in record.errors]
+    lines += [f"still repeats \"{wrong}\": {name}:{number}  {text}" for name, number, text, wrong in repeated]
+    book = record.path.parent / "book.html"
+    texts = [record.path, *(record.path.parent / "stories").glob("*.md")]
+    if book.exists() and book.stat().st_mtime < max(path.stat().st_mtime for path in texts):
+        lines.append("book.html is older than the record or a story: build it again")
+    lines += [f"note: {one}" for one in record.notes]
+    print("\n".join([f"{args.file}: {len(record.people)} people, {len(record.sources)} sources, {len(record.searches)} searches, "
+                     f"{len(record.corrections)} corrections.", *lines, *([] if lines else ["Nothing to correct."])]))
+    return 1 if record.errors or repeated else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

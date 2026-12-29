@@ -1,0 +1,98 @@
+# Roadmap
+
+What is here, what is missing and how we decide that a part is ready. "Now" means that a person who downloads the release has it.
+
+Who: **core** is the maintainer's main agent, **research**, **sources**, **data**, **review** and **editing** are its helpers. Everything marked "planned" is open for others too: say so in an issue. Small finished tasks are [in the queue](https://github.com/n-kukushkin/broots/labels/ready).
+
+## Directions
+
+| Direction | What it is | State |
+|---|---|---|
+| Core | The record, evidence, checks | Now |
+| Skill | One sentence to install and to begin | Now |
+| Memories | What relatives remember | Now, a guide and 52 questions |
+| Books | Stories, pages, printing | Now |
+| MCP | The record for other programs, reading only | Planned, 10 Jan |
+| Agent | A long search that waits and goes on | Planned, prototype 10 Jan |
+| API | Genealogy for other programs and agents | Idea |
+| Cloud | A hosted service by the maintainer, separate and optional | Idea. Not in this repository |
+
+These are parts of one project and not separate repositories.
+
+## 1. Memory of the research
+
+| Function | State | Who | Next date | Accepted when |
+|---|---|---|---|---|
+| Record of a case, "continue" in a new window | Now. Tried on one invented case | core | 30 Dec | The agent names the state and the next step without questions already answered |
+| Corrected mistakes that a text still repeats | Now: `check` | core | done | A withdrawn village is found in the story and not in the quoted words |
+| Old notes searched for a new name | Now: `revisit`. No scans, no PDF | core | 10 Jan | Runs by itself when a new surname enters the record |
+| Ranges already searched, empty searches | Partly: lines in the record, the program does not compare them | research | 17 Jan | A second search of the same pages is noticed |
+| Sleeping lines | Planned | research | 17 Jan | A new place wakes an old question |
+
+### Voices of the family
+
+| Function | State | Who | Next date | Accepted when |
+|---|---|---|---|---|
+| One question at a time to a relative, photographs, voice messages as text | Now: a skill. Tried on one invented case | editing | done | The next question grows from the answer; own memory and hearsay stay apart |
+| 52 questions for a year | Now: a list | editing | done | |
+| Second year, several relatives at once, questions by children, for those who have died | Partly: rules in the skill | editing | later | Nothing is asked twice; a pause or a refusal does not break it |
+| Reminder without a server | Planned: a calendar file | core | later | Opens on a phone and names the next question |
+| Original voice inside the book, passages by minute | Planned | data | later | The passage plays without a network |
+| A page where a relative answers without an account | Design only. Needs a server | core | later | Owner's decision first |
+
+## 2. Evidence and kinship
+
+| Function | State | Who | Next date | Accepted when |
+|---|---|---|---|---|
+| Status of each statement and link, copies not counted twice | Now | core | done | An index of a document does not become a second source |
+| What falls if a link is wrong | Now: `impact`, from tables | core | done | |
+| Memory of the family beside documents | Now | core | done | A document does not erase the memory |
+| Namesakes, changes of surname, several paths of kinship | Partly: rules for the agent; adoptive and other roles in the record | research | 17 Jan | An invented case with two men of one name and an adopted child |
+| Dates that cannot be true | kinship has it | core | 10 Jan | Decide whether to call kinship or say so |
+
+## 3. Work and checking
+
+| Function | State | Who | Next date | Accepted when |
+|---|---|---|---|---|
+| Second look at a disputed link | Partly: a rule, no program | review | 10 Jan | A blind second reading is stored with its kind |
+| Queue of tasks, handing over results, no repeated actions | In a private project | core | 10 Jan | The one-case agent below |
+| Texts that depend on a changed fact | Partly: `check` finds the old value and an out-of-date book | core | 17 Jan | A changed date lists every story that rests on it |
+
+## 4. Documents and data
+
+| Function | State | Who | Next date | Accepted when |
+|---|---|---|---|---|
+| Survey of an existing archive, exact copies | Now: `inventory` | data | done | |
+| Taking in one document, versions of one image | In a private project | data | 17 Jan | The same page scanned twice is one source |
+| Reading a GEDCOM into the record | Planned. `inventory` counts, the agent reads | data | 17 Jan | People arrive as leads, not as facts |
+| Printed and handwritten text recognition, local models, limits on load | In a private project | data | after January trials | Measured on public pages; one heavy job at a time |
+
+## 5. Archives and sources
+
+| Function | State | Who | Next date | Accepted when |
+|---|---|---|---|---|
+| Any country without a guide | Now: a skill, not tried on a real search | research | 10 Jan | Argentina to Italy from start to finish; Spain and Iran as checks |
+| Regional modules | Planned. For the former Russian Empire kinship has guides | sources | 10 Jan | One module that others can copy |
+| Records each person should have left | In a private project, to be redesigned | research | 17 Jan | Tells what to look for next, with a reason |
+| Letters to archives, terms and answers | kinship has a register of letters | sources | 17 Jan | |
+
+## 6. Book and site
+
+| Function | State | Who | Next date | Accepted when |
+|---|---|---|---|---|
+| Page from the conversation, documents behind phrases, photographs, printing | Now | core | done | |
+| Path from the reader, brothers and sisters, adoptive parents | Now: links, no chart | core | done | |
+| Fan chart, maps | In a private project | editing | 17 Jan | Unproven ancestors look different |
+| Places left for unknown ancestors, what is missing before a book is built, the family in numbers, what is new this year | Being tried in a private project | editing, data | 10 Jan | Each number says how many people it rests on; unknown and possible look different |
+| Text for children, choice of a branch, separate books for readers | In a private project | editing | 24 Jan | |
+
+## January prototypes, 4 to 10 January 2027
+
+1. International search: Argentina to Italy, with checks for Spain and Iran.
+2. A read-only MCP server over the record, compared with the command line.
+3. GAIA: terms, limits and the same task for both.
+4. One long case: a question, a lead, waiting for an archive, an answer that arrives twice, an updated book.
+
+## Comparison after 2 January
+
+Five variants on the same data: the plain model, kinship, broots, broots with kinship really called, and the private family system. We measure confirmed findings, false links, omissions, time, cost, interventions and successful continuation. The judge does not know the variant.

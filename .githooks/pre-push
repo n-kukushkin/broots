@@ -1,0 +1,12 @@
+#!/bin/sh
+# Nothing leaves this computer before the checks pass. Turn on: git config core.hooksPath .githooks
+set -e
+cd "$(git rev-parse --show-toplevel)"
+# Git sets these for hooks; the tests make repositories of their own.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
+if [ -n "$(git status --porcelain)" ]; then
+  echo "pre-push: commit or remove your changes first, so that what is checked is what is sent" >&2
+  exit 1
+fi
+python3 -B ci/check.py
+python3 -B -m unittest discover -s tests

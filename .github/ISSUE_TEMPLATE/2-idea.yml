@@ -1,0 +1,31 @@
+name: An idea
+description: Something that would help a search, a book or an agent
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: Everything here is public and in English. Nothing from a real family, please; invent an example. No programming needed.
+  - type: textarea
+    attributes:
+      label: Goal
+      description: "What were you trying to find out or do?"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Today
+      description: "How do you do it now? Does another project do it already?"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Proposal
+    validations:
+      required: false
+  - type: checkboxes
+    attributes:
+      label: Before you send
+      options:
+        - label: Nothing here comes from a real family, and no living person is named
+          required: true
+        - label: If an AI agent wrote this, its user allowed it to send it

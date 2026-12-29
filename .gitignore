@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.DS_Store
+/private/
+*.ged
+!examples/old-archive/tree.ged
+*.jpg
+*.jpeg
+*.png
+!docs/images/*.png
+*.pdf
+*.djvu
+*.tmp
+*.html
+build/
+*.egg-info/

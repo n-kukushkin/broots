@@ -1,0 +1,103 @@
+# Architecture
+
+```mermaid
+flowchart LR
+  you([You]) -- one sentence, papers, corrections --> agent[Your AI agent]
+  skill[SKILL.md: the one skill] -- finds or makes the folder --> family
+  skill --> agent
+  subgraph family [Private family folder]
+    start[AGENTS.md: how to begin]
+    guides[Guides: memories, existing archive, larger case, any country, book]
+    notes[family.md]
+    tables[(Case tables and stories)]
+    scans[Scans, letters, trees]
+  end
+  agent <--> notes
+  agent <--> tables
+  agent -- reads --> scans
+  start --> agent
+  guides -- when needed --> agent
+  subgraph programs [broots programs]
+    inventory
+    impact
+    book
+    privacy
+  end
+  scans --> inventory --> agent
+  tables --> impact --> agent
+  tables --> book --> html[/One HTML book/] --> relatives([Relatives])
+  kinship[(kinship, optional, pinned)] -. source guides, evidence audit .-> agent
+```
+
+Instructions decide what the agent tries to do. Programs do what must come out the same every time. Neither decides who was whose parent: that stays with the evidence and with you.
+
+## One skill
+
+`SKILL.md` in the root is the only skill an agent sees. It finds the family folder, makes one, or starts without Python; then `broots/guides/start.md` leads the work and names the other guides. They are plain files and not skills of their own: five entries in a list confused more than they helped, and Codex in the terminal shows its model only names. For that reason the skill is called `broots-family-history` and not `broots`: in our trial Codex did not open a skill called `broots` for "I want to know the history of my great-grandfather", and did under the longer name.
+
+The repository is the skill folder, so a clone, the Skills CLI and both plugin systems install the same files. `.claude-plugin/marketplace.json` lists the repository as a plugin of Claude Code. Codex does not load a plugin skill from the root, therefore `.codex-plugin/skills/broots-family-history/SKILL.md` is a signpost to the real one.
+
+The family folder carries a copy of the guides and programs. It works in an agent without the skill, on another computer, and with the version its record was written for, until `update`.
+
+## The local version is complete
+
+Everything here runs on your computer with an agent of your choice. Nothing in this repository may need an account with us, a payment to us or one of our servers, and nothing that works here will be moved away to be sold.
+
+A hosted service may exist beside it one day: long searches while your computer sleeps, shared storage, recognition of many pages, printing. The border is the family folder. A service may read and write the same `family.md` and tables, so that people can move in both directions; its server code, payments, keys and customers' data live elsewhere. `ci/check.py` refuses keys in this repository.
+
+## Three separate places
+
+1. **Private archive.** Scans, letters, registers and conclusions about real people. Never in this repository.
+2. **broots.** Agent instructions, programs, an invented family and documentation. An independent product, not a fork.
+3. **Upstream projects.** Unmodified kinship and DeepHoard, each pinned to a commit in `broots/upstream.lock.json` and stored in a cache folder.
+
+Dependencies point one way: the archive uses broots, and broots may use upstream projects. The interface to kinship is its CSV registers and script options, listed in `broots/contracts/kinship.json`.
+
+## Three modes, one set of records
+
+Simple, Research and Advanced differ in how many agents work, not in what a fact or a source is. Simple keeps one text file. Research moves it into kinship registers. Advanced adds a work queue and one owner per file over the same registers. No program here may require a second session. See [modes](MODES.md).
+
+## kinship is optional
+
+| Part | Without kinship |
+|---|---|
+| Starting from one message, existing archives, writing a book | Works |
+| `start`, `privacy` | Works |
+| `impact` | Works on any `relationship-register.csv` with the same columns |
+| Source guides for the former Russian Empire and USSR, evidence audit, register templates | Come from kinship. We do not rewrite them |
+
+We share its table format because it is documented and good enough, and because people can then move between the two projects. If kinship stopped, broots would keep working and lose the source guides and the evidence audit.
+
+## How we connect to kinship
+
+Compared on 27 December 2026 with kinship v1.87.0 and v1.88.0.
+
+| Option | Result |
+|---|---|
+| Copy files | Simple once. Every update is manual, and the origin of local edits is soon lost |
+| Fork | Full control, but every upstream release has to be merged |
+| Git subtree | Works offline and updates by merge. All 242 upstream files appeared in our tree, and `.git` in the trial grew to 22 MB |
+| Git submodule | Pins a commit well. Archives made with `git archive` left its folder empty. No compatibility check of its own |
+| Python package | kinship is not published as one |
+| Installed skill, updated in place | Easy for a reader, but the version depends on the machine and there is no tested rollback |
+| **Lock file with a verified cache** | **Chosen.** Exact commit and file digest, no upstream code in our tree, checks before an update. Costs about 300 lines of our own code |
+
+If the lock tool becomes a burden, a submodule plus the same contract check is the fallback.
+
+## Updating
+
+1. `upstream check --ref vX` fetches the new version beside the current one. It lists changed files and reports missing columns or a changed license. **It does not run the new code.**
+2. Review the changes.
+3. `upstream check --ref vX --run` executes the scripts we rely on: their `--help` and a sample case. `--tests` executes the project's own suite. Both run upstream code with your user's rights, so use an isolated environment without network access.
+4. `upstream update --ref vX --run` repeats the checks and changes the lock only when all pass. The digest comes from a fresh checkout of the commit, not from the cache.
+
+`upstream rollback` restores the previous pin. `upstream watch` only reads public lists. Nothing updates by itself, and a project without a contract cannot be updated.
+
+Trial results: v1.40.0 and v1.60.0 were rejected as incompatible. Moving from v1.87.0 to v1.88.0 passed, including 524 upstream tests with 8 skipped, and was then rolled back. On 28 December 2026 the pin moved from v1.88.0 to v1.91.0: 579 upstream tests passed with 10 skipped, run without network access.
+
+## Limits
+
+- The contract covers only what we use. A change in the meaning of a column passes unnoticed.
+- The digest detects changed files. It does not prove that upstream code is safe, and it does not isolate it.
+- DeepHoard has no contract yet, only a pin.
+- `privacy` finds only what is on the list or fits its few patterns. Images and other binary files need a person.

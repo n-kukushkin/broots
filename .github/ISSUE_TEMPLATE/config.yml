@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A question or a story
+    url: https://github.com/n-kukushkin/broots/discussions
+    about: How do I search here? What would you do next? Show what you found, without private data
+  - name: Private report
+    url: https://github.com/n-kukushkin/broots/security/advisories/new
+    about: A security problem, private data that slipped through, or conduct. Only maintainers can read it

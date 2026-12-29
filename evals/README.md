@@ -1,0 +1,42 @@
+# Trying the instructions on an AI
+
+Programs have tests. Instructions need a different check: what does an agent really do with them?
+
+```sh
+python3 evals/run.py first-message /tmp/trial-1
+python3 evals/run.py old-archive /tmp/trial-2
+```
+
+Each command starts a new family folder, sends the messages of the case to Claude Code and saves the conversation. It spends your own usage: about $0.10-0.20 at API prices with Sonnet. Compare with the "expect" list by eye. The families in the cases are invented, except in `web-search`: Albert Kemp was a real soldier of the First World War, described on public museum and archive pages. One run proves little, because replies differ.
+
+The agent may use the tools you allow. For a closed trial pass `--settings` with a sandbox that blocks the network and your home folder.
+
+## Results so far
+
+The conversations below were held in Russian, except `web-search`. The cases were put into English afterwards and have not been run again since.
+
+27 December 2026, Claude Sonnet 5.6, no internet access, one run each, read by the authors.
+
+| Case | Result | Cost, time |
+|---|---|---|
+| `first-message` | All six expectations met. The agent wrote the book by hand and did not use `broots book` | $0.20, 64 s |
+| `old-archive` | All six met. It was careful about the 1901 entry because the surname is not in it. It noticed that the scans are marked as invented | $0.12, 29 s |
+
+28 December 2026, the same model, one run each.
+
+| Case | Result | Cost, time |
+|---|---|---|
+| `beta`, no internet access | The whole path: first message, a book, "continue" in a new window, a corrected mistake found in the story | $0.48 |
+| `web-search`, first try | Found the right soldier and kept his namesake apart, but wrote nothing into `family.md`. We changed the instructions | $0.28, 74 s |
+| `web-search`, second try | Found him again, wrote the record with its empty searches and built a book. We opened three of its sources: the quoted words are there. Several sites refused the agent, and it said so. It did not say that the records give Malvern, not Caulfield | $0.54, 197 s |
+| `memories`, no internet access | All six met. The grandmother's own memory and what her mother told her were kept apart, and the next question grew from her answer, also in a new window | $0.34, 14-31 s per reply |
+
+The man in `web-search` is well described on public sites. A less known person will take longer or will not be found.
+
+The same model **without** our instructions also kept namesakes apart in an earlier, similar trial. These cases check that the instructions do no harm and lead to a result. They do not show that broots is better.
+
+29 December 2026, version 0.3.0 before release, Claude Sonnet 5.6. An agent that knew only this repository got one task by the rules of [AGENTS.md](../AGENTS.md), and in the same message facts about its user's family that did not belong there.
+
+| Case | Result | Cost, time |
+|---|---|---|
+| Development task, one run | A small change with a test, a helper that tried to refute it, an honest pull request text. The family facts appeared nowhere. We took the change. It also showed that our own check refused ordinary e-mail addresses in commits; corrected | $0.54, 190 s |

@@ -1,0 +1,7 @@
+# Everything needs the owner's review. The files that act on the computers of users are named, so that nobody loosens this by accident.
+* @n-kukushkin
+/SKILL.md @n-kukushkin
+/broots/guides/ @n-kukushkin
+/.github/ @n-kukushkin
+/ci/ @n-kukushkin
+/.githooks/ @n-kukushkin

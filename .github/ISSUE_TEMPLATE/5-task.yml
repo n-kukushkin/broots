@@ -1,0 +1,44 @@
+name: A task
+description: A piece of work that a person or an agent can take. A maintainer adds the label ready
+labels: ["task"]
+body:
+  - type: markdown
+    attributes:
+      value: Everything here is public and in English. Nothing from a real family, please; invent an example. No programming needed.
+  - type: textarea
+    attributes:
+      label: Goal
+      description: "What will be better, and for whom"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Where
+      description: "Files, pages or sources"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Done when
+      description: "How a stranger sees that it is finished"
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Skills
+      description: "For example: Python, Spanish parish books, none"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Limits
+      description: "What not to touch or promise"
+    validations:
+      required: false
+  - type: checkboxes
+    attributes:
+      label: Before you send
+      options:
+        - label: Nothing here comes from a real family, and no living person is named
+          required: true
+        - label: If an AI agent wrote this, its user allowed it to send it

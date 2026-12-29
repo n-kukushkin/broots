@@ -1,0 +1,100 @@
+# Install, update, remove
+
+All ways lead to the same single skill, `broots-family-history`. It opens its other guides by itself. Take the first way unless you have a reason not to.
+
+## 1. Ask your agent
+
+Open Claude Code or Codex in a new, empty folder and send:
+
+> Install broots from https://github.com/n-kukushkin/broots and help me discover my family history.
+
+The agent asks for permission to download, puts the skill into its skills folder and goes on with your question in the same conversation.
+
+## 2. One command
+
+```sh
+npx skills add https://github.com/n-kukushkin/broots
+```
+
+The [Skills CLI](https://github.com/vercel-labs/skills) finds your agents and asks where to install. Add `-g` to have broots in every folder. It needs Node.js 22.20 or newer; on Node.js 20 it copies the files and then stops with an error. It sends anonymous usage statistics to its makers unless you put `DISABLE_TELEMETRY=1` before the command.
+
+## 3. Clone into the skills folder
+
+```sh
+# Claude Code
+git clone https://github.com/n-kukushkin/broots ~/.claude/skills/broots-family-history
+
+# Codex
+git clone https://github.com/n-kukushkin/broots ~/.agents/skills/broots-family-history
+```
+
+## 4. As a plugin
+
+In Claude Code:
+
+```text
+/plugin marketplace add n-kukushkin/broots
+/plugin install broots@broots
+```
+
+For Codex, in the terminal:
+
+```sh
+codex plugin marketplace add n-kukushkin/broots
+codex plugin add broots@broots
+```
+
+broots is not in the public directories of Anthropic or OpenAI yet. They review what is submitted.
+
+## 5. By hand
+
+Without a skill, with Python 3.9 or newer. Download "Source code (zip)" from [the releases](https://github.com/n-kukushkin/broots/releases), unpack it and run in that folder:
+
+```sh
+python3 run.py start ~/family-history/my-family
+```
+
+Open the new folder in any agent that reads and writes files. It works on its own, and you may delete the download. With [pipx](https://pipx.pypa.io): `pipx install git+https://github.com/n-kukushkin/broots`, then `broots start ~/family-history/my-family`.
+
+Without Python: give the agent [the instructions](../broots/guides/start.md) as a file.
+
+## In a new conversation
+
+Open the family folder: the instructions are in it, and any sentence is enough. In another folder the agent recognises the subject by itself. If it does not, begin with the word broots: "broots, continue with my family".
+
+## Where things are
+
+| | Place | An update |
+|---|---|---|
+| The skill | the skills folder of your agent | replaces it |
+| Each family | a folder of its own: the one you opened, or `~/family-history/NAME` | leaves the record, stories, documents and your own changes as they are |
+
+## Update
+
+Write "update broots". Or: `git -C ~/.claude/skills/broots-family-history pull`, `npx skills update broots-family-history`, `/plugin marketplace update broots`, `codex plugin marketplace upgrade broots`. The agent brings each family folder up to date when you open it. By hand: `python3 run.py update FOLDER` from the new version.
+
+## Remove
+
+Delete the folder `broots-family-history` from the skills folder, or use `npx skills remove broots-family-history`, `/plugin uninstall broots@broots`, `codex plugin remove broots@broots`. The family folders stay.
+
+## What we tested
+
+On 28 December 2026, on one Mac, with version 0.2.0 from GitHub, in empty folders. Claude Code 2.1.358 with Sonnet, Codex 0.180 with its default model.
+
+| Way | Result |
+|---|---|
+| The sentence, Claude Code | Two runs: first questions to the person after 32 and 48 seconds |
+| The sentence, Codex | Two runs: 46 and 41 seconds |
+| `npx skills add`, then only "I want to know the history of my great-grandfather" in Russian | Skill opened by both agents, 16 and 20 seconds |
+| Clone, plugin of Claude Code, plugin of Codex | Installed, one skill found. No conversation was held with the plugins |
+| ZIP, `pip install` | Family folder made |
+| Update from an earlier trial version | Record kept, old skill files gone |
+| Python missing, an invented soldier from a village | Search begun without it. After 2 minutes 44 seconds the agent had two candidate villages and named two sources it could not open |
+
+In the runs with the sentence the agents could write only to the current folder, so putting the skill into the home folder by the agent itself is not tested, only by hand. Not tested either: Windows, Linux, the desktop apps, a computer without git.
+
+## If something goes wrong
+
+- **Too many questions about permissions:** open the agent in the family folder itself. Agents write there more freely than elsewhere.
+- **The Mac offers command line tools:** they contain git and Python. You can agree, or refuse and go on without them.
+- **"is a git repository":** choose another place for the family.

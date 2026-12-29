@@ -1,0 +1,7 @@
+claim_id,claim_text,subject_person_ids,claim_type,artifact_ids,supporting_independence_groups,contradicting_artifact_ids,status,confidence,rationale,next_action
+C-0001,Stepan was the father of Anna,P-0001;P-0002,fact,A-0001,IG-0001,,single-source,,The birth certificate names him,
+C-0002,Maria was the mother of Anna,P-0001;P-0003,fact,A-0001,IG-0001,,single-source,,The birth certificate names her,
+C-0003,Stepan was born in 1901 and his patronymic was Petrovich,P-0002,fact,A-0002;A-0003,IG-0002;IG-0003,A-0004,corroborated,,The notice and the baptism agree. Family memory differs and is kept,
+C-0004,Pyotr was the father of Stepan,P-0002;P-0004,fact,A-0003,IG-0003,,single-source,,The baptism names the father,
+C-0005,Darya was the mother of Stepan,P-0002;P-0005,fact,A-0003,IG-0003,,single-source,,The baptism names the mother,
+C-0006,Ignat was the father of Pyotr,P-0004;P-0006,fact,,,,hypothesis,,Only the patronymic Ignatyev in the baptism of a grandson,"Look for the marriage of Pyotr, 1890-1900"

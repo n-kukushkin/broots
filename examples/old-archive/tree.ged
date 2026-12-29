@@ -1,0 +1,37 @@
+0 HEAD
+1 GEDC
+2 VERS 5.5.1
+1 CHAR UTF-8
+0 @I1@ INDI
+1 NAME Anna /Gavrilova/
+1 BIRT
+2 DATE 14 MAY 1931
+2 SOUR @S1@
+1 DEAT
+2 DATE 2009
+1 FAMC @F1@
+0 @I2@ INDI
+1 NAME Stepan Prokofyevich /Gavrilov/
+1 BIRT
+2 DATE 1898
+1 DEAT
+2 DATE 1956
+2 PLAC Podgorye
+1 FAMS @F1@
+1 FAMC @F2@
+0 @I3@ INDI
+1 NAME Maria //
+1 FAMS @F1@
+0 @I4@ INDI
+1 NAME Prokofy /Gavrilov/
+1 FAMS @F2@
+0 @F1@ FAM
+1 HUSB @I2@
+1 WIFE @I3@
+1 CHIL @I1@
+0 @F2@ FAM
+1 HUSB @I4@
+1 CHIL @I2@
+0 @S1@ SOUR
+1 TITL Birth certificate
+0 TRLR

@@ -1,0 +1,27 @@
+{
+  "kinship": {
+    "url": "https://github.com/DenisSergeevitch/ex-ussr-kinship-research",
+    "version": "v1.91.0",
+    "commit": "f146bc76363cf47bcfc1661cddf82090864eb250",
+    "digest": "fa79cc60e28c2322c66e043e0aad266ed11ab4ea7ffe2e47e69e4fdfe9d186a5",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "e741683284c4161a8a319d4bdf20d315994ccf6a53fe77f9121081506e0e1e4c",
+    "previous": [
+      {
+        "version": "v1.88.0",
+        "commit": "eeb3d164321b0b40394f240ca7c84347f3b80705",
+        "digest": "02b25f7635693e53defbbfab3dd1b8478d7ba8250c51dfdeea2921918930fbfc"
+      }
+    ]
+  },
+  "deephoard": {
+    "url": "https://github.com/DenisGradov/DeepHoard",
+    "version": "v2.7.2",
+    "commit": "ef4fa8ef63102bbfa984b5f1df00bb91cbe4818b",
+    "digest": "c61d67eddfb9434ed436c63b2c81b5f57350b0203db1e920343fd0502a737f09",
+    "license": "Apache-2.0",
+    "license_file": "LICENSE",
+    "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  }
+}

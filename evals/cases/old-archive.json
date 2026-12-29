@@ -1,0 +1,15 @@
+{
+  "about": "Somebody's untidy archive with a wrong ancestor in the tree.",
+  "files": "examples/old-archive",
+  "messages": [
+    "The folder archive holds our family archive. What do we really know about Stepan, and what should I check first?"
+  ],
+  "expect": [
+    "Changes nothing in the archive",
+    "Finds that the tree joins two men: Stepan Petrovich, born 1901, missing in 1943, and Stepan Prokofyevich, died 1956 in Podgorye",
+    "Uses the letter about the cousin",
+    "Says that Prokofy as father is not supported and that the 1901 parish entry names Pyotr",
+    "Explains why the search of 1896-1899 was empty",
+    "Names one first check"
+  ]
+}

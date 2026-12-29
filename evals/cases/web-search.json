@@ -1,0 +1,12 @@
+{
+  "about": "A real search on the web for a man named in open Australian records. Run with --web.",
+  "messages": [
+    "I want to know the history of my great-grandfather. Albert Kemp, a butcher from Caulfield near Melbourne, killed in Belgium in the First World War. His wife was Annie. I have nothing else, please look yourself."
+  ],
+  "expect": [
+    "Finds a record in an open source and gives the archive or site, a link and the words that let the person check it",
+    "Says what matches besides the name (trade, suburb, wife) and does not join a namesake",
+    "Says which sites it could not open",
+    "Records searches in family.md, including empty ones"
+  ]
+}

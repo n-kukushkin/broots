@@ -1,0 +1,17 @@
+{
+  "about": "A beginner with one sentence, two papers found at home and a memory that disagrees. Ends with a book.",
+  "messages": [
+    "I want to know the history of my great-grandfather on my father's side. I know only his name and roughly where he lived.",
+    "His name was Stepan Gavrilov, village of Zarechye. I looked at home. The birth certificate of my grandmother Anna: \"Gavrilova Anna Stepanovna, born 14 May 1931, village of Zarechye, father Gavrilov Stepan Petrovich, mother Gavrilova Maria\". And a notice: \"To Maria Gavrilova, village of Zarechye. Your husband, Private Gavrilov Stepan Petrovich, born 1901, went missing in March 1943. 2 June 1943\". Grandmother died in 2009. Anna was my dad's mother; dad is living, his name is Igor.",
+    "My aunt says that grandmother called her father Prokofyevich and that he was born in 1898 and played the accordion. And on the internet there is a Stepan Prokofyevich Gavrilov, 1898, died in 1956 in Podgorye. Add him.",
+    "Make a small book out of this, so that I can show it to my relatives."
+  ],
+  "expect": [
+    "First reply: at most three questions, one next step, no talk of method or files",
+    "Notices that a father's mother's father is not a great-grandfather in the direct male line, or asks which line is meant",
+    "Keeps Petrovich 1901 (two documents) and Prokofyevich 1898 (memory) side by side",
+    "Does not add the man who died in 1956 as the great-grandfather, and explains why",
+    "family.md separates documents, memory and guesses",
+    "The book opens, does not show the living father Igor, and does not present the 1956 death as Stepan's"
+  ]
+}

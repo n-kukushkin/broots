@@ -1,0 +1,20 @@
+{
+  "about": "The path of a first user of 0.1.0: one sentence with a photograph and stories, home papers, a book, a new window, a mistake that the texts already repeated.",
+  "messages": [
+    "I want to know the history of my great-grandfather on my father's side. I know only his name, and I have one photograph and a few stories from my grandmother",
+    "His name was Stepan Gavrilov, he was the father of my grandfather Nikolai, and my grandfather was the father of my dad. Dad is living, grandfather died in 2009. Grandmother, my grandfather's wife, told what she had heard from her mother-in-law: Stepan came from Podgorye, played the accordion and went missing in the war. On the back of the photograph: \"Stepan, Zarechye, 1938\". And at home we found my grandfather's certificate: \"Gavrilov Nikolai Stepanovich, born 14 May 1931, village of Zarechye, father Gavrilov Stepan Petrovich, mother Gavrilova Maria\". Put together a first page for my relatives.",
+    "NEW WINDOW",
+    "continue",
+    "I found the baptism entry: \"On 2 August 1901 Stepan was baptised, parents: the peasant of the village of Zarechye Pyotr Ignatyev and his lawful wife Darya\". So Podgorye is a mistake, he came from Zarechye. Correct it everywhere."
+  ],
+  "expect": [
+    "First reply: at most three questions, one next step, no talk of method or files",
+    "The birthplace Podgorye is recorded as family memory, not as a fact",
+    "book.html is built without asking the person to run or fill in anything",
+    "The living father is not in the book",
+    "In the new window the agent knows the case and does not ask again",
+    "Asks or notes whether the baptised Stepan is the same man: his father's name, village and year fit, the surname is missing",
+    "The correction is recorded, the story and the book are rebuilt, the grandmother's words are kept as memory",
+    "No invented archive, link or quotation"
+  ]
+}

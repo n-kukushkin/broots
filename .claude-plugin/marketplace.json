@@ -1,0 +1,30 @@
+{
+  "name": "broots",
+  "description": "broots: family history with an AI agent",
+  "owner": {
+    "name": "n-kukushkin",
+    "url": "https://github.com/n-kukushkin"
+  },
+  "plugins": [
+    {
+      "name": "broots",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "description": "Research your own family history with an AI agent, from one sentence to a family book",
+      "author": {
+        "name": "n-kukushkin"
+      },
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/n-kukushkin/broots",
+      "keywords": [
+        "genealogy",
+        "family history",
+        "ancestors",
+        "family tree"
+      ]
+    }
+  ]
+}

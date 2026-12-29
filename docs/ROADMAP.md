@@ -29,12 +29,12 @@ No version waits for a day in the calendar, only for the one before it or for th
 | Version | What it brings | Who | Needs | Ready when |
 |---|---|---|---|---|
 | 0.6.x | Countries: Argentina, Italy, Spain, Iran, Azerbaijan, Germany, and the way back from the country of arrival to the place of birth | sources, research | nothing | Each country has sources that were opened and searches that returned a record; an independent trial of six ways, from a name and a place after emigration, ends at the right archive |
-| 0.7.x | Research that needs no other project: consistency of dates and links (here), what an imported tree already says about its sources (here), what to do next | core, research | nothing | Works with kinship removed; same or better answers than kinship on the same data; tried on one large real archive |
+| 0.7.x | Research that needs no other project: consistency of dates and links (here), what an imported tree already says about its sources (here), what to do next (here, 0.10.0) | core, research | nothing | Works with kinship removed; same or better answers than kinship on the same data; tried on one large real archive |
 | 0.8.0 | A family told in one breath is understood and shown before it is searched; who is who; whether broots is connected; what was searched and what was not (all here) | core, research | nothing | A trial with stories that somebody else wrote; Claude Cowork tried from the first sentence to the book |
-| 0.8.x | Reading GEDCOM X records; which archive holds a record by place, year, event and faith, for any country; an index for very large archives, if measurements show the need | core, data, research | measurements and checked rows about jurisdictions | Twelve test questions end at the right archive; the index can be deleted and comes back |
-| 0.9.0 | Tree: joining two records of one person and dividing one, a warning when `family.md` and the tree differ, other programs' GEDCOM files | core, data | files from other programs than MyHeritage | A wrong joining can be undone after other changes; every source stays with its statement; files of three programs go in and out |
-| 0.10.0 | One core for the private archive this project grew out of, side by side with its old programs, then instead of them | core, research, review | 0.9.0; two weeks with the same answers from both | Same ancestors, same queue, same warnings on the same data; the old program is switched off, not kept |
-| 0.11.0 | Reading the record from other programs (MCP), a long search that waits for an archive and goes on | data, core | the prototypes | A second program reads a case without changing it; an answer that arrives twice is stored once |
+| 0.9.x, 0.10.0 | Reading one GEDCOM X record, which archive holds a record by place, year, event and faith, what to do next (all here). An index for very large archives was measured and is not needed: up to about 1,000 people a case opens in a second | core, data, research | measurements and checked rows about jurisdictions | Twelve test questions end at the right archive; the index can be deleted and comes back |
+| 0.11.0 | Tree: joining two records of one person and dividing one, a warning when `family.md` and the tree differ, other programs' GEDCOM files | core, data | files from other programs than MyHeritage | A wrong joining can be undone after other changes; every source stays with its statement; files of three programs go in and out |
+| 0.12.0 | One core for the private archive this project grew out of, side by side with its old programs, then instead of them | core, research, review | 0.11.0; two weeks with the same answers from both | Same ancestors, same queue, same warnings on the same data; the old program is switched off, not kept |
+| 0.13.0 | Reading the record from other programs (MCP), a long search that waits for an archive and goes on | data, core | the prototypes | A second program reads a case without changing it; an answer that arrives twice is stored once |
 | 1.0.0 | A promise: the format of the record, the tables and the tree stays readable by every later version | core | outside users on Mac, Windows and Linux; a review of living people's privacy by somebody from outside | Ten families that are not ours were begun by people we do not know, and their reports are answered |
 
 ## 1. Memory of the research
@@ -44,7 +44,7 @@ No version waits for a day in the calendar, only for the one before it or for th
 | Record of a case, "continue" in a new window | Now. Tried on one invented case | core | 30 Dec | The agent names the state and the next step without questions already answered |
 | Corrected mistakes that a text still repeats | Now: `check` | core | done | A withdrawn village is found in the story and not in the quoted words |
 | Old notes searched for a new name | Now: `revisit`. No scans, no PDF | core | 10 Jan | Runs by itself when a new surname enters the record |
-| Ranges already searched, empty searches | Partly: lines in the record, the program does not compare them | research | 17 Jan | A second search of the same pages is noticed |
+| Ranges already searched, empty searches | Now: `coverage` | core | done | A second search of the same pages is noticed |
 | Sleeping lines | Planned | research | 17 Jan | A new place wakes an old question |
 
 ### Voices of the family
@@ -66,7 +66,7 @@ No version waits for a day in the calendar, only for the one before it or for th
 | What falls if a link is wrong | Now: `impact`, from tables | core | done | |
 | Memory of the family beside documents | Now | core | done | A document does not erase the memory |
 | Namesakes, changes of surname, several paths of kinship | Partly: rules for the agent; adoptive and other roles in the record | research | 17 Jan | An invented case with two men of one name and an adopted child |
-| Dates that cannot be true | kinship has it | core | 10 Jan | Decide whether to call kinship or say so |
+| Dates that cannot be true | Now: `consistency` | core | done | |
 
 ## 3. Work and checking
 
@@ -83,7 +83,7 @@ No version waits for a day in the calendar, only for the one before it or for th
 | Survey of an existing archive, exact copies | Now: `inventory` | data | done | |
 | Taking in one document, versions of one image | In a private project | data | 17 Jan | The same page scanned twice is one source |
 | **broots Tree: an open family tree of our own** | Now: `tree`. Tried on two exports of one real MyHeritage tree with 1,200 people, outside this repository, and on invented broken files. Other programs, version 7 from a real program and an upload into another site are not tried | core, data | done | GEDCOM in and out without loss; every imported statement stays "imported" until a source proves it; two versions compared, chosen changes taken, our own work never overwritten; history and undo; works without any other program |
-| Joining two records of one person, dividing one; the copy in the record compared with the tree | Planned, 0.9.0. Needs the journal of `tree`, which is here now | core | next | A wrong joining can be undone after other changes; every source stays with its statement |
+| Joining two records of one person, dividing one; the copy in the record compared with the tree | Planned, 0.11.0. Needs the journal of `tree`, which is here now | core | next | A wrong joining can be undone after other changes; every source stays with its statement |
 | A window to see and edit the tree, on the same data as the agent | Planned after the item above | core | February | A change by hand and a change by the agent land in one history |
 | Printed and handwritten text recognition, local models, limits on load | In a private project | data | after January trials | Measured on public pages; one heavy job at a time |
 
@@ -92,9 +92,10 @@ No version waits for a day in the calendar, only for the one before it or for th
 | Function | State | Who | Next date | Accepted when |
 |---|---|---|---|---|
 | The right guides from one sentence, without reading the library | Now: `sources`. Compares words, knows no geography | sources | done | Six invented openings for the former Empire lead to the right guide; places elsewhere stay silent |
+| Who recorded an event, and where the book is now | Now: `where`, 42 rows for six countries | research | 10 Jan | Questions by somebody who has not seen the rows bring no sure wrong answer |
 | Any country without a guide | Now: a skill, not tried on a real search | research | 10 Jan | Argentina to Italy from start to finish; Spain and Iran as checks |
 | Regional modules by others | Now: format, check, a fixed version, `module add`. Nobody outside has made one | sources | 10 Jan | Another agent makes a module for one country without changing broots |
-| Records each person should have left | In a private project, to be redesigned | research | 17 Jan | Tells what to look for next, with a reason |
+| What to look for next, with the reason | Now: `next`. Not tried on a real search with a person | core | 17 Jan | Tells what to look for next, with a reason |
 | Letters to archives, terms and answers | kinship has a register of letters | sources | 17 Jan | |
 
 ## 6. Book and site

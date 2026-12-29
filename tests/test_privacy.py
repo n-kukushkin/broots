@@ -151,5 +151,13 @@ def privacy_exit_without_terms(root):
         return privacy.main(["--root", str(root), "--terms", ""])
 
 
+class PhoneTest(unittest.TestCase):
+    def test_a_formal_date_is_no_phone_number(self):
+        phone = privacy.GENERIC["phone number"]
+        self.assertFalse(phone.search('"formal": "+1850-03-03"'))
+        self.assertTrue(phone.search("+" + "1 555 010 0199"))
+        self.assertTrue(phone.search("+" + "1555-010-0199"))
+
+
 if __name__ == "__main__":
     unittest.main()

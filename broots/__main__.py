@@ -18,6 +18,7 @@ usage: broots COMMAND ...
   gedcomx           read one saved GEDCOM X record into proposals, comparing names with the case
   consistency       find dates, places and links that cannot all be true, with the reason for every remark
   coverage          say what was really checked, which empty searches cannot be relied on, and what is left
+  next              what to do next, and why that before anything else
   impact            show which ancestors depend on each parent link
   feedback          show and send what a person wants to say about broots, without the family and only after a yes
   privacy           look for private data in files and git history before publishing
@@ -28,10 +29,10 @@ usage: broots COMMAND ...
 """
 import sys
 
-from . import about, book, consistency, coverage, family, feedback, gedcomx, impact, inventory, kin, knowledge, privacy, revisit, routing, start, tasks, tree, upstream
+from . import about, book, consistency, coverage, family, feedback, gedcomx, impact, inventory, kin, knowledge, nextstep, privacy, revisit, routing, start, tasks, tree, upstream
 
 COMMANDS = {"about": about.main, "start": start.main, "update": start.update, "check": family.main, "case": start.case, "inventory": inventory.main, "book": book.main,
-            "impact": impact.main, "consistency": consistency.main, "coverage": coverage.main, "kin": kin.main, "upstream": upstream.main, "privacy": privacy.main,
+            "impact": impact.main, "consistency": consistency.main, "coverage": coverage.main, "kin": kin.main, "next": nextstep.main, "upstream": upstream.main, "privacy": privacy.main,
             "revisit": revisit.main, "gedcomx": gedcomx.main, "tasks": tasks.main, "tree": tree.main, "feedback": feedback.main, "sources": knowledge.main, "where": routing.main, "module": knowledge.manage}
 
 

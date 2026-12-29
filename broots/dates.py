@@ -7,6 +7,7 @@ import re
 from calendar import monthrange
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
+from functools import lru_cache
 
 ABOUT = 5  # years on each side of "about". A working assumption, so nothing is called impossible because of it
 DAY = timedelta(1)
@@ -121,6 +122,7 @@ def simple(text, calendar):
     return first, last
 
 
+@lru_cache(maxsize=50_000)  # a family has far fewer different dates than events
 def of(text):
     """The Span of a date as people and as GEDCOM write it."""
     text = " ".join(str(text or "").split())

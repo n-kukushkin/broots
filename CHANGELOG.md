@@ -1,5 +1,11 @@
 # Changes
 
+## 0.10.0, December 2026
+
+- **`broots next`: what to do next, and why that first.** It goes from the person who asks upwards and stops at the first parent link that is not proven, because everybody above it may belong to another family. Contradictions come before new finds. For each step: the reason, how many people depend on it, which archive to ask if broots knows it, and earlier searches that should not be repeated or cannot be relied on.
+- It decides nothing: costs, wishes and whether a record survives are not in the record.
+- `broots privacy` no longer takes a date such as +1850-03-03 for a phone number. Dates are read once, not again for every event.
+
 ## 0.9.1, December 2026
 
 - **`broots where` no longer gives a sure answer when it knows only the country.** "Zara, Dalmatia, Italy" in 1930 led to an Italian town hall as if that were certain. Now it says which part of the place it did not recognise and asks who held it in that year. Found with twenty questions written by somebody who had not seen our rows; no sure answer was wrong otherwise; one, Tabriz in 1890, was imprecise and is not corrected yet.

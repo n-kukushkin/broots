@@ -54,7 +54,10 @@ class NextTest(unittest.TestCase):
         two = OLD + "- parent: P-3 [S-2; against S-3]\n"
         third = "### P-3 Per Vik\n- living: no\n"
         self.assertEqual("disputed", rules(steps(TELLER + two + third))[0])
-        self.assertNotIn("disputed", rules(steps(TELLER + two + "- because: the entry names his farm\n" + third)))
+        weighed = steps(TELLER + two + "- because: the records disagree and neither can be preferred\n" + third)
+        self.assertIn("weighed", rules(weighed))
+        self.assertNotIn("disputed", rules(weighed))
+        self.assertEqual(["P-3"], weighed.waiting)
         impossible = steps(TELLER + OLD + "- parent: P-3 [S-2]\n### P-3 Per Vik\n- living: no\n- born: 1895, Trentino [S-2]\n")
         self.assertEqual("conflict", rules(impossible)[0])
 
@@ -75,7 +78,10 @@ class NextTest(unittest.TestCase):
 
     def test_great_grandparents_are_not_taken_for_living(self):
         chain = "".join(f"### P-{n} Name{n} Vik\n- living: unknown\n- parent: P-{n + 1} [S-1]\n" for n in (2, 3)) + "### P-4 Name4 Vik\n- living: unknown\n"
-        self.assertEqual(["home", "place"], rules(steps(TELLER + chain)))
+        found = steps(TELLER + chain)
+        self.assertEqual((["home"], ["P-4"]), (rules(found), found.waiting))
+        self.assertIn("P-3 Name3 Vik", found.steps[0].what)  # the grandparent's certificate names the great-grandparent
+        self.assertIn("P-4 Name4 Vik", nextstep.shown(found))
 
     def test_nothing_left_is_not_the_end(self):
         full = OLD + "- parent: P-3 [S-2]\n- parent: P-4 [S-2]\n### P-3 Per Vik\n- living: no\n### P-4 Aud Li\n- living: no\n"

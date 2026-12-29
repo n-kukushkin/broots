@@ -23,7 +23,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from . import gedcom
+from . import dates, gedcom
 from .evidence import NON_BIOLOGICAL, OPEN, SUPPORTED, circle
 from .family import into_git
 from .gedcom import Node
@@ -438,8 +438,16 @@ def find_person(tree, text):
     return found[0]
 
 
+def tells_death(fact):
+    """"1 DEAT N", an empty "1 DEAT" and a date that has not come yet do not say that somebody died. In doubt the person counts as living."""
+    if fact["kind"] not in ("DEAT", "BURI", "CREM") or fact["value"].strip().casefold() in ("n", "no", "false", "unknown", "?"):
+        return False
+    when = dates.of(fact["date"])
+    return bool(fact["value"] or fact["date"] or fact["place"] or fact["details"]) and not (when.first and when.first > datetime.date.today())
+
+
 def dead(facts):
-    return any(fact["kind"] in ("DEAT", "BURI", "CREM") for fact in facts)
+    return any(map(tells_death, facts))
 
 
 def case_tables(tree, title):

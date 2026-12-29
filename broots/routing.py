@@ -85,11 +85,11 @@ def time_fits(row, span):
         return "open", "the years of these records are not known"
     if not span:
         return "not asked", ""
-    first, last = span.first or span.last, span.last or span.first
-    if begin and last < begin or end and first > end:
-        return "no", f"begins {row['from']}" if begin and last < begin else f"ends {row['to']}"
-    if begin and first < begin or end and last > end:
-        edge = f"begins {row['from']}" if begin and first < begin else f"ends {row['to']}"
+    first, last = span.first, span.last  # an end that nobody knows, as in "before 1900", reaches over every border
+    if begin and last and last < begin or end and first and first > end:
+        return "no", f"begins {row['from']}" if begin and last and last < begin else f"ends {row['to']}"
+    if begin and (not first or first < begin) or end and (not last or last > end):
+        edge = f"begins {row['from']}" if begin and (not first or first < begin) else f"ends {row['to']}"
         return "partly", f"{edge}: the exact day decides"
     if not begin:
         return "yes", "in which year these records begin is not known"

@@ -138,7 +138,7 @@ class Check:
 
     def link(self, parent, child, link):
         case, limits = self.case, self.limits
-        a, b, end = self.first(parent, "birth"), self.first(child, "birth", "christening"), self.first(parent, "death")
+        a, b, end = self.first(parent, "birth"), self.first(child, "birth") or self.first(child, "christening"), self.first(parent, "death")
         names = f"{case.name(parent)}, parent of {case.name(child)}"
         if not biological(link):
             if a and b and self.order(b.date, a.date):
@@ -156,10 +156,10 @@ class Check:
             elif youngest is not None and youngest < limits.young_parent:
                 self.tell("young-parent", "unusual", (parent, child), f"{names}: the parent was at most {youngest}", (a, b),
                           "An older brother or sister, a stepparent, or a wrong year of birth. Ages in lists were often rounded.", link)
-            elif oldest is not None and oldest > (limits.old_mother if mother else limits.old_father):
+            elif b.kind == "birth" and oldest is not None and oldest > (limits.old_mother if mother else limits.old_father):
                 self.tell("old-parent", "unusual", (parent, child), f"{names}: the {'mother' if mother else 'parent'} was at least {oldest}", (a, b),
                           "A generation may be missing between them, or a second marriage to a younger person of the same name.", link)
-        if end and dates.surely_before(end.date, b.date):
+        if end and b.kind == "birth" and dates.surely_before(end.date, b.date):  # somebody can be christened years after the birth
             days, sex = (b.date.first - end.date.last).days, case.people[parent].sex if parent in case.people else ""
             sure = self.order(end.date, b.date) == "conflict"
             if sex == "F" or days > limits.after_father:

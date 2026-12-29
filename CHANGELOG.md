@@ -1,5 +1,14 @@
 # Changes
 
+## 0.10.1, December 2026
+
+An independent review of 0.10.0 found twelve faults. All are corrected, and each has a test.
+
+- **The living are protected better.** A date of death that has not come yet, "1 DEAT N" or an empty "1 DEAT" in a family tree file, and "died: unknown" no longer make somebody dead. `next` no longer sends anybody to an archive for a person who may be living.
+- **A reason does not settle a dispute.** `next` proposes nothing above a parent link while a source speaks against it. `kin --json` calls a relation certain only when every link on the way is proven.
+- **An empty search is trusted less easily.** Two halves read in different ways, or an index beside an unfinished book, no longer count as one whole search.
+- "Before 1900" may fall into two periods of record keeping, and `where` shows both. A christening long after the birth is no conflict with the death of a parent. A rejected date is not compared again. A reference in the title of a source is found. A link to a person who is missing is named instead of a crash.
+
 ## 0.10.0, December 2026
 
 - **`broots next`: what to do next, and why that first.** It goes from the person who asks upwards and stops at the first parent link that is not proven, because everybody above it may belong to another family. Contradictions come before new finds. For each step: the reason, how many people depend on it, which archive to ask if broots knows it, and earlier searches that should not be repeated or cannot be relied on.

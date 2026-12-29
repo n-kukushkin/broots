@@ -11,7 +11,7 @@ from pathlib import Path
 from . import dates
 from .evidence import NON_BIOLOGICAL, clean, read_rows, relations, split_ids, standing
 from .family import Record, date_of
-from .tree import Tree, node_of
+from .tree import Tree, node_of, tells_death
 
 # What programs and people call the same event.
 KINDS = {"birth": "birt born birth", "christening": "chr bapm bapt christening christened baptism baptised baptized", "death": "deat died death",
@@ -115,6 +115,10 @@ def from_tables(tables, place):
                 case.add(Event(f"{clean(row, 'person_id')} {column}", kind, (clean(row, "person_id"),), dates.of(clean(row, column)), words=column))
     case.links, notes = relations(tables.get("relationship-register.csv", []))
     case.notes += notes
+    for (_, a, b), link in case.links.items():
+        lost = [person for person in (a, b) if person not in case.people]
+        if lost:
+            raise ValueError(f"{link['ids'][0]}: there is no person {lost[0]} in person-register.csv")
     case.sources = {clean(row, "artifact_id"): row for row in tables.get("artifact-register.csv", [])}
     case.searches = tables.get("search-log.csv", [])
     return case.index()
@@ -141,8 +145,11 @@ def from_tree(tree, place):
         if fact["details"] and not (when and where):  # a date with something below it stays in the details
             node = node_of(fact)
             when, where = when or node.get("DATE"), where or node.get("PLAC")
-        if fact["kind"] == "DEAT":
+        if fact["owner"] in ids and tells_death(fact):
             case.people[about[0]].living = "deceased"
+        elif fact["kind"] == "DEAT":
+            case.notes.append(f"{case.name(about[0])}: \"{fact['value'] or 'DEAT'} {fact['date']}\" does not say that this person died; treated as perhaps living")
+            continue
         if when or where:
             words = fact["value"] if fact["value"] not in ("", "Y") else ""
             row = dict(fact, status="unresolved" if fact["status"] == "imported" else fact["status"])

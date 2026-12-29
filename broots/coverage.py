@@ -303,7 +303,10 @@ class Coverage:
             names = {key: word for one in group for key, word in one.names.items()}
             # pages that somebody read while looking for another name were not read for this one
             same = [one for one in visits if not names or not one.names or one.every_name or overlap(one.names, names)]
+            if any(not one.index and not one.unopened and one.outcome not in ("planned", "blocked") for one in same):
+                same = [one for one in same if not one.index]  # once somebody opened the book, only the book counts
             state = joined(same)
+            every_page = joined([one for one in same if one.every_name])["complete"] if any(one.every_name for one in same) else False
             tried = {key: word for one in same if one.outcome not in ("planned", "blocked") and not one.unopened for key, word in one.names.items() if overlap([key], names)}
             years, paged = in_years(group), in_years([one for one in same if one.whole or one.read])
             reasons = []
@@ -322,14 +325,14 @@ class Coverage:
                 reasons.append("something was illegible")
             if any(one.refused for one in group):
                 reasons.append("the site or the archive refused")
-            if not any(one.every_name for one in group):
+            if not every_page:
                 if not tried:
                     reasons.append("no spelling of the name is stated")
                 for cluster in clusters(tried):
                     if len(cluster) == 1:
                         reasons.append(f"only one spelling was tried: {tried[min(cluster)]}")
-            if state["complete"] and not any(one.every_name for one in group):
-                partly = [word for key, word in tried.items() if not joined([one for one in same if key in one.names or not one.names])["complete"]]
+            if state["complete"] and not every_page:
+                partly = [word for key, word in tried.items() if not joined([one for one in same if key in one.names or not one.names or one.every_name])["complete"]]
                 if partly:
                     reasons.append(f"not every page was read for the spelling {', '.join(sorted(partly))}")
             missed = self.outside(tuple(dict.fromkeys(pid for one in group for pid in one.about or one.people)), {kind for one in group for kind in one.kinds}, years)

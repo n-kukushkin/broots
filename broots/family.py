@@ -9,6 +9,7 @@ import re
 import shutil
 import sys
 from collections import Counter
+from datetime import date
 from pathlib import Path
 
 from . import chapters, revisit
@@ -206,7 +207,7 @@ class Record:
             lines.append(f"connected to nobody: {named(alone)}. If they told who this is, add the parent or spouse line; a namesake or a candidate stays alone")
         born = lambda key: next((int(year) for year in re.findall(r"(?<!\d)\d{4}(?!\d)", first(self.people[key], "born"))), 9999)
         children = {key: [other for other in near[key] if any(value.startswith(key) and not value[len(key):len(key) + 1].isdigit() for value in every(self.people[other], "parent"))] for key in near}
-        no_reason = [key for key, one in self.people.items() if first(one, "living").casefold() in NO and not first(one, "died") and not first(one, "because")
+        no_reason = [key for key, one in self.people.items() if first(one, "living").casefold() in NO and not known_death(first(one, "died")) and not first(one, "because")
                      and born(key) > LONG_AGO and all(born(child) > LONG_AGO + 15 for child in children[key])]
         if no_reason:
             lines.append(f"\"living: no\" without a reason: {named(no_reason)}. Did they say so? Then write \"died: yes [S-1]\" or \"because: ...\". If not, write \"living: unknown\": the living are protected")
@@ -433,7 +434,7 @@ def known_death(text):
     if value.casefold() in YES:
         return True
     year = re.search(r"(?<!\d)\d{4}(?!\d)", value)
-    if not year or NOT_A_DEATH.search(value):
+    if not year or int(year[0]) > date.today().year or NOT_A_DEATH.search(value):
         return False
     words = re.findall(r"\w+", value[:year.start()].casefold())
     for at, word in enumerate(words):

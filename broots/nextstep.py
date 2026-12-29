@@ -9,6 +9,7 @@ import argparse
 import json
 import sys
 from dataclasses import asdict, dataclass
+from datetime import date
 
 from . import routing
 from .consistency import Check
@@ -19,7 +20,8 @@ from .research import biological, open_case
 
 # In this order. The number is the place of the rule, the words are the reason shown to the person.
 RULES = {"read": "it is already found and nobody has read it", "conflict": "two statements cannot both be true, and everything above rests on them",
-         "disputed": "a source speaks against this link, and no reason is written why the other one is believed", "again": "an earlier empty search did not use what is known now",
+         "disputed": "a source speaks against this link, and no reason is written why the other one is believed",
+         "weighed": "a reason is written why this link is believed, but a source still speaks against it", "again": "an earlier empty search did not use what is known now",
          "home": "people who may be living have such papers at home, and no archive gives them out", "image": "the link rests on an index, a tree or a memory; the record itself names the parents",
          "parents": "the record of a birth or baptism names the parents, and here at least one is missing", "place": "without a year and a place nobody can say which archive has the record",
          "log": "it was planned in the log and has no result"}
@@ -62,55 +64,60 @@ class Next:
         return seen
 
     def climb(self):
-        queue, seen = [self.root], {self.root}
+        queue, seen, papers = [self.root], {self.root}, []
         while queue:
             child = queue.pop(0)
             parents = {parent: link for parent, link in self.case.parents.get(child, {}).items() if biological(link)}
             weak = {parent: link for parent, link in parents.items() if link["standing"] != "proven"}
-            settled = {parent for parent, link in weak.items() if link["standing"] == "disputed" and link["why"]}
-            argued = {parent: link for parent, link in weak.items() if link["standing"] == "disputed" and parent not in settled}
+            argued = {parent: link for parent, link in weak.items() if link["standing"] == "disputed"}
             open_links = {parent: link for parent, link in weak.items() if link["standing"] == "open"}
             for parent, link in argued.items():
+                if link["why"]:
+                    self.add("weighed", (child, parent), f"Find a third record that settles whether {self.case.name(parent)} is a parent of {self.case.name(child)}.", behind=len(self.above(parent)) + 1, rests_on=(*link["ids"], *link["against"]))
+                    continue
                 self.add("disputed", (child, parent), f"Settle whether {self.case.name(parent)} is a parent of {self.case.name(child)}: read both records again, the images and not the copies, and write why one is believed as \"because:\" right under the parent line.",
                          behind=len(self.above(parent)) + 1, rests_on=(*link["ids"], *link["against"]))
             living = self.case.people[child].living
             alive = living == "living" or living != "deceased" and not self.old(child)
-            if alive and (open_links or not parents):
-                self.home(child, open_links)
+            if alive and (open_links or len(parents) < 2):
+                papers.append((bool(open_links), self.kin.generation(child), child, open_links))
             elif open_links or len(parents) < 2:
                 self.record(child, open_links, parents)
-            # The living know their own parents. Everybody else is climbed only over links that hold.
+            # People know their own parents and grandparents. Everybody else is reached only over links that hold.
+            known = alive and self.kin.generation(child) < 2
             for parent, link in parents.items():
-                if parent not in seen and (link["standing"] == "proven" or parent in settled or alive and link["status"] != "hypothesis"):
+                if parent not in seen and (link["standing"] == "proven" or known and link["standing"] == "open" and link["status"] != "hypothesis"):
                     seen.add(parent)
                     queue.append(parent)
+        if papers:  # one request to the family at a time: the paper that proves the highest link the family still knows
+            self.home(*max(papers, key=lambda one: one[:2])[2:])
         self.waiting = sorted(self.above(self.root) - seen)
 
     def old(self, person):
         if person in self.kin.paths and self.kin.by_blood(person) and self.kin.generation(person) > 2:
             return True  # a great-grandparent, unless the record says that they live
-        return any(event.date and (event.date.last or event.date.first).year < 1916 for event in self.case.by[person]["birth"]) or any(self.case.by[person][kind] for kind in ("death", "burial"))
+        today = date.today()
+        return any(event.date.last and event.date.last.year < 1916 for event in self.case.by[person]["birth"]) or any(
+            event.date.last and event.date.last <= today and event.standing != "refuted" for kind in ("death", "burial") for event in self.case.by[person][kind])
 
     def home(self, child, links):
-        if any(one.rule == "home" for one in self.steps):  # one request to the family is enough at a time
-            return
         them = "the person who asks" if child == self.root else self.case.name(child)
         self.add("home", (child, *links), f"Ask at home for the birth or marriage certificate of {them}: it names the parents. The oldest relatives cannot wait.", behind=len(self.above(child)), rests_on=tuple(number for link in links.values() for number in link["ids"]))
 
     def record(self, child, links, parents):
         events = self.case.by[child]["birth"] + self.case.by[child]["christening"]
         best = max(events, key=lambda one: (bool(one.date), bool(one.place)), default=None)
-        date, place = (best.date.text if best.date else "", next((one.place for one in events if one.place), "")) if best else ("", "")
+        when, place = (best.date.text if best.date else "", next((one.place for one in events if one.place), "")) if best else ("", "")
         name, careful = self.case.name(child), self.tried(child)
         behind, on = len(self.above(child)), tuple(number for link in links.values() for number in link["ids"])
         if unnamed(self.case.people[child].name):
             self.add("place", (child,), f"Find out the name of {name}, then the year and place of birth: from relatives, or from the birth and marriage records of the children.", behind=behind, careful=careful, rests_on=on)
-        elif not date or not place:
-            missing = " and ".join(word for word, known in (("the year", date), ("the place", place)) if not known)
+        elif not when or not place:
+            missing = " and ".join(word for word, known in (("the year", when), ("the place", place)) if not known)
             self.add("place", (child,), f"Find {missing} of the birth of {name}: look in the marriage, the death, the army papers, the census and the births of the children.", behind=behind, careful=careful, rests_on=on)
         else:
             who = "It should name " + " and ".join(self.case.name(parent) for parent in links) + "; if it names others, this line changes." if links else f"It may name the other parent; {self.case.name(next(iter(parents)))} is known." if parents else "It names the parents."
-            self.add("image" if links else "parents", (child, *links), f"Find the birth or baptism of {name}, {date}, {place}, and read the image of the entry itself. {who}", behind=behind, where=self.archive(place, date), careful=careful, rests_on=on)
+            self.add("image" if links else "parents", (child, *links), f"Find the birth or baptism of {name}, {when}, {place}, and read the image of the entry itself. {who}", behind=behind, where=self.archive(place, when), careful=careful, rests_on=on)
 
     def archive(self, place, date):
         data = routing.route(place, date, "birth")

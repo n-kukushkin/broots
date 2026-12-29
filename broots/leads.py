@@ -112,6 +112,9 @@ def of_fact(fact, people, sources):
             found = references(f"{title}; {text}") if not TREES.search(f"{sort} {title}") else []
             if title and not found:
                 add("tree" if TREES.search(f"{sort} {title}") else "record", f"{title}: {text}"[:300].strip(": "))
+            if record and found:  # what stands in the title is seen nowhere else; what stands on the page is found below
+                for one in references(title) or ([] if references(text) else found):
+                    add("reference", one[0], archive=one[1], unit=one[2], doubt=one[3])
             value, inside = "" if record else node.value, True
         seen = references(value) if value and not value.startswith("@") else []
         for text, archive, unit, doubt in seen:

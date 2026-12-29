@@ -303,7 +303,7 @@ def compare(proposals, case):
         for person, theirs in known.items():
             if not pairs & theirs:
                 continue
-            stated = [event.date for event in case.by[person]["birth"] if event.date] if person in case.by else []
+            stated = [event.date for event in case.by[person]["birth"] if event.date and event.standing != "refuted"] if person in case.by else []
             apart = any(dates.apart(a.loose(), b.loose()) for a in born if a for b in stated)
             new["compare_with"].append({"person_id": person, "name": case.people[person].name, "birth_dates": "disagree" if apart else "do not exclude" if born and stated else "not compared"})
     return proposals

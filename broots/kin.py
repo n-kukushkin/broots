@@ -55,7 +55,8 @@ class Kin:
         return "partner" not in steps and steps == sorted(steps, reverse=True) and not any(link.get("role") for _, _, link in self.paths[person])
 
     def certain(self, person):
-        return not any(doubtful(link) for _, _, link in self.paths[person])
+        """Every link on the way is proven. What somebody only told is not marked with "?" in the scheme, and is not certain either."""
+        return all(link.get("standing") == "proven" for _, _, link in self.paths[person])
 
     def word(self, person):
         """A plain English name of the relation, or nothing when only the way itself says it."""

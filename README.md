@@ -30,7 +30,7 @@ From then on just write, in your own language. Another day, start a new conversa
 
 **Where your family's data is.** In Claude Code and Codex, the record is saved in your folder on your computer. In Cowork, the conversation and its files are kept in your Claude account. We receive nothing. The company that runs the AI receives what the agent reads: see [privacy](PRIVACY.md).
 
-**Early Access, version 0.10.0.** broots is free and open under the Apache License 2.0, without an account or a server of ours. The AI app is a separate matter: Claude needs a paid plan for this, and ChatGPT has its own limits for Codex. We tried broots on a Mac, with Claude Code and Codex in the terminal, not yet in the desktop apps: [what is tested and what is not](#what-is-tested).
+**Early Access, version 0.10.1.** broots is free and open under the Apache License 2.0, without an account or a server of ours. The AI app is a separate matter: Claude needs a paid plan for this, and ChatGPT has its own limits for Codex. We tried broots on a Mac, with Claude Code and Codex in the terminal, not yet in the desktop apps: [what is tested and what is not](#what-is-tested).
 
 **Is it really broots?** The first reply says "broots is connected" and the version. To check at any time, in any program, send this:
 

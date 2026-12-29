@@ -274,7 +274,7 @@ class BookTest(unittest.TestCase):
         self.assertEqual((code, other.read_text(encoding="utf-8")), (2, "my own page"))
         self.assertEqual(self.run_main("--case-dir", str(self.dir / "none"), "--out", str(self.dir / "b.html"))[0], 2)
 
-    @unittest.skipUnless(shutil.which("node"), "node is needed to run the reader's path")
+    @unittest.skipUnless(shutil.which("node") and not subprocess.run(["node", "--version"], capture_output=True).returncode, "a working node is needed to run the reader's path")
     def test_path_from_the_reader(self):
         # G is a parent of A and B; X is possibly a parent of G; S is the spouse of B; Z stands alone.
         edges = {"A": [["G", "u", 0]], "B": [["G", "u", 0], ["S", "s", 0]], "G": [["A", "d", 0], ["B", "d", 0], ["X", "u", 1]],

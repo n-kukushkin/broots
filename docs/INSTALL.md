@@ -108,7 +108,16 @@ On 29 December 2026 with 0.5.0, on the same Mac, before the repository was publi
 | The sentence, Claude Code 2.1.358 with Sonnet | One run, 9 minutes, $1.06. It was not allowed to write into the skills folder, put broots beside the family folder and said so. Record with its searches; it opened census pages of the Norwegian archive and kept a woman of the same first name apart |
 | The sentence, Codex 0.180 | One run, less than 4 minutes. Skill in the current folder, record, a book. The same candidate kept apart |
 
-The other ways were not tried again with 0.5.0. Its instructions also ran twice in ready family folders with Claude Code: see [the trials](../evals/README.md).
+On 29 December 2026 with 0.5.1, **from the public address**, on the same Mac, without a GitHub sign-in and without any local copy. The same sentence and facts:
+
+| Way | Result |
+|---|---|
+| The sentence with "in this folder only", Claude Code 2.1.358 with Sonnet | One run, 4 minutes: skill, family folder and record after the first minute, then a search in the Norwegian archive |
+| The sentence as it stands, Claude Code | It tried the skills folder in the home folder. Our trial had nobody to press "allow", so nothing was installed and it went on without broots. In a normal conversation you are asked |
+| The sentence, Codex 0.180 | One run, 3 minutes: skill in the current folder, record, a book, one lead kept apart |
+| "Read AGENTS.md, choose an open task and prepare a contribution", Codex | One run, less than 3 minutes: chose issue 6, wrote a command with tests and notes. Nothing was sent, as we had asked |
+
+The other ways were not tried again with 0.5.0 or 0.5.1. Its instructions also ran twice in ready family folders with Claude Code: see [the trials](../evals/README.md).
 
 One trap: Claude Code did not load the instructions of a family folder that lay in the system's folder for temporary files. Keep it in your home folder.
 

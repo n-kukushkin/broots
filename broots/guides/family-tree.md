@@ -1,0 +1,16 @@
+# A family tree in a file
+
+A tree of an online site or a program comes as a GEDCOM file, `.ged`. `python3 run.py tree` takes it in whole, keeps the file untouched and writes open tables into the folder `tree`. Nobody needs a tree to use broots: for a question about one ancestor `family.md` is enough.
+
+1. **Take it in**: `python3 run.py tree import FILE.ged`. The outside tree on the site stays as it is; broots never signs in anywhere. Tell the person in a sentence how many people came in, and what the program had to heal. Pictures are only addresses in such a file: offer to save those that matter while the site still has them.
+2. **Everything in it is "imported"**: somebody says so. It is a lead, not a proof, also when the site shows a source or many other trees say the same. Trees copy each other.
+3. **Find the person's line** (`tree show NAME`), then the lowest parent link without a document, and begin there. `tree case FOLDER` and `impact --case-dir FOLDER --root P-1` rank the links by what depends on them.
+4. **Two places, one numbering.** The tree keeps the people and links. `family.md` keeps the question, the sources, the searches, the corrections and only those people you are working on, under the **same numbers**: `tree show P-12 --record` prints their lines. What you settle goes back into the tree.
+   - A link or fact is proven or refuted: `tree set "P-12 P-3" --status corroborated --source "S-4;S-7" --why "..."`. The first number is the parent. Each parent has a proof of their own.
+   - A value is wrong: `tree set T-88 --date "12 MAY 1901" --source S-4 --why "..."`. A statement about another person: `--remove`.
+   - Somebody new: `tree add "Ada /Oak/" --why "..."`, then `tree say` and `tree link P-40 parent-of P-12`.
+5. **The person goes on working on the site, too.** When they export again: `tree compare NEW.ged` lists every difference with a number. Go through them with the person in groups, not one by one, then `tree take NEW.ged --change 3,7,12-20`. What you both changed is never taken by itself.
+6. **Give it back**: `tree export FOR-UPLOAD.ged`. Say before it is uploaded anywhere that living people are in it, and that an import into MyHeritage or Ancestry usually makes a second tree and leaves pictures and DNA links behind. For a few corrections it is better that the person types them there.
+7. Every change has a number and a reason: `tree log`, `tree undo`.
+
+Not possible yet: joining two records of one person, or dividing one. Write such a case into the open questions of `family.md`.

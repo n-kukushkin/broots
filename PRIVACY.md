@@ -16,6 +16,10 @@
 
 `broots privacy` looks for words from your own list, email addresses, phone numbers and home paths, including git history. It finds only what is on the list or fits its patterns.
 
+## When you say what broots was like
+
+Your agent may ask you once how it went. What you answer stays in a file on your computer. If you want to pass it on, you see the complete text first, and `broots feedback` refuses a text with names or full dates from your record. It then prints a link to a filled form, and you press the button yourself; or your agent sends it with your GitHub account if you tell it to. There is no other way in which feedback leaves your computer.
+
 ## When you contribute
 
 Issues, discussions and pull requests are public for good, and copies stay in forks and e-mails even after deletion. Your agent may propose an improvement of broots after a search. It has to show you the text and wait for your yes, and nothing of your family belongs in it. See [the instruction](broots/guides/contribute.md). If something slipped through, report it as described in [security](SECURITY.md): private data is removed first and discussed afterwards.

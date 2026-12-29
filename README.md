@@ -21,7 +21,7 @@ Open Claude Code or Codex in a new, empty folder and send this:
 
 The agent does the rest; whether it asks before each step depends on its permission settings. From then on just write, in your own language. Tomorrow, open the same folder and write "continue". Your family's data stays in that folder on your computer. The AI service receives what the agent reads: see [privacy](PRIVACY.md).
 
-**Early Access, version 0.5.3.** Free and open under the Apache License 2.0. No account, no payment and no server of ours. It runs on a Mac with Claude Code and Codex; [what is tested and what is not](#what-is-tested).
+**Early Access, version 0.6.0.** Free and open under the Apache License 2.0. No account, no payment and no server of ours. It runs on a Mac with Claude Code and Codex; [what is tested and what is not](#what-is-tested).
 
 ## Four ways to begin
 
@@ -47,7 +47,7 @@ You get a written record, one next step at a time, and an answer to "how do we k
 >
 > **Agent:** Your Stepan is most likely the one born in 1901, not in 1898. Two copies of the notice are one source. The letter of 1998 says that a cousin of the same name was often confused with him, and the man in your tree looks like that cousin. First look for Anna's birth certificate: the tree cites it, but it is not in the folder. I changed nothing in your files.
 
-Folders of scans, a GEDCOM tree, letters, half-finished notes: the agent looks through them, finds copies and contradictions, and [leaves the originals alone](broots/guides/existing-family-archive.md). Try it on [this untidy archive](examples/README.md).
+A family tree from MyHeritage, Ancestry or another program: export it as GEDCOM and put the file in the folder. broots takes it in whole and treats it as a set of leads, not as proof. Folders of scans, letters, half-finished notes: the agent looks through them, finds copies and contradictions, and [leaves the originals alone](broots/guides/existing-family-archive.md). Try it on [this untidy archive](examples/README.md).
 
 ### 3. With what a relative remembers
 
@@ -146,6 +146,8 @@ You were asked to install broots. Do it yourself and give the person no commands
 | `broots check` | Finds broken references and corrected mistakes that a text still repeats |
 | `broots inventory` | Describes an archive you already have: file kinds, copies, family trees, names that carry an archive reference. Changes nothing |
 | `broots book` | Turns `family.md` and the stories into the book above. See [the book](docs/BOOK.md) |
+| `broots tree` | A family tree in open tables. Takes a GEDCOM file in and gives it out without losing anything, compares two versions, takes only the changes you choose, remembers and undoes every change. What comes from a file stays "imported" until a source proves it |
+| `broots feedback` | Shows what you want to tell us, without your family, and sends it only after your yes |
 | `broots sources` | From one sentence about an ancestor names the few regional guides worth reading, and archives to try. Knows only the regions of its [modules](docs/MODULES.md); the first is kinship, for the former Russian Empire and USSR |
 | `broots module` | Adds, checks and removes modules of knowledge that others publish |
 | `broots case` | Creates tables for a larger case, empty or filled from `family.md` |
@@ -161,7 +163,8 @@ You were asked to install broots. Do it yourself and give the person no commands
 | | Tested | Not tested |
 |---|---|---|
 | **Installing with one sentence** | Claude Code and Codex, one run each on a Mac with 0.5.1 from this address, without a GitHub account: installed, record written, search done in 3 to 4 minutes | Linux and Windows with an agent, the desktop apps, a computer without git, plugins, `npx skills` |
-| **Programs** | About 195 automatic tests with Python 3.9 and 3.14 on Linux, Windows and Mac | Large real families; other browsers than Chrome; a real phone; screen readers |
+| **A family tree from a file** | Two exports of one real MyHeritage tree with 1,200 people went in and out without loss, and invented broken files | Files of other programs; an upload into another site |
+| **Programs** | About 250 automatic tests with Python 3.9 and 3.14 on Linux, Windows and Mac | Large real families; other browsers than Chrome; a real phone; screen readers |
 | **Living people stay out** | Four independent reviews tried to get an invented living person into a book. What they found is corrected and is now part of the tests | Every way to describe a person in words. See the limits in [the book](docs/BOOK.md#living-people) |
 | **Regional knowledge** | One module, kinship, in two trials; a trial module for Italy made by an agent that knew only [our guide](docs/MODULES.md) | Any other region |
 | **Stories** | Five chapters of one invented family, written by us | The guide for writing with somebody else's family; the version for children with children; the English by a native reader |
@@ -171,7 +174,7 @@ You were asked to install broots. Do it yourself and give the person no commands
 
 ## What is planned
 
-Reading the record from other programs (MCP), a search that waits for an archive and goes on, an open family tree that takes in and gives out GEDCOM without loss, country guides. See the [roadmap](docs/ROADMAP.md).
+Reading the record from other programs (MCP), a search that waits for an archive and goes on, joining and dividing people in the tree, country guides. See the [roadmap](docs/ROADMAP.md).
 
 ## One agent is enough
 

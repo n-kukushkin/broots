@@ -6,18 +6,21 @@ body:
     attributes:
       value: Everything here is public and in English. Nothing from a real family, please; invent an example. No programming needed.
   - type: textarea
+    id: goal
     attributes:
       label: Goal
       description: "What were you trying to find out or do?"
     validations:
       required: true
   - type: textarea
+    id: today
     attributes:
       label: Today
       description: "How do you do it now? Does another project do it already?"
     validations:
       required: true
   - type: textarea
+    id: proposal
     attributes:
       label: Proposal
     validations:

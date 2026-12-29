@@ -6,17 +6,27 @@ body:
     attributes:
       value: Everything here is public and in English. Nothing from a real family, please; invent an example. No programming needed.
   - type: textarea
+    id: happened
     attributes:
       label: What happened
       description: "What you ran or wrote, and what came back"
     validations:
       required: true
   - type: textarea
+    id: repeat
+    attributes:
+      label: How to repeat it
+      description: "In as few steps as possible, with an invented family. Write \"does not happen again\" if so"
+    validations:
+      required: false
+  - type: textarea
+    id: expected
     attributes:
       label: Expected
     validations:
       required: true
   - type: input
+    id: versions
     attributes:
       label: Versions
       description: "broots version, system, Python, the AI agent and its model"

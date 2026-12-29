@@ -89,11 +89,11 @@ Rows are the border between the parts. A store turns itself into rows; no progra
 
 Decided for the tree of 0.6.0:
 
-- **Which store leads.** A family has one: `family.md` for a small case, `tree/` once a GEDCOM was imported. The other can be made from it, never both edited.
+- **Which store leads.** `family.md` alone for a small case. Once a GEDCOM was imported, `tree/` leads for people and links; `family.md` keeps the question, sources, searches and corrections, and copies the few people being worked on under the same numbers.
 - **Nothing is lost.** The imported file stays untouched. Tags no standard knows are kept and written back.
 - **A new export never overwrites.** Three things are compared: what the file said last time, what it says now, what we have made of it. Only where we changed nothing can a change be taken without a look.
 - **Every change is a line in a journal** with a reason, and can be taken back.
-- **Not in 0.6.0:** joining two people into one and dividing one into two, a window for editing. Both need the journal first.
+- **Not in 0.6.0:** a program that notices when the copy in `family.md` and the tree differ; joining two people into one and dividing one into two, a window for editing. Both need the journal first.
 
 ## Three separate places
 

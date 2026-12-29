@@ -104,6 +104,10 @@ Who was Anna's father? The reader is Anna's grandson.
 23. As soon as one ancestor has two or three facts, write a short text in plain prose in `stories/P-2.md` and build a page for the browser and for printing: `python3 run.py book --title "..."` (the program's own headings are in English; the title and the story are in the person's language). Do not wait to be asked twice. When the papers hold more than a biography (a mystery, a thing that was kept, a journey, two lives that cross), write a **chapter**: a story of its own about any number of people. Read `family-book.md` before writing.
 24. End every reply with one next step for the person and what you will do next in this conversation. You do not work while the conversation is closed; never promise that.
 
+**Once, after the first result that means something to the person, or when they end the first session, read `feedback.md`** and ask what it was like. Never before their question is answered, and never twice.
+
 When broots itself let you down, or you found an archive or a way that others could use, see `contribute.md`. Nothing about broots may delay the person's own question.
+
+A family tree in a file (`.ged`, "GEDCOM", an export of MyHeritage, Ancestry, Geni, Gramps): read `family-tree.md` before you open it.
 
 Read `larger-family-case.md` when there is an unread parish book, a second family line or a disputed parent link. Not earlier.

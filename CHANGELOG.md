@@ -1,5 +1,14 @@
 # Changes
 
+## 0.6.0, December 2026
+
+- **A family tree of your own.** `broots tree` takes a GEDCOM file (5.5.1 or 7) into open tables and gives it back without losing anything, also what no standard knows. It heals what programs break: letters cut in two, line breaks inside notes. It checks itself: if the tables do not give back what the file says, nothing is taken in.
+- **Somebody else's tree is not a proof.** Everything comes in as "imported" and stays open until you name a source. Each parent of each child has a proof of their own.
+- **A newer export does not overwrite your work.** `tree compare` lists the differences, `tree take` takes those you choose, and what both sides changed stays to be looked at. Every change has a reason in a journal, and `tree undo` takes it back.
+- `tree case` makes the tables for the book and for `impact`, `tree show --record` the lines for `family.md`.
+- **Tell us what it was like.** Once, after a first real result, your agent may ask. `broots feedback` shows the complete text, refuses names and dates of your family, and sends nothing before your yes to that very text. No statistics, no hidden sending.
+- It needs neither kinship nor MyHeritage. Not possible yet: joining two records of one person, or dividing one.
+
 ## 0.5.3, December 2026
 
 Two independent reviews of the whole program, by an audit of our own and by Codex.

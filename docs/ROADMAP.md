@@ -9,6 +9,8 @@ Who: **core** is the maintainer's main agent, **research**, **sources**, **data*
 | Direction | What it is | State |
 |---|---|---|
 | Core | The record, evidence, checks | Now |
+| Tree | An open family tree, GEDCOM in and out | Now, new in 0.6.0 |
+| Feedback | What the person says about broots, without the family | Now, new in 0.6.0 |
 | Skill | One sentence to install and to begin | Now |
 | Memories | What relatives remember | Now, a guide and 52 questions |
 | Books | Chapters of any kind, pages, printing | Now |
@@ -65,7 +67,8 @@ These are parts of one project and not separate repositories.
 |---|---|---|---|---|
 | Survey of an existing archive, exact copies | Now: `inventory` | data | done | |
 | Taking in one document, versions of one image | In a private project | data | 17 Jan | The same page scanned twice is one source |
-| **broots Tree: an open family tree of our own** | Tried on a copy of one real export of more than a thousand people, outside this repository: nothing was lost on the way into tables and back. Not in this repository yet. Today `inventory` counts, the agent reads | core, data | first in January | GEDCOM in and out without loss; every imported statement stays "imported" until a source proves it; two versions compared, chosen changes taken, our own work never overwritten; history and undo; works without any other program |
+| **broots Tree: an open family tree of our own** | Now: `tree`. Tried on two exports of one real MyHeritage tree with 1,200 people, outside this repository, and on invented broken files. Other programs, version 7 from a real program and an upload into another site are not tried | core, data | done | GEDCOM in and out without loss; every imported statement stays "imported" until a source proves it; two versions compared, chosen changes taken, our own work never overwritten; history and undo; works without any other program |
+| Joining two records of one person, dividing one; the copy in the record compared with the tree | Planned, 0.7.0. Needs the journal of `tree`, which is here now | core | next | A wrong joining can be undone after other changes; every source stays with its statement |
 | A window to see and edit the tree, on the same data as the agent | Planned after the item above | core | February | A change by hand and a change by the agent land in one history |
 | Printed and handwritten text recognition, local models, limits on load | In a private project | data | after January trials | Measured on public pages; one heavy job at a time |
 

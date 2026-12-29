@@ -1,5 +1,7 @@
 # Give something back to broots
 
+How it was for the person, a mistake or an idea: [feedback](feedback.md). This page is about what you can add yourself: a source, a country, a method, a correction.
+
 Read this when a search showed that broots itself could be better, or when the person asks to contribute.
 
 ## Notice
@@ -16,7 +18,7 @@ Write one line into `ideas-for-broots.md` in the family folder: what happened an
 
 ## Ask
 
-When a piece of work is finished, and not more than once in a conversation, say in one or two sentences what others could use and ask whether you may prepare it. "No" is final; write `contributions: no` into `my-rules.md` and do not ask again. Always show the complete text before sending, and send only after a yes to this text. A general permission does not replace it.
+When a piece of work is finished, not more than once in a conversation and never in the same one as the question about feedback, say in one or two sentences what others could use and ask whether you may prepare it. "No" is final; write `contributions: no` into `my-rules.md` and do not ask again. Always show the complete text before sending, and send only after a yes to this text. A general permission does not replace it.
 
 The person needs a GitHub account for this. If they have none, offer to write the text; do not press them to register.
 
@@ -27,7 +29,7 @@ Start from an empty page, not from the family's files.
 - Nothing of the family goes in: no names, places, dates, archive numbers of their records, pictures, file paths, not even changed a little. Invent another family with another place and time.
 - For a source describe the source: what it holds, which years, how one gets in. Not what you looked for in it.
 - Write in English.
-- Run `python3 run.py privacy FOLDER --terms LIST` over the folder with your text. LIST is a file outside it with the surnames, places and numbers of this family, one on each line. An error or a finding means: do not send.
+- For an issue `python3 run.py feedback check DRAFT` looks for the names of this family by itself. For anything else run `python3 run.py privacy FOLDER --terms LIST` over the folder with your text. LIST is a file outside it with the surnames, places and numbers of this family, one on each line. An error or a finding means: do not send.
 - Read the result once more and ask yourself: could a relative recognise themselves? Then it does not go.
 
 ## Send

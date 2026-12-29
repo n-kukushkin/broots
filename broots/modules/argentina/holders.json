@@ -1,0 +1,284 @@
+[
+ {
+  "id": "ar-ba-city-church",
+  "country": "Argentina",
+  "place": "City of Buenos Aires",
+  "names": [
+   "City of Buenos Aires",
+   "Buenos Aires city",
+   "Ciudad de Buenos Aires",
+   "Ciudad Autonoma de Buenos Aires",
+   "CABA",
+   "Capital Federal",
+   "Buenos Aires"
+  ],
+  "except": [],
+  "rank": 2,
+  "from": "",
+  "to": "1886-07",
+  "held_by": "Argentina",
+  "events": [
+   "baptism",
+   "marriage",
+   "burial"
+  ],
+  "religion": "Catholic",
+  "keeper": "Catholic parish",
+  "where_now": "Parishes; no single national repository",
+  "sources": [
+   "ar-fs-church-1972912"
+  ],
+  "caution": false,
+  "not_known": "Church registers continue after 1886; \"to\" marks only the time when there is no civil record. Whether the online collection covers the city was not checked.",
+  "basis": [
+   {
+    "url": "https://files.lib.byu.edu/family-history-library/research-outlines/LatinAmerica/Argentina.pdf",
+    "says": "before civil registration the parish registers are the main record; there is no single repository of church records"
+   },
+   {
+    "url": "https://revista.estadisticaciudad.gob.ar/ojs/index.php/poblacionba/article/download/111/160/649",
+    "says": "civil registration took effect in the city in August 1886"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "ar-ba-city-civil",
+  "country": "Argentina",
+  "place": "City of Buenos Aires",
+  "names": [
+   "City of Buenos Aires",
+   "Buenos Aires city",
+   "Ciudad de Buenos Aires",
+   "Ciudad Autonoma de Buenos Aires",
+   "CABA",
+   "Capital Federal",
+   "Buenos Aires"
+  ],
+  "except": [],
+  "rank": 2,
+  "from": "1886-08",
+  "to": "",
+  "held_by": "Argentina",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Civil registry of the capital (Law 1565)",
+  "where_now": "City civil registry; its online procedure covers later years only",
+  "sources": [
+   "ar-caba-civil-archive"
+  ],
+  "caution": false,
+  "not_known": "Where the oldest books are kept now.",
+  "basis": [
+   {
+    "url": "https://revista.estadisticaciudad.gob.ar/ojs/index.php/poblacionba/article/download/111/160/649",
+    "says": "Law 1565 passed in 1884, in force in the city in August 1886"
+   },
+   {
+    "url": "https://www.argentina.gob.ar/normativa/nacional/norma-283671",
+    "says": "registry offices for the capital and the national territories"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "ar-ba-prov-civil",
+  "country": "Argentina",
+  "place": "Province of Buenos Aires",
+  "names": [
+   "Province of Buenos Aires",
+   "Buenos Aires province",
+   "Provincia de Buenos Aires",
+   "Buenos Aires"
+  ],
+  "except": [],
+  "rank": 2,
+  "from": "1888-11-05",
+  "to": "",
+  "held_by": "Argentina",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Provincial civil registry (Law 2114)",
+  "where_now": "Registro de las Personas of the province",
+  "sources": [
+   "ar-pba-certificates",
+   "ar-fs-civil-ba"
+  ],
+  "caution": false,
+  "not_known": "\"From\" is the date of the law. The opening date of each office was not checked. FamilySearch gives its collection the years 1861-2018, so some books may be older.",
+  "basis": [
+   {
+    "url": "https://normas.gba.gob.ar/ar-b/ley/1888/2114/13502",
+    "says": "law promulgated on 5 November 1888 creating the civil registry"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "ar-territories-civil",
+  "country": "Argentina",
+  "place": "National territories of Argentina",
+  "names": [
+   "National territories",
+   "territorios nacionales"
+  ],
+  "except": [],
+  "rank": 1,
+  "from": "",
+  "to": "",
+  "held_by": "Argentina",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Civil registry under Law 1565 of 1884",
+  "where_now": "Provincial civil registry of today: not checked",
+  "sources": [],
+  "caution": false,
+  "not_known": "Start in each territory; which present provinces were territories then.",
+  "basis": [
+   {
+    "url": "https://www.argentina.gob.ar/normativa/nacional/norma-283671",
+    "says": "the law covers the national territories"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "ar-national-marriage",
+  "country": "Argentina",
+  "place": "Argentina, all provinces",
+  "names": [
+   "Argentina"
+  ],
+  "except": [],
+  "rank": 0,
+  "from": "1889-04-01",
+  "to": "",
+  "held_by": "Argentina",
+  "events": [
+   "marriage"
+  ],
+  "religion": "any",
+  "keeper": "Public official in charge of the civil registry",
+  "where_now": "Civil registry of the province",
+  "sources": [],
+  "caution": false,
+  "not_known": "How fast each province carried it out.",
+  "basis": [
+   {
+    "url": "https://www.argentina.gob.ar/normativa/nacional/ley-2393-48953/texto",
+    "says": "Article 125: in force from 1 April 1889; Articles 18 and 47: place of birth of the spouses, names of the parents"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "ar-other-provinces-civil",
+  "country": "Argentina",
+  "place": "Argentina, provinces other than Buenos Aires",
+  "names": [
+   "Argentina"
+  ],
+  "except": [
+   "Buenos Aires",
+   "CABA",
+   "Capital Federal"
+  ],
+  "rank": 0,
+  "from": "",
+  "to": "",
+  "held_by": "Argentina",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "",
+  "where_now": "",
+  "sources": [],
+  "caution": false,
+  "not_known": "Year of the start in each province. Do not answer with one national year.",
+  "basis": [
+   {
+    "url": "https://files.lib.byu.edu/family-history-library/research-outlines/LatinAmerica/Argentina.pdf",
+    "says": "gives 1886 for civil registration in general; the law of Buenos Aires province is of 1888, so one year for the whole country cannot be relied on"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "ar-arrivals-ba",
+  "country": "Argentina",
+  "place": "Port of Buenos Aires",
+  "names": [
+   "Argentina",
+   "Port of Buenos Aires",
+   "Puerto de Buenos Aires"
+  ],
+  "except": [],
+  "rank": 0,
+  "from": "1882",
+  "to": "1937",
+  "held_by": "Argentina",
+  "events": [
+   "arrival"
+  ],
+  "religion": "any",
+  "keeper": "National Directorate of Migration",
+  "where_now": "National Archive (AGN), online search",
+  "sources": [
+   "ar-agn-arrivals",
+   "ar-cemla"
+  ],
+  "caution": false,
+  "not_known": "Other ports, rivers and land borders are not covered. No birthplace column is shown.",
+  "basis": [
+   {
+    "url": "https://www.argentina.gob.ar/node/478702",
+    "says": "arrivals by sea at Buenos Aires, 1882-1937, from the books of the Directorate"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "ar-naturalisation",
+  "country": "Argentina",
+  "place": "Argentina",
+  "names": [
+   "Argentina"
+  ],
+  "except": [],
+  "rank": 0,
+  "from": "1869-10-01",
+  "to": "",
+  "held_by": "Argentina",
+  "events": [
+   "naturalisation"
+  ],
+  "religion": "any",
+  "keeper": "Federal judge of the section where the person applied",
+  "where_now": "",
+  "sources": [],
+  "caution": false,
+  "not_known": "Where the files are now and whether they name the birthplace. \"From\" is the date of the law.",
+  "basis": [
+   {
+    "url": "https://www.argentina.gob.ar/normativa/nacional/ley-346-48854/texto",
+    "says": "Article 6: the certificate is granted by the federal judge of the section"
+   }
+  ],
+  "checked": "2026-12-29"
+ }
+]

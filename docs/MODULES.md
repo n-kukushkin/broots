@@ -36,7 +36,20 @@ Improvements to these guides belong to kinship itself: send them there.
 | `opened` | The page of the source was opened and read; what it holds and asks for is confirmed. No search |
 | `found` | Known from a link or a description. A lead for you, not a promise |
 
-`python3 ci/countries.py --count` counts them. To correct or add a source, change `sources.json`, run the script and send both files. Examples are of public people long dead or of common surnames, never of a family that is being researched.
+`python3 ci/countries.py --count` counts them. To correct or add a source, change `sources.json`, run the script and send both files. 
+
+`holders.json` says who recorded what: one row is one place, one stretch of time and one keeper. `broots where` chooses among the rows.
+
+| Field | Meaning |
+|---|---|
+| `names`, `except` | How people write the place, and names inside it that have a row of their own |
+| `rank` | 0 a country, 1 a region, 2 a town. The narrowest row that fits wins |
+| `from`, `to` | A year, month or day. Empty means "not known", never "always". The date of a law is not the day the office opened: say it in `not_known` |
+| `held_by`, `keeper`, `where_now` | The state then, who wrote the book, who has it now: three separate answers, none worked out from another. Empty if no page says it |
+| `caution` | The row is a warning, for example not to look in the archives of the other side of a border |
+| `basis` | The pages that say so, and what they say. A row without one is refused |
+
+Examples are of public people long dead or of common surnames, never of a family that is being researched.
 
 ## Write a module
 

@@ -12,8 +12,10 @@ usage: broots COMMAND ...
   book              build one HTML family book from family.md or from the tables
   tree              a family tree in open tables: GEDCOM in and out, two versions compared, every change can be undone
   sources           find the guides, programs and catalogues that fit one question, in any installed module
+  where PLACE       who recorded an event in this place and time, and where the record is now
   module            add, check or list modules of knowledge about countries and eras
   kin               show who is who to one person, and who is not connected to anybody
+  gedcomx           read one saved GEDCOM X record into proposals, comparing names with the case
   consistency       find dates, places and links that cannot all be true, with the reason for every remark
   coverage          say what was really checked, which empty searches cannot be relied on, and what is left
   impact            show which ancestors depend on each parent link
@@ -26,11 +28,11 @@ usage: broots COMMAND ...
 """
 import sys
 
-from . import about, book, consistency, coverage, family, feedback, impact, inventory, kin, knowledge, privacy, revisit, start, tasks, tree, upstream
+from . import about, book, consistency, coverage, family, feedback, gedcomx, impact, inventory, kin, knowledge, privacy, revisit, routing, start, tasks, tree, upstream
 
 COMMANDS = {"about": about.main, "start": start.main, "update": start.update, "check": family.main, "case": start.case, "inventory": inventory.main, "book": book.main,
             "impact": impact.main, "consistency": consistency.main, "coverage": coverage.main, "kin": kin.main, "upstream": upstream.main, "privacy": privacy.main,
-            "revisit": revisit.main, "tasks": tasks.main, "tree": tree.main, "feedback": feedback.main, "sources": knowledge.main, "module": knowledge.manage}
+            "revisit": revisit.main, "gedcomx": gedcomx.main, "tasks": tasks.main, "tree": tree.main, "feedback": feedback.main, "sources": knowledge.main, "where": routing.main, "module": knowledge.manage}
 
 
 def main():

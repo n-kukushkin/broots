@@ -1,0 +1,228 @@
+[
+ {
+  "id": "ir-before-1918",
+  "country": "Iran",
+  "place": "Iran, places where no registration office had opened yet",
+  "names": [
+   "Iran",
+   "Persia",
+   "\u0627\u06cc\u0631\u0627\u0646"
+  ],
+  "except": [
+   "Iranians abroad"
+  ],
+  "rank": 0,
+  "from": "",
+  "to": "",
+  "held_by": "",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "No state registry; families wrote births and deaths on holy books; contracts in private hands",
+  "where_now": "Family papers; some in the digital collection Women's Worlds in Qajar Iran",
+  "sources": [
+   "ir-wwqi"
+  ],
+  "caution": false,
+  "not_known": "Religious community, sharia court and notary registers were not checked. Not proof that none existed. No end year: the first office was in Tehran in 1918, others opened later and town by town. This row and ir-1918-1925 both fit a birth of 1920; the town decides.",
+  "basis": [
+   {
+    "url": "https://www.hamshahrionline.ir/news/90973",
+    "says": "before registration, births and deaths were noted on holy books and gravestones; approved 1297 (1918), first booklet in Tehran that December; 1307 new law; 1308 Iranians abroad entrusted to embassies; 94 offices in 1310"
+   },
+   {
+    "url": "https://digitalhumanities.fas.harvard.edu/projects/womens-worlds-in-qajar-iran",
+    "says": "digital collection of private papers of the Qajar period"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "ir-1918-1925",
+  "country": "Iran",
+  "place": "Iran, where an office had opened",
+  "names": [
+   "Iran",
+   "Persia",
+   "\u0627\u06cc\u0631\u0627\u0646"
+  ],
+  "except": [
+   "Iranians abroad"
+  ],
+  "rank": 0,
+  "from": "1918-12",
+  "to": "1925-05",
+  "held_by": "Iran",
+  "events": [
+   "birth"
+  ],
+  "religion": "any",
+  "keeper": "Civil registration office (cabinet decision of 1297)",
+  "where_now": "Civil registration organisation; family identity booklets",
+  "sources": [
+   "ir-sabteahval"
+  ],
+  "caution": false,
+  "not_known": "Which towns besides Tehran had offices and from when. Access for descendants. The source gives two dates for the first booklet. Whether deaths were registered too.",
+  "basis": [
+   {
+    "url": "https://www.hamshahrionline.ir/news/90973",
+    "says": "before registration, births and deaths were noted on holy books and gravestones; approved 1297 (1918), first booklet in Tehran that December; 1307 new law; 1308 Iranians abroad entrusted to embassies; 94 offices in 1310"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "ir-law-1925",
+  "country": "Iran",
+  "place": "Iran",
+  "names": [
+   "Iran",
+   "Persia",
+   "\u0627\u06cc\u0631\u0627\u0646"
+  ],
+  "except": [
+   "Iranians abroad"
+  ],
+  "rank": 0,
+  "from": "1925-06",
+  "to": "",
+  "held_by": "Iran",
+  "events": [
+   "birth",
+   "marriage",
+   "divorce",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Civil registration office under the law of 1304 (replaced 1307, later laws followed)",
+  "where_now": "National Organization for Civil Registration; family booklets",
+  "sources": [
+   "ir-sabteahval"
+  ],
+  "caution": false,
+  "not_known": "Opening year in each province. A birth before the office opened is a later declaration (inference from Article 2). Access rules.",
+  "basis": [
+   {
+    "url": "https://fa.wikisource.org/wiki/\u0642\u0627\u0646\u0648\u0646_\u0633\u062c\u0644_\u0627\u062d\u0648\u0627\u0644",
+    "says": "law of 14 Khordad 1304: every subject needs an identity paper after offices open in the province; earlier births declared later; abroad, representatives of the state register"
+   },
+   {
+    "url": "https://www.hamshahrionline.ir/news/90973",
+    "says": "before registration, births and deaths were noted on holy books and gravestones; approved 1297 (1918), first booklet in Tehran that December; 1307 new law; 1308 Iranians abroad entrusted to embassies; 94 offices in 1310"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "ir-abroad-1929",
+  "country": "Iran",
+  "place": "Iranians abroad",
+  "names": [
+   "Iranians abroad"
+  ],
+  "except": [],
+  "rank": 2,
+  "from": "1929",
+  "to": "",
+  "held_by": "Iran",
+  "events": [
+   "birth"
+  ],
+  "religion": "any",
+  "keeper": "Embassies and missions of Iran",
+  "where_now": "",
+  "sources": [
+   "ir-sabteahval"
+  ],
+  "caution": false,
+  "not_known": "The law of 1925 already provides for registration by representatives abroad; the newspaper dates the entrusting of births and booklets to 1308 (1929-1930).",
+  "basis": [
+   {
+    "url": "https://www.hamshahrionline.ir/news/90973",
+    "says": "before registration, births and deaths were noted on holy books and gravestones; approved 1297 (1918), first booklet in Tehran that December; 1307 new law; 1308 Iranians abroad entrusted to embassies; 94 offices in 1310"
+   },
+   {
+    "url": "https://fa.wikisource.org/wiki/\u0642\u0627\u0646\u0648\u0646_\u0633\u062c\u0644_\u0627\u062d\u0648\u0627\u0644",
+    "says": "law of 14 Khordad 1304: every subject needs an identity paper after offices open in the province; earlier births declared later; abroad, representatives of the state register"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "ir-tabriz",
+  "country": "Iran",
+  "place": "Tabriz",
+  "names": [
+   "Tabriz",
+   "\u062a\u0628\u0631\u06cc\u0632",
+   "T\u0259briz"
+  ],
+  "except": [],
+  "rank": 2,
+  "from": "",
+  "to": "",
+  "held_by": "Iran",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Civil registration office",
+  "where_now": "Civil registration organisation; family identity booklets",
+  "sources": [
+   "ir-sabteahval"
+  ],
+  "caution": false,
+  "not_known": "The year the Tabriz office opened is not known: no page read gives it. Do not use Tehran's 1918 for Tabriz.",
+  "basis": [
+   {
+    "url": "https://fa.wikisource.org/wiki/\u0642\u0627\u0646\u0648\u0646_\u0633\u062c\u0644_\u0627\u062d\u0648\u0627\u0644",
+    "says": "law of 14 Khordad 1304: every subject needs an identity paper after offices open in the province; earlier births declared later; abroad, representatives of the state register"
+   },
+   {
+    "url": "https://www.hamshahrionline.ir/news/90973",
+    "says": "before registration, births and deaths were noted on holy books and gravestones; approved 1297 (1918), first booklet in Tehran that December; 1307 new law; 1308 Iranians abroad entrusted to embassies; 94 offices in 1310"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "ir-south-of-aras",
+  "country": "Iran",
+  "place": "Lands south of the Aras (Iranian Azerbaijan)",
+  "names": [
+   "Iranian Azerbaijan",
+   "South of the Aras",
+   "Tabriz",
+   "\u062a\u0628\u0631\u06cc\u0632"
+  ],
+  "except": [],
+  "rank": 1,
+  "from": "1828",
+  "to": "",
+  "held_by": "Iran",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "",
+  "where_now": "",
+  "sources": [],
+  "caution": true,
+  "not_known": "Use the rows for Iran. Do not search Russian governorate books for events south of the river.",
+  "basis": [
+   {
+    "url": "https://ru.wikisource.org/wiki/\u0422\u0443\u0440\u043a\u043c\u0430\u043d\u0447\u0430\u0439\u0441\u043a\u0438\u0439_\u043c\u0438\u0440\u043d\u044b\u0439_\u0434\u043e\u0433\u043e\u0432\u043e\u0440",
+    "says": "treaty of Turkmenchay: new border partly along the Aras; a year for officials and residents of Iranian Azerbaijan to move to Russia"
+   }
+  ],
+  "checked": "2026-12-29"
+ }
+]

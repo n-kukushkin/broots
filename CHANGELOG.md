@@ -1,5 +1,12 @@
 # Changes
 
+## 0.9.0, December 2026
+
+- **`broots where`: which archive to ask.** Give a place, a year, an event and the religion; it names who wrote the record, which state held the place, who has the book now, and the page that says so. "Trentino, 1900, birth" leads to the parish and the archive in Trento, not to an Italian registry office. 42 rows for Argentina, Italy, Germany and lands it lost, Spain, Iran and Azerbaijan.
+- It never fills a gap. An unknown year, keeper or archive is called unknown; a country does not answer for a region with a history of its own; on the border of two periods it gives both.
+- Checked with twelve questions made from the same rows. That tests the choice of a row, not the truth of the rows; questions from somebody else come next.
+- **`broots gedcomx`**: a record saved as GEDCOM X JSON becomes proposals for the case: people, links, events and one source, all unresolved. It fetches and writes nothing.
+
 ## 0.8.3, December 2026
 
 - **`broots check` names what is easily forgotten when a family is told:** no card for the one who tells, somebody connected to nobody, "living: no" without a reason. Before, such a record passed as clean. Found by twelve told families that we had not seen before; one of twelve had gone wrong.

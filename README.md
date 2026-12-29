@@ -30,7 +30,7 @@ From then on just write, in your own language. Another day, start a new conversa
 
 **Where your family's data is.** In Claude Code and Codex, the record is saved in your folder on your computer. In Cowork, the conversation and its files are kept in your Claude account. We receive nothing. The company that runs the AI receives what the agent reads: see [privacy](PRIVACY.md).
 
-**Early Access, version 0.8.3.** broots is free and open under the Apache License 2.0, without an account or a server of ours. The AI app is a separate matter: Claude needs a paid plan for this, and ChatGPT has its own limits for Codex. We tried broots on a Mac, with Claude Code and Codex in the terminal, not yet in the desktop apps: [what is tested and what is not](#what-is-tested).
+**Early Access, version 0.9.0.** broots is free and open under the Apache License 2.0, without an account or a server of ours. The AI app is a separate matter: Claude needs a paid plan for this, and ChatGPT has its own limits for Codex. We tried broots on a Mac, with Claude Code and Codex in the terminal, not yet in the desktop apps: [what is tested and what is not](#what-is-tested).
 
 **Is it really broots?** The first reply says "broots is connected" and the version. To check at any time, in any program, send this:
 
@@ -162,6 +162,7 @@ You were asked to install broots. Do it yourself and give the person no commands
 | `broots start`, `broots update` | Creates a private folder for your family with these instructions, and later brings it to a new version without touching your files |
 | `broots check` | Finds broken references and corrected mistakes that a text still repeats |
 | `broots inventory` | Describes an archive you already have: file kinds, copies, family trees, names that carry an archive reference. Changes nothing |
+| `broots where` | Who recorded a birth, marriage or death in this place and year, and which archive has the book now. It knows 42 stretches of place and time around six countries, each with the page that says so, and says "not known" for the rest |
 | `broots book` | Turns `family.md` and the stories into the book above. See [the book](docs/BOOK.md) |
 | `broots tree` | A family tree in open tables. Takes a GEDCOM file in and gives it out without losing anything, compares two versions, takes only the changes you choose, remembers and undoes every change. What comes from a file stays "imported" until a source proves it |
 | `broots tree survey` | What an imported tree already says about its sources: forgotten call numbers, web addresses, copies of other trees, people with no source at all, and where to go first |
@@ -171,6 +172,7 @@ You were asked to install broots. Do it yourself and give the person no commands
 | `broots case` | Creates tables for a larger case, empty or filled from `family.md` |
 | `broots revisit` | Finds old notes, tables and trees that mention a new surname or place, or still repeat a value that proved wrong. Does not read scans. [Details](docs/REVISIT.md) |
 | `broots kin` | Shows the family from the side of the one who tells it: a small scheme of the ancestors, how everybody else is connected, and who is connected to nobody. The agent uses it to say what it understood before it asks or searches |
+| `broots gedcomx` | Reads one record saved as GEDCOM X JSON, the format of FamilySearch, into proposed people, links and events. Names who in your case has the same name, keeps the date as written, and reports what it could not read. Fetches nothing, writes nothing, proves nothing |
 | `broots consistency` | Finds dates, places and links that cannot all be true: a child older than the parent, a marriage after death, two places on one day, two people taken for one. Knows approximate dates, intervals and the Julian, Hijri and Iranian calendars. Explains every remark, lists what it could not check, and never rejects anybody |
 | `broots coverage` | Says from the search log what was really read, in part or not at all, which "nothing found" cannot be relied on and why, what to look at again after a new spelling, date, place or person, and what is left. It can only be as true as the log |
 | `broots impact` | Shows which ancestors drop out if one or several parent links are wrong, and ranks open and disputed links by consequence |

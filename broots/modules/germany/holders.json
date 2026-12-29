@@ -1,0 +1,378 @@
+[
+ {
+  "id": "de-church",
+  "country": "Germany",
+  "place": "Germany, before civil registration",
+  "names": [
+   "Germany",
+   "Deutschland",
+   "German Empire"
+  ],
+  "except": [],
+  "rank": 0,
+  "from": "",
+  "to": "",
+  "held_by": "",
+  "events": [
+   "baptism",
+   "marriage",
+   "burial"
+  ],
+  "religion": "Christian",
+  "keeper": "Parish of the confession (Kirchenbuch)",
+  "where_now": "Church archives, state and town archives; partly online",
+  "sources": [
+   "de-archion",
+   "de-matricula"
+  ],
+  "caution": false,
+  "not_known": "Start year differs by parish. Church books continue after civil registration begins. Jewish records and the state holding each place are not in this row.",
+  "basis": [
+   {
+    "url": "https://www.landesarchiv-bw.de/de/recherche/rechercheratgeber/78506",
+    "says": "parish books often reach back to the 17th or 16th century in Baden-W\u00fcrttemberg"
+   },
+   {
+    "url": "https://nla.niedersachsen.de/startseite/benutzung/nutzliche_hilfsmittel/-85855.html",
+    "says": "church books are kept in church archives and in state and town archives"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "de-rhine-left-civil",
+  "country": "Germany",
+  "place": "Left bank of the Rhine (the parts now in Rhineland-Palatinate)",
+  "names": [
+   "Left bank of the Rhine",
+   "linkes Rheinufer",
+   "Rhineland-Palatinate",
+   "Rheinland-Pfalz"
+  ],
+  "except": [],
+  "rank": 1,
+  "from": "1798",
+  "to": "",
+  "held_by": "",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Municipality",
+  "where_now": "Personal status archive or registry office; duplicates for Rhineland-Palatinate in Koblenz",
+  "sources": [
+   "de-pstg-standesamt"
+  ],
+  "caution": false,
+  "not_known": "Some places began 1793-1797. The ruling state changed; not entered. Other left-bank lands now outside Rhineland-Palatinate were not checked.",
+  "basis": [
+   {
+    "url": "https://lav.rlp.de/geschichte-entdecken/familienforschung/personenstandsarchiv",
+    "says": "French civil registration introduced for good in 1798 on the left bank, in places 1793-1797; duplicates for Rhineland-Palatinate are in Koblenz"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "de-prussia-civil",
+  "country": "Germany",
+  "place": "Kingdom of Prussia",
+  "names": [
+   "Prussia",
+   "Preussen",
+   "Preu\u00dfen",
+   "Kingdom of Prussia"
+  ],
+  "except": [
+   "Rhineland-Palatinate",
+   "Rheinland-Pfalz",
+   "Left bank of the Rhine",
+   "linkes Rheinufer"
+  ],
+  "rank": 1,
+  "from": "1874-10-01",
+  "to": "1875-12-31",
+  "held_by": "Kingdom of Prussia",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Registry office (Standesamt)",
+  "where_now": "Registry office or archive of the successor state",
+  "sources": [
+   "de-pstg-standesamt"
+  ],
+  "caution": false,
+  "not_known": "Parts of Prussia that already had civil registration (such as the left bank of the Rhine) are not covered by this start date.",
+  "basis": [
+   {
+    "url": "https://blha.brandenburg.de/sixcms/media.php/9/Personenstand_Verwaltungsgeschichte_10-12-08.pdf",
+    "says": "the law of 9 March 1874, in force on 1 October 1874, founded modern civil registration in the Kingdom of Prussia, kept by state registrars"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "de-empire-civil",
+  "country": "Germany",
+  "place": "German Empire, all states",
+  "names": [
+   "Germany",
+   "Deutschland",
+   "German Empire"
+  ],
+  "except": [],
+  "rank": 0,
+  "from": "1876-01-01",
+  "to": "",
+  "held_by": "",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Registry office (Standesamt), a state registrar",
+  "where_now": "Registry office or archive; Hesse has digitised duplicates",
+  "sources": [
+   "de-hessen-civil-registers",
+   "de-pstg-standesamt"
+  ],
+  "caution": false,
+  "not_known": "For places that left Germany, use the row of the place.",
+  "basis": [
+   {
+    "url": "https://de.wikisource.org/wiki/Gesetz_%C3%BCber_die_Beurkundung_des_Personenstandes_und_die_Eheschlie%C3%9Fung",
+    "says": "Reich law of 6 February 1875: registry offices and state registrars for the whole Empire from 1 January 1876"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "fr-alsace-french-1793",
+  "country": "France",
+  "place": "Alsace",
+  "names": [
+   "Alsace",
+   "Elsass",
+   "Strasbourg",
+   "Strassburg",
+   "Stra\u00dfburg"
+  ],
+  "except": [],
+  "rank": 1,
+  "from": "1793",
+  "to": "1870",
+  "held_by": "France",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Public officer of the commune",
+  "where_now": "Town hall; court copy in the departmental archives (series 4 E in Bas-Rhin)",
+  "sources": [],
+  "caution": false,
+  "not_known": "Haut-Rhin details not read. Bas-Rhin: Strasbourg court set 1793-1869 was destroyed; ask the commune.",
+  "basis": [
+   {
+    "url": "https://archives.alsace.eu/media/1rsouozq/jalons-historiques-et-sp\u00e9cificit\u00e9s-alsaciennes.pdf",
+    "says": "law of September 1792 gave the registers to public officers; annexed by Germany in 1871; registers in German from 1871, in French from 1919; an imperial law of 1876 added religion to the acts, removed from 1919"
+   },
+   {
+    "url": "https://archives.alsace.eu/media/rcqhkrip/chercher-dans-les-registres-paroissiaux-et-d\u00e9tat-civil.pdf",
+    "says": "Bas-Rhin: registers from 1793 in two copies, one at the town hall, one at the court; court copies in series 4 E; the Strasbourg court set for 1793-1869 burned in 1870"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "fr-alsace-german",
+  "country": "France",
+  "place": "Alsace",
+  "names": [
+   "Alsace",
+   "Elsass",
+   "Strasbourg",
+   "Strassburg",
+   "Stra\u00dfburg",
+   "Elsass-Lothringen"
+  ],
+  "except": [],
+  "rank": 1,
+  "from": "1871",
+  "to": "1919",
+  "held_by": "German Empire",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Civil registrar of the commune; acts in German",
+  "where_now": "Town hall; departmental archives of Bas-Rhin or Haut-Rhin",
+  "sources": [],
+  "caution": false,
+  "not_known": "Day of each change of rule. Whether the registry law of 1875 as a whole applied here: the source says only that an imperial law added the religion.",
+  "basis": [
+   {
+    "url": "https://archives.alsace.eu/media/1rsouozq/jalons-historiques-et-sp\u00e9cificit\u00e9s-alsaciennes.pdf",
+    "says": "law of September 1792 gave the registers to public officers; annexed by Germany in 1871; registers in German from 1871, in French from 1919; an imperial law of 1876 added religion to the acts, removed from 1919"
+   },
+   {
+    "url": "https://archives.alsace.eu/media/rcqhkrip/chercher-dans-les-registres-paroissiaux-et-d\u00e9tat-civil.pdf",
+    "says": "Bas-Rhin: registers from 1793 in two copies, one at the town hall, one at the court; court copies in series 4 E; the Strasbourg court set for 1793-1869 burned in 1870"
+   },
+   {
+    "url": "https://www.dhm.de/lemo/kapitel/weimarer-republik/aussenpolitik/versailles",
+    "says": "under the Versailles treaty Alsace-Lorraine went to France, and Posen and West Prussia to Poland"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "pl-posen-civil",
+  "country": "Poland",
+  "place": "Province of Posen (Pozna\u0144)",
+  "names": [
+   "Province of Posen",
+   "Posen",
+   "Pozna\u0144"
+  ],
+  "except": [],
+  "rank": 2,
+  "from": "1874-10-01",
+  "to": "1919",
+  "held_by": "Kingdom of Prussia",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Prussian registry office (Standesamt)",
+  "where_now": "Polish State Archives for books older than 100 years; search the Polish archives portal",
+  "sources": [
+   "pl-szukajwarchiwach",
+   "pl-basia"
+  ],
+  "caution": false,
+  "not_known": "The province is taken to be under the Prussian law of 1874 as part of the Kingdom; no page naming Posen's start day was read. Survival by office. \"To\" is the year of the treaty; the day Poland took over each place was not checked.",
+  "basis": [
+   {
+    "url": "https://blha.brandenburg.de/sixcms/media.php/9/Personenstand_Verwaltungsgeschichte_10-12-08.pdf",
+    "says": "the law of 9 March 1874, in force on 1 October 1874, founded modern civil registration in the Kingdom of Prussia, kept by state registrars"
+   },
+   {
+    "url": "https://jri-poland.org/?p=3882",
+    "says": "Prussia introduced uniform civil registration by the law of 1874; in Poland registry offices pass books older than 100 years to the State Archives"
+   },
+   {
+    "url": "https://www.dhm.de/lemo/kapitel/weimarer-republik/aussenpolitik/versailles",
+    "says": "under the Versailles treaty Alsace-Lorraine went to France, and Posen and West Prussia to Poland"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "de-east-standesamt1",
+  "country": "Poland",
+  "place": "Former German territories east of the Oder-Neisse line",
+  "names": [
+   "Former German territories",
+   "ehemalige deutsche Ostgebiete"
+  ],
+  "except": [],
+  "rank": 1,
+  "from": "1876-01-01",
+  "to": "1945",
+  "held_by": "German state",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "German registry offices (Standesamt)",
+  "where_now": "Polish State Archives or registry offices in Poland; some registers at Standesamt I in Berlin: its lists name births from 1906 or 1911 (by edition) to 1945",
+  "sources": [
+   "pl-szukajwarchiwach"
+  ],
+  "caution": false,
+  "not_known": "Prussian provinces began on 1 October 1874: see de-prussia-civil. Two editions of the Berlin list differ (births from 1906 and from 1911), so check the current one. Survival by office. K\u00f6nigsberg has its own row.",
+  "basis": [
+   {
+    "url": "https://de.wikisource.org/wiki/Gesetz_%C3%BCber_die_Beurkundung_des_Personenstandes_und_die_Eheschlie%C3%9Fung",
+    "says": "Reich law of 6 February 1875: registry offices for the whole Empire from 1 January 1876"
+   },
+   {
+    "url": "https://www.berlin.de/labo/_assets/bestand-zur-urkundenausstellung-des-standesamts-i-in-berlin.pdf",
+    "says": "Standesamt I in Berlin lists births from the former German territories for 1906-1945, with gaps caused by the war"
+   },
+   {
+    "url": "https://www.berlin.de/labo/buergerdienste/standesamt-i-in-berlin/",
+    "says": "acts as substitute registry office and holds registers and certificates for the former German territories"
+   },
+   {
+    "url": "https://www.bundestag.de/resource/blob/383104/Potsdamer-Abkommen.pdf",
+    "says": "the Potsdam Agreement: K\u00f6nigsberg to the Soviet Union, the other territories east of the Oder-Neisse line under Polish administration"
+   },
+   {
+    "url": "https://jri-poland.org/?p=3882",
+    "says": "Prussia introduced uniform civil registration by the law of 1874; in Poland registry offices pass books older than 100 years to the State Archives"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "ru-koenigsberg-civil",
+  "country": "Russia",
+  "place": "K\u00f6nigsberg",
+  "names": [
+   "K\u00f6nigsberg",
+   "Koenigsberg",
+   "Kaliningrad",
+   "\u041a\u0430\u043b\u0438\u043d\u0438\u043d\u0433\u0440\u0430\u0434"
+  ],
+  "except": [],
+  "rank": 2,
+  "from": "1874-10-01",
+  "to": "1945",
+  "held_by": "German state",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Prussian registry offices of the city",
+  "where_now": "Partly in the Landesarchiv Berlin, some online at Ancestry; many gaps. What is in Kaliningrad is not known",
+  "sources": [],
+  "caution": false,
+  "not_known": "Which office and year survive: read the chart. Holdings of the Kaliningrad regional archive. Church books are separate.",
+  "basis": [
+   {
+    "url": "https://www.plew.info/files/Quellen_Koenigsberg_Stadt.pdf",
+    "says": "chart of K\u00f6nigsberg sources: registry-office registers of the K\u00f6nigsberg offices, from 1874, with gaps in almost every year; some online at Ancestry"
+   },
+   {
+    "url": "https://kehilalinks.jewishgen.org/kaliningrad/Resources.html",
+    "says": "selected K\u00f6nigsberg civil records in the Landesarchiv Berlin: births 1874-1899, marriages 1874-1929, deaths to 1944, with small gaps"
+   },
+   {
+    "url": "https://blha.brandenburg.de/sixcms/media.php/9/Personenstand_Verwaltungsgeschichte_10-12-08.pdf",
+    "says": "the law of 9 March 1874, in force on 1 October 1874, founded modern civil registration in the Kingdom of Prussia, kept by state registrars"
+   },
+   {
+    "url": "https://www.bundestag.de/resource/blob/383104/Potsdamer-Abkommen.pdf",
+    "says": "the Potsdam Agreement: K\u00f6nigsberg to the Soviet Union, the other territories east of the Oder-Neisse line under Polish administration"
+   }
+  ],
+  "checked": "2026-12-29"
+ }
+]

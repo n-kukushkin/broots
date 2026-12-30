@@ -41,6 +41,7 @@ The first reply says "broots is connected" and asks you a few questions. Answer 
 | **A tree on another site** | "Here is my tree. What in it is really proven?" | Your GEDCOM file taken in without loss, every line a lead until a source proves it |
 | **Folders of scans and notes** | "Put this in order, but change nothing" | Copies and contradictions found; the originals stay as they are |
 | **A place and a year** | "Who has the birth records?" | The archive that holds the book today, or an honest "not known" |
+| **A family that came from another country** | "Find out where they came from" | Which records of the new country may name the village, and then which archive at home keeps its books. We know <!--countries-->seven<!--/--> countries so far, little tried; elsewhere the agent searches by itself |
 | **Two papers that disagree** | "What does not fit together?" | Both sides, and what each of them rests on |
 | **A few facts and photographs** | "Make a book for my daughter" | [One file](#the-book) with stories, tree, map and documents |
 

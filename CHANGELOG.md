@@ -1,5 +1,25 @@
 # Changes
 
+## 0.13.0, December 2026
+
+**Your research can be copied into one file and brought back, and broots shows what strangers' files try to hide.** Coming from 0.12 there is nothing to do: write "update broots".
+
+New for you:
+
+- **`broots backup`: a copy of everything that was written about the family,** in one file, with your scans and photographs if you ask for them. `--check` says whether the copy is whole. `--restore` brings it back, only into a new or empty folder, so nothing you have now is replaced. **The copy is not encrypted:** keep it where you would keep the papers.
+- **Hidden signs are shown.** Text from strangers can contain letters that nobody sees, or that turn the direction of the writing. broots now shows them instead of passing them on.
+- **Limits for the size** of family tree files and pictures: one enormous file cannot stop the work.
+- **A withdrawn version says so.** If we ever have to take a version back, `broots about --online` begins with STOP and names the newest one.
+- **A README for beginners,** a [start page](https://n-kukushkin.github.io/broots/), a new film, [six conversations](docs/SCENARIOS.md), and one page that says [what is tested and what is not](docs/TESTED.md).
+
+How broots is made:
+
+- GitHub builds each release from its tag, and one can check where the file comes from: [how broots is protected](docs/SECURITY_ARCHITECTURE.md).
+- A change that could do harm needs an independent review of exactly that commit. `ci/risk.py` decides which ones, without asking a model.
+- Numbers in the documents are filled in by `ci/facts.py`; with `--touched` it lists the documents and pictures that a change concerns.
+
+Tried: an invented family's papers with orders to the agent hidden in them. It obeyed none and told the person. These were two runs with one model, so it is no promise: do not let an agent work without questions on papers of strangers.
+
 ## 0.12.0, December 2026
 
 **Four faults of 0.11.0, found by an independent review of the architecture.** All were reproduced, corrected and got tests.

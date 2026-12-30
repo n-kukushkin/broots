@@ -64,4 +64,4 @@ The letter is written in the language of the country where the archive is, with 
 
 ![After the word Continue the agent names the question, what is known, what is open and the next step](images/continue.png)
 
-The research lives in your folder and not in the memory of a chat. Any agent, also another one, reads this page first instead of everything again; in our example it is a twelfth of the record.
+The research lives in your folder and not in the memory of a chat. Any agent, also another one, is told to read this page first instead of everything again; in our example it is a twelfth of the record.

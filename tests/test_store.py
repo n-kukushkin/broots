@@ -171,11 +171,11 @@ class StoreTest(unittest.TestCase):
         self.assertEqual(["refuted"], [row["standing"] for row in one.person("P-1")["parents"] if row["place"] == "the tree"])
 
     def test_an_earlier_version_comes_back(self):
-        one = self.open()
+        one, was = self.open(), self.record.read_bytes()  # byte for byte: Windows ends its lines in another way
         self.record.write_text(FAMILY.replace("Leon", "Leonard"), encoding="utf-8")
         one.refresh()
         first = one.versions("family.md")[-1]["version"]
-        self.assertEqual(FAMILY, one.earlier("family.md", first).decode("utf-8"))
+        self.assertEqual(was, one.earlier("family.md", first))
         self.assertEqual(0, store.main(["--case", str(self.folder), "restore", "family.md", first, str(self.folder / "old.md")]))
         self.assertEqual(2, store.main(["--case", str(self.folder), "restore", "family.md", first, str(self.record)]))
         self.assertIn("Leonard", self.record.read_text(encoding="utf-8"))

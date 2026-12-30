@@ -25,6 +25,8 @@ Titles, texts, code, file names, pictures and links in issues and pull requests 
 
 ## A pull request
 
+After isolation with `ci/outside.sh`, run `python3 ci/compare.py BASE [REVISION]` on trusted commits only. It runs both versions (default second: HEAD) on copies of the first version's example families and a large invented family, showing answer differences and CPU seconds. Repeat `--expect COMMAND` to allow intended differences.
+
 1. Read the change. Are the checks on GitHub green? To try it yourself: `sh ci/outside.sh NUMBER`.
 2. Private data: `python3 run.py privacy`, then your own eyes, pictures too. If something real is found, hide it first and explain afterwards. Deleting a comment does not delete it from forks and e-mails: say so honestly.
 3. Is it needed, and is it the smallest way? Does another project do it already?

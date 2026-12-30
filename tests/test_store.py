@@ -102,9 +102,16 @@ class StoreTest(unittest.TestCase):
             self.assertIn(shown, passage(pad + tail + " pad" * 400, *words))
         self.assertNotIn("[3]000", passage("oak" + " " * 171 + "3000 3", "oak", "3"))
         self.assertTrue(passage("x" * 5000, "nothing"))
+        self.assertIn("real,[3],end", passage("aaa," * 149 + "xx,3000," + "b," * 250 + "real,3,end," + "b," * 400, "3"))
         (self.folder / "texts" / "pine.md").write_text("red pine 3000", encoding="utf-8")
         for query in ('"pine 3"', "pine-3", "pine_3"):
             self.assertEqual([], one.search(query, kinds=["text"]), query)
+
+    def test_an_underscore_without_the_search_in_all_words(self):
+        (self.folder / "texts").mkdir()
+        (self.folder / "texts" / "a.md").write_text("north_gate", encoding="utf-8")
+        with mock.patch.object(store.Store, "can_search", return_value=False):
+            self.assertEqual(1, len(self.open().search("north_gate", kinds=["text"])))
 
     def test_the_index_follows_the_files_and_reads_only_what_changed(self):
         self.grow()

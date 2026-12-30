@@ -17,6 +17,7 @@ import os
 import re
 import sqlite3
 import sys
+import unicodedata
 import zlib
 from collections import defaultdict
 from contextlib import contextmanager
@@ -133,17 +134,14 @@ def excerpts(bodies, tokens):
 
 def pieces(body, size=600, over=200):
     """(number, piece): each begins and ends between words and repeats the end of the one before, so that words near each other stand together in one."""
+    def between(places, otherwise):
+        return next((place for place in places if not body[place].isalnum() and not unicodedata.combining(body[place])), otherwise)
     number, begin = 1, 0
-    while True:
-        end = begin + size
-        if end >= len(body):
-            yield number, body[begin:]
-            return
-        gap = max(body.rfind(sign, begin + over + 1, end) for sign in " \n\t")
-        end = gap if gap > 0 else end
+    while begin + size < len(body):
+        end = between(range(begin + size, begin + over, -1), begin + size)
         yield number, body[begin:end]
-        after = min((place for place in (body.find(sign, end - over, end) for sign in " \n\t") if place >= 0), default=end - over)
-        number, begin = number + 1, max(after, begin + 1)
+        number, begin = number + 1, between(range(end - over, end), end - over)
+    yield number, body[begin:]
 
 
 class Store:
@@ -544,7 +542,8 @@ class Store:
     def search(self, words, most=20, kinds=()):
         """Rows and texts that hold all these words, best first. A word finds its longer forms, a number of one or two digits only itself; "words in quotation marks" must stand together."""
         parts = [(quoted or word) for quoted, word in re.findall(r"\"([^\"]+)\"|(\S+)", words)]
-        tokens = [" ".join(re.findall(r"[^\W_]+", folded(part, False))) for part in parts]
+        word = r"[^\W_]+" if self.meta("words") else r"\w+"  # an underscore ends a word of SQLite; without its search the letters themselves are looked for
+        tokens = [" ".join(re.findall(word, folded(part, False))) for part in parts]
         tokens = [one for one in tokens if one]
         if not tokens:
             return []

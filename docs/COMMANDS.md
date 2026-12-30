@@ -11,7 +11,7 @@ What each part is allowed to do: `request`, `tree`, `case`, `book`, `start`, `up
 | `broots about` | Says whether broots is connected, which version, whether there is a newer one or yours was withdrawn, and what works in this program |
 | `broots start` | Creates a private folder for your family with the instructions and the program inside, so that it works on its own |
 | `broots update` | Brings a family folder to a new version without touching your files. What you changed by hand stays |
-| `broots brief` | Where the research stands, on one page, so that an agent can go on without reading the whole record again. In our example it is a twelfth of the record |
+| `broots brief` | Where the research stands, on one page, so that an agent can go on without reading the whole record again. Repeated Open questions sections stay in order. The text view shortens long sections and `--json` keeps them in full. The last three corrections come from across the record |
 | `broots next` | Proposes what to check next and says why: what could overturn the picture first, then line by line upwards, and nothing above a parent link that is not proven. Names the archive where broots knows it, and what was searched before |
 | `broots feedback` | Shows what you want to tell us, without your family, and sends it only after your yes |
 

@@ -23,8 +23,23 @@ def sections(folder):
     """The parts of family.md that are plain words of the person or the agent."""
     path = Path(folder) / "family.md"
     text = path.read_text(encoding="utf-8-sig") if path.is_file() else ""
-    found = {name: body.strip() for name, body in re.findall(r"^## +(.+?) *\n(.*?)(?=^## |\Z)", text, re.M | re.S)}
-    return {name: found[name] for name in SECTIONS if found.get(name)}, [line[2:].strip() for line in found.get("Corrections", "").splitlines() if line.startswith("- ")]
+    blocks = re.split(r"^[ \t]*##?[ \t]+(.*)$", text, flags=re.M)
+    found, corrections, questions = {}, [], []
+    names = {name.casefold(): name for name in SECTIONS}
+    for heading, body in zip(blocks[1::2], blocks[2::2]):
+        name = heading.strip().casefold()
+        if name == "corrections":
+            for line in body.splitlines():
+                item = line.strip()
+                if re.match(r"[-*]\s", item):
+                    corrections.append(item[1:].strip())
+        elif name == "open questions":
+            if body.strip():
+                questions.append(body.strip())
+        elif name in names:
+            found[names[name]] = body.strip()
+    found["Open questions"] = "\n\n".join(questions)
+    return {name: found[name] for name in SECTIONS if found.get(name)}, corrections
 
 
 def brief(folder):

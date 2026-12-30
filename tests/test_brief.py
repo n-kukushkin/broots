@@ -35,6 +35,45 @@ class BriefTest(unittest.TestCase):
             with contextlib.redirect_stderr(out):
                 self.assertEqual(2, brief.main(["--case", place]))
 
+    def test_repeated_open_questions_survive_a_later_empty_heading(self):
+        with tempfile.TemporaryDirectory() as place:
+            path = Path(place) / "family.md"
+            text = FAMILY + """
+## Open questions
+Where was the marriage?
+## Other notes
+Keep these notes out of the summary.
+## OPEN QUESTIONS
+Who was the witness?
+## Open questions
+"""
+            path.write_text(text, encoding="utf-8")
+            data = brief.brief(place)
+            self.assertEqual("Where was the marriage?\n\nWho was the witness?", data["words"]["Open questions"])
+            self.assertIn("Who was the witness?", brief.shown(data))
+            self.assertEqual(text, path.read_text(encoding="utf-8"))
+
+    def test_last_three_corrections_across_sections_and_list_markers(self):
+        with tempfile.TemporaryDirectory() as place:
+            rows = [f"Old{i} -> New{i} | Register" for i in range(4)]
+            text = FAMILY + f"\n## Corrections\n- {rows[0]}\n* {rows[1]}\n## Other notes\n- skip\n## corrections\n- {rows[2]}\n* {rows[3]}\n"
+            (Path(place) / "family.md").write_text(text, encoding="utf-8")
+            self.assertEqual(rows[1:], brief.brief(place)["last_corrections"])
+
+    def test_indented_heading_ends_corrections(self):
+        with tempfile.TemporaryDirectory() as place:
+            text = "## Corrections\n  * Old -> New   \n-    \n  ## Other notes\n- skip\n"
+            (Path(place) / "family.md").write_text(text, encoding="utf-8")
+            self.assertEqual(["Old -> New"], brief.sections(place)[1])
+
+    def test_long_questions_remain_short_on_screen_and_complete_in_data(self):
+        with tempfile.TemporaryDirectory() as place:
+            text = FAMILY + "\n## Open questions\n" + "Which parish? " * 60 + "\n## Open questions\nWhich year?"
+            (Path(place) / "family.md").write_text(text, encoding="utf-8")
+            data = brief.brief(place)
+            self.assertTrue(data["words"]["Open questions"].endswith("Which year?"))
+            self.assertIn("(goes on in family.md)", brief.shown(data))
+
     def test_everything_on_the_page_is_of_one_moment(self):
         with tempfile.TemporaryDirectory() as place:
             path, real, once = Path(place) / "family.md", together.view, []

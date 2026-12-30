@@ -24,7 +24,7 @@ def _linux_memory():
     rows = Path("/proc/meminfo").read_text().splitlines()
     values = {line.split(":")[0]: int(line.split()[1]) * 1024 for line in rows if line.endswith(" kB")}
     swap = values["SwapTotal"] - values["SwapFree"] if "SwapTotal" in values and "SwapFree" in values else None
-    return values.get("MemFree"), values.get("MemTotal"), swap
+    return values.get("MemFree"), values.get("MemTotal"), swap, values.get("MemAvailable")
 
 
 def _linux_heat():
@@ -68,7 +68,7 @@ def _mac_memory():
     total = _read(_sysctl, b"hw.memsize", c.c_uint64())
     swap = _read(_sysctl, b"vm.swapusage", (c.c_uint64 * 4)())
     free = pages[0] * os.sysconf("SC_PAGE_SIZE") if pages else None
-    return free, total.value if total else None, swap[2] if swap else None
+    return free, total.value if total else None, swap[2] if swap else None, None
 
 
 def _mac_rows():
@@ -123,8 +123,8 @@ def _win_memory():
     status = (c.c_uint64 * 8)()
     status[0] = c.sizeof(status)
     if not c.windll.kernel32.GlobalMemoryStatusEx(status):
-        return None, None, _read(_win_swap)
-    return status[2], status[1], _read(_win_swap)
+        return None, None, _read(_win_swap), None
+    return None, status[1], _read(_win_swap), status[2]
 
 
 def _win_rows():
@@ -155,7 +155,7 @@ def _win_usage(pid):
     api.OpenProcess.restype = c.c_void_p
     handle = c.c_void_p(api.OpenProcess(0x1000, False, pid))  # query limited information
     if not handle.value:
-        return None, None
+        return None, None, None
     try:
         times = [c.c_uint64() for _ in range(4)]
         counters = (c.c_size_t * (8 + 8 // c.sizeof(c.c_size_t)))()
@@ -164,7 +164,9 @@ def _win_usage(pid):
         ok = c.windll.psapi.GetProcessMemoryInfo(handle, counters, size)
         rss = counters[8 // c.sizeof(c.c_size_t) + 1] if ok else None
         ok = api.GetProcessTimes(handle, *(c.byref(t) for t in times))
-        return rss, (times[2].value + times[3].value) / 1e7 if ok else None
+        if not ok:
+            return rss, None, None
+        return rss, (times[2].value + times[3].value) / 1e7, times[0].value
     finally:
         api.CloseHandle(handle)
 
@@ -184,11 +186,14 @@ def now(folder="."):
     Linux: /proc/meminfo, /proc/stat and hottest reported sysfs thermal zone.
     Mac: Mach VM and CPU statistics, hw.memsize, vm.swapusage.
     Windows: GlobalMemoryStatusEx (available physical), EnumPageFilesW,
-    GetSystemTimes. Linux and Mac free bytes exclude reclaimable caches.
+    GetSystemTimes. free_bytes counts unused pages only (Linux MemFree,
+    Mac free pages, unknown on Windows). available_bytes is MemAvailable
+    on Linux or available physical memory on Windows. On Mac it is unknown:
+    the free page count alone cannot tell us what apps could reclaim.
     Disk: shutil.disk_usage at folder. No inferred temperature or pressure.
     """
     disk = _read(shutil.disk_usage, folder)
-    result = dict(free_bytes=None, total_bytes=None, swap_used_bytes=None,
+    result = dict(free_bytes=None, available_bytes=None, total_bytes=None, swap_used_bytes=None,
                   cpu_percent=None, disk_free_bytes=disk.free if disk else None, temperature_c=None)
     if sys.platform.startswith("linux"):
         cpu, memory = _linux_cpu, _linux_memory
@@ -201,7 +206,7 @@ def now(folder="."):
         return result
     values = _read(memory)
     if values:
-        result["free_bytes"], result["total_bytes"], result["swap_used_bytes"] = values
+        result["free_bytes"], result["total_bytes"], result["swap_used_bytes"], result["available_bytes"] = values
     result["cpu_percent"] = _read(_busy, cpu)
     return result
 
@@ -221,7 +226,10 @@ def of(pid):
     """Resident bytes and lifetime CPU seconds for pid and its visible live descendants.
 
     Sources: Linux /proc/PID/stat, macOS libproc, Windows Toolhelp with
-    GetProcessMemoryInfo and GetProcessTimes. Returns None for a missing pid.
+    GetProcessMemoryInfo and GetProcessTimes. None means missing or invisible.
+    Processes hidden from the snapshot may be missing from the sum.
+    On Windows skip branches older than their supposed parent (reused PID).
+    If a visible link cannot be checked, totals are unknown.
     Shared pages can count more than once. No historical or detached children.
     """
     rows = _read(_rows)
@@ -230,13 +238,21 @@ def of(pid):
     children = {}
     for child, (parent, _, _) in rows.items():
         children.setdefault(parent, []).append(child)
-    pending, usage = [pid], {}
+    pending, usage, started = [pid], {}, {}
     while pending:
         current = pending.pop()
         if current in usage:
             continue
         if sys.platform == "win32":
-            usage[current] = _read(_win_usage, current) or (None, None)
+            rss, seconds, born = _read(_win_usage, current) or (None, None, None)
+            if current != pid:
+                parent = started[rows[current][0]]
+                if born is None or parent is None:
+                    return dict(processes=None, resident_bytes=None, cpu_seconds=None)
+                if born < parent:
+                    continue
+            started[current] = born
+            usage[current] = rss, seconds
         else:
             usage[current] = rows[current][1:]
         pending.extend(children.get(current, []))

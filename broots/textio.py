@@ -1,9 +1,17 @@
 """Reading and writing files in one place: letters of old programs, tables with a stray quote, a write that never leaves half a file."""
 import codecs
+import contextlib
 import csv
 import os
 import re
+import time
 from pathlib import Path
+
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
+    import msvcrt
 
 csv.field_size_limit(2 ** 31 - 1)  # a cemetery register may name thousands of people in one field
 
@@ -55,3 +63,42 @@ def replace(path, text):
     with open(draft, "xb") as handle:  # never a file that somebody else left here
         handle.write(text.encode("utf-8"))
     os.replace(draft, path)
+
+
+def seize(handle):
+    """The lock of an open file, or BlockingIOError while somebody else has it. The system lets it go when the program ends, also after a crash."""
+    if fcntl:
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return
+    try:
+        handle.seek(0)
+        msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+    except PermissionError as error:
+        raise BlockingIOError(str(error))
+
+
+@contextlib.contextmanager
+def alone(folder, seconds=10):
+    """Only one program at a time reads or writes the tables of this folder. Where files cannot be locked (a read-only copy, some network disks) it goes on without:
+    whoever writes compares the state on the disk with the one it read in any case."""
+    handle = None
+    try:
+        handle = open(Path(folder) / ".lock", "a+b")
+    except OSError:
+        pass
+    try:
+        until = time.monotonic() + seconds
+        while handle:
+            try:
+                seize(handle)
+                break
+            except BlockingIOError:
+                if time.monotonic() > until:
+                    raise ValueError(f"{folder}: another program is writing there. Try again when it has finished")
+                time.sleep(0.02)
+            except OSError:
+                break
+        yield
+    finally:
+        if handle:
+            handle.close()

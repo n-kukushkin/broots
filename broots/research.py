@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import dates
-from .evidence import NON_BIOLOGICAL, clean, read_rows, relations, split_ids, standing
+from .evidence import NON_BIOLOGICAL, clean, read_rows, relations, split_ids, standing, status_of
 from .family import Record, date_of
 from .tree import Tree, node_of, tells_death
 
@@ -55,6 +55,7 @@ class Research:
     sources: dict = field(default_factory=dict)
     searches: list = field(default_factory=list)
     notes: list = field(default_factory=list)
+    rejected: set = field(default_factory=set)  # (parent, child, role): links that somebody looked at and rejected, and nothing else supports. Role None: of any kind
 
     def index(self):
         """Events by person and kind, parents and partners. Call it again after a change."""
@@ -115,6 +116,8 @@ def from_tables(tables, place):
                 case.add(Event(f"{clean(row, 'person_id')} {column}", kind, (clean(row, "person_id"),), dates.of(clean(row, column)), words=column))
     case.links, notes = relations(tables.get("relationship-register.csv", []))
     case.notes += notes
+    case.rejected = {(clean(row, "person_a_id"), clean(row, "person_b_id"), written if written in NON_BIOLOGICAL else "" if written else None) for row in tables.get("relationship-register.csv", [])
+                     for written in [clean(row, "biological_legal_household").casefold()] if clean(row, "relationship_type").casefold() == "parent-of" and status_of(row) == "contradicted"}
     for (_, a, b), link in case.links.items():
         lost = [person for person in (a, b) if person not in case.people]
         if lost:
@@ -160,8 +163,19 @@ def from_tree(tree, place):
              "biological_legal_household": row["role"], "supporting_artifact_ids": row["source_ids"], "status": "unresolved" if row["status"] == "imported" else row["status"], "rationale": row["why"]}
             for row in tree.links if row["parent_or_partner"] != row["person"]]
     case.links, _ = relations(rows)
+    case.rejected = {(row["parent_or_partner"], row["person"], row["role"]) for row in tree.links if row["type"] == "parent-of" and row["status"] == "contradicted"}
     case.sources = {row["xref"]: row for row in tree.records if row["kind"] == "SOUR"}
     return case.index()
+
+
+REGISTERS = {"person-register.csv": "person_id", "claims-register.csv": "claim_id", "event-register.csv": "event_id", "place-register.csv": "place_id",
+             "relationship-register.csv": "relationship_id", "artifact-register.csv": "artifact_id", "search-log.csv": "search_id"}
+
+
+def open_registers(folder):
+    """The registers of a folder, whatever else lies there."""
+    folder = Path(folder)
+    return from_tables({name: read_rows(folder / name, key, name == "person-register.csv") for name, key in REGISTERS.items()}, folder)
 
 
 def open_case(place="."):
@@ -176,9 +190,7 @@ def open_case(place="."):
         if (folder / "people.csv").is_file():
             return from_tree(Tree.load(folder), folder)
     if (path / "person-register.csv").is_file():
-        keys = {"person-register.csv": "person_id", "claims-register.csv": "claim_id", "event-register.csv": "event_id", "place-register.csv": "place_id",
-                "relationship-register.csv": "relationship_id", "artifact-register.csv": "artifact_id", "search-log.csv": "search_id"}
-        return from_tables({name: read_rows(path / name, key) for name, key in keys.items()}, path)
+        return open_registers(path)
     if (path / "family.md").is_file():
         return open_case(path / "family.md")
     raise ValueError(f"{path}: no family.md, no registers and no tree here")

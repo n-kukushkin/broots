@@ -203,7 +203,8 @@ def main(argv=None):
         if not case.people:
             raise ValueError("the record has no people yet")
         data = Kin(case, args.person or next(iter(case.people))).as_data()
-        print(warning(args.case), end="\n" * bool(warning(args.case)), file=sys.stderr)
+        note = warning(args.case)
+        print(note, end="\n" * bool(note), file=sys.stderr)
     except (OSError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

@@ -96,7 +96,19 @@ Decided for the tree of 0.6.0:
 - **Three exports, because one file cannot serve three readers** (`exchange.py`): what the outside file said, the research as it stands, only what is proven. GEDCOM has no word for "rejected": a rejected parent leaves the family of that child alone, and the decision travels in a record `_BROOTS` that another broots reads back row by row. If another program changed the family or the record on the way, a seal shows it: the family of the file leads, and decisions go only with what is still the same.
 - **A new export never overwrites.** Three things are compared: what the file said last time, what it says now, what we have made of it. Only where we changed nothing can a change be taken without a look.
 - **Every change is a line in a journal** with a reason, and can be taken back.
-- **Not in 0.6.0:** a program that notices when the copy in `family.md` and the tree differ; joining two people into one and dividing one into two, a window for editing. Both need the journal first.
+- **Not yet:** joining two people into one and dividing one into two, a window for editing.
+
+## One view of one family, one writer at a time
+
+`together.view(folder)` is the one answer about the state of a family. It reads every place that exists on its own terms and says four things apart: compared, missing (no mistake), invalid (a mistake, never passed over), and what contradicts. A tree does not hide a register beside it any more.
+
+- **Order of the places.** For people and links the tree leads, then the registers, then `family.md`. Leading means which one a program reads first, not which one is right: where two places contradict each other nobody is chosen, and `check` fails until a person has decided.
+- **Hard contradictions stop a publication.** `book` builds nothing while one number stands for two people, somebody lives here and is dead there, a link was rejected in one place only, or a place cannot be read. `--draft` builds it with a red line on top. A draft never shows somebody who may be living.
+- **Questions do not stop anything.** The same family name with another given name, a date that differs, names in two alphabets: a note, for a person to answer.
+- **A revision** is a digest of everything the family is written in. A book carries the revision it was built from, and `check` says when the family has gone on since.
+- **Nobody overwrites anybody.** Tables are read and written under a lock that the system releases when a program dies. Whoever saves must have read the state that lies there now; otherwise nothing is written and the answer is "read it again". Helpers read and propose, one writer saves.
+
+A service (MCP, an API) calls the same functions. It adds who may do what, a key that makes a repeated request harmless, and one folder per family; it never gets a shell or a path of its own choice.
 
 ## Three separate places
 

@@ -507,15 +507,20 @@ def main(argv=None):
         print(f"broots check: {error}", file=sys.stderr)
         return 2
     from . import together  # it reads records itself
-    hard, soft = together.look(record.path.parent) if record.path.name == "family.md" and not record.errors else ([], [])
+    seen = together.view(record.path.parent) if record.path.name == "family.md" and not record.errors else together.View(record.path.parent)
+    hard, soft = seen.hard, seen.soft
     lines = [f"must be corrected: {one}" for one in record.errors + hard]
     lines += [f"still repeats \"{wrong}\": {name}:{number}  {text}" for name, number, text, wrong in repeated]
     book = record.path.parent / "book.html"
     texts = [record.path, *(record.path.parent / "stories").glob("*.md")]
     if book.exists() and book.stat().st_mtime < max(path.stat().st_mtime for path in texts):
         lines.append("book.html is older than the record or a story: build it again")
+    elif book.exists() and seen.revision and (made := re.search(r'<meta name="broots-revision" content="(\w+)">', book.read_text(encoding="utf-8", errors="replace"))) and made[1] != seen.revision:
+        lines.append("book.html was built from an earlier state of the family: build it again")
+    if len(seen.places) > 1:
+        lines.append(f"compared: {', '.join(seen.places)}")
     lines += [f"note: {one}" for one in record.notes + record.left_out() + record.chapter_problems()]
-    lines += [f"note: {one}" for one in soft[:20]] + [f"note: {len(soft) - 20} more differences between family.md and the tree"] * (len(soft) > 20)
+    lines += [f"note: {one}" for one in soft[:20]] + [f"note: {len(soft) - 20} more differences between the places of this folder"] * (len(soft) > 20)
     print("\n".join([f"{args.file}: {len(record.people)} people, {len(record.sources)} sources, {len(record.searches)} searches, "
                      f"{len(record.corrections)} corrections.", *lines, *([] if lines else ["Nothing to correct."])]))
     return 1 if record.errors or hard or repeated else 0

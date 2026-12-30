@@ -25,7 +25,7 @@ import uuid
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from . import dates, exchange, gedcom
+from . import dates, exchange, gedcom, textio
 from .evidence import NON_BIOLOGICAL, OPEN, SUPPORTED, circle
 from .family import NOT_A_DEATH, into_git, known_death, not_yet
 from .gedcom import Node
@@ -90,11 +90,19 @@ class Tree:
     def __init__(self, folder):
         self.folder = Path(folder)
         self.people, self.facts, self.links, self.records = [], [], [], []
+        self.revision = ""  # of the tables on the disk when they were read; empty for a tree that is not there yet
 
     @classmethod
     def load(cls, folder):
-        tree = cls(folder)
+        if not Path(folder).is_dir():
+            raise ValueError(f"{folder} is missing. Begin with: tree import FILE.ged")
+        with textio.alone(folder):
+            return cls(folder).read()
+
+    def read(self):
+        tree = self
         tree.recover()
+        tree.revision = tree.on_disk()
         for name, columns in COLUMNS.items():
             path = tree.folder / f"{name}.csv"
             if not path.is_file():
@@ -106,6 +114,12 @@ class Tree:
             setattr(tree, name, [{column: row[column] or "" for column in columns} for row in rows])
         return tree
 
+    def on_disk(self):
+        """A digest of the tables and the journal as they lie there now."""
+        files = [self.folder / name for name in (*(f"{name}.csv" for name in COLUMNS), "journal.jsonl")]
+        there = [(path.name, path.read_bytes()) for path in files if path.is_file()]
+        return hashlib.sha256(b"".join(f"{name} {len(data)}\n".encode() + data for name, data in there)).hexdigest() if there else ""
+
     def recover(self):
         """A computer may stop in the middle of a save. Then the state before it is put back."""
         before = self.folder / ".before"
@@ -115,8 +129,18 @@ class Tree:
             shutil.rmtree(before)
 
     def save(self, why, before):
-        """Write every table, and what changed into the journal. Returns the number of the change."""
+        """Write every table, and what changed into the journal. Returns the number of the change.
+        Refused when somebody else has written since these tables were read: their work would be lost."""
         self.folder.mkdir(parents=True, exist_ok=True)
+        with textio.alone(self.folder):
+            self.recover()
+            if self.on_disk() != self.revision:
+                raise ValueError(f"nothing was saved: {self.folder} was changed by somebody else after it was read. Read it again and repeat the change")
+            number = self.write(why, before)
+            self.revision = self.on_disk()
+        return number
+
+    def write(self, why, before):
         journal, safe = self.folder / "journal.jsonl", self.folder / ".before"
         number = 1 + journal.read_text(encoding="utf-8").count("\n") if journal.exists() else 1
         entry = {"change": number, "time": datetime.datetime.now().isoformat(timespec="seconds"), "why": why, "rows": changes_between(before, self)}

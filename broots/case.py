@@ -104,6 +104,7 @@ class Case:
     def __init__(self, folder, include_living=False, namesakes=()):
         folder = Path(folder)
         self.notes, self.left_out, self.living = [], 0, include_living
+        self.revision, self.conflicts = "", 0  # of the whole family folder, see together.py
         rows = read_rows(folder / "person-register.csv", "person_id", required=True)
         shown = [r for r in rows if include_living or clean(r, "living_status").casefold() == "deceased"]
         self.people = {clean(r, "person_id"): r for r in shown}

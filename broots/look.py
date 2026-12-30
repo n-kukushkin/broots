@@ -7,7 +7,7 @@ WORDS = {
     "i_am": "Who are you to them?", "you": "You", "possibly": "possibly", "parents": "Parents", "children": "Children",
     "partners": "Spouses", "known": "What we know", "sources": "Sources", "differs": "Told or written differently",
     "hidden_source": "Some sources are left out of this book", "no_source": "No source yet", "open": "Still open", "disputed": "The sources disagree",
-    "born": "Born", "died": "Died", "undated": "Without a year", "people": "People", "kept": "Kept at", "link": "Web page", "named": "Names",
+    "born": "Born", "died": "Died", "undated": "Without a year", "draft": "Draft, not for sharing: the family record contradicts itself in {} places. This shows only one side.", "people": "People", "kept": "Kept at", "link": "Web page", "named": "Names",
     "memory_note": "These are memories, not documents. They are kept even where a document says otherwise.",
     "status": {"single-source": "one source", "corroborated": "several independent sources",
                "strongly-corroborated": "many independent sources", "hypothesis": "a guess, not proven",
@@ -61,6 +61,7 @@ header h1{font-size:clamp(2.4rem,7vw,4.1rem);margin:0;letter-spacing:-.01em}.und
 .inside header{padding:.9rem 0}.inside header h1{font-size:1.25rem}.inside header .under,.inside .faces,.inside .strip,.inside .reader{display:none}
 nav{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--line)}nav .in{display:flex;max-width:54rem;gap:0 1.3rem;overflow-x:auto;scrollbar-width:none}
 nav a{padding:.75rem 0 .6rem;font-size:.95rem;text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent}nav a:hover,nav a.on{border-color:var(--warm);color:var(--ink)}
+.draft{margin:0;padding:.7rem 1rem;background:#7a1f1f;color:#fff;text-align:center}
 .soft{color:var(--soft);font-size:.9rem}.word{font-style:italic}
 .opening{margin:2rem 0;font-size:1.12rem}.opening>h3:first-child{font-size:1.9rem;font-weight:400;margin-top:0}.opening h3+p::first-letter{float:left;font-size:3.5em;line-height:.85;padding:.06em .08em 0 0;color:var(--warm)}
 .kind{color:var(--warm);font-size:.86rem;letter-spacing:.04em;margin:0}.chapter>.kind{margin-top:2.6rem}.chapter>h2{font-size:clamp(2.1rem,6vw,3.3rem);margin:.2rem 0 .5rem;letter-spacing:-.01em}.chapter>.lead{font-size:1.25rem;line-height:1.45;color:var(--soft);font-style:italic;margin:.2rem 0 1.2rem}

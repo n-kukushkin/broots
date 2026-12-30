@@ -15,6 +15,7 @@ from .charts import cut, esc, year_of
 from .family import Record, into_git
 from .evidence import clean, split_ids, standing, status_of
 from .look import CSS, PAGE, SCRIPT, WORDS
+from . import together
 from .prose import inline, markdown
 
 MARK = '<meta name="generator" content="broots book">'
@@ -243,9 +244,9 @@ class Book:
         return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<meta name="robots" content="noindex">{MARK}<title>{esc(self.title)}</title><style>{CSS}</style></head><body>
+<meta name="robots" content="noindex">{MARK}{f'<meta name="broots-revision" content="{case.revision}">' if case.revision else ""}<title>{esc(self.title)}</title><style>{CSS}</style></head><body>
 {self.cover()}<nav><div class="in">{nav}</div></nav>
-<main>{"".join(body)}</main><dialog id="paper"><form method="dialog"><button>{w["close"]}</button></form><p class="asked"></p><div class="sheet"></div></dialog>
+{f'<p class="draft">{esc(w["draft"].format(case.conflicts))}</p>' if case.conflicts else ""}<main>{"".join(body)}</main><dialog id="paper"><form method="dialog"><button>{w["close"]}</button></form><p class="asked"></p><div class="sheet"></div></dialog>
 <script type="application/json" id="data">{data}</script><script>{SCRIPT}{PAGE}</script></body></html>
 """
 
@@ -274,8 +275,16 @@ def main(argv=None):
     parser.add_argument("--include-living", action="store_true", help="private copy with everybody, marked as such")
     parser.add_argument("--namesake", action="append", default=[], metavar="ID",
                         help="a deceased person who shares a name with someone hidden; their name is then allowed everywhere")
+    parser.add_argument("--draft", action="store_true", help="build it although the places of the folder contradict each other; the book says so on top")
     args = parser.parse_args(argv)
     try:
+        home = Path(args.case_dir) if args.case_dir else Path(args.family).parent
+        seen = together.view(home) if args.case_dir or Path(args.family).name == "family.md" else together.View(home)
+        if seen.hard and not args.draft and (args.case_dir or "family.md" not in seen.invalid):  # its own mistakes are listed when it is read, below
+            raise ValueError("no book was built, because this folder contradicts itself:\n  " + "\n  ".join(seen.hard[:10])
+                             + "\nCorrect the place that is wrong. To look at it as it stands: --draft")
+        if seen.lives and not args.include_living:
+            raise ValueError(f"no book was built: {', '.join(seen.lives[:5])} are living in one place and dead in the other. Decide this first, or make a private copy with --include-living")
         if args.case_dir:
             case = Case(args.case_dir, args.include_living, args.namesake)
         else:
@@ -285,6 +294,7 @@ def main(argv=None):
                 case = Case(folder, args.include_living, args.namesake)
             case.notes += into_git(args.out, args.family) + record.notes + [f'{name}:{number} still repeats the corrected value "{wrong}"'
                                           for name, number, _, wrong in record.repeated()]
+        case.revision, case.conflicts = seen.revision, len(seen.hard)
         if args.reader and args.reader not in case.people:
             raise ValueError(f"--for {args.reader}: no such person is shown")
         if args.chapters:
@@ -295,6 +305,8 @@ def main(argv=None):
             own = {name: one for name, one in case.chapters.items() if one["version of"] in wanted and name not in wanted}
             case.chosen = True
             case.chapters = {**{name: case.chapters[name] for name in wanted}, **own}
+        if seen.revision and together.revision(home) != seen.revision:
+            raise ValueError("no book was built: somebody changed the family while it was being read. Try again")
         write(args.out, Book(case, args.title, args.subtitle, (args.reader, STEPS.index(args.who))).html())
     except (OSError, ValueError, csv.Error) as error:
         print(f"broots book: {error}", file=sys.stderr)

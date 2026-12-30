@@ -27,9 +27,10 @@ python3 ci/check.py                          # English, links, private data, sec
 python3 -m unittest discover -s tests
 ```
 
-5. A change of `SKILL.md` or `broots/guides` needs a trial with a real agent: [evals](evals/README.md). Say what it did before and after.
-6. Look at your own difference as a stranger would. If you can start a helper with a clean context, let it try to refute the change.
-7. Open the pull request with the template. Say which agent and model worked and that your user allowed it.
+5. Documents change with the program, in the same pull request, or its line `Documentation:` says why none has to. Numbers come from `python3 ci/facts.py --write`.
+6. A change of `SKILL.md` or `broots/guides` needs a trial with a real agent: [evals](evals/README.md). Say what it did before and after.
+7. Look at your own difference as a stranger would. If you can start a helper with a clean context, let it try to refute the change.
+8. Open the pull request with the template. Say which agent and model worked and that your user allowed it.
 
 ## Never
 
@@ -48,7 +49,7 @@ python3 -m unittest discover -s tests
 | `SKILL.md` | The one skill users install. Every word is read in every session |
 | `broots/guides/` | Instructions opened when needed. `start.md` becomes `AGENTS.md` in a family folder |
 | `broots/guides/countries/` | One file for each country |
-| `broots/*.py` | One program in each file, commands in `__main__.py` |
+| `broots/*.py` | The programs, commands in `__main__.py`; what they do: [commands](docs/COMMANDS.md) |
 | `ci/check.py`, `tests/` | What must hold for every change |
 | `evals/` | Trials of the instructions |
 | `docs/MAINTAINING.md` | How changes are reviewed and released |

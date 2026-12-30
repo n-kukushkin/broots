@@ -9,10 +9,14 @@ import json
 import re
 import subprocess
 import sys
+import unicodedata
 import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "ci"))
+import facts  # noqa: E402
+
 REVIEWED = "ci/reviewed-images.txt"
 PICTURES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf"}
 SKIP = {".git", "__pycache__", "build", "private"}
@@ -39,6 +43,27 @@ def search_words(name, line):
     if re.match(r"broots/modules/[\w-]+/[\w-]+\.(?:md|json|jsonl)$", name) and not name.endswith("broots-module.json"):
         return True  # original names, queries and spellings; the text around them is checked like any other
     return re.match(r"broots/modules/(?:[\w-]+|[\w-]+/broots-module)\.json$", name) and all(len(text.split()) <= 3 for text in re.findall(r'"([^"]*)"', line) if CODES.search(text))
+
+
+# A sign that nobody sees can hide a sentence for an agent, or show a program in another order than it runs. Also written as a code in a text or a JSON file.
+UNSEEN_CODE = re.compile(r"\\u(?:200[bef]|202[a-e]|20[67][0-9a-f]|feff|db40)|&#(?:x(?:200[bef]|202[a-e]|20[67][0-9a-f]|e00[0-7][0-9a-f])|82(?:0[367]|3[4-8]));", re.I)
+
+
+def unseen(text):
+    for letter in text:
+        if unicodedata.category(letter) in ("Cc", "Cf", "Co", "Zl", "Zp") and letter not in "\n\t":
+            return f"a sign that nobody sees (U+{ord(letter):04X})"
+    return None
+
+
+def loose(name, text):
+    """What must never stand in a workflow. GitHub refuses actions that are not pinned; this says it before."""
+    found = [f"{name}: {action} is not pinned to a commit" for action in re.findall(r"^\s*(?:- )?uses: *(\S+)", text, re.M) if not re.search(r"@[0-9a-f]{40}$", action)]
+    if not re.search(r"^permissions:\n  contents: read$", text, re.M):
+        found.append(f"{name}: begin with permissions: contents: read")
+    if "pull_request_target" in text and (re.search(r"ref:.*(?:head|pull)", text) or "refs/pull" in text or "gh pr checkout" in text):
+        found.append(f"{name}: it would run the change of a stranger with our rights")
+    return found + [f"{name}: ${{{{ {what} }}}} inside a command; hand it over through env" for what in re.findall(r"^\s*(?:- )?run: *(?:\|\n(?:\s{8,}.*\n)*?)?.*\$\{\{ *(github\.(?:event|head_ref)[\w.]*)", text, re.M)]
 
 
 def foreign(text):
@@ -114,10 +139,13 @@ def problems(history=True):
             reason = foreign(line) if name not in ("ci/check.py", "tests/test_check.py") else None  # they quote what they look for
             if not reason and not name.endswith(".py") and CODES.search(line) and name != "CONTRIBUTING.md" and not search_words(name, line):
                 reason = "foreign letters written as codes"
+            reason = reason or unseen(line) or (None if name.endswith(".py") or not UNSEEN_CODE.search(line) else "a sign that nobody sees, written as a code")
             if reason:
                 found.append(f"{name}:{number}: {reason}")
             if SECRET.search(line):
                 found.append(f"{name}:{number}: looks like a key or a password")
+        if name.startswith(".github/workflows/"):
+            found += loose(name, text)
         # Links inside the invented records and stories point to people and sources, not to files.
         if name.endswith(".md") and not re.match(r"examples/.+/(?:stories/|family\.md)|broots/guides/", name):
             plain = re.sub(r"^```.*?^```|`[^`\n]*`", "", text, flags=re.M | re.S)
@@ -189,7 +217,7 @@ def main():
         (ROOT / REVIEWED).write_text("".join(f"{digest}  {name}\n" for name, digest in digests().items()), encoding="utf-8")
         return 0
     history = "--no-history" not in sys.argv
-    found = problems(history) + private(history)
+    found = problems(history) + facts.problems() + private(history)
     print("\n".join(found) if found else "English only, links, private data: no problems found")
     return 1 if found else 0
 

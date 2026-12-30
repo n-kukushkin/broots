@@ -35,6 +35,7 @@ COLUMNS = {
     "links": ["parent_or_partner", "type", "person", "role", "family", "status", "source_ids", "why"],
     "records": ["xref", "kind", "value", "details", "origin"],
 }
+LARGEST = 300_000_000  # bytes of a GEDCOM file: more than a million people
 KEYS = {"facts": ("fact_id",), "people": ("person_id",), "links": ("family", "type", "parent_or_partner", "person"), "records": ("xref", "kind")}
 STATUSES = {"imported", "contradicted", *SUPPORTED, *OPEN}
 PARENTS = {"HUSB": "father", "WIFE": "mother"}
@@ -655,7 +656,7 @@ def run(args):
     if args.do == "import":
         if (folder / "people.csv").exists():
             raise ValueError(f"{folder} holds a tree already. For a newer file of the same tree use compare and take; for another tree add --tree OTHER")
-        data = Path(args.file).read_bytes()
+        data = textio.bounded(args.file, LARGEST)
         records, healed = gedcom.read(data)
         records, theirs, wrong = exchange.unmark(Tree, COLUMNS, records)
         tree = Tree(folder)
@@ -726,7 +727,7 @@ def run(args):
         if args.form == "verified":
             print(f"{len(tree.people) - len(there)} people are left out, because nothing about them has a proven status.")
     elif args.do in ("compare", "take"):
-        data = Path(args.file).read_bytes()
+        data = textio.bounded(args.file, LARGEST)
         records, theirs, wrong = exchange.unmark(Tree, COLUMNS, gedcom.read(data)[0])
         if theirs and wrong:
             raise ValueError(f"{wrong}. Import it into a folder of its own (--tree OTHER) and look at both")

@@ -19,9 +19,10 @@ A refusal comes with a reason. You may ask once more with new arguments, and you
 
 ## How a change goes in
 
-1. The checks of [CONTRIBUTING.md](CONTRIBUTING.md#code) must pass. You run them on your computer before you send; GitHub runs them again on Linux, macOS and Windows, with reading rights only and without secrets.
-2. The maintainer, or a reviewer who knows the country or subject, reads the change. We aim to answer within a week; this is a wish, not a promise.
-3. Changes are merged as one commit with the name of the author. `main` always works.
+1. The checks of [CONTRIBUTING.md](CONTRIBUTING.md#code) must pass. You run them on your computer before you send; GitHub runs them again on Linux and Windows, and every week on macOS, with reading rights only and without secrets.
+2. A program says how dangerous the change is. A dangerous one needs a review of exactly this commit by somebody who did not write it: [levels](docs/SECURITY_ARCHITECTURE.md#from-a-change-to-your-computer).
+3. The maintainer, or a reviewer who knows the country or subject, reads the change. We hope to answer within a week; this is no promise.
+4. Changes are merged as one commit with the name of the author. `main` always works.
 
 Code from outside is read before it is run. Checks of outside changes have no secrets and may only read.
 

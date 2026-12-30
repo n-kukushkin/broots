@@ -17,6 +17,37 @@ except ImportError:  # Windows
 csv.field_size_limit(2 ** 31 - 1)  # a cemetery register may name thousands of people in one field
 
 
+# Characters that nobody sees but a terminal or an agent obeys: escape sequences, a changed direction of writing, "tags" that spell hidden words.
+HIDDEN = re.compile("[\\x00-\\x08\\x0b-\\x1f\\x7f-\\x9f\\u200b\\u200e\\u200f\\u202a-\\u202e\\u2060-\\u206f\\ufeff\\U000e0000-\\U000e0fff]")
+
+
+def calm(text):
+    """The same text with hidden characters written out, so that everybody sees them."""
+    return HIDDEN.sub(lambda found: f"<U+{ord(found[0]):04X}>", text)
+
+
+class Calm:
+    """The output of the program. Names and notes in it come from files of strangers."""
+
+    def __init__(self, stream):
+        self.stream = stream
+
+    def write(self, text):
+        return self.stream.write(calm(text))
+
+    def __getattr__(self, name):
+        return getattr(self.stream, name)
+
+
+def bounded(path, most):
+    """The bytes of a file that somebody has given us, if it is not absurdly large."""
+    with open(path, "rb") as handle:
+        data = handle.read(most + 1)
+    if len(data) > most:
+        raise ValueError(f"{Path(path).name}: larger than {most // 1_000_000} MB; this is more than broots reads at once")
+    return data
+
+
 def encoding_of(path):
     """The whole file decides: old Windows letters may first stand far below an English beginning."""
     with open(path, "rb") as handle:

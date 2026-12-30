@@ -6,8 +6,10 @@ An agent runs it when a person asks "are you really using broots?" and tells the
 github.com for one page, to learn whether guides about countries and new versions can be fetched from here.
 """
 import argparse
+import ast
 import json
 import platform
+import re
 import sys
 import tempfile
 import urllib.request
@@ -50,14 +52,24 @@ def can_write(folder):
         return False
 
 
+def withdrawn(text, version):
+    """Why this version should not be used any more, as the page on GitHub says. The page is data: it is read as a table and never run."""
+    found = re.search(r"^WITHDRAWN = (\{.*\})$", text, re.M)
+    try:
+        known = ast.literal_eval(found[1]) if found else {}
+    except (ValueError, SyntaxError, MemoryError, RecursionError):
+        return "the list of withdrawn versions cannot be read; look at the releases on GitHub"
+    return str(known.get(version, ""))[:300]
+
+
 def newest():
-    """The version on GitHub, or why it could not be asked."""
+    """The version on GitHub, why it could not be asked, and why ours was withdrawn."""
     try:
         with urllib.request.urlopen(NEWS, timeout=10) as answer:
             text = answer.read(20000).decode("utf-8", "replace")
-        return text.partition('__version__ = "')[2].partition('"')[0] or "unknown", ""
+        return text.partition('__version__ = "')[2].partition('"')[0] or "unknown", "", withdrawn(text, __version__)
     except (OSError, ValueError) as error:
-        return "", str(error)[:120]
+        return "", str(error)[:120], ""
 
 
 def number(version):
@@ -76,8 +88,8 @@ def look(online=False):
     works["family tree files (GEDCOM), family book"] = works["family record, checks, scheme of relations"]
     works["notes stay after this conversation"] = "only if this folder is on the person's computer or belongs to a project: the program cannot see that"
     if online:
-        there, why = newest()
-        data["newest"] = there
+        there, why, stop = newest()
+        data["newest"], data["withdrawn"] = there, stop
         works["guides from GitHub, new versions"] = "yes" if there else f"no: {why}. The guides inside broots still work"
     else:
         works["guides from GitHub, new versions"] = "not asked: add --online"
@@ -87,6 +99,8 @@ def look(online=False):
 
 def shown(data):
     lines = [f"broots {data['broots']} is connected: {data['installed_as']}, {data['program']}", f"Python {data['python']}"]
+    if data.get("withdrawn"):
+        lines.insert(0, f"STOP: broots {data['broots']} was withdrawn by its makers: {data['withdrawn']} Tell the person, and do no research with it. Newest version: {data['newest']}, by: {data['update_by']}")
     if data["family_folder"]:
         old = "" if data["family_version"] == data["broots"] else f" (made by broots {data['family_version']}: run update)"
         begun = "" if data["notes_begun"] else ", not begun yet"

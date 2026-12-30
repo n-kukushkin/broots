@@ -1,0 +1,153 @@
+"""A copy of everything that was written about the family, in one file, and the way back.
+
+    broots backup OUT.zip [--case FOLDER] [--with-documents]
+    broots backup --check COPY.zip
+    broots backup --restore COPY.zip NEW-FOLDER
+
+It copies the record, the registers, the tree, stories, letters and logs, and says what it leaves out. Every file is listed with its digest.
+Restoring checks them all first and writes only into a new or empty folder: what is there now is never replaced. The copy is not encrypted.
+"""
+import argparse
+import hashlib
+import json
+import os
+import stat
+import sys
+import zipfile
+from pathlib import Path, PurePosixPath
+
+from . import __version__, commits, textio
+
+LIST = "broots-backup.json"
+DOCUMENTS = {".jpg", ".jpeg", ".png", ".gif", ".tif", ".tiff", ".webp", ".heic", ".pdf", ".mp3", ".m4a", ".wav", ".mp4", ".mov", ".doc", ".docx", ".djvu"}
+MOST_FILES, MOST_BYTES = 100_000, 20_000_000_000
+
+
+def files(folder, documents=False):
+    """({name: path}, [what is left out])"""
+    found, left = {}, []
+    for place, below, names in os.walk(folder):
+        below[:] = sorted(one for one in below if not one.startswith(".") and not (Path(place) / one).is_symlink())
+        for name in sorted(names):
+            path = Path(place) / name
+            inside = path.relative_to(folder).as_posix()
+            if name.startswith(".") or name == "run.py":
+                continue
+            if path.is_symlink() or not path.is_file():
+                left.append(f"{inside}: a link")
+            elif path.suffix.lower() in DOCUMENTS and not documents:
+                left.append(f"{inside}: a document")
+            else:
+                found[inside] = path
+    return found, left
+
+
+def make(folder, out, documents=False):
+    folder, out = Path(folder).resolve(), Path(out).expanduser().resolve()
+    if out.exists():
+        raise ValueError(f"{out} exists already; choose another name")
+
+    def write():
+        found, left = files(folder, documents)
+        found.pop(out.relative_to(folder).as_posix(), None) if folder in out.parents else None
+        if not found:
+            raise ValueError(f"{folder}: nothing to copy here")
+        digests, new = {}, out.with_name(out.name + ".part")
+        try:
+            with os.fdopen(os.open(new, os.O_CREAT | os.O_EXCL | os.O_WRONLY | getattr(os, "O_BINARY", 0), 0o600), "wb") as handle, zipfile.ZipFile(handle, "w", zipfile.ZIP_DEFLATED) as package:
+                for name, path in found.items():
+                    mark = hashlib.sha256()
+                    with open(path, "rb") as source, package.open(name, "w", force_zip64=True) as target:
+                        while part := source.read(1 << 20):
+                            mark.update(part)
+                            target.write(part)
+                    digests[name] = mark.hexdigest()
+                package.writestr(LIST, json.dumps({"broots": __version__, "files": digests}, indent=1))
+            check(new)
+            os.replace(new, out)
+        finally:
+            new.unlink(missing_ok=True)
+        return digests, left
+    return commits.steady(folder, write)
+
+
+def safe(name):
+    """No absolute path, no way up, nothing that Windows takes for a drive or a device."""
+    path = PurePosixPath(name)
+    return bool(name) and not path.is_absolute() and ".." not in path.parts and not any(sign in name for sign in "\\:\0") and not any(part.startswith(".") for part in path.parts)
+
+
+def check(copy):
+    """{name: digest}, after every file was read and compared. The sizes in the file are not believed: reading stops at the limit."""
+    try:
+        with zipfile.ZipFile(copy) as package:
+            inside = [one for one in package.infolist() if not one.is_dir()]
+            if len(inside) > MOST_FILES or sum(one.file_size for one in inside) > MOST_BYTES:
+                raise ValueError(f"{copy}: too large for a copy made by broots")
+            if LIST not in package.namelist() or package.getinfo(LIST).file_size > 50_000_000:
+                raise ValueError(f"{copy} was not made by broots backup")
+            digests = json.loads(package.read(LIST))["files"]
+            names = [one.filename for one in inside if one.filename != LIST]
+            if sorted(names) != sorted(digests) or len({name.casefold() for name in names}) != len(names):
+                raise ValueError(f"{copy}: its list and its files are not the same")
+            for one in inside:
+                if one.filename != LIST and (not safe(one.filename) or stat.S_ISLNK(one.external_attr >> 16)):
+                    raise ValueError(f"{copy}: {one.filename!a} would lead out of the folder")
+            for name in names:
+                mark = hashlib.sha256()
+                with package.open(name) as source:
+                    while part := source.read(1 << 20):
+                        mark.update(part)
+                if mark.hexdigest() != digests[name]:
+                    raise ValueError(f"{copy}: {name} is damaged")
+            return digests
+    except (zipfile.BadZipFile, KeyError, TypeError, AttributeError, json.JSONDecodeError) as error:
+        raise ValueError(f"{copy}: this is no copy made by broots, or it is damaged ({error})")
+
+
+def restore(copy, folder):
+    digests, folder = check(copy), Path(folder).expanduser().resolve()
+    if folder.exists() and (not folder.is_dir() or any(folder.iterdir())):
+        raise ValueError(f"{folder} is not empty. Nothing is replaced: name a new folder, look at it, and then decide which one to keep")
+    folder.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(copy) as package:
+        for name, digest in digests.items():
+            path = folder / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            data = package.read(name)
+            if hashlib.sha256(data).hexdigest() != digest:
+                raise ValueError(f"{copy} changed while it was read; {folder} is not complete")
+            textio.replace_bytes(path, data)
+    return digests
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="broots backup", description="Copy everything that was written about the family into one file, or bring such a copy back into a new folder.")
+    parser.add_argument("copy", help="the ZIP file")
+    parser.add_argument("folder", nargs="?", help="with --restore: a new folder")
+    parser.add_argument("--case", default=".")
+    parser.add_argument("--with-documents", action="store_true", help="scans, photographs and recordings too")
+    todo = parser.add_mutually_exclusive_group()
+    todo.add_argument("--check", action="store_true")
+    todo.add_argument("--restore", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        if args.restore and not args.folder:
+            raise ValueError("name the new folder")
+        if args.check:
+            print(f"{args.copy}: {len(check(args.copy))} files, all as they were copied")
+        elif args.restore:
+            print(f"{args.folder}: {len(restore(args.copy, args.folder))} files, all as they were copied. To work there: broots start {args.folder}")
+        else:
+            done, left = make(args.case, args.copy, args.with_documents)
+            print(f"{args.copy}: {len(done)} files, read again and compared. It holds private data and is not encrypted: keep it where only you can open it.")
+            if left:
+                print(f"Left out: {len(left)}, for example {left[0]}." + ("" if args.with_documents else " Documents come along with --with-documents."))
+    except (OSError, ValueError) as error:
+        print(f"broots backup: {error}", file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

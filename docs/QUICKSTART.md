@@ -14,7 +14,7 @@ The agent asks up to three questions and tells you what to look for at home. Ans
 
 ## What a first session looks like
 
-We ran this with an invented family, Claude Sonnet and no internet access. It cost $0.48 at API prices; the first reply took 14 seconds.
+We ran this with version 0.2.0, an invented family, Claude Sonnet and no internet access. It cost $0.48 at API prices; the first reply took 14 seconds.
 
 | You write | The agent |
 |---|---|
@@ -28,11 +28,20 @@ With internet access the agent also searches by itself. Most archives need more 
 ## Continue, correct, update
 
 - **Continue:** open the same folder and write "continue".
+- **After a long pause:** the same word. The agent reads one page with the question, what is proven, what is open and which answer from an archive is due.
 - **Another family**, a friend's for example: say so. It gets its own folder.
 - **Your own rules for the agent:** tell them to it, or put them into `my-rules.md` in the family folder.
 - **A new version of broots:** write "update broots". Your record, stories, documents and the instructions you changed stay.
 
 [Other ways to install](INSTALL.md).
+
+## If you have a tree on another site
+
+Download it there as a GEDCOM file (`.ged`), put it into the folder and write: "Here is my tree. What in it is really proven?" It is taken in whole, as leads and not as proof. Your tree on the site stays as it is.
+
+## If a record is not online
+
+The agent offers to write to the archive. It drafts the letter in the archive's language with a translation for you. Nothing goes out without your yes to this very text.
 
 ## If you already have an archive
 

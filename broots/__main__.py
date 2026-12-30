@@ -14,6 +14,7 @@ usage: broots COMMAND ...
   request           ask an archive: ideas, a draft in its language, consents, what was sent and answered. Sends nothing
   office            whom one can write to, how sure that is, and whether a form has changed
   brief             where the research stands, on one page: to go on without reading everything again
+  backup            copy everything written about the family into one file, check it, bring it back into a new folder
   store             ask the whole folder at once (SQLite, made from the files): people, sources, all words, SQL; earlier versions
   sources           find the guides, programs and catalogues that fit one question, in any installed module
   where PLACE       who recorded an event in this place and time, and where the record is now
@@ -33,9 +34,9 @@ usage: broots COMMAND ...
 """
 import sys
 
-from . import about, book, brief, consistency, coverage, family, feedback, gedcomx, impact, inquiry, inventory, kin, knowledge, nextstep, offices, privacy, revisit, routing, start, store, tasks, tree, upstream
+from . import about, backup, book, brief, consistency, coverage, family, feedback, gedcomx, impact, inquiry, inventory, kin, knowledge, nextstep, offices, privacy, revisit, routing, start, store, tasks, textio, tree, upstream
 
-COMMANDS = {"about": about.main, "start": start.main, "update": start.update, "check": family.main, "case": start.case, "inventory": inventory.main, "book": book.main,
+COMMANDS = {"about": about.main, "backup": backup.main, "start": start.main, "update": start.update, "check": family.main, "case": start.case, "inventory": inventory.main, "book": book.main,
             "impact": impact.main, "consistency": consistency.main, "coverage": coverage.main, "kin": kin.main, "next": nextstep.main, "upstream": upstream.main, "privacy": privacy.main,
             "revisit": revisit.main, "gedcomx": gedcomx.main, "tasks": tasks.main, "tree": tree.main, "store": store.main, "brief": brief.main, "request": inquiry.main, "office": offices.main, "feedback": feedback.main, "sources": knowledge.main, "where": routing.main, "module": knowledge.manage}
 
@@ -45,6 +46,7 @@ def main():
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="backslashreplace") if stream.isatty() else stream.reconfigure(encoding="utf-8", errors="backslashreplace")
+    sys.stdout, sys.stderr = textio.Calm(sys.stdout), textio.Calm(sys.stderr)
     if len(sys.argv) > 1 and sys.argv[1] in COMMANDS:
         return COMMANDS[sys.argv[1]](sys.argv[2:])
     if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help", "help"):

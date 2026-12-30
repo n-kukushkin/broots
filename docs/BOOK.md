@@ -86,7 +86,7 @@ A deceased person may share a name with a living one. The program cannot tell th
 
 ## kinship tools
 
-We read two programs of kinship v1.88.0 and did not run them for this version.
+We read two programs of kinship v1.88.0, before the book was written, and did not run them.
 
 | Program | Decision |
 |---|---|

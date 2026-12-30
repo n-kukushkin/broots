@@ -1,0 +1,13 @@
+# broots has no packages to update. The actions of GitHub that we use are pinned by commit; here somebody tells us of a newer one,
+# a week after it came out, so that a poisoned release is found by others first.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

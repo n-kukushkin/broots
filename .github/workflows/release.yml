@@ -1,0 +1,86 @@
+# A tag vX.Y.Z becomes a release here and not on anybody's computer. Only the last jobs may write, and they run no code of the repository.
+name: release
+on:
+  push:
+    tags: ["v[0-9]*"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.14"
+      - name: The tag is on main and names the version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          test "$TAG" = "v$(python3 -B -c 'import broots; print(broots.__version__)')"
+      - run: python -B ci/check.py
+      - run: python -B -m unittest discover -s tests
+      - name: Pack
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir out
+          python -B ci/pack.py out/broots-plugin.zip
+          python -B -c "import sys; print(open('CHANGELOG.md', encoding='utf-8').read().split('\n## ' + sys.argv[1][1:], 1)[1].split('\n## ', 1)[0].split('\n', 1)[1].strip())" "$TAG" > out/notes.md
+          test -s out/notes.md
+          cd out && sha256sum broots-plugin.zip > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: out
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: out
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: out/broots-plugin.zip
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" out/broots-plugin.zip out/SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "broots ${TAG#v}" --notes-file out/notes.md
+  # The installed form for the catalogues, as one commit more on the branch "plugin".
+  plugin:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: plugin
+          path: plugin
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: out
+      - env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd plugin
+          git rm -rq .
+          unzip -q ../out/broots-plugin.zip
+          git add -A -f
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "broots ${TAG#v}, made by the release workflow from ${GITHUB_SHA::12}"
+          git push -q origin HEAD:plugin

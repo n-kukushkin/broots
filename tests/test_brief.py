@@ -88,6 +88,23 @@ Who was the witness?
                 self.assertEqual("First\n\nSecond", words[name])
             self.assertEqual("Second", words["Next step"])
 
+    def test_unclosed_fence_in_notes_does_not_hide_later_sections(self):
+        with tempfile.TemporaryDirectory() as place:
+            for marker in ("```", "~~~", "````"):
+                text = f"## Notes\n{marker}\nsome table\n\n## Open questions\n- Who?\n\n## Corrections\n- A -> B\n"
+                (Path(place) / "family.md").write_text(text, encoding="utf-8")
+                self.assertEqual(({"Open questions": "- Who?"}, ["A -> B"]), brief.sections(place))
+
+    def test_inline_backticks_do_not_open_a_fence_even_with_a_later_closer(self):
+        with tempfile.TemporaryDirectory() as place:
+            questions = "- Who?\n```M-1-2``` is the number\n- Which?"
+            text = f"## Open questions\n{questions}\n## Next step\nGo\n## Corrections\n- A -> B\n"
+            for extra in ("", "## Notes\n```\nsample\n```\n"):
+                (Path(place) / "family.md").write_text(text + extra, encoding="utf-8")
+                words, corrections = brief.sections(place)
+                self.assertEqual({"Open questions": questions, "Next step": "Go"}, words)
+                self.assertEqual(["A -> B"], corrections)
+
     def test_indented_heading_ends_corrections(self):
         with tempfile.TemporaryDirectory() as place:
             text = "## Corrections\n  * Old -> New   \n-    \n  ## Other notes\n- skip\n"

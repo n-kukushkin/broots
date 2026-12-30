@@ -19,6 +19,26 @@ SECTIONS = ("Question", "Open questions", "Decisions of the person", "Next step"
 LONG = 600  # letters of one section; the rest stays in the file
 
 
+def fence_openers(lines):
+    """Find possible openers in one reverse pass, even with many unmatched fences."""
+    longest = {"`": 0, "~": 0}
+    openers = {}
+    for index in range(len(lines) - 1, -1, -1):
+        item = lines[index].strip()
+        marker = re.match(r"`{3,}|~{3,}", item)
+        if not marker:
+            continue
+        run = marker[0]
+        char = run[0]
+        if char == "`" and "`" in item[len(run):]:
+            continue
+        if len(run) <= longest[char]:
+            openers[index] = run
+        if item == run:
+            longest[char] = max(longest[char], len(run))
+    return openers
+
+
 def sections(folder):
     """The parts of family.md that are plain words of the person or the agent."""
     path = Path(folder) / "family.md"
@@ -27,13 +47,15 @@ def sections(folder):
     parts = {name: [] for name in SECTIONS}
     corrections = []
     section, fence = "", ""
-    for line in text.splitlines():
+    lines = text.splitlines()
+    openers = fence_openers(lines)
+    for index, line in enumerate(lines):
         item = line.strip()
         if fence:
             if item.startswith(fence) and not item.strip(fence[0]):
                 fence = ""
-        elif marker := re.match(r"`{3,}|~{3,}", item):
-            fence = marker[0]
+        elif index in openers:
+            fence = openers[index]
         else:
             # In plain notes '# 5' can be a list reference. Only '##' ends them.
             title = re.match(r"(##?)\s+(.+)", item)

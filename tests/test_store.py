@@ -5,6 +5,7 @@ import os
 import shutil
 import sqlite3
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -81,6 +82,18 @@ class StoreTest(unittest.TestCase):
             self.grow()
             one = self.open()
         self.assertIn(("claim", "C-1"), [(row["kind"], row["id"]) for row in one.search("LIGHTHOUSE keeper")])
+
+    def test_a_call_number_among_many_numbers(self):
+        (self.folder / "texts").mkdir(exist_ok=True)
+        (self.folder / "texts" / "long.md").write_text("".join(f"{n} 3{n} 158{n}\n" for n in range(1, 40000)) + "The entry stands in 158-3-2757, page 9.\n", encoding="utf-8")
+        (self.folder / "texts" / "other.md").write_text("158 and 3000 and 2757\n", encoding="utf-8")
+        one = self.open()
+        begin = time.monotonic()
+        found = one.search("158 3 2757", kinds=["text"])
+        self.assertLess(time.monotonic() - begin, 5)
+        self.assertEqual(["long"], [Path(row["id"]).stem for row in found])
+        self.assertIn("[158]-[3]-[2757]", found[0]["words"])
+        self.assertEqual("[Andr\u00e9] of the [Harbour]", store.excerpt("Andr\u00e9 of the Harbour", ["andre", "harb"]))
 
     def test_the_index_follows_the_files_and_reads_only_what_changed(self):
         self.grow()

@@ -16,8 +16,9 @@ import os
 import re
 import sqlite3
 import sys
+import unicodedata
 import zlib
-from collections import defaultdict
+from collections import Counter, defaultdict
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -102,6 +103,42 @@ def asks(question):
         finally:
             store.db.execute("COMMIT")
     return asked
+
+
+class Plain(dict):
+    """Every letter small and without its marks, one for one, so that a place in the plain text is the same place in the text."""
+
+    def __missing__(self, code):
+        plain = unicodedata.normalize("NFD", chr(code).lower())[:1] or chr(code)
+        return self.setdefault(code, plain)
+
+
+PLAIN = Plain()
+
+
+def excerpt(body, tokens, around=70):
+    """The place where most of the words stand near each other, with the words in brackets."""
+    ways = [re.compile(r"(?<!\w)" + r"\W+".join(map(re.escape, one.translate(PLAIN).split())) + (r"(?!\w)" if one.isdigit() and len(one) < 3 else r"\w*")) for one in tokens]
+    plain = body.translate(PLAIN)
+    places = sorted((found.start(), number) for number, way in enumerate(ways) for found in way.finditer(plain))
+    best, first = (0, 0), 0
+    seen = Counter()
+    for last, (start, number) in enumerate(places):
+        seen[number] += 1
+        while start - places[first][0] > 2 * around:
+            seen[places[first][1]] -= 1
+            first += 1
+        together = sum(times > 0 for times in seen.values())
+        if together > best[0]:
+            best = (together, places[first][0])
+    begin, end = max(0, best[1] - around // 2), best[1] + 2 * around + around // 2
+    part = body[begin:end]
+    marks = sorted({found.span() for way in ways for found in way.finditer(plain[begin:end])}, reverse=True)
+    before = len(part) + 1
+    for start, stop in marks:
+        if stop <= before:
+            part, before = part[:start] + "[" + part[start:stop] + "]" + part[stop:], start
+    return ("... " if begin else "") + " ".join(part.split()) + (" ..." if end < len(body) else "")
 
 
 class Store:
@@ -500,7 +537,7 @@ class Store:
 
     @asks
     def search(self, words, most=20, kinds=()):
-        """Rows and texts that hold all these words, best first. A word finds its longer forms; "words in quotation marks" must stand together."""
+        """Rows and texts that hold all these words, best first. A word finds its longer forms, a number of one or two digits only itself; "words in quotation marks" must stand together."""
         parts = [(quoted or word) for quoted, word in re.findall(r"\"([^\"]+)\"|(\S+)", words)]
         tokens = [" ".join(re.findall(r"\w+", folded(part, False))) for part in parts]
         tokens = [one for one in tokens if one]
@@ -511,13 +548,19 @@ class Store:
             table = text_table(place)
             only = f" AND kind IN ({', '.join('?' * len(kinds))})" if kinds else ""
             if self.meta("words"):
-                query = " AND ".join(f'"{one}"*' for one in tokens)
-                rows = self.rows(f"SELECT kind, id, title, snippet({table}, 3, '[', ']', ' ... ', 16) AS words, rank FROM {table} WHERE {table} MATCH ? AND rank MATCH 'bm25(0, 0, 5, 1)'{only} ORDER BY rank LIMIT ?", query, *kinds, most)
+                # The beginning of a short number is in half of all rows: "3" stands for 3 and not for 3000, which is also what a call number means
+                query = " AND ".join(f'"{one}"' + ("" if one.isdigit() and len(one) < 3 else "*") for one in tokens)
+                rows = self.rows(f"SELECT rowid, kind, id, title, rank FROM {table} WHERE {table} MATCH ? AND rank MATCH 'bm25(0, 0, 5, 1)'{only} ORDER BY rank LIMIT ?", query, *kinds, most)
             else:
                 where = " AND ".join("instr(title || ' ' || body, ?) > 0" for _ in tokens)
                 rows = self.rows(f"SELECT kind, id, title, substr(body, max(1, instr(body, ?) - 60), 160) AS words, 0 AS rank FROM {table} WHERE {where}{only} LIMIT ?", tokens[0], *tokens, *kinds, most)
             found += [dict(row, place=place) for row in rows]
-        return sorted(found, key=lambda row: row["rank"])[:most]
+        found = sorted(found, key=lambda row: row["rank"])[:most]
+        for row in found:
+            if "rowid" in row:  # not snippet() of SQLite: with the beginnings of numbers in long tables it takes minutes
+                body = self.db.execute(f"SELECT body FROM {text_table(row['place'])} WHERE rowid = ?", (row.pop("rowid"),)).fetchone()[0]
+                row["words"] = excerpt(body or "", tokens)
+        return found
 
     @asks
     def ancestors(self, number, most=60):

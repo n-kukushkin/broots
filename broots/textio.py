@@ -65,30 +65,38 @@ def bounded(path, most):
     return data
 
 
+def letters(text):
+    """(all letters outside English, those of them that could not be read) of a text that was read as UTF-8."""
+    return (0, 0) if text.isascii() else (sum(map(len, re.findall(r"[^\x00-\x7f]+", text))), text.count("\ufffd"))
+
+
 def encoding_of(path):
-    """The whole file decides: old Windows letters may first stand far below an English beginning."""
+    """The whole file decides: old Windows letters may first stand far below an English beginning.
+
+    A few broken places do not make a file Windows: programs that cut long lines by bytes cut letters in two, MyHeritage among them.
+    """
     with open(path, "rb") as handle:
         start = handle.read(4)
         if start.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
             return "utf-16"
-        decoder, part = codecs.getincrementaldecoder("utf-8")(), start
-        try:
-            while part:
-                decoder.decode(part)
-                part = handle.read(1 << 20)
-            decoder.decode(b"", True)
-        except UnicodeDecodeError:
-            return "cp1251"
-    return "utf-8-sig" if start.startswith(codecs.BOM_UTF8) else "utf-8"
+        if start.startswith(codecs.BOM_UTF8):
+            return "utf-8-sig"
+        decoder, part, foreign, broken = codecs.getincrementaldecoder("utf-8")("replace"), start, 0, 0
+        while part:
+            text = decoder.decode(part)
+            part = handle.read(1 << 20)
+            text += "" if part else decoder.decode(b"", True)
+            more, lost = letters(text)
+            foreign, broken = foreign + more, broken + lost
+    return "utf-8" if 2 * broken <= foreign else "cp1251"
 
 
 def decode(data):
     if data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
         return data.decode("utf-16", "replace")
-    try:
-        return data.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        return data.decode("cp1251", "replace")
+    text = data.decode("utf-8-sig", "replace")
+    foreign, broken = letters(text)
+    return text if data.startswith(codecs.BOM_UTF8) or 2 * broken <= foreign else data.decode("cp1251", "replace")
 
 
 def table(path):

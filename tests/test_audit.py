@@ -1,4 +1,5 @@
 """What an audit of 0.5.1 found. Every family here is invented."""
+import codecs
 import os
 import subprocess
 import sys
@@ -7,7 +8,7 @@ import time
 import unittest
 from pathlib import Path
 
-from broots import evidence, knowledge, privacy, prose, start, textio
+from broots import evidence, inventory, knowledge, privacy, prose, start, textio
 from broots.family import Record, known_death
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -55,6 +56,17 @@ class Files(Folder):
         self.assertIn("\u041a\u0443\u0437\u043d\u0435\u0446\u043e\u0432", textio.decode(path.read_bytes()))
         path.write_bytes("\u00e9".encode() * 700000)
         self.assertEqual(textio.encoding_of(path), "utf-8")
+
+    def test_a_letter_cut_in_two_does_not_change_the_alphabet(self):
+        name = "\u041a\u0443\u0437\u043d\u0435\u0446\u043e\u0432"
+        cut = f"0 HEAD\n1 NOTE {name} ".encode() + name.encode()[:5] + b"\n2 CONC " + name.encode()[5:] + b"\n"
+        for data in (cut, codecs.BOM_UTF8 + cut):
+            path = self.folder / "tree.ged"
+            path.write_bytes(data)
+            self.assertIn(textio.encoding_of(path), ("utf-8", "utf-8-sig"))
+            self.assertTrue(textio.decode(data).startswith("0 HEAD"))
+            self.assertIn(name, textio.decode(data))
+            self.assertEqual(inventory.read_gedcom(path)["people"], 0)
 
     def test_open_quote_does_not_hide_people(self):
         path = self.folder / "person-register.csv"

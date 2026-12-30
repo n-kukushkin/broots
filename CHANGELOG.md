@@ -1,7 +1,13 @@
 # Changes
 
-## Not released yet
+## 0.13.1, December 2026
 
+**Family trees from MyHeritage are read in the inventory, and a search for a call number takes seconds and not minutes.** Both faults were found on a copy of a large real archive. Nothing to do when you come from 0.13.0: write "update broots".
+
+- **Corrected: `broots inventory` did not read some family trees and said "no GEDCOM header".** MyHeritage cuts long lines in the middle of a letter. broots took such a file for an old Windows file, and the search in all words could store such a text with wrong letters. A few broken places no longer change the alphabet of a file. An index that you already have keeps the old letters until you write `broots store rebuild`.
+- **Corrected: `broots store search "158 3 2757"` could take minutes** in a folder with long lists. The finding was quick, the passage shown beside it was not. In that archive it was over 100 seconds and is now under 3.
+- A number of one or two digits in a search now means only itself: `3` no longer finds 3000.
+- `brief`, `next` and `kin` answer faster in large families. Written by OpenAI Codex.
 - Corrected: the notes to 0.13.0 below say that `ci/risk.py` decides which changes need a review. That release brought the check and was not yet judged by it; an independent reviewer had accepted it. The check first worked at GitHub on 30 December 2026, after a correction. This concerns how we work; the program is the same.
 
 ## 0.13.0, December 2026

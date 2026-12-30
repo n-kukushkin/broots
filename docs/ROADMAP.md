@@ -10,6 +10,8 @@ broots grew out of the private research of one family. That project has working 
 
 Each part is accepted when **nothing was lost** (counted before and after), **the answers were compared** with the older program, and **there is a way back**.
 
+**The move is finished** when that family works every day on a published version of broots, in one conversation; when every general program of the private project is replaced or given up; and when a copy of its archive without any private program reaches the known results again. What stays private is the data, the papers, the settings and special connections.
+
 ## The direction: always researching
 
 **Your family historian, always researching.** broots shall become a genealogist of one's own that goes on for months and years, at the person's pace and within their budget, and is stopped with one word. This is what the product is built around, so every version carries a part of it. How: [Continuous Research](CONTINUOUS_RESEARCH.md). Without it broots stays complete: no background work, server or paid service is required.

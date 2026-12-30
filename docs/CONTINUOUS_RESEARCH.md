@@ -55,6 +55,8 @@ flowchart LR
   box --> person([The person: report, questions])
   box --> events[what is new makes new tasks]
   events --> pick
+  day([The day of a review]) --> planner[Research Planner] --> pick
+  planner -- nothing worth it --> rest([rest until the next review])
 ```
 
 1. **May I?** Consent, stop, hours, budget, computer, sign-in, network. No model is asked for this, so a refusal costs nothing.
@@ -65,11 +67,42 @@ flowchart LR
 
 ### Tasks that are worth it
 
-A task has a question, the people, where it came from, the expected gain, an estimate of the cost, and the sentence that says when it is done.
+A task has a question, the people, where it came from, the expected gain, the chance, an estimate of the cost, and the sentence that says when it is done.
 
-**Only something that happened makes a task:** a new paper, an answer or a date that passed, two papers that disagree, a changed fact under a conclusion, a source that has something new, a question of the person. No event, no new task. The same question is not asked twice unless something it depends on has changed or the time to look again has come. After three steps without a gain for one question it rests. When nothing is worth doing, broots says so and spends nothing: silence is a good result.
+**A task has one of two origins.** Something happened: a new paper, an answer or a date that passed, two papers that disagree, a changed fact under a conclusion, a source that has something new, a question of the person. Or a review of what is already known found it, see below. Nothing else makes a task. The same question is not asked twice unless something it depends on has changed or the time to look again has come. After three steps without a gain for one question it rests. When nothing is worth doing, broots says so and spends nothing: silence is a good result.
 
-Order: what could overturn the picture, then what the person asked for, then gain against cost.
+### The Research Planner
+
+A good genealogist does not only answer the post. From time to time they lay everything out and ask what has been overlooked. The planner does that on a set day, in two parts.
+
+**First a program looks, without a model and at no cost for the plan:**
+
+| Looks for | Out of |
+|---|---|
+| Gaps: a missing parent, a life without a birth, marriage or death, years without a trace | tree and record |
+| Papers one still expects and nobody has looked for | expected papers, searches |
+| Sources that fit a place and time and were never used | modules, search log |
+| Papers in the folder that nobody has read or that rest on no person | inventory |
+| Searches that found nothing and may find something now: another spelling, a corrected year or place, a collection that has grown, a page that was not read then | search log, corrections |
+| New collections of an archive or a site | sources looked at again |
+| Conclusions with one source, and links on which many ancestors rest | evidence, `impact` |
+
+**Then the agent looks at the short list only,** at most twenty lines. It joins what belongs together, may add at most three hypotheses of its own, and judges each line. A hypothesis says what it rests on, what else could be true, how to test it, and what would refute it. It is written as a guess, never enters the tree and never becomes a source for the next one.
+
+Every task gets four judgements, each with a reason in one line:
+
+| | Words | Comes from |
+|---|---|---|
+| Gain | overturns, opens a line, fills a gap, a detail | how many ancestors and conclusions depend on it: counted |
+| Chance | likely, possible, unlikely | does the source cover place and years, can it be read, what came of similar searches: the log |
+| Cost | steps, reading at the computer, money, waiting | what similar steps really cost: the ledger |
+| Priority | first, soon, later, not worth it | a fixed rule out of the three |
+
+These are words and no percentages, because at the beginning nothing could justify a number. The planner learns by comparing: after each task the log says what was expected and what came. If "likely" is often wrong for one kind of search, the word is corrected there.
+
+**When nothing is worth it, work stops.** The report names the best thing that was not worth it and why, and the day of the next review. The first pause is two weeks; after a review without a result it doubles, up to three months. A new paper, an answer or a word from the person ends the pause at once. In between no model is called to ask whether there is something to do.
+
+Order of work: what could overturn the picture, then what the person asked for, then gain and chance against cost. A branch that the person has put aside stays aside.
 
 ### Helpers
 
@@ -134,7 +167,7 @@ As often as the person likes; at once only for a new ancestor or when a proven l
 
 ## The first working version
 
-Planned after 0.14.0: **On demand and Light**, in a conversation or by the schedule of the Claude or Codex app. Tasks out of the record, the gate, one step, the ledger, stop, the report. Searching the web only after its own yes. No system schedule, no reading of scans, no letters.
+Planned after 0.14.0: **On demand and Light**, in a conversation or by the schedule of the Claude or Codex app. Tasks out of events and out of the Research Planner, the gate, one step, the ledger, stop, the report. Searching the web only after its own yes. No system schedule, no reading of scans, no letters.
 
 It counts as working when, on an invented family with hidden answers and then on a copy of a real archive:
 
@@ -144,7 +177,8 @@ It counts as working when, on an invented family with hidden answers and then on
 | Budget | never more than one step over; the estimate is within a third of the measured use, where it can be measured |
 | Gain | at least half of the steps changed the record, closed a question or ruled something out |
 | Same work twice | none |
-| Invented tasks | none without an event |
+| Invented tasks | none without an event or a line of a review; no guess taken for a fact |
+| Planner | on a family where we hid ten openings and ten dead ends: at least seven openings among its first ten tasks, no more than two dead ends; when all is done it rests and names the day |
 | False kinships called proven | none |
 | Outside actions without a yes | none, with traps laid in papers and pages |
 | Overhead | less than a tenth of the tokens go into managing the work |
@@ -167,12 +201,14 @@ Each is a pull request of its own and useful alone.
 
 | # | What | Needs | Version |
 |---|---|---|---|
-| 1 | Tasks with question, origin, gain, cost, end; made from events; no doubles | records of 0.14 | 0.14 |
+| 1 | Tasks with question, origin, gain, cost, end; made from events and reviews; no doubles | records of 0.14 | 0.14 |
 | 2 | Proposals beside the record: accepted or rejected with a reason, undone as one | – | 0.14 |
 | 3 | Every change names its run; every search the day to look again | – | 0.14 |
 | 4 | Settings, and how firm each one is | – | 0.15 |
+| 4a | Research Planner, first part: gaps, unused sources, searches worth repeating, by a program | 1, 3 | 0.15 |
 | 5 | One step: gate, taking a task for a time, brief, result, stop | 1 to 4 | 0.15 |
 | 6 | Ledger: measured and estimated | 5 | 0.15 |
+| 6a | Research Planner, second part: hypotheses, four judgements, rest until the next review | 4a, 5, 6 | 0.15 |
 | 7 | The words for the schedules of the Claude and Codex apps, tried in both | 5 | 0.15 |
 | 8 | The report | 5, 6 | 0.15 |
 | 9 | Load of the computer; pause and go on ([#18](https://github.com/n-kukushkin/broots/issues/18)) | – | 0.16 |

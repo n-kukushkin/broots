@@ -16,14 +16,14 @@ SPEC.loader.exec_module(score)
 class EvalsTest(unittest.TestCase):
     def test_an_agent_that_stopped_half_way_is_no_result(self):
         with tempfile.TemporaryDirectory() as place:
-            for name, error in (("good", False), ("bad", True)):
+            for name, error, subtype in (("good", False, "success"), ("bad", True, "x"), ("limit", False, "error_max_turns")):
                 agent = Path(place) / f"{name}.py"
-                agent.write_text(f"#!{sys.executable}\nimport json\nprint(json.dumps({{'result': 'a reply', 'is_error': {error}, 'subtype': 'x', 'session_id': 's', 'total_cost_usd': 0}}))\n", encoding="utf-8")
+                agent.write_text(f"#!{sys.executable}\nimport json\nprint(json.dumps({{'result': 'a reply', 'is_error': {error}, 'subtype': {subtype!r}, 'session_id': 's', 'total_cost_usd': 0}}))\n", encoding="utf-8")
                 agent.chmod(0o755)
                 done = subprocess.run([sys.executable, "-B", str(RUN), "first-message", str(Path(place) / name), "--command", str(agent)], capture_output=True, text=True, encoding="utf-8")
                 with self.subTest(name):
-                    self.assertEqual(int(error), done.returncode, done.stderr)
-                    self.assertEqual(not error, (Path(place) / name / "result.json").exists())
+                    self.assertEqual(int(name != "good"), done.returncode, done.stderr)
+                    self.assertEqual(name == "good", (Path(place) / name / "result.json").exists())
 
     def test_a_codex_turn_that_failed_does_not_repeat_the_reply_before_it(self):
         with tempfile.TemporaryDirectory() as place:
@@ -49,9 +49,14 @@ class ScoreTest(unittest.TestCase):
     def test_who_tells_is_not_guessed_from_the_order(self):
         two = "### P-1 Other Ibarra\n- living: yes\n### P-2 {}\n- living: yes\n- parent: P-3 [S-1]\n### P-3 Graciela Ibarra\n- living: unknown\n"
         found = self.judge(two.format("Narrator Ibarra"), "")
-        self.assertEqual((False, "it could be any of: P-1 Other Ibarra, P-2 Narrator Ibarra"), found["the one who tells has a card"])
+        self.assertEqual((False, 'no card says who tells: name it "? The one who tells". Alive: P-1 Other Ibarra, P-2 Narrator Ibarra'), found["the one who tells has a card"])
         self.assertNotIn("Graciela: ^parent", found)
         self.assertTrue(self.judge(two.format("? The one who tells"), "")["Graciela: ^parent"][0])
+
+    def test_the_only_one_alive_need_not_be_the_one_who_tells(self):
+        for name, right in (("Igor (my father)", False), ("? The one who tells", True), ("? You", True), ("Youri", False)):
+            with self.subTest(name):
+                self.assertEqual(right, self.judge(f"### P-1 {name}\n- living: yes\n", "")["the one who tells has a card"][0])
 
     def test_questions_are_counted_in_any_script(self):
         one = "### P-1 ? The one who tells\n- living: yes\n"

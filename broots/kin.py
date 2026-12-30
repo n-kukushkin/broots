@@ -142,8 +142,8 @@ class Kin:
         if not up or up == len(way) - 1:
             return ""
         first, second = ({parent: link for parent, link in self.case.parents.get(way[place], {}).items() if not link.get("role")} for place in (up - 1, up + 1))
-        if len(set(first) & set(second)) != 1:
-            return ""
+        if len(set(first) & set(second)) != 1 or any(one["through"] != way[up] for one in self.ties(person)):
+            return ""  # both parents, or the same relation once more over other people
         known = [[link for parent, link in one.items() if parent not in other and not doubtful(link)] for one, other in ((first, second), (second, first))]
         return "" if not all(known) else "proven" if all(any(link.get("standing") == "proven" for link in one) for one in known) else "said"
 

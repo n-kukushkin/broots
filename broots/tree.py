@@ -308,6 +308,8 @@ def take_decisions(tree, theirs, chosen, old_rows, old_links):
             left.append(one)
             continue
         row = one["row"]
+        if one["ours"] is None:
+            continue  # below: it is not in our tables yet
         if "family" in row:  # links are made anew from the families after every take
             row = next(new for new in tree.links if key_of("links", new) == key_of("links", row))
         row.update(zip(("status", "source_ids", "why"), one["theirs"]))
@@ -315,6 +317,10 @@ def take_decisions(tree, theirs, chosen, old_rows, old_links):
     for mine, other in exchange.pairs(tree, theirs):
         if id(mine) in new:  # what came in just now brings its decision along
             mine.update({key: other[key] for key in ("status", "source_ids", "why")})
+    wanted, before = {id(one["row"]) for one in chosen if one["ours"] is None}, {fact["owner"] for fact in tree.facts if id(fact) in old_rows}
+    number = 1 + max([int(fact["fact_id"].split("-")[1]) for fact in tree.facts], default=0)
+    for number, fact in enumerate([fact for fact in exchange.taken_out(tree, theirs) if id(fact) in wanted or fact["owner"] not in before], number):
+        tree.place(dict(fact, fact_id=f"T-{number}"))
     tree.link()  # without what they took out
     return left
 
@@ -739,6 +745,8 @@ def run(args):
         for one in exchange.decisions(tree, theirs) if theirs else ():
             row = one["row"]
             found.append(dict(one, number=len(found) + 1, about=row.get("owner") or out[row["parent_or_partner"]], kind=kinds.get(id(row)) or f"{row['type']} {row['person']}", change="decision", fact=None))
+        for fact in exchange.taken_out(tree, theirs) if theirs else ():
+            found.append(dict(row=fact, number=len(found) + 1, about=fact["owner"], kind=fact["kind"], change="decision", ours=None, theirs=exchange.decision(fact), conflict=False, fact=None))
         if args.do == "compare":
             if args.json:
                 print(json.dumps([{key: value for key, value in one.items() if key not in ("fact", "row")} for one in found], ensure_ascii=False, indent=1))

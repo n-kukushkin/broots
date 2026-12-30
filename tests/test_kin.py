@@ -150,6 +150,10 @@ class KinTest(unittest.TestCase):
         self.assertEqual(("sibling", True), self.seen("FA FB MA? NB?")[:2])
         self.assertEqual(("sibling, through one parent only", False), self.seen("FA? FB? MA? NB?")[:2])
 
+        # half siblings through one parent and full siblings through the other: the cousins are not of one line only
+        self.assertEqual(("cousin, degree 1", True), self.seen("CA DA EB FB GC HC GE IE JD KD JF KF")[:2])
+        self.assertEqual(("cousin, degree 1, through one parent only", True), self.seen("CA EB GC HC GE IE")[:2])
+
     def test_a_common_ancestor_above_a_common_ancestor_is_no_tie_of_its_own(self):
         self.assertEqual([("C", 1, 1)], self.seen("CA CB DC EC FD FE")[2])
         self.assertEqual([("F", 2, 2), ("M", 2, 2)], self.seen("CA DB FC MC FD MD GF")[2])

@@ -49,9 +49,9 @@ SCOPE = re.compile(rf"\bscope\s*:\s*(?:{'|'.join(f'(?P<{unit}>{words})' for unit
 WHOLE_SCOPE = re.compile(r"\bscope\s*:\s*whole book\s*,\s*page by page(?![^\W_])", re.I)  # where nobody numbered the pages
 SCOPED = re.compile(r"\bscope\s*:[^;|]*", re.I)
 HOW = "\"scope: pages 1-39, 46-120 of 120, not read 40-45, page by page\""
-# Beside "scope:" free words cannot make a search larger, only smaller: any of these leaves it open.
-SMALLER = re.compile(rf"\b(?:except\w*|excl\w*|omi(?:t|ssion)\w*|skip\w*|skim\w*|sampl\w*|hast\w*|gaps?|partly|partial\w*|but|only|just|half|minus|apart from|less|without|until|un(?:read|checked|finished)|"
-                     rf"incomplete|remain\w*|not|nearly|almost|about|roughly|first|last|few|several|some|no (?:{ANY_UNIT}))\b", re.I)
+# Beside "scope:" free words cannot make a search larger, only smaller. A list of the words that do so never ends, so this is the list of those that do not: any other word leaves the search open.
+PLAIN = set("a an the of in for to and with by at from on every name names all entry entries spelling spellings year years both either no nothing found none empty negative match matches result results other this such person people surname surnames family "
+            "father mother parents parent son daughter child children wife husband brother sister widow widower".split())
 MOST = 100_000  # a longer range of pages is a number of something else
 LONG_AGO = 110  # years after which a person with no word about death is no longer taken as living
 
@@ -250,8 +250,8 @@ def visit(row, case, index):
     if scope:  # this alone says what was read
         one.whole, one.index, unit = not scope["unit"], one.index or not scope["book"], scope["unit"]
         one.read, one.bad, one.total = ({unit: found} if unit and found else {} for found in (scope["read"], scope["bad"], scope["total"]))
-        smaller = dict.fromkeys([found[0] for found in SMALLER.finditer(re.sub(rf"\b(?:{EMPTY})\b", " ", rest))] + ["another list of pages"] * bool(read or bad))
-        one.unclear = (f"beside \"scope:\" stands {', '.join(smaller)}",) if smaller else ()
+        smaller = dict.fromkeys(beside(rest, one, case) + ["another list of pages"] * bool(read or bad))
+        one.unclear = (f"beside \"scope:\" stands {', '.join(smaller)}; a place belongs to the name of the book, a remark to the last column",) if smaller else ()
     elif wrong:
         one.whole, one.unclear = False, (f"\"scope:\" cannot be read, {wrong}",)
     elif one.whole or one.read:
@@ -268,6 +268,14 @@ def visit(row, case, index):
     kin = {form(family_name(case.people[pid].name)) for pid in one.people} - {""}
     one.about = tuple(pid for name in sorted(given) for pid in given_names.get(name, ()) if not kin or form(family_name(case.people[pid].name)) in kin)
     return one
+
+
+def beside(text, one, case):
+    """The words beside "scope:" that are neither names, years and events nor PLAIN words."""
+    names = {word for pid in case.people for name in (case.people[pid].name, *case.people[pid].also) for word in name_words(name)} | {fold(word) for name in one.names.values() for word in re.findall(r"[^\W\d_]+", name)}
+    places = {fold(word) for word in re.findall(r"[^\W\d_]+", one.source) if word.istitle()}
+    text = YEARS.sub(" ", re.sub(rf"\b(?:[PSALCR]-\d+|{DAY.pattern}|{'|'.join(KINDS.values())}|not[ _-]found|no[ _-](?:match|results?)\w*|(?:volume|vol|film|roll)\.? \d+)\b|\bor (?=[^\W\d_])(?-i:(?![a-z]))", " ", text, flags=re.I))
+    return [word for word in re.findall(r"\w+", text) if fold(word) not in PLAIN and not (not word.islower() and (fold(word) in names or fold(word) in places or any(alike(form(word), known) for known in map(form, names))))]
 
 
 def spans(numbers):
@@ -307,6 +315,11 @@ def joined(visits):
     part = not complete and bool(units or any(one.partial or one.illegible for one in opened))
     return {"source": visits[0].source, "searches": [one.id for one in visits], "opened": bool(opened), "complete": complete, "in_part": part, "unclear": [f"{one.id}: {', '.join(one.unclear)}" for one in opened if one.unclear] if not complete else [],
             "index_only": bool(opened) and all(one.index for one in opened), "years": sorted({span for one in opened for span in one.years}), "units": units}
+
+
+def whole(visits):
+    """These visits together read every page."""
+    return bool(visits) and joined(visits)["complete"]
 
 
 def in_years(visits):
@@ -373,9 +386,10 @@ class Coverage:
             if any(not one.index and not one.unopened and one.outcome not in ("planned", "blocked") for one in same):
                 same = [one for one in same if not one.index]  # once somebody opened the book, only the book counts
             state = joined(same)
-            every_page = joined([one for one in same if one.every_name])["complete"] if any(one.every_name for one in same) else False
             tried = {key: word for one in same if one.outcome not in ("planned", "blocked") and not one.unopened for key, word in one.names.items() if overlap([key], names)}
             years, paged = in_years(group), in_years([one for one in same if one.whole or one.read])
+            parts = self.by_year(same, years)
+            every_page = all(whole([one for one in here if one.every_name]) for here in parts.values())  # in each year, not only in one of them
             reasons = []
             if all(one.unopened for one in group):
                 reasons.append("the source was only found, not opened")
@@ -401,8 +415,10 @@ class Coverage:
                 for cluster in clusters(tried):
                     if len(cluster) == 1:
                         reasons.append(f"only one spelling was tried: {tried[min(cluster)]}")
+                if tried and set(names) - set(tried):
+                    reasons.append(f"not looked for in the book itself: {', '.join(sorted(names[key] for key in set(names) - set(tried)))}")
             if state["complete"]:
-                reasons += self.halves(same, tried, years)
+                reasons += self.halves(parts, tried)
             missed = self.outside(tuple(dict.fromkeys(pid for one in group for pid in one.about or one.people)), {kind for one in group for kind in one.kinds}, years)
             reasons += [f"the years do not cover the {kind} of {self.case.name(pid)}: {event.shown()}" for pid, kind, event in missed]
             if not years and not state["units"] and not any(one.whole or one.every_name for one in group):
@@ -412,17 +428,21 @@ class Coverage:
                                   "years": spans(years), "reliable": not reasons, "reasons": reasons})
             self.again(group, people, tried, missed, {kind for one in group for kind in one.kinds}, years)
 
-    def halves(self, visits, tried, years):
-        """What the visits read only together: one spelling here and another there, one year here and another there."""
-        parts, short, late = defaultdict(set), set(), set()  # years that the same visits hold are one question
+    def by_year(self, visits, years):
+        """{years: the visits that hold them}. Years that the same visits hold are one question."""
+        held = defaultdict(set)
         for year in sorted(years):
-            parts[tuple(at for at, one in enumerate(visits) if not one.years or any(first <= year <= last for first, last in one.years))].add(year)
-        for at, held in (parts or {tuple(range(len(visits))): set()}).items():
-            here = [visits[n] for n in at]
-            if not joined(here if tried else [one for one in here if one.every_name] or here)["complete"]:
-                late |= held
+            held[tuple(at for at, one in enumerate(visits) if not one.years or any(first <= year <= last for first, last in one.years))].add(year)
+        return {frozenset(some): [visits[n] for n in at] for at, some in held.items()} or {frozenset(): visits}
+
+    def halves(self, parts, tried):
+        """What the visits read only together: one spelling here and another there, one year here and another there."""
+        short, late = set(), set()
+        for years, here in parts.items():
+            if not whole(here):
+                late |= years
             else:
-                short |= {word for key, word in tried.items() if not joined([one for one in here if key in one.names or one.every_name])["complete"]}
+                short |= {word for key, word in tried.items() if not whole([one for one in here if key in one.names or one.every_name])}
         return [f"not every page was read for the years {spans(late)}"] * bool(late) + [f"not every page was read for the spelling {', '.join(sorted(short))}"] * bool(short)
 
     def outside(self, people, kinds, years):

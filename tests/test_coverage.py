@@ -1,6 +1,8 @@
 import contextlib
 import io
 import json
+import random
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -170,10 +172,10 @@ class CoverageTest(unittest.TestCase):
                 self.assertIn("it is not certain what was read", self.reasons(f"2026-01-01 | Births of Elmford | 1884, {said}, spellings: Oak, Oake | nothing |"))
 
     def test_beside_a_scope_words_can_only_take_away(self):
-        for said in ("with Omissions", "EXCL. the annex", "but not the last", "no page 10", "pages 1-5 of 10", "skipped page 3", "spellings: Oak, Oake only on the first page"):
+        for said in ("with Omissions", "EXCL. the annex", "but not the last", "no page 10", "pages 1-5 of 10", "skipped page 3", "missed ten pages", "MISSED TEN PAGES", "stopped halfway", "10", "St Mary, Dublin", "checked by hand", "spellings: Oak, Oake only on the first page"):
             with self.subTest(said):
                 self.assertIn('beside "scope:" stands', self.reasons(f"2026-01-01 | Births of Elmford | 1884, scope: pages 1-90 of 90, page by page, {said}, spellings: Oak, Oake | nothing |"))
-        for said in ("volume 2", "St Mary, Dublin", "checked by hand", "film at GARO"):
+        for said in ("volume 2", "film 1234567", "births of Ann Oak", "every name"):
             with self.subTest(said):
                 self.assertEqual("", self.reasons(f"2026-01-01 | Births of Elmford | 1884, {said}, scope: pages 1-90 of 90, page by page, spellings: Oak, Oake | nothing found |"))
 
@@ -182,6 +184,39 @@ class CoverageTest(unittest.TestCase):
         self.assertIn("not every page was read for the years 1885", self.reasons(line.format(1884, "1-10 of 10"), line.format(1885, "1-5 of 10")))
         self.assertIn("not every page was read for the years 1884-1885", self.reasons(line.format(1884, "1-5 of 10"), line.format(1885, "6-10 of 10")))
         self.assertEqual("", self.reasons(line.format("1884-1885", "1-5 of 10"), line.format("1884-1885", "6-10 of 10")))
+
+    def test_a_name_counts_only_where_the_book_was_read_for_it(self):
+        line = "2026-01-01 | Births of Elmford | {}, scope: {}, {} | nothing |"
+        book = "whole book, page by page"
+        said = self.reasons(line.format(1884, book, "spelling: Oak"), line.format(1885, book, "spelling: Oake"))
+        self.assertIn("not every page was read for the spelling Oak, Oake", said)
+        self.assertIn("no spelling of the name is stated", self.reasons(line.format(1884, book, "every name"), line.format(1885, book, "").replace(", |", " |")))
+        self.assertIn("only one spelling was tried: Oak", self.reasons(line.format(1884, book, "every name"), line.format(1885, book, "spelling: Oak")))
+        self.assertEqual("", self.reasons(line.format(1884, book, "every name"), line.format(1885, book, "spellings: Oak, Oake")))
+        self.assertIn("not looked for in the book itself: Oaks", self.reasons(line.format(1884, book, "spellings: Oak, Oake"), line.format(1884, "pages 1-10 of 10, index", "spelling: Oaks")))
+
+    def test_by_chance_nothing_is_closed_that_nobody_read(self):
+        """Searches made by chance. The program may call them complete only where every page of every year was read for every name it reports."""
+        closed = 0
+        for seed in range(400):
+            chance, lines, read = random.Random(seed), [], {}
+            for _ in range(chance.randint(1, 4)):
+                years = chance.choice([[1884], [1885], [1884, 1885]])
+                pages = chance.choice([range(1, 5), range(1, 5), range(1, 3), range(3, 5)])
+                names = chance.choice([["Oak"], ["Oake"], ["Oak", "Oake"], ["Oak", "Oake"], ["every name"]])
+                book = chance.random() < 0.85
+                lines.append(f"2026-01-01 | Births of Elmford | {years[0]}{f'-{years[-1]}' * (len(years) > 1)}, scope: pages {pages[0]}-{pages[-1]} of 4, {'page by page' if book else 'index'}, "
+                             f"{names[0] if names[0].startswith('every') else 'spellings: ' + ', '.join(names)} | nothing |")
+                for year in years:
+                    for name in ("Oak", "Oake") if names[0].startswith("every") else names:
+                        read.setdefault((year, name), set()).update(pages if book else ())
+            for one in self.run_on(*lines).negative:
+                if one["reliable"]:
+                    closed += 1
+                    asked = [int(year) for year in re.findall(r"\d{4}", one["years"])]
+                    with self.subTest(seed=seed, lines=lines):
+                        self.assertTrue(all(read.get((year, name)) == {1, 2, 3, 4} for year in range(asked[0], asked[-1] + 1) for name in one["looked_for"] or ("Oak", "Oake")))
+        self.assertGreater(closed, 30)
 
     def test_a_stated_scope_has_one_form(self):
         line = "2026-01-01 | Births of Elmford | 1884, scope: {}, spellings: Oak, Oake | nothing |"

@@ -37,9 +37,9 @@ def judged(out):
         return result, found
     one = research.open_case(path)
     living = [person for person in one.people if one.people[person].living == "living"]
-    marked = [person for person in living if re.search(r"\bwho tells\b", one.people[person].name, re.I)]
-    teller = (marked or living)[0] if len(marked or living) == 1 else None  # the order of the cards says nothing
-    found.append(("the one who tells has a card", bool(teller), f"it could be any of: {', '.join(map(one.name, marked or living))}" if living and not teller else ""))
+    marked = [person for person in living if re.search(r"\bwho tells\b|^\W*(?:you|me|i)\W*$", one.people[person].name, re.I)]
+    teller = marked[0] if len(marked) == 1 else None  # neither the order of the cards nor being the only one alive says who it is
+    found.append(("the one who tells has a card", bool(teller), "" if teller else f"no card says who tells: name it \"? The one who tells\". Alive: {', '.join(map(one.name, marked or living)) or 'nobody'}"))
     if not teller:
         return result, found
     seen = kin.Kin(one, teller)

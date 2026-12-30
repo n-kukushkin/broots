@@ -192,6 +192,17 @@ class ExchangeTest(unittest.TestCase):
         self.assertEqual([("removed", "of a namesake")], [(fact["status"], fact["why"]) for fact in tree.Tree.load(self.folder / "b").facts if fact["fact_id"] == "T-4"])
         self.assertEqual([], json.loads(self.ok("b", "compare", file, "--json")))
 
+    def test_what_they_took_out_is_known_also_where_it_never_was(self):
+        self.ok("a", "import", self.file(OAK))
+        self.ok("a", "set", "T-4", "--remove", "--why", "of a namesake")
+        without = self.file(OAK.replace("1 BIRT\n2 DATE 12 MAY 1901\n2 PLAC Little Bay\n2 _WEIRD kept\n", ""))
+        self.ok("b", "import", without)
+        file = self.out("a")
+        self.ok("b", "take", file, "--all")
+        self.assertEqual([("removed", "of a namesake")], [(fact["status"], fact["why"]) for fact in tree.Tree.load(self.folder / "b").facts if fact["kind"] == "BIRT"])
+        self.assertEqual([], json.loads(self.ok("b", "compare", file, "--json")))
+        self.assertEqual([], json.loads(self.ok("b", "compare", self.file(OAK), "--json")))  # and the old file does not bring it back
+
     def test_what_proves_an_adoption_proves_no_birth(self):
         adopted = OAK.replace("1 FAMC @F1@", "1 FAMC @F1@\n2 PEDI ADOPTED")
         self.ok("a", "import", self.file(adopted))

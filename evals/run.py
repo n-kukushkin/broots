@@ -31,7 +31,7 @@ def ask_claude(args, family, out, message, session):
     command += ["--settings", args.settings] if args.settings else ["--permission-mode", "acceptEdits"]
     done = ask(command + (["--resume", session] if session else []), family)
     reply = json.loads(done) if done else {}
-    if reply.get("is_error"):  # stopped half-way, for example at the limit of turns: no answer of the agent
+    if reply.get("is_error") or reply.get("subtype", "success") != "success":  # stopped half-way, for example at the limit of turns: no answer of the agent
         print(reply.get("subtype"), str(reply.get("result"))[-2000:], file=sys.stderr)
         return None, None, 0
     return reply.get("result"), reply.get("session_id"), reply.get("total_cost_usd", 0)

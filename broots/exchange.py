@@ -266,6 +266,12 @@ def decisions(ours, theirs):
             for mine, other in pairs(ours, theirs) if other["status"] not in UNDECIDED and decision(mine) != decision(other)]
 
 
+def taken_out(ours, theirs):
+    """What the other installation took out of somebody whom we have, and we never had: without it the next file would bring it in as something new."""
+    owners, met = {fact["owner"] for fact in ours.facts}, {id(other) for _, other in pairs(ours, theirs)}
+    return [fact for fact in theirs.facts if fact["status"] == "removed" and fact["as_imported"] and fact["owner"] in owners and id(fact) not in met]
+
+
 def own_numbers(tree):
     """People and families that somebody made here, not in a file: {number: something that stays the same}."""
     uids = {row["xref"]: row["uid"] or row["name"] for row in tree.people}

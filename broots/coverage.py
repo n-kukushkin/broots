@@ -484,8 +484,8 @@ class Coverage:
                     if event.place and since(event.sources) and event.standing != "refuted" and fold(event.place.split(",")[0]) not in where:
                         add("place", f"a place of {self.case.name(pid)} came to light: {event.place}", since(event.sources))
         about = defaultdict(list)
-        for ref, row in self.case.sources.items():
-            for pid in re.split(r"[;,\s]+", row.get("person_ids") or ""):
+        for ref, one in self.case.sources.items():
+            for pid in one.people:
                 about[pid].append(ref)
         for pid in self.case.people:
             found = since(about.get(pid, []))

@@ -28,10 +28,28 @@ class LoadTest(unittest.TestCase):
             self.assertGreater(data["total_bytes"], 0)
             self.assertTrue(0 <= data["free_bytes"] <= data["total_bytes"])
             self.assertGreaterEqual(data["disk_free_bytes"], 0)
-            self.assertTrue(0 <= data["cpu_percent"] <= 100)
+            if data["cpu_percent"] is not None:
+                self.assertTrue(0 <= data["cpu_percent"] <= 100)
             if data["swap_used_bytes"] is not None:
                 self.assertGreaterEqual(data["swap_used_bytes"], 0)
         self.assertIsNone(load.now(folder)["disk_free_bytes"])
+
+    @patch.object(load.time, "sleep")
+    def test_cached_cpu_sample_eventually_moves(self, sleep):
+        readings = iter([(100, 20)] * 20 + [(120, 25)])
+        self.assertEqual(load._busy(lambda: next(readings)), 75)
+        self.assertEqual(sleep.call_count, 20)
+
+    @patch.object(load.time, "sleep")
+    def test_frozen_cpu_sample_stays_unknown_and_wait_is_bounded(self, sleep):
+        self.assertIsNone(load._busy(lambda: (100, 20)))
+        self.assertAlmostEqual(sum(call.args[0] for call in sleep.call_args_list), 1.5)
+
+    @patch.object(load.time, "sleep")
+    def test_moving_cpu_needs_no_extra_wait(self, sleep):
+        readings = iter([(100, 20), (110, 30)])
+        self.assertEqual(load._busy(lambda: next(readings)), 0)
+        sleep.assert_called_once_with(0.1)
 
     def test_resident_memory_includes_a_live_child(self):
         with subprocess.Popen([sys.executable, "-I", "-c", CHILD], text=True,

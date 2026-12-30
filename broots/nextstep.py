@@ -97,8 +97,8 @@ class Next:
 
     def told(self, link):
         """The family said so, or it stands in their own tree file without a source. Somebody else's tree or an index is not their word."""
-        kinds = [self.case.sources[ref].get("source_type") for ref in link["sources"] if ref in self.case.sources]
-        return not any(kinds) or any("memory" in (kind or "").casefold() for kind in kinds)
+        kinds = [self.case.sources[ref].kind for ref in link["sources"] if ref in self.case.sources]
+        return not any(kinds) or any("memory" in kind.casefold() for kind in kinds)
 
     def alive(self, person):
         """Alive, or perhaps: nobody has said that they died."""

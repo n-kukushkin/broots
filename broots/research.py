@@ -55,13 +55,41 @@ class Source:
 
 
 @dataclass
+class Search:
+    """One line of the search log, as somebody wrote it. What it proves is for coverage.py to say."""
+    id: str
+    when: str = ""
+    people: tuple = ()
+    goal: str = ""
+    query: str = ""
+    filters: str = ""
+    source: str = ""
+    result: str = ""
+    found: tuple = ()  # numbers of sources
+    blocker: str = ""
+    next: str = ""
+    scope: str = ""
+
+
+def ids_in(text):
+    return tuple(filter(None, re.split(r"[;,\s]+", text or "")))
+
+
+def searches(rows):
+    """The rows of search-log.csv."""
+    get = lambda row, name: " ".join((row.get(name) or "").split())
+    return [Search(get(row, "search_id"), get(row, "timestamp"), ids_in(row.get("target_person_ids")), get(row, "research_goal"), get(row, "query"), get(row, "filters"), get(row, "source_or_domain"),
+                   get(row, "result_status"), ids_in(row.get("artifact_ids")), get(row, "blocker"), get(row, "next_step"), get(row, "scope")) for row in rows]
+
+
+@dataclass
 class Research:
     place: str
     people: dict = field(default_factory=dict)
     links: dict = field(default_factory=dict)  # as evidence.relations gives them
     events: list = field(default_factory=list)
     sources: dict = field(default_factory=dict)  # id: Source
-    searches: list = field(default_factory=list)
+    searches: list = field(default_factory=list)  # Search, in the order of the log
     notes: list = field(default_factory=list)
     rejected: set = field(default_factory=set)  # (parent, child, role): links that somebody looked at and rejected, and nothing else supports. Role None: of any kind
 
@@ -130,9 +158,9 @@ def from_tables(tables, place):
         lost = [person for person in (a, b) if person not in case.people]
         if lost:
             raise ValueError(f"{link['ids'][0]}: there is no person {lost[0]} in person-register.csv")
-    case.sources = {one: Source(one, row.get("source_type") or "", tuple(re.split(r"[;,\s]+", row.get("person_ids") or "")))
+    case.sources = {one: Source(one, row.get("source_type") or "", ids_in(row.get("person_ids")))
                     for row in tables.get("artifact-register.csv", []) for one in [clean(row, "artifact_id")]}
-    case.searches = tables.get("search-log.csv", [])
+    case.searches = searches(tables.get("search-log.csv", []))
     return case.index()
 
 

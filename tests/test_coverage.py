@@ -42,7 +42,7 @@ class CoverageTest(unittest.TestCase):
         path = self.folder / "family.md"
         path.write_text(record + "".join(f"- {line}\n" for line in lines), encoding="utf-8")
         case = open_case(path)
-        return coverage.Coverage(case, coverage.rows_of(case))
+        return coverage.Coverage(case, coverage.searches_of(case))
 
     def reasons(self, *lines):
         return " / ".join(why for one in self.run_on(*lines).negative for why in one["reasons"])
@@ -163,7 +163,7 @@ class CoverageTest(unittest.TestCase):
             self.assertEqual(tree.main(["--tree", str(self.folder / "tree"), "import", str(self.folder / "a.ged")]), 0)
         found = self.run_on("2026-01-01 | Births of Elmford | 1884, scope: whole book, page by page, spelling: Oak | nothing |", record="## Searches\n")
         self.assertEqual(open_case(self.folder).place, str(self.folder / "tree"))
-        found = coverage.Coverage(open_case(self.folder), coverage.rows_of(open_case(self.folder)))
+        found = coverage.Coverage(open_case(self.folder), coverage.searches_of(open_case(self.folder)))
         self.assertIn("the spelling Oake is known and was not tried", [one["what"] for one in found.recheck])
     def test_free_words_never_make_a_search_complete(self):
         for said in ("all pages except the last ten", "all pages, only the first half was checked", "ALL PAGES SAVE TWO", "all pages 10-90", "the whole book without the appendix", "all pages OMITTING pages 40-45", "all pages with Omissions",

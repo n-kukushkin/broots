@@ -90,10 +90,10 @@ class ReviewTest(Cases):
         path = self.write(record("## People\n### P-1 Lia Vale\n- living: no\n- born: 1900, Rome\n## Searches\n- 2026-01-01 | A | P-1 births 1900 scope: pages 1-5 of 10, page by page, every name | nothing |\n- 2026-01-02 | A | P-1 births 1900 scope: pages 6-10 of 10, page by page, spellings: Vale | nothing |\n"
                                  "- 2026-01-01 | B | P-1 births 1900 all pages every name index only | nothing |\n- 2026-01-02 | B | P-1 births 1900 pages 1-2 of 10 every name | partly read |\n"))
         case = open_case(path)
-        self.assertEqual([False, False], [one["reliable"] for one in coverage.Coverage(case, coverage.rows_of(case)).negative])
+        self.assertEqual([False, False], [one["reliable"] for one in coverage.Coverage(case, coverage.searches_of(case)).negative])
         self.assertNotIn("do not repeat", nextstep.shown(nextstep.Next(case, "P-1")))
         whole = open_case(self.write(path.read_text(encoding="utf-8").replace("spellings: Vale", "every name")))
-        self.assertTrue(coverage.Coverage(whole, coverage.rows_of(whole)).negative[0]["reliable"])
+        self.assertTrue(coverage.Coverage(whole, coverage.searches_of(whole)).negative[0]["reliable"])
 
     def test_8_christened_later_than_born(self):
         events = "event_id,person_id,event_type,date\nE-1,P-1,death,1901\n{}E-3,P-2,christening,1905-01-01\n"
@@ -170,7 +170,7 @@ class SecondReviewTest(Cases):
 
     def test_26_pages_without_a_spelling_count_for_none(self):
         case = open_case(self.write(record("## People\n### P-1 Lia Vale\n- living: no\n- born: 1900, Rome\n## Searches\n- 2026-01-01 | A | P-1 births 1900 pages 1-5 of 10 | nothing |\n- 2026-01-02 | A | P-1 births 1900 scope: pages 6-10 of 10, page by page, spellings: Vale, Vail | nothing |\n")))
-        self.assertEqual([False], [one["reliable"] for one in coverage.Coverage(case, coverage.rows_of(case)).negative])
+        self.assertEqual([False], [one["reliable"] for one in coverage.Coverage(case, coverage.searches_of(case)).negative])
 
 
 if __name__ == "__main__":

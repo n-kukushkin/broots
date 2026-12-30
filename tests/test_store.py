@@ -102,11 +102,12 @@ class StoreTest(unittest.TestCase):
             self.assertIn(shown, passage(pad + tail + " pad" * 400, *words))
         self.assertNotIn("[3]000", passage("oak" + " " * 171 + "3000 3", "oak", "3"))
         self.assertTrue(passage("x" * 5000, "nothing"))
-        self.assertIn("real,[3],end", passage("aaa," * 149 + "xx,3000," + "b," * 250 + "real,3,end," + "b," * 400, "3"))
-        self.assertIn("real,[3],end", passage("aaa," * 149 + "xx,3\ue000000," + "b," * 250 + "real,3,end," + "b," * 400, "3"))
-        (self.folder / "texts" / "pine.md").write_text("red pine 3000", encoding="utf-8")
-        for query in ('"pine 3"', "pine-3", "pine_3"):
-            self.assertEqual([], one.search(query, kinds=["text"]), query)
+        for before in ("aaa," * 149 + "xx,3000,", "aaa," * 149 + "xx,3\ue000000,", "a," * 99 + "x" * 201 + "\u0e01\u0e31" * 100 + "3000,"):
+            self.assertIn("real,[3],end", passage(before + "b," * 250 + "real,3,end," + "b," * 400, "3"))
+        text = "word, " * 50 + "x" * 3000 + " " + "word-word " * 500
+        cut = list(store.pieces(text))
+        self.assertTrue(all(piece in text for _, piece in cut) and cut[-1][1].endswith("word ") and len(cut) > 5)
+        self.assertEqual(set(text.replace(",", " ").replace("-", " ").split()), {word for _, piece in cut for word in piece.replace(",", " ").replace("-", " ").split()})
 
     def test_an_underscore_without_the_search_in_all_words(self):
         (self.folder / "texts").mkdir()

@@ -8,6 +8,7 @@ Every question first compares the files with what was read. Only the places that
 complete state. Changes go the other way: commits.py writes the files, refuses whoever read an older state, and the index follows.
 """
 import argparse
+import bisect
 import contextlib
 import datetime
 import functools
@@ -17,7 +18,6 @@ import os
 import re
 import sqlite3
 import sys
-import unicodedata
 import zlib
 from collections import defaultdict
 from contextlib import contextmanager
@@ -32,7 +32,6 @@ from .research import REGISTERS, from_tables, from_tree
 from .tree import Tree, unpack
 
 TOKENS = "tokenize = \"unicode61 remove_diacritics 2\""  # where a word begins and ends
-WORD = {"Lu", "Ll", "Lt", "Lm", "Lo", "Nd", "Nl", "No", "Co", "Mn", "Mc", "Me"}  # what SQLite keeps inside a word, and marks
 VERSION = 1  # of the tables below. Another number: the index is built anew
 MARK = 0x62726F6F  # application_id, so that no other database is ever overwritten
 MODULES = Path(__file__).resolve().parent / "modules"
@@ -134,14 +133,21 @@ def excerpts(bodies, tokens):
 
 
 def pieces(body, size=600, over=200):
-    """(number, piece): each begins and ends between words and repeats the end of the one before, so that words near each other stand together in one."""
-    def between(places, otherwise):
-        return next((place for place in places if unicodedata.category(body[place]) not in WORD), otherwise)
+    """(number, piece): each repeats the end of the one before, so that words near each other stand together in one.
+
+    It is cut only where a word ends for certain, at a space or a plain sign. Where there is none the piece grows: half a word would be a find that is none.
+    """
+    cuts = [found.start() for found in re.finditer(r"[\x00-\x2f\x3a-\x40\x5b-\x60\x7b-\x7f]", body)]
     number, begin = 1, 0
     while begin + size < len(body):
-        end = between(range(begin + size, begin + over, -1), begin + size)
+        at = bisect.bisect_right(cuts, begin + size) - 1
+        if at < 0 or cuts[at] <= begin + over:
+            at += 1
+        if at == len(cuts):
+            break
+        end = cuts[at]
         yield number, body[begin:end]
-        number, begin = number + 1, between(range(end - over, end), end - over)
+        number, begin = number + 1, max(begin + 1, cuts[bisect.bisect_left(cuts, end - over)])
     yield number, body[begin:]
 
 

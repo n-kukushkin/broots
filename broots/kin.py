@@ -10,8 +10,7 @@ import json
 import sys
 from heapq import heappop, heappush
 
-from .research import open_case
-from .together import warning
+from .together import for_person
 
 STEP = {"parent": 1, "child": -1, "partner": 0}
 WAYS = 64
@@ -199,12 +198,10 @@ def main(argv=None):
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:
-        case = open_case(args.case)
-        if not case.people:
-            raise ValueError("the record has no people yet")
-        data = Kin(case, args.person or next(iter(case.people))).as_data()
-        note = warning(args.case)
-        print(note, end="\n" * bool(note), file=sys.stderr)
+        case, person, note = for_person(args.case, args.person)
+        data = Kin(case, person).as_data()
+        if note:
+            print(note, file=sys.stderr)
     except (OSError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

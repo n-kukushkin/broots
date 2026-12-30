@@ -32,11 +32,12 @@ def brief(folder):
 
 
 def gathered(folder):
-    case, seen = open_case(folder), together.view(folder)
+    # Older callers may pass a single record. Keep that report isolated from siblings.
+    case, seen = (open_case(folder), together.view(folder)) if folder.is_file() else together.selected(folder)
     words, corrections = sections(folder)
     first = next(iter(case.people), None)
     steps = Next(case, first) if first else None
-    log = Coverage(case, rows_of(case))
+    log = steps.log if steps else Coverage(case, rows_of(case))
     links = [link["standing"] for key, link in case.links.items() if key[0] == "parent-of"]
     line, now, known = [], [first] if first else [], set()
     while now and len(line) < 12:  # upwards from the first person, one generation in a line

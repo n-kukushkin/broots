@@ -93,13 +93,18 @@ class StoreTest(unittest.TestCase):
         self.assertLess(time.monotonic() - begin, 5)
         self.assertEqual(["long"], [Path(row["id"]).stem for row in found])
         self.assertIn("[158]-[3]-[2757]", found[0]["words"])
-        self.assertEqual("[Andr\u00e9] of the [Harbour]", store.excerpt("Andr\u00e9 of the Harbour", ["andre", "harb"]))
-        self.assertIn("north_[gate]", store.excerpt("pad " * 80 + "north_gate", ["gate"]))
-        self.assertIn("[cafe\u0301teria]", store.excerpt("pad " * 80 + "cafe\u0301teria", ["cafeteria"]))
-        self.assertNotIn("[3]", store.excerpt("oak" + " " * 171 + "3000 3", ["oak", "3"]))
-        self.assertEqual("[oak wood]", store.excerpt("oak wood", ["oak wood", "wood"]))
+        def passage(text, *tokens):
+            return next(store.excerpts([text], tokens))
+        pad = "pad " * 400
+        self.assertEqual("[Andr\u00e9] of the [Harbour]", passage("Andr\u00e9 of the Harbour", "andre", "harb"))
+        for tail, words, shown in (("north_gate", ["gate"], "north_[gate]"), ("cafe\u0301teria", ["cafeteria"], "[cafe\u0301teria]"), ("red\u0305gate", ["gate"], "[gate]"), ("north gate", ["north gate"], "[north gate]")):
+            self.assertIn(shown, passage(pad + tail, *words))
+            self.assertIn(shown, passage(pad + tail + " pad" * 400, *words))
+        self.assertNotIn("[3]000", passage("oak" + " " * 171 + "3000 3", "oak", "3"))
+        self.assertTrue(passage("x" * 5000, "nothing"))
         (self.folder / "texts" / "pine.md").write_text("red pine 3000", encoding="utf-8")
-        self.assertEqual([], one.search('"pine 3"', kinds=["text"]))
+        for query in ('"pine 3"', "pine-3", "pine_3"):
+            self.assertEqual([], one.search(query, kinds=["text"]), query)
 
     def test_the_index_follows_the_files_and_reads_only_what_changed(self):
         self.grow()

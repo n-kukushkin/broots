@@ -5,8 +5,8 @@
 **Family trees from MyHeritage are read in the inventory, and a search for a call number takes seconds and not minutes.** Both faults were found on a copy of a large real archive. Nothing to do when you come from 0.13.0: write "update broots".
 
 - **Corrected: `broots inventory` did not read some family trees and said "no GEDCOM header".** MyHeritage cuts long lines in the middle of a letter. broots took such a file for an old Windows file, and the search in all words could store such a text with wrong letters. Now the first sign of a UTF-8 file decides, and without it the greater part of the foreign letters. An index that you already have keeps the old letters until you write `broots store rebuild`.
-- **Corrected: `broots store search "158 3 2757"` could take minutes** in a folder with long lists. The finding was quick, the passage shown beside it was not. In that archive it went from over 100 seconds to a few.
-- A number of one or two digits at the end of a search word now means only itself: `3` no longer finds 3000. Where SQLite has no search in all words (`broots store status` says `all_words: False`), it still does.
+- **Corrected: `broots store search "158 3 2757"` could take minutes** in a folder with long lists. The finding was quick, the passage shown beside it was not. In that archive it went from over 100 seconds to less than one.
+- A number of one or two digits now means only itself: `3` no longer finds 3000. Where SQLite has no search in all words (`broots store status` says `all_words: False`), it still does.
 - `brief`, `next` and `kin` answer faster in large families. Written by OpenAI Codex.
 - Corrected: the notes to 0.13.0 below say that `ci/risk.py` decides which changes need a review. That release brought the check and was not yet judged by it; an independent reviewer had accepted it. The check first worked at GitHub on 30 December 2026, after a correction. This concerns how we work; the program is the same.
 

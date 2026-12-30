@@ -199,12 +199,12 @@ The person has one conversation with one agent. They never open a second session
 | Mark | When |
 |---|---|
 | independent | a clean context, only the closed set, and a barrier that was tried: a test file in the family folder could not be opened |
-| separate, not isolated | a clean context and the closed set, but the helper could have opened the family folder |
-| self-check | everything else: the agent that knew the answer looked again, the helper was told it or got no closed set, or the platform has no helpers. What was missing is written beside it |
+| separate, not isolated | a clean context and only the papers and the question, but the helper could have opened the family folder |
+| self-check | everything else: the agent that knew the answer looked again, the helper was told it, or the platform has no helpers. What was missing is written beside it |
 
 Two readers of one model may make the same mistake, so the mark also names the model. Neither Claude Code nor Codex describes a limit of folders for a single helper (pages read on 30 December 2026). Until a barrier has been tried on a platform, "separate, not isolated" is the most that may be written there.
 
-**What is here today:** the main agent may call a helper for a second look or a long book, by its instructions, and `commits` keeps several writers from overwriting each other. **Not here yet:** the written duties, the closed set, the marks, a program that refuses a helper that writes a conclusion into the record, and a trial with real helpers. **Two guides still say something else** and change together with a trial: `start.md` calls the look of any helper with a clean context an "independent check", which by these marks is a self-check until the closed set is here; `larger-family-case.md` speaks of several sessions for many lines at once. See the [roadmap](ROADMAP.md).
+**What is here today:** the main agent may call a helper for a second look or a long book, by its instructions, and `commits` keeps several writers from overwriting each other. **Not here yet:** the written duties, the closed set, a program that checks the marks, a program that refuses a helper that writes a conclusion into the record, and more than a first small trial with a real helper. Until then the main agent puts the papers together by hand, by the rule in `start.md`, and "independent" is not used at all; the name of the model is not asked for yet. See the [roadmap](ROADMAP.md).
 
 ## Three separate places
 

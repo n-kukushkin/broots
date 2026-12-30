@@ -9,6 +9,7 @@ Together they give one of four standings:
 """
 import re
 from collections import defaultdict
+from dataclasses import dataclass
 
 from . import textio
 
@@ -64,39 +65,59 @@ def read_rows(path, key, required=False):
     return rows
 
 
-def relations(rows):
-    """({(kind, a, b): link}, notes) out of the rows of relationship-register.csv. kind is "parent-of" (a is the parent) or "spouse-of".
+@dataclass
+class Tie:
+    """One statement about two people, whatever it was written in. Several of them make a link."""
+    id: str
+    kind: str  # "parent-of" (a is the parent) or "spouse-of"; anything else is reported and left out
+    a: str
+    b: str
+    role: str = ""  # as written, small letters. Empty: the statement does not say, which is not the same as "by birth"
+    status: str = "unassessed"
+    sources: tuple = ()
+    against: tuple = ()
+    why: str = ""
+    alternatives: tuple = ()
 
-    Several rows may speak about the same two people. The weakest status counts. A rejected row beside others makes the link disputed; alone it takes
+
+def ties(rows):
+    """The rows of relationship-register.csv."""
+    return [Tie(clean(row, "relationship_id"), clean(row, "relationship_type").casefold(), clean(row, "person_a_id"), clean(row, "person_b_id"), clean(row, "biological_legal_household").casefold(),
+                status_of(row), tuple(split_ids(clean(row, "supporting_artifact_ids"))), tuple(split_ids(clean(row, "contradicting_artifact_ids"))), clean(row, "rationale"),
+                tuple(split_ids(clean(row, "alternatives")))) for row in rows]
+
+
+def relations(told):
+    """({(kind, a, b): link}, notes) out of many ties. kind is "parent-of" (a is the parent) or "spouse-of".
+
+    Several ties may speak about the same two people. The weakest status counts. A rejected row beside others makes the link disputed; alone it takes
     the link out. A rejected adoption says nothing against a birth, and the other way round; a rejected row without a role speaks against both.
     """
     notes, groups, rejected = [], defaultdict(dict), defaultdict(list)
-    for row in rows:
-        number, kind = clean(row, "relationship_id"), clean(row, "relationship_type").casefold()
-        kind = "spouse-of" if kind == "spouse" else kind
+    for tie in told:
+        number, a, b, status = tie.id, tie.a, tie.b, tie.status
+        kind = "spouse-of" if tie.kind == "spouse" else tie.kind
         if kind not in ("parent-of", "spouse-of"):
             notes.append(f"{number}: skipped, " + (f"write {kind} as parent-of" if kind in LOOKALIKES else f"unknown type {kind!r}"))
             continue
-        a, b = clean(row, "person_a_id"), clean(row, "person_b_id")
         if not a or not b:
             notes.append(f"{number}: skipped, a person id is missing")
             continue
         if a == b:
             raise ValueError(f"{number}: a person cannot be " + ("their own parent" if kind == "parent-of" else "related to themselves"))
         key = (kind, *(sorted((a, b)) if kind == "spouse-of" else (a, b)))
-        written, status = clean(row, "biological_legal_household").casefold(), status_of(row)
-        role, against = written if written in NON_BIOLOGICAL else "", split_ids(clean(row, "contradicting_artifact_ids"))
+        role = tie.role if tie.role in NON_BIOLOGICAL else ""
         if status == "contradicted":
-            rejected[key].append((role if written else None, number, against, clean(row, "rationale")))
+            rejected[key].append((role if tie.role else None, number, tie.against, tie.why))
             continue
         if status not in KNOWN:
             notes.append(f"{number}: unknown status {status!r}, treated as not proven")
         link = groups[key].setdefault(role, {"ids": [], "status": status, "role": role, "against": [], "why": [], "sources": [], "alternatives": []})
         link["ids"].append(number)
-        link["sources"] += [one for one in split_ids(clean(row, "supporting_artifact_ids")) if one not in link["sources"]]
-        link["against"] += [one for one in against if one not in link["against"]]
-        link["why"] += [why for why in [clean(row, "rationale")] if why]
-        link["alternatives"] += [one for one in split_ids(clean(row, "alternatives")) if one not in link["alternatives"]]
+        link["sources"] += [one for one in tie.sources if one not in link["sources"]]
+        link["against"] += [one for one in tie.against if one not in link["against"]]
+        link["why"] += [tie.why] if tie.why else []
+        link["alternatives"] += [one for one in tie.alternatives if one not in link["alternatives"]]
         if strength(status) < strength(link["status"]):
             link["status"] = status
     links = {}

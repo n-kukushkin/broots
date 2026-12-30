@@ -11,13 +11,13 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from .evidence import CORROBORATED, SUPPORTED, circle, read_rows, relations
+from .evidence import CORROBORATED, SUPPORTED, circle, read_rows, relations, ties
 
 
 def load_links(case_dir):
     """({(child, parent): link}, notes): the parents by birth, or by what the record leaves open. What a link holds: evidence.relations."""
     path = Path(case_dir) / "relationship-register.csv"
-    found, notes = relations(read_rows(path, "relationship_id", required=True))
+    found, notes = relations(ties(read_rows(path, "relationship_id", required=True)))
     links = {}
     for (kind, parent, child), link in found.items():
         if kind == "parent-of" and link["role"]:

@@ -16,8 +16,8 @@ from .consistency import Check
 from .coverage import Coverage, rows_of
 from .kin import Kin
 from .names import unnamed
-from .research import biological, open_case
-from .together import warning
+from .research import biological
+from .together import for_person
 
 # In this order. The number is the place of the rule, the words are the reason shown to the person.
 RULES = {"read": "it is already found and nobody has read it", "conflict": "two statements cannot both be true, and everything above rests on them",
@@ -203,12 +203,10 @@ def main(argv=None):
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:
-        case = open_case(args.case)
-        if not case.people:
-            raise ValueError("the record has no people yet")
-        found = Next(case, args.person or next(iter(case.people)))
-        note = warning(args.case)
-        print(note, end="\n" * bool(note), file=sys.stderr)
+        case, person, note = for_person(args.case, args.person)
+        found = Next(case, person)
+        if note:
+            print(note, file=sys.stderr)
     except (OSError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

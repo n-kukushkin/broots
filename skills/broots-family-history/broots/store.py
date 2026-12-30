@@ -8,14 +8,18 @@ Every question first compares the files with what was read. Only the places that
 complete state. Changes go the other way: commits.py writes the files, refuses whoever read an older state, and the index follows.
 """
 import argparse
+import bisect
+import contextlib
 import datetime
 import functools
 import hashlib
+import itertools
 import json
 import os
 import re
 import sqlite3
 import sys
+import unicodedata
 import zlib
 from collections import defaultdict
 from contextlib import contextmanager
@@ -29,6 +33,7 @@ from .names import name_words
 from .research import REGISTERS, from_tables, from_tree
 from .tree import Tree, unpack
 
+TOKENS = "tokenize = \"unicode61 remove_diacritics 2\""  # where a word begins and ends
 VERSION = 1  # of the tables below. Another number: the index is built anew
 MARK = 0x62726F6F  # application_id, so that no other database is ever overwritten
 MODULES = Path(__file__).resolve().parent / "modules"
@@ -102,6 +107,97 @@ def asks(question):
         finally:
             store.db.execute("COMMIT")
     return asked
+
+
+def whole(word):
+    """The beginning of a short number is in half of all rows: "3" stands for 3 and not for 3000, which is also what a call number means."""
+    last = word.split()[-1]
+    return last.isdigit() and len(last) < 3
+
+
+def excerpts(bodies, tokens):
+    """For each text the place that holds most of the words, with the words in brackets.
+
+    SQLite finds and marks them, so that words end where they end in the search itself; but in short pieces, because a long table with many numbers takes minutes.
+    """
+    ways = [f'"{one}"' + ("" if whole(one) else "*") for one in tokens]
+    longest = max([8, *(len(re.findall(r"[^\W_]+", one)) for one in tokens)])
+    with contextlib.closing(sqlite3.connect(":memory:")) as db:
+        db.execute(f"CREATE VIRTUAL TABLE piece USING fts5(body, {TOKENS})")
+        for body in bodies:
+            body = body.replace("\x02", " ").replace("\x03", " ")  # our marks
+            db.execute("DELETE FROM piece")
+            db.executemany("INSERT INTO piece(rowid, body) VALUES (?, ?)", pieces(body, words=longest))
+            for query in (" AND ".join(ways), " OR ".join(ways)):
+                found = db.execute("SELECT rowid FROM piece WHERE piece MATCH ? ORDER BY rank, rowid LIMIT 1", (query,)).fetchone()
+                if found:
+                    marked = db.execute("SELECT highlight(piece, 0, char(2), char(3)) FROM piece WHERE piece MATCH ? AND rowid = ?", (query, found[0])).fetchone()[0]
+                    yield passage(marked, tokens, found[0] > 1)
+                    break
+            else:
+                yield " ".join(body[:160].split())
+
+
+def passage(marked, tokens, later, room=16):
+    """About sixteen words around the best place of a marked piece. snippet() of SQLite would do, but it cuts a phrase at its edge."""
+    parts, hits, size = [], [], 0
+    for part in marked.split("\x02"):
+        inside, end, rest = part.partition("\x03")
+        if end:
+            hits.append((size, size + len(inside)))
+        parts.append(inside + rest)
+        size += len(parts[-1])
+    text, wanted = "".join(parts), [plain(one) + (" " if whole(one) else "") for one in tokens]
+    signs = "".join("x" if sign.isalnum() or unicodedata.category(sign)[0] == "M" else " " for sign in text)
+    starts = [found.start() for found in re.finditer("x+", signs)] or [0]
+    best, most = hits[:1], 0
+    for number, (begin, _) in enumerate(hits):
+        at = max(0, bisect.bisect_right(starts, begin) - 1) + room
+        near = [hits[number], *itertools.takewhile(lambda hit: at >= len(starts) or hit[1] <= starts[at], hits[number + 1:number + room])]
+        kinds = len({one for one in wanted for begin, end in near if one in plain(text[begin:end]) + " "})
+        if kinds > most:
+            best, most = near, kinds
+        if most == len(wanted):
+            break
+    first, last = max(0, bisect.bisect_right(starts, best[0][0]) - 1), bisect.bisect_left(starts, best[-1][1])
+    spare = max(0, room - (last - first))
+    first, last = max(0, first - spare // 2), last + spare - spare // 2
+    begin, end = starts[first] if first else 0, starts[last] if last < len(starts) else len(text)
+    shown, at = [], begin
+    for one, two in hits:
+        if begin <= one and two <= end:
+            shown += [text[at:one], "[", text[one:two], "]"]
+            at = two
+    return ("... " if later or begin else "") + " ".join("".join([*shown, text[at:end]]).split()) + (" ..." if end < len(text) else "")
+
+
+def plain(text):
+    """Letters and digits without marks, with a space before each word."""
+    bare = "".join(sign for sign in unicodedata.normalize("NFKD", text.casefold()) if unicodedata.category(sign)[0] != "M")
+    return "".join(" " + word for word in re.findall(r"[^\W_]+", bare))
+
+
+def beginnings(text):
+    """Where a word begins for certain: after a space or a plain sign. A dash in an empty column is no word."""
+    return [found.start() for found in re.finditer(r"[^\s\x00-\x2f\x3a-\x40\x5b-\x60\x7b-\x7f]+", text) if any(map(str.isalnum, found.group()))]
+
+
+def pieces(body, size=600, over=200, words=8):
+    """(number, piece): each repeats the end of the one before, at least so many words of it, so that words near each other stand together in one.
+
+    It is cut only where a word begins for certain. Without such a place the piece grows: half a word would be a find that is none. Words are counted and not
+    only signs, because the columns of a list can be empty and wide.
+    """
+    starts = beginnings(body)
+    number, first, begin = 1, 0, 0
+    while True:
+        last = max(first + 2 * words, bisect.bisect_left(starts, begin + size))
+        if last >= len(starts):
+            break
+        yield number, body[begin:starts[last]]
+        first = max(first + 1, min(last - words, bisect.bisect_right(starts, starts[last] - over) - 1))
+        number, begin = number + 1, starts[first]
+    yield number, body[begin:]
 
 
 class Store:
@@ -201,7 +297,7 @@ class Store:
     def new_text(self, place):
         name = text_table(place)
         self.db.execute(f"DROP TABLE IF EXISTS {name}")
-        self.db.execute(f"CREATE VIRTUAL TABLE {name} USING fts5(kind UNINDEXED, id UNINDEXED, title, body, tokenize = \"unicode61 remove_diacritics 2\")" if self.words
+        self.db.execute(f"CREATE VIRTUAL TABLE {name} USING fts5(kind UNINDEXED, id UNINDEXED, title, body, {TOKENS})" if self.words
                         else f"CREATE TABLE {name}(kind, id, title, body)")
 
     @contextmanager
@@ -500,9 +596,10 @@ class Store:
 
     @asks
     def search(self, words, most=20, kinds=()):
-        """Rows and texts that hold all these words, best first. A word finds its longer forms; "words in quotation marks" must stand together."""
+        """Rows and texts that hold all these words, best first. A word finds its longer forms, a number of one or two digits only itself; "words in quotation marks" must stand together."""
         parts = [(quoted or word) for quoted, word in re.findall(r"\"([^\"]+)\"|(\S+)", words)]
-        tokens = [" ".join(re.findall(r"\w+", folded(part, False))) for part in parts]
+        word = r"[^\W_]+" if self.meta("words") else r"\w+"  # an underscore ends a word of SQLite; without its search the letters themselves are looked for
+        tokens = [" ".join(re.findall(word, folded(part, False))) for part in parts]
         tokens = [one for one in tokens if one]
         if not tokens:
             return []
@@ -511,13 +608,18 @@ class Store:
             table = text_table(place)
             only = f" AND kind IN ({', '.join('?' * len(kinds))})" if kinds else ""
             if self.meta("words"):
-                query = " AND ".join(f'"{one}"*' for one in tokens)
-                rows = self.rows(f"SELECT kind, id, title, snippet({table}, 3, '[', ']', ' ... ', 16) AS words, rank FROM {table} WHERE {table} MATCH ? AND rank MATCH 'bm25(0, 0, 5, 1)'{only} ORDER BY rank LIMIT ?", query, *kinds, most)
+                query = " AND ".join(f'"{one}"' + ("" if whole(one) else "*") for one in tokens)
+                rows = self.rows(f"SELECT rowid, kind, id, title, rank FROM {table} WHERE {table} MATCH ? AND rank MATCH 'bm25(0, 0, 5, 1)'{only} ORDER BY rank LIMIT ?", query, *kinds, most)
             else:
                 where = " AND ".join("instr(title || ' ' || body, ?) > 0" for _ in tokens)
                 rows = self.rows(f"SELECT kind, id, title, substr(body, max(1, instr(body, ?) - 60), 160) AS words, 0 AS rank FROM {table} WHERE {where}{only} LIMIT ?", tokens[0], *tokens, *kinds, most)
             found += [dict(row, place=place) for row in rows]
-        return sorted(found, key=lambda row: row["rank"])[:most]
+        found = sorted(found, key=lambda row: row["rank"])[:most]
+        if self.meta("words"):
+            bodies = [self.db.execute(f"SELECT body FROM {text_table(row['place'])} WHERE rowid = ?", (row.pop("rowid"),)).fetchone()[0] or "" for row in found]
+            for row, words in zip(found, excerpts(bodies, tokens)):
+                row["words"] = words
+        return found
 
     @asks
     def ancestors(self, number, most=60):

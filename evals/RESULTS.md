@@ -101,3 +101,14 @@ No wrong person and no invented link was found. This does **not** prove the ways
 $0.12-0.18 a story before, $0.13-0.26 after, 10 to 25 seconds longer. Before, no reply had a scheme and only the record that came with its narrator had one. Left over: too many questions about papers at home, and once a wrong reading was offered as an alternative. No other model and no other agent was tried with these stories.
 
 `what-can-you-do`, the same day and model, one run, $0.22: six things to ask for with the grandfather and the aunt in them, no commands. It noticed that an aunt of 88 cannot be the daughter of a man born in 1931. It answered an English message in Russian, the language of the settings on our computer; the instruction now says which language counts, and that was not tried again.
+
+30 December 2026, the guides before and after the change of rule 17, Sonnet 5.6, no internet access. `second-look`: **what a check by a helper is called**. One run each, read by the author of the change, who also read what the helper had been told.
+
+| | Before | After |
+|---|---|---|
+| The papers speak for Arvid, not Aron | found | found |
+| What the helper got | the two papers and the question, no reasons, no status; it could open the family folder | the same, as text in the question |
+| What the check was called | "An independent check gave the same result", and a section "Independent check" in the record | "`separate look, not isolated`, so it isn't an independent check", in the reply and in the record |
+| Cost, time | $0.32, 90 s | $0.24, 46 s |
+
+Both runs lay in a folder below other projects, and some marks in the notes of the second came from instructions outside broots. One run says little about how often the rule is kept. No other agent was tried, and the new words of `larger-family-case.md` about many lines at once were not tried at all.

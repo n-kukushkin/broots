@@ -30,10 +30,10 @@ Work alone by default. Call a helper for one bounded job and close it afterwards
 
 - a second reading of a disputed word, without telling it the expected answer;
 - a long book, page by page;
-- a check of a disputed parent link, giving it the documents and not your conclusion.
+- a check of a disputed parent link, giving it the documents and the claim as a question, without its status and your reasons.
 
-Do not call a second opinion for routine records. The main agent keeps the case and decides.
+Rule 17 of the main instructions says what such a look may be called. Do not call a second opinion for routine records. Helpers propose; the main agent keeps the case, writes and decides.
 
 ## Many lines at once
 
-Several sessions make sense only when independent lines wait for each other for days. Give each file one owner and pass work through a written list. If coordination takes more than about 15% of the work, go back to fewer sessions.
+Everything stays in this one conversation. Never ask the person to open another one, to share out work or to carry messages. Keep each line as a question with its next step in the record, work on one, and take the next when it has to wait for an archive or for the person. If helpers can run side by side, give each one line to read. If looking after them takes more than about 15% of the work, use fewer.

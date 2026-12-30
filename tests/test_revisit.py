@@ -88,6 +88,14 @@ class RevisitTest(unittest.TestCase):
         self.assertEqual([(h["file"], h["line"]) for h in report["found"]], [("notes.txt", 1)])
         self.assertEqual(len(report["already_marked"]), 2)
 
+    def test_two_rows_of_a_table_are_never_one_phrase(self):
+        self.put("one.csv", "name\nMary\nStone\n")
+        self.put("two.csv", 'id,name,note\nP-1,Mary,\nP-1,Stone,\nP-2,"Mary\nStone",a widow\n')
+        for near in ((), ["Mary"]):
+            with self.subTest(near):
+                self.assertEqual(self.places("Mary Stone", near=near), [("two.csv", 4)])
+        self.assertEqual(self.places("Mary Stone", near=["widow"]), [("two.csv", 4)])
+
     def test_only_near_other_words_and_the_rest_is_counted(self):
         self.put("notes.txt", "Mary Stone, a widow\n\na stone house\n\nStone\nof the mill,\nborn 1835\n\nStone\n1\n2\n3\nMary\n\nStone\n\nMary\n\nStone and Ma-\nry\n\nStone 18351\n")
         self.put("people.csv", "id,name,note\nP-1,Stone,Mary\nP-2,Stone,Ann\nP-3,Mary,\n")

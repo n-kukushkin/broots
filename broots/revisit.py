@@ -143,13 +143,13 @@ def surroundings(rows, index, extension):
     return text + "\n" + re.sub(r"(?<=[^\W\d_])-\s*\n\s*(?=[^\W\d_])", "", text)  # also a word carried over to the next line
 
 
-def matches(rows, patterns):
+def matches(rows, patterns, table=False):
     """(index of the row, number, place, text, context) of rows where a pattern starts, including a word or phrase carried over to the next line."""
     for index, (number, place, line, context) in enumerate(rows):
         here = plain(line).strip()
         after = rows[index + 1] if index + 1 < len(rows) else None
         joined = here
-        if after and after[1] == place:
+        if after and after[1] == place and not (table and after[0] != number):  # the same column of the next row of a table is another record
             following = plain(after[2]).strip()
             if re.search(r"[^\W\d_]-$", here) and re.match(r"[^\W\d_]", following):
                 joined = here[:-1] + following
@@ -196,7 +196,7 @@ def revisit(folder, words, withdrawn=False, near=()):
                 unsearched.append((name, str(error)))
                 continue
             searched += 1
-            for index, number, place, text, context in matches(rows, patterns):
+            for index, number, place, text, context in matches(rows, patterns, extension in TABLES):
                 hit = {"file": name, "line": number, "place": place, "text": text}
                 if beside:
                     around = surroundings(rows, index, extension)

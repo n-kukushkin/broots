@@ -31,9 +31,10 @@ flowchart LR
 Looked up through its interface on 29 December 2026:
 
 - History of `main` and `plugin` cannot be rewritten or deleted, tags `v*` cannot be moved or deleted, releases cannot be changed afterwards. No exceptions, for the owner neither; the owner could only switch the rule off, and that is written into the log.
-- Since 30 December 2026: `main` takes changes only through a pull request with the marks `tests passed` and `risk review`, both set by GitHub Actions. No exceptions here either; in an emergency the owner can switch the rule off, and the log shows it.
 - Actions: only those of GitHub, each fixed to a commit; reading rights by default; runs of people from outside wait for a yes.
 - Search for keys with refusal at the push, private reports of weaknesses, warnings about dependencies, CodeQL for Python and workflows.
+
+Since 30 December 2026 `main` takes changes only through a pull request with both marks, `tests passed` and `risk review`, set by GitHub Actions. Nobody can go around the rule while it is on. The owner can switch it off.
 
 **Not there:** a second human being. GitHub does not let an owner approve their own change, so the review is a check of our own and no approval. Keys of unknown services are not recognised.
 

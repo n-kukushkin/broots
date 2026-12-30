@@ -2,7 +2,7 @@
 
 ## Not released yet
 
-- Corrected: the notes to 0.13.0 below say that `ci/risk.py` decides which changes need a review. On GitHub it had not run even once then, because GitHub refuses the way it was started. That release was reviewed all the same. Since 30 December 2026 it runs. Nothing changes for users of broots.
+- Corrected: the notes to 0.13.0 below say that `ci/risk.py` decides which changes need a review. That release brought the check and was not yet judged by it; an independent reviewer had accepted it. The check first worked at GitHub on 30 December 2026, after a correction. This concerns how we work; the program is the same.
 
 ## 0.13.0, December 2026
 

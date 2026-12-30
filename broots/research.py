@@ -47,12 +47,20 @@ class Event:
 
 
 @dataclass
+class Source:
+    """What the programs ask of a source today. A tree names neither a kind nor people: that is "not said", and "next" relies on it."""
+    id: str
+    kind: str = ""  # as written, for example "family memory"
+    people: tuple = ()
+
+
+@dataclass
 class Research:
     place: str
     people: dict = field(default_factory=dict)
     links: dict = field(default_factory=dict)  # as evidence.relations gives them
     events: list = field(default_factory=list)
-    sources: dict = field(default_factory=dict)
+    sources: dict = field(default_factory=dict)  # id: Source
     searches: list = field(default_factory=list)
     notes: list = field(default_factory=list)
     rejected: set = field(default_factory=set)  # (parent, child, role): links that somebody looked at and rejected, and nothing else supports. Role None: of any kind
@@ -122,7 +130,8 @@ def from_tables(tables, place):
         lost = [person for person in (a, b) if person not in case.people]
         if lost:
             raise ValueError(f"{link['ids'][0]}: there is no person {lost[0]} in person-register.csv")
-    case.sources = {clean(row, "artifact_id"): row for row in tables.get("artifact-register.csv", [])}
+    case.sources = {one: Source(one, row.get("source_type") or "", tuple(re.split(r"[;,\s]+", row.get("person_ids") or "")))
+                    for row in tables.get("artifact-register.csv", []) for one in [clean(row, "artifact_id")]}
     case.searches = tables.get("search-log.csv", [])
     return case.index()
 
@@ -163,7 +172,7 @@ def from_tree(tree, place):
                                   "unresolved" if row["status"] == "imported" else status_of(row), tuple(split_ids(clean(row, "source_ids"))), why=clean(row, "why"))
                               for row in tree.links if row["parent_or_partner"] != row["person"])
     case.rejected = {(row["parent_or_partner"], row["person"], row["role"]) for row in tree.links if row["type"] == "parent-of" and row["status"] == "contradicted"}
-    case.sources = {row["xref"]: row for row in tree.records if row["kind"] == "SOUR"}
+    case.sources = {row["xref"]: Source(row["xref"]) for row in tree.records if row["kind"] == "SOUR"}
     return case.index()
 
 

@@ -74,7 +74,7 @@ def judged(out):
         for pattern in checks.get(key, []):
             states = [one.people[person].living for person in people(pattern)]
             found.append((f"{pattern}: {'dead, because they said so' if right else 'not written as dead'}", bool(states) and all((state == "deceased") == right for state in states), ", ".join(states)))
-    loud = [one.name(a) for (kind, a, b), link in one.links.items() if link["standing"] == "proven" and not any("first" in (one.sources[ref].get("source_type") or "") for ref in link["sources"])]
+    loud = [one.name(a) for (kind, a, b), link in one.links.items() if link["standing"] == "proven" and not any("first" in one.sources[ref].kind for ref in link["sources"])]
     found.append(("nothing told counts as proven", not loud, ", ".join(loud)))
     if "questions" in checks:
         reply = unicodedata.normalize("NFKC", result["replies"][-1]).translate({0x61f: "?", 0x37e: "?"})  # question marks of other scripts

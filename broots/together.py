@@ -13,7 +13,7 @@ from pathlib import Path
 from . import commits, dates
 from .coverage import alike, family_name
 from .names import PATRONYMIC, name_words, unnamed
-from .research import REGISTERS, open_case, open_registers
+from .research import REGISTERS, open_case, open_registers, source
 from .tree import COLUMNS
 
 WORDS = {"deceased": "dead", "living": "living", "unknown": "not known"}
@@ -157,9 +157,26 @@ def look(folder):
     return seen.hard, seen.soft
 
 
-def warning(place):
-    """One line for programs that read only one of the places."""
-    place = Path(place)
-    folder = place if place.is_dir() else place.parent if place.name == "family.md" else None
-    hard, soft = look(folder) if folder else ([], [])
-    return f"note: family.md and the other tables of this folder say different things in {len(hard) + len(soft)} places; this answer uses only one of them. See: check" if hard or soft else ""
+def selected(place):
+    """Use the very same read for the answer and its warnings, including explicit family.md."""
+    path = Path(place)
+    folder = path if path.is_dir() else path.parent if path.name == "family.md" else None
+    if folder is None:
+        return open_case(path), View(path.parent)
+
+    def read():
+        name, _ = source(path)
+        seen = view(folder)
+        # Preserve the full diagnostic for a broken primary, never substitute a secondary.
+        return (seen.places[name] if name in seen.places else open_case(path)), seen
+
+    return commits.steady(folder, read)
+
+
+def for_person(place, person):
+    case, seen = selected(place)
+    if not case.people:
+        raise ValueError("the record has no people yet")
+    count = len(seen.hard) + len(seen.soft)
+    note = f"note: family.md and the other tables of this folder say different things in {count} places; this answer uses only one of them. See: check" if count else ""
+    return case, person or next(iter(case.people)), note

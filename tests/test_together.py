@@ -4,8 +4,9 @@ import io
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from broots import consistency, family, kin, together, tree
+from broots import brief, consistency, family, kin, nextstep, together, tree
 from broots.research import open_case
 from test_tree import OAK
 
@@ -43,6 +44,27 @@ class TogetherTest(unittest.TestCase):
 
     def check(self):
         return self.quiet(family.main, self.folder / "family.md")
+
+    def test_each_command_reads_the_tree_once_and_still_reports_the_disagreement(self):
+        self.both("Zoe Reed")
+        for program in (brief.main, kin.main, nextstep.main):
+            with self.subTest(program=program.__module__), mock.patch.object(tree.Tree, "load", wraps=tree.Tree.load) as load:
+                code, text = self.quiet(program, "--case", self.folder)
+                self.assertEqual(0, code, text)
+                self.assertIn("MUST BE SETTLED" if program is brief.main else "different things", text)
+                self.assertEqual(1, load.call_count)
+
+    def test_selection_respects_an_explicit_file_and_does_not_hide_a_broken_tree(self):
+        self.both("Zoe Reed")
+        record = self.folder / "family.md"
+        self.assertEqual("Ben Oak", together.selected(self.folder)[0].people["P-2"].name)
+        self.assertEqual("Zoe Reed", together.selected(record)[0].people["P-2"].name)
+        (self.folder / "tree" / "links.csv").unlink()
+        with self.assertRaisesRegex(ValueError, "links.csv"):
+            together.selected(self.folder)
+        case, seen = together.selected(record)
+        self.assertEqual("Zoe Reed", case.people["P-2"].name)
+        self.assertIn("the tree", seen.invalid)
 
     def test_two_places_that_agree(self):
         self.both()

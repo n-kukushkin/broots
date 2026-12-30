@@ -184,20 +184,30 @@ def open_case(place="."):
     return commits.steady(path.parent if path.is_file() else path, lambda: read_case(path))
 
 
-def read_case(path):
+def source(path):
+    """Choose by the entry file, never by which sources happened to parse successfully."""
     if path.is_file():
-        record = Record(path)
-        if record.errors:
-            raise ValueError(f"{path.name} needs corrections first; run \"check\"\n  " + "\n  ".join(record.errors[:5]))
-        return from_tables(record.tables(), path)
+        return "family.md", path
     for folder in (path, path / "tree"):
         if (folder / "people.csv").is_file():
-            return from_tree(Tree.load(folder), folder)
+            return "the tree", folder
     if (path / "person-register.csv").is_file():
-        return open_registers(path)
+        return "the registers", path
     if (path / "family.md").is_file():
-        return open_case(path / "family.md")
+        return "family.md", path / "family.md"
     raise ValueError(f"{path}: no family.md, no registers and no tree here")
+
+
+def read_case(path):
+    name, path = source(path)
+    if name == "the tree":
+        return from_tree(Tree.load(path), path)
+    if name == "the registers":
+        return open_registers(path)
+    record = Record(path)
+    if record.errors:
+        raise ValueError(f'{path.name} needs corrections first; run "check"\n  ' + "\n  ".join(record.errors[:5]))
+    return from_tables(record.tables(), path)
 
 
 def biological(link):

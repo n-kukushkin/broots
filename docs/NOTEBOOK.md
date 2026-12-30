@@ -24,7 +24,11 @@ uncertainty, leading zeros and dates in the original calendar. A source assertio
 does not become a conclusion by importing it. Identity decisions, hypotheses,
 disagreements, date notes, questions, expected documents and reviews have separate
 records. A directed dependency runs from evidence to the record it affects.
-Changing evidence can list dependent records for reconsideration, never upgrade
+Import follows explicit supporting and contrary references, including assertions
+cited by a relationship. Missing targets remain in the original fields and in
+`adapters.unresolved_citations`. A mention in a document alone is not evidence
+for a relationship. `notebook.affected(book, "document", "A-0001")` lists
+dependent records for reconsideration. Changing evidence must never upgrade
 their status automatically. Tasks, monitors and correspondence are records only.
 Importing one cannot send mail, launch work or authorize spending.
 

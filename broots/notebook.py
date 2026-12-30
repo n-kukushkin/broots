@@ -53,6 +53,8 @@ def affected(book, kind, key):
     links = defaultdict(list)
     for source, target in validate(book)["dependencies"]:
         links[tuple(source)].append(tuple(target))
+    if not any(r["kind"] == kind and r["id"] == key for r in book["records"]):
+        raise ValueError("Unknown starting record")
     queue = deque([(kind, key)])
     seen = set(queue)
     while queue:

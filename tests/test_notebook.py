@@ -46,3 +46,16 @@ class NotebookTest(unittest.TestCase):
             notebook.validate(book)
         with self.assertRaises(ValueError):
             notebook.loads('{"format":1,"format":2}')
+
+    def test_explicit_sources_and_missing_citations(self):
+        tables = {"artifact-register.csv": "artifact_id,person_ids\nD1,P1\nD2,P1\n",
+                  "claims-register.csv": "claim_id,artifact_ids,contradicting_artifact_ids\nC1,D1,D2;D3\n",
+                  "relationship-register.csv": "relationship_id,claim_ids\nR1,C1\n"}
+        book = csv_adapter.decode(tables)
+        for key in ("D1", "D2"):
+            self.assertEqual(list(notebook.affected(book, "document", key)),
+                             [("assertion", "C1"), ("relationship", "R1")])
+        self.assertEqual(book["adapters"]["unresolved_citations"], [[["document", "D3"], ["assertion", "C1"]]])
+        self.assertEqual(csv_adapter.decode(csv_adapter.encode(book)), book)
+        with self.assertRaisesRegex(ValueError, "Unknown starting"):
+            list(notebook.affected(book, "document", "D3"))

@@ -124,6 +124,34 @@ def templates():
     return {name: ",".join(header(name)) + "\n" for name in sorted(LAYOUT)}
 
 
+def evidence_links(book):
+    """Only explicit citations trigger a review. A mention is not a dependency."""
+    from .evidence import split_ids
+    targets = {
+        "person": {"documents": "document"},
+        "event": {"documents": "document"},
+        "assertion": {"supports": "document", "challenges": "document"},
+        "relationship": {"assertions": "assertion", "supports": "document", "challenges": "document"},
+    }
+    known = {(r["kind"], r["id"]) for r in book["records"]}
+    unresolved = []
+    for record in book["records"]:
+        seen = set()
+        target = [record["kind"], record["id"]]
+        for field, kind in targets.get(record["kind"], {}).items():
+            for key in split_ids(record["fields"].get(field, "")):
+                if (kind, key) in seen:
+                    continue
+                seen.add((kind, key))
+                edge = [[kind, key], target]
+                if (kind, key) in known:
+                    book["dependencies"].append(edge)
+                else:
+                    unresolved.append(edge)
+    if unresolved:
+        book["adapters"]["unresolved_citations"] = unresolved
+
+
 def decode(tables):
     """Save column order and unmapped values, including blank cells. Never infer links."""
     book = notebook.blank()
@@ -142,6 +170,7 @@ def decode(tables):
                 raise ValueError(f"{name}: check row ending on line {rows.line_num}")
             fields = {mapping.get(k, "extra:" + k): v for k, v in zip(keys, row)}
             book["records"].append(dict(kind=kind, id=fields.pop("id"), fields=fields))
+    evidence_links(book)
     return notebook.validate(book)
 
 

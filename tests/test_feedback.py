@@ -54,7 +54,7 @@ class FeedbackTest(unittest.TestCase):
             self.assertEqual(([], 1), (must, len(look)))
 
     def test_an_old_date_does_not_get_through_however_it_is_written(self):
-        for written in ("May 3, 1890", "3 may 1890", "3rd of May 1890", "1890-05-03", "3.5.1890", "03/05/1890"):
+        for written in ("May 3, 1890", "3 may 1890", "3rd of May 1890", "1890-05-03", "3.5.1890", "03/05/1890", "03-May-1890", "May 3,1890", "1890 May 3", "3 May  1890"):
             with self.subTest(written):
                 self.assertIn("a full date", " ".join(feedback.looked_through(f"it stopped at {written} twice", self.folder)[0]))
         self.assertEqual([], feedback.looked_through(f"tried on 3 May {date.today().year}, 1890 pages", self.folder)[0])

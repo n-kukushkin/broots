@@ -46,7 +46,8 @@ def words(text):
     return re.findall(r"[^\W\d_]{3,}", text)
 
 
-FULL_DATE = re.compile(r"\b\d{1,2}(?:st|nd|rd|th)?[ .]+(?:of )?[^\W\d_]{3,}\.?,? \d{4}\b|\b[^\W\d_]{3,}\.? \d{1,2}(?:st|nd|rd|th)?,? \d{4}\b|\b\d{4}[-/.]\d{1,2}[-/.]\d{1,2}\b|\b\d{1,2}[-/.]\d{1,2}[-/.]\d{4}\b", re.I)
+FULL_DATE = re.compile(r"\b\d{1,2}(?:st|nd|rd|th)?[\s.,/-]+(?:of )?[^\W\d_]{3,}[\s.,/-]+\d{4}\b|\b[^\W\d_]{3,}[\s.,/-]+\d{1,2}(?:st|nd|rd|th)?[\s.,/-]+\d{4}\b"
+                       r"|\b\d{4}[\s.,/-]+(?:[^\W\d_]{3,}|\d{1,2})[\s.,/-]+\d{1,2}\b|\b\d{1,2}[\s./-]+\d{1,2}[\s./-]+\d{4}\b", re.I)
 
 
 def family_words(folder):

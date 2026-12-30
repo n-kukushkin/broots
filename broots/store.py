@@ -119,13 +119,14 @@ def excerpts(bodies, tokens):
     SQLite finds it, so that words end where they end in the search itself; but in short pieces, because snippet() of a long table with many numbers takes minutes.
     """
     ways = [f'"{one}"' + ("" if whole(one) else "*") for one in tokens]
+    longest = max([8, *(len(re.findall(r"[^\W_]+", one)) for one in tokens)])
     with contextlib.closing(sqlite3.connect(":memory:")) as db:
         db.execute(f"CREATE VIRTUAL TABLE piece USING fts5(body, {TOKENS})")
         for body in bodies:
             db.execute("DELETE FROM piece")
-            db.executemany("INSERT INTO piece(rowid, body) VALUES (?, ?)", pieces(body))
+            db.executemany("INSERT INTO piece(rowid, body) VALUES (?, ?)", pieces(body, words=longest))
             for query in (" AND ".join(ways), " OR ".join(ways)):
-                found = db.execute("SELECT rowid, snippet(piece, 0, '[', ']', ' ... ', 16) FROM piece WHERE piece MATCH ? ORDER BY rank, rowid LIMIT 1", (query,)).fetchone()
+                found = db.execute("SELECT rowid, snippet(piece, 0, '[', ']', ' ... ', ?) FROM piece WHERE piece MATCH ? ORDER BY rank, rowid LIMIT 1", (min(64, max(16, longest)), query)).fetchone()
                 if found:
                     break
             words = " ".join((found[1] if found else body[:160]).split())
@@ -133,7 +134,7 @@ def excerpts(bodies, tokens):
 
 
 def pieces(body, size=600, over=200, words=8):
-    """(number, piece): each repeats the end of the one before, at least eight words of it, so that words near each other stand together in one.
+    """(number, piece): each repeats the end of the one before, at least so many words of it, so that words near each other stand together in one.
 
     It is cut only where a word begins after a space or a plain sign. Without one the piece grows: half a word would be a find that is none. Words are counted
     and not only signs, because the columns of a list can be empty and wide; a dash is no word.

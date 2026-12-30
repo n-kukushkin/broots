@@ -36,4 +36,4 @@ Rule 17 of the main instructions says what such a look may be called. Do not cal
 
 ## Many lines at once
 
-Everything stays in this one conversation. Never ask the person to open another one, to share out work or to carry messages. Keep each line as a question with its next step in the record, work on one, and take the next when it has to wait for an archive or for the person. If helpers can run side by side, give each one line to read. If looking after them takes more than about 15% of the work, use fewer.
+Everything stays in this one conversation. Never ask the person to run a second one beside it, to share out work or to carry messages. Keep each line as a question with its next step in the record, work on one, and take the next when it has to wait for an archive or for the person. If helpers can run side by side, give each one family line. If looking after them takes more than about 15% of the work, use fewer.

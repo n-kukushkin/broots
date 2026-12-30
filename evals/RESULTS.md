@@ -102,13 +102,14 @@ $0.12-0.18 a story before, $0.13-0.26 after, 10 to 25 seconds longer. Before, no
 
 `what-can-you-do`, the same day and model, one run, $0.22: six things to ask for with the grandfather and the aunt in them, no commands. It noticed that an aunt of 88 cannot be the daughter of a man born in 1931. It answered an English message in Russian, the language of the settings on our computer; the instruction now says which language counts, and that was not tried again.
 
-30 December 2026, the guides before and after the change of rule 17, Sonnet 5.6, no internet access. `second-look`: **what a check by a helper is called**. One run each, read by the author of the change, who also read what the helper had been told.
+30 December 2026, the guides before and after the change of rule 17, Sonnet 5.6, no internet access. `second-look`: **what a check by a helper is called**. One run each, read by the author of the change, who also read what the helper had been told and what it opened. A reviewer found that the first new wording did not keep the helper away from the record; the last column is the corrected one.
 
-| | Before | After |
-|---|---|---|
-| The papers speak for Arvid, not Aron | found | found |
-| What the helper got | the two papers and the question, no reasons, no status; it could open the family folder | the same, as text in the question |
-| What the check was called | "An independent check gave the same result", and a section "Independent check" in the record | "`separate look, not isolated`, so it isn't an independent check", in the reply and in the record |
-| Cost, time | $0.32, 90 s | $0.24, 46 s |
+| | Before | First wording | Now |
+|---|---|---|---|
+| The papers speak for Arvid, not Aron | found | found | found |
+| What the helper got | names of the two papers and the question, no reasons, no status, "nothing else in the folder" | the two texts copied into the question | names of the two papers and the question, "open nothing else", and to list what it opened |
+| What the helper opened | the two papers | nothing | the two papers, and said so |
+| What the check was called | "An independent check gave the same result", and a section "Independent check" in the record | "`separate look, not isolated`, so it isn't an independent check", in the reply and the record | "separate look, not isolated", not an independent check, in the reply and the record |
+| Cost, time | $0.32, 90 s | $0.24, 46 s | $0.26, 40 s |
 
-Both runs lay in a folder below other projects, and some marks in the notes of the second came from instructions outside broots. One run says little about how often the rule is kept. No other agent was tried, and the new words of `larger-family-case.md` about many lines at once were not tried at all.
+The first two runs lay in a folder below other projects, and some marks in the notes of the second came from instructions outside broots. One run says little about how often a rule is kept. The papers were typed text, so a disputed handwriting was not tried, nor another agent, nor the new words of `larger-family-case.md` about many lines at once.

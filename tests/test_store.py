@@ -5,6 +5,7 @@ import os
 import shutil
 import sqlite3
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -81,6 +82,56 @@ class StoreTest(unittest.TestCase):
             self.grow()
             one = self.open()
         self.assertIn(("claim", "C-1"), [(row["kind"], row["id"]) for row in one.search("LIGHTHOUSE keeper")])
+
+    def test_a_call_number_among_many_numbers(self):
+        (self.folder / "texts").mkdir(exist_ok=True)
+        (self.folder / "texts" / "long.md").write_text("".join(f"{n} 3{n} 158{n}\n" for n in range(1, 40000)) + "The entry stands in 158-3-2757, page 9.\n", encoding="utf-8")
+        (self.folder / "texts" / "other.md").write_text("158 and 3000 and 2757\n", encoding="utf-8")
+        one = self.open()
+        begin = time.monotonic()
+        found = one.search("158 3 2757", kinds=["text"])
+        self.assertLess(time.monotonic() - begin, 5)
+        self.assertEqual(["long"], [Path(row["id"]).stem for row in found])
+        self.assertIn("[158]-[3]-[2757]", found[0]["words"])
+        def passage(text, *tokens):
+            return next(store.excerpts([text], tokens))
+        pad = "pad " * 400
+        self.assertEqual("[Andr\u00e9] of the [Harbour]", passage("Andr\u00e9 of the Harbour", "andre", "harb"))
+        for tail, words, shown in (("north_gate", ["gate"], "north_[gate]"), ("cafe\u0301teria", ["cafeteria"], "[cafe\u0301teria]"), ("red\u0305gate", ["gate"], "[gate]"), ("north gate", ["north gate"], "[north gate]")):
+            self.assertIn(shown, passage(pad + tail, *words))
+            self.assertIn(shown, passage(pad + tail + " pad" * 400, *words))
+        self.assertNotIn("[3]000", passage("oak" + " " * 171 + "3000 3", "oak", "3"))
+        self.assertTrue(passage("x" * 5000, "nothing"))
+        for before in ("aaa," * 149 + "xx,3000,", "aaa," * 149 + "xx,3\ue000000,", "a," * 99 + "x" * 201 + "\u0e01\u0e31" * 100 + "3000,"):
+            self.assertIn("real,[3],end", passage(before + "b," * 250 + "real,3,end," + "b," * 400, "3"))
+        for before in ("pad\u00a0" * 150, "pad\u3002" * 150, "x" * 590 + " "):
+            self.assertIn("[oak gate]", passage(before + "oak gate " + "pad " * 400, "oak gate"))
+        for empty in " \u00a0\u3000._-\u2026":
+            rows = "".join((f"{n:04}   " + ("Reed" if n == 1 else "Hill").ljust(224) + ("Anna" if n == 1 else "John")).ljust(383) + "\n" for n in range(10))
+            self.assertIn("Reed", passage(rows.replace(" ", empty), "reed anna"), empty)
+            self.assertIn("Anna]", passage(rows.replace(" ", empty), "reed anna"), empty)
+        rows = "".join(f"{n:04} " + ("Reed" if n == 3 else "Hill") + " " + "\u2014".ljust(20) * 12 + ("1902" if n == 3 else "1899") + "\n" for n in range(12))
+        self.assertIn("[Reed", passage(rows, "reed 1902"))
+        self.assertIn("[" + "oak " * 24 + "gate]", passage("pad " * 400 + "oak " * 24 + "gate " + "pad " * 400, "oak " * 24 + "gate"))
+        self.assertLess(len(passage("\u7530\u4e2d\u3001" * 900 + "\u6797\u3002" + "\u7530\u4e2d\u3001" * 900, "\u6797")), 90)
+        self.assertIn("d'[Or | Reed]", passage("| Hill | 1902 " * 9 + "| d'Or | Reed " + "| Hill | 1902 " * 9, "or reed"))
+        self.assertIn("[1] January [1902] John Hill", passage("Marriage register 1902\nParish of Saint Andrew in the county of Kent\nEntries for the month of January\n1 January 1902 John Hill and Mary Reed\n", "1", "1902"))
+        names = "Ana Maria Ruiz Diaz Jose Luis Ruiz Soto Rosa Diaz"
+        rows = "".join("".join(word.ljust(25) for word in [str(n), *(names if n == 5 else "Juan \u2014 Perez Gil Jose Luis Perez Sol Ana Gil").split(), "1902"]) + "\n" for n in range(15))
+        self.assertIn(f"5 [{names}] 1902", passage(rows, names.lower()))
+        near = "Juan Perez Gil Jose Luis Perez Sol Ana Gil 1902\n"
+        self.assertIn(f"[{names}]", passage(near + names + " 1902\n" + near, names.lower()))
+        self.assertEqual("[Anna] Reed,,,,,1902", passage("Anna Reed,,,,,1902", "anna"))  # an empty column stays one
+        text = "word, " * 50 + "x" * 3000 + " " + "word-word " * 500
+        cut = list(store.pieces(text))
+        self.assertTrue(all(piece in text for _, piece in cut) and cut[-1][1].endswith("word ") and len(cut) > 5)
+        self.assertEqual(set(text.replace(",", " ").replace("-", " ").split()), {word for _, piece in cut for word in piece.replace(",", " ").replace("-", " ").split()})
+
+    def test_an_underscore_without_the_search_in_all_words(self):
+        (self.folder / "texts").mkdir()
+        (self.folder / "texts" / "a.md").write_text("north_gate", encoding="utf-8")
+        with mock.patch.object(store.Store, "can_search", return_value=False):
+            self.assertEqual(1, len(self.open().search("north_gate", kinds=["text"])))
 
     def test_the_index_follows_the_files_and_reads_only_what_changed(self):
         self.grow()

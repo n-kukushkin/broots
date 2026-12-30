@@ -87,7 +87,9 @@ def make(folder, out, documents=False):
         if not found:
             raise ValueError(f"{folder}: nothing to copy here")
         digests = {}
-        with open(draft, "wb") as handle:
+        draft.touch(0o600)  # the finished copy keeps these rights
+        with open(draft, "r+b") as handle:
+            handle.truncate()
             with zipfile.ZipFile(handle, "w", zipfile.ZIP_DEFLATED) as package:
                 for name, path in found.items():
                     mark = hashlib.sha256()
@@ -110,7 +112,7 @@ def make(folder, out, documents=False):
 
 
 def publish(draft, out):
-    """The finished copy gets its name in one step, and only if nothing has this name."""
+    """The finished copy gets its name in one step, and only if nothing has this name. Where a disk cannot do that, it is written out and compared again."""
     try:
         os.link(draft, out)
     except FileExistsError:

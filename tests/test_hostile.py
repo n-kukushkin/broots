@@ -119,6 +119,7 @@ class HostileTest(unittest.TestCase):
             backup.make(around / "nowhere", around / "empty.zip")
         self.assertFalse((around / "empty.zip").exists())
         if hasattr(os, "geteuid"):
+            self.assertEqual(0o600, (around / "copy.zip").stat().st_mode & 0o777)
             (around / "link").symlink_to(around / "elsewhere")
             with self.assertRaises(ValueError):
                 backup.restore(around / "copy.zip", around / "link")

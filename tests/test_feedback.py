@@ -46,8 +46,9 @@ class FeedbackTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             Path(tmp, "family.md").write_text("# Family\n\n## People\n\n### P-1 Ada Oak\n- living: unknown\n", encoding="utf-8")
             self.assertIn("a name from the family record: Ada Oak", feedback.looked_through("it lost ada oak twice", Path(tmp))[0])
-            Path(tmp, "people.csv").write_text("id,name\n1,Jo Li\n", encoding="utf-8")
+            Path(tmp, "people.csv").write_text("id,name,names_as_written\n1,Jo Li,Ada Elm;Al Oak\n", encoding="utf-8")
             self.assertEqual(["a name from the family record: Jo Li"], feedback.looked_through("about jo li", Path(tmp))[0])
+            self.assertEqual(["a name from the family record: Al Oak"], feedback.looked_through("about al oak", Path(tmp))[0])
             must, look = feedback.looked_through("an oak table", Path(tmp))
             self.assertEqual(([], 1), (must, len(look)))
 

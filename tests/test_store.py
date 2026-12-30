@@ -103,6 +103,7 @@ class StoreTest(unittest.TestCase):
         self.assertNotIn("[3]000", passage("oak" + " " * 171 + "3000 3", "oak", "3"))
         self.assertTrue(passage("x" * 5000, "nothing"))
         self.assertIn("real,[3],end", passage("aaa," * 149 + "xx,3000," + "b," * 250 + "real,3,end," + "b," * 400, "3"))
+        self.assertIn("real,[3],end", passage("aaa," * 149 + "xx,3\ue000000," + "b," * 250 + "real,3,end," + "b," * 400, "3"))
         (self.folder / "texts" / "pine.md").write_text("red pine 3000", encoding="utf-8")
         for query in ('"pine 3"', "pine-3", "pine_3"):
             self.assertEqual([], one.search(query, kinds=["text"]), query)

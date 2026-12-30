@@ -32,6 +32,7 @@ from .research import REGISTERS, from_tables, from_tree
 from .tree import Tree, unpack
 
 TOKENS = "tokenize = \"unicode61 remove_diacritics 2\""  # where a word begins and ends
+WORD = {"Lu", "Ll", "Lt", "Lm", "Lo", "Nd", "Nl", "No", "Co", "Mn", "Mc", "Me"}  # what SQLite keeps inside a word, and marks
 VERSION = 1  # of the tables below. Another number: the index is built anew
 MARK = 0x62726F6F  # application_id, so that no other database is ever overwritten
 MODULES = Path(__file__).resolve().parent / "modules"
@@ -135,7 +136,7 @@ def excerpts(bodies, tokens):
 def pieces(body, size=600, over=200):
     """(number, piece): each begins and ends between words and repeats the end of the one before, so that words near each other stand together in one."""
     def between(places, otherwise):
-        return next((place for place in places if not body[place].isalnum() and not unicodedata.combining(body[place])), otherwise)
+        return next((place for place in places if unicodedata.category(body[place]) not in WORD), otherwise)
     number, begin = 1, 0
     while begin + size < len(body):
         end = between(range(begin + size, begin + over, -1), begin + size)

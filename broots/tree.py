@@ -24,6 +24,7 @@ import uuid
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from . import csv_adapter
 from . import commits, dates, exchange, gedcom, textio
 from .evidence import NON_BIOLOGICAL, OPEN, SUPPORTED, circle
 from .family import NOT_A_DEATH, into_git, known_death, not_yet
@@ -844,13 +845,13 @@ def run(args):
         entry = undo(tree, args.change)
         print(f"change {tree.save('undo ' + str(entry['change']), before)}: change {entry['change']} is taken back")
     elif args.do == "case":
-        registers, out = Path(__file__).resolve().parent / "registers", Path(args.folder)
+        out = Path(args.folder)
         if out.exists() and any(out.iterdir()):
             raise ValueError(f"{out} is not empty; nothing was changed")
         out.mkdir(parents=True, exist_ok=True)
         for name, rows in case_tables(tree, "Family tree file " + (tree.records[0]["origin"] if tree.records else "")).items():
             with open(out / name, "w", encoding="utf-8", newline="") as handle:
-                table = csv.DictWriter(handle, (registers / name).read_text(encoding="utf-8").strip().split(","))
+                table = csv.DictWriter(handle, csv_adapter.header(name))
                 table.writeheader()
                 table.writerows(rows)
         print(f"{out}: made from the tree. Correct the tree, not these tables, and make them again.")

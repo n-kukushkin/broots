@@ -12,10 +12,10 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
+from . import csv_adapter
 from . import chapters, commits, dates, revisit
 from .evidence import NON_BIOLOGICAL, circle
 
-REGISTERS = Path(__file__).resolve().parent / "registers"
 PERSON = {"written as", "born", "died", "place", "living", "parent", "spouse", "lived", "fact", "guess", "because", "note"}
 SOURCE = {"kind", "date", "place", "kept", "link", "people", "says", "picture", "same as", "opened", "note"}
 CITED = {"born", "died", "lived", "parent", "spouse", "fact"}
@@ -379,7 +379,7 @@ class Record:
             raise ValueError(f"{folder} is not empty; nothing was changed")
         folder.mkdir(parents=True, exist_ok=True)
         for name, rows in self.tables(**words).items():
-            header = (REGISTERS / name).read_text(encoding="utf-8").strip().split(",")
+            header = csv_adapter.header(name)
             header += [key for key in ("public_link",) if any(key in row for row in rows)]
             with open(folder / name, "w", encoding="utf-8", newline="") as handle:
                 table = csv.DictWriter(handle, header)

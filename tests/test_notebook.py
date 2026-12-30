@@ -1,0 +1,48 @@
+import csv
+from pathlib import Path
+import tempfile
+import unittest
+
+from broots import csv_adapter, migrate, notebook
+
+
+class NotebookTest(unittest.TestCase):
+    def test_case_round_trip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(__file__).resolve().parents[1] / "examples" / "gavrilov"
+            dest, restored = Path(tmp) / "trial", Path(tmp) / "restored"
+            before = {p.name: p.read_bytes() for p in source.glob("*.csv")}
+            count = migrate.convert(source, dest)
+            self.assertEqual(migrate.convert(dest / "notebook.json", restored, True), count)
+            self.assertEqual(set(before), {p.name for p in restored.iterdir()})
+            for name, original in before.items():
+                self.assertEqual((source / name).read_bytes(), original)
+                with (source / name).open(encoding="utf-8", newline="") as a, (restored / name).open(encoding="utf-8", newline="") as b:
+                    self.assertEqual(list(csv.reader(a)), list(csv.reader(b)))
+            with self.assertRaises(FileExistsError):
+                migrate.convert(source, dest)
+
+    def test_old_columns_and_extensions(self):
+        tables = {"person-register.csv": 'label,person_id,preferred_label\r\n"two,\nlines",001,Lee\r\n'}
+        book = csv_adapter.decode(tables)
+        self.assertEqual(book["records"][0]["fields"], {"extra:label": "two,\nlines", "label": "Lee"})
+        self.assertEqual(csv_adapter.encode(book), tables)
+        for bad in ("person_id,person_id\na,b", "person_id\na\na", "person_id\na,b", "person_id\n "):
+            with self.assertRaises(ValueError):
+                csv_adapter.decode({"person-register.csv": bad})
+
+    def test_new_records_and_cycles(self):
+        book = csv_adapter.decode({"person-register.csv": "person_id\n1\n"})
+        book["records"].extend([
+            dict(kind="question", id="1", fields=dict(text="Same person?", state="open")),
+            dict(kind="review", id="2", fields=dict(reviewer="second reader", finding="uncertain"))])
+        person, question, review = ["person", "1"], ["question", "1"], ["review", "2"]
+        book["dependencies"] = [[person, question], [question, review], [review, question]]
+        self.assertEqual(list(notebook.affected(book, *person)), [tuple(question), tuple(review)])
+        with self.assertRaisesRegex(ValueError, "cannot represent"):
+            csv_adapter.encode(book)
+        book["dependencies"].append([review, ["person", "absent"]])
+        with self.assertRaises(ValueError):
+            notebook.validate(book)
+        with self.assertRaises(ValueError):
+            notebook.loads('{"format":1,"format":2}')

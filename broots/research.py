@@ -8,6 +8,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import csv_adapter
 from . import commits, dates
 from .evidence import NON_BIOLOGICAL, Tie, clean, read_rows, relations, split_ids, standing, status_of, ties
 from .family import Record, date_of
@@ -176,8 +177,7 @@ def from_tree(tree, place):
     return case.index()
 
 
-REGISTERS = {"person-register.csv": "person_id", "claims-register.csv": "claim_id", "event-register.csv": "event_id", "place-register.csv": "place_id",
-             "relationship-register.csv": "relationship_id", "artifact-register.csv": "artifact_id", "search-log.csv": "search_id"}
+REGISTERS = csv_adapter.identifiers()
 
 
 def open_registers(folder):

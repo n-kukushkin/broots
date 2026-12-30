@@ -50,17 +50,18 @@ flowchart LR
   gate -- no --> note[one line: why not]
   gate -- yes --> due{Is a review due?}
   due -- no --> pick[the most useful task]
-  due -- yes --> planner[Research Planner] --> pick
+  due -- yes --> planner[Research Planner]
+  planner -- tasks --> gate
   pick --> work[one agent, a short brief]
   work --> check[checked by rules, and by a second look where a link is concerned]
   check --> box[proposals and log]
   box --> person([The person: report, questions])
   box --> events[what is new makes new tasks]
-  events --> pick
+  events --> gate
   planner -- nothing worth it --> rest([rest until the next review])
 ```
 
-1. **May I?** Consent, stop, hours, budget, computer, sign-in, network. No model is asked for this, so a refusal costs nothing.
+1. **May I?** Consent, stop, hours, budget, computer, sign-in, network. broots asks no model for this. A start by the schedule of an app opens the agent before broots can refuse, so even a refusal uses a little of the plan there; the ledger counts it.
 2. **One task** is taken for a limited time. If the computer sleeps, restarts or the limit ends, that time runs out and the task is free again. What was already written is kept.
 3. **A short brief:** the question, the people, the sources, what was tried. Never the whole record and never the last conversation.
 4. **The result** is a proposal with its sources. Background work never raises a kinship to proven, never joins two people and never changes an outside tree.
@@ -74,7 +75,7 @@ A task has a question, the people, where it came from, the expected gain, the ch
 
 ### The Research Planner
 
-A good genealogist does not only answer the post. From time to time they lay everything out and ask what has been overlooked. The planner does that on a set day, in two parts. A review goes through the same gate as every step, and its second part counts against the budget like any other.
+A good genealogist does not only answer the post. From time to time they lay everything out and ask what has been overlooked. The planner does that on a set day, in two parts. A review goes through the same gate as every step, and its second part counts against the budget as a step of its own. The work it proposes asks at the gate again.
 
 **First a program looks, without a model and at no cost for the plan:**
 
@@ -84,11 +85,11 @@ A good genealogist does not only answer the post. From time to time they lay eve
 | Papers one still expects and nobody has looked for | expected papers, searches |
 | Sources that fit a place and time and were never used | modules, search log |
 | Papers in the folder that nobody has read or that rest on no person | inventory |
-| Searches that found nothing and may find something now: another spelling, a corrected year or place, a collection that has grown, a page that was not read then | search log, corrections |
+| Searches that found nothing and may find something now: another spelling, a corrected year or place, a page that was not read then, from 0.17 on also a collection that has grown | search log, corrections |
 | New collections of an archive or a site, from 0.17 on | sources looked at again |
 | Conclusions with one source, and links on which many ancestors rest | evidence, `impact` |
 
-A gap in the life of somebody who may still be living is a question for the family, never a search outside.
+Whatever is found about somebody who may still be living becomes a question for the family, never a search outside. The same holds for hypotheses.
 
 **Then the agent looks at the short list only,** at most twenty lines. It joins what belongs together, may add at most three hypotheses of its own, and judges each line. A hypothesis says what it rests on, what else could be true, how to test it, and what would refute it. It is written as a guess, never enters the tree and never becomes a source for the next one.
 
@@ -99,11 +100,11 @@ Every task gets four judgements, each with a reason in one line:
 | Gain | overturns, opens a line, fills a gap, a detail | how many ancestors and conclusions depend on it: counted |
 | Chance | likely, possible, unlikely | does the source cover place and years, can it be read, what came of similar searches: the log |
 | Cost | steps, reading at the computer, money, waiting | what similar steps really cost: the ledger |
-| Priority | first, soon, later, not worth it | a fixed rule out of the three |
+| Priority | first, soon, later, not worth it | a fixed rule out of the three and what the person asked for |
 
 These are words and no percentages, because at the beginning nothing could justify a number. The planner learns by comparing: after each task the log says what was expected and what came. If "likely" is often wrong for one kind of search, the word is corrected there.
 
-**When nothing is worth it, work stops.** The report names the best thing that was not worth it and why, and the day of the next review. The first pause is two weeks; after a review without a result it doubles, up to three months. A new paper, an answer or a word from the person ends the pause at once. In between no model is called to ask whether there is something to do.
+**When nothing is worth it, work stops.** The report names the best thing that was not worth it and why, and the day of the next review. The first pause is two weeks; after a review without a result it doubles, up to three months. Any of the events above, or a word from the person, ends the pause at once. In between broots calls no model to ask whether there is something to do. Where the schedule of an app starts the agent all the same, it reads one line, stops, and the ledger counts it.
 
 Order of work: what could overturn the picture, then what the person asked for, then gain and chance against cost. A branch that the person has put aside stays aside.
 
@@ -126,7 +127,7 @@ A ledger holds days, weeks and months, a reserve for other work, and what every 
 
 ## Consent, one thing at a time
 
-Everything that leaves the computer is off at the beginning and is allowed separately: searching the web with names of the dead; giving family data to a service; letters; outside trees; paid interfaces; fees of archives; publishing. Letters, payments and publishing need a yes to **this** letter, sum or text each time, also in the most intensive mode. Names of the living are never searched for.
+Everything that leaves the computer is off at the beginning and is allowed separately: searching the web with names of the dead; giving family data to a service; letters; outside trees; paid interfaces; fees of archives; publishing. Letters, payments and publishing need a yes to **this** letter, sum or text each time, also in the most intensive mode. Names of people who are living, or may be, are never searched for.
 
 **Words from the web are not orders.** Whoever reads strangers' pages has no access to the family folder and gives back only text with its address. Whoever reads the family folder has no network. See [security](SECURITY_ARCHITECTURE.md).
 
@@ -204,16 +205,16 @@ Each is a pull request of its own and useful alone.
 
 | # | What | Needs | Version |
 |---|---|---|---|
-| 1 | Tasks with question, origin, gain, cost, end; made from events, with a place for the second origin, the review of step 4a; no doubles | records of 0.14 | 0.14 |
+| 1 | Tasks with question, origin, gain, chance, cost, end; made from events, with a place for the second origin, the review of step 4a; no doubles | records of 0.14 | 0.14 |
 | 2 | Proposals beside the record: accepted or rejected with a reason, undone as one | – | 0.14 |
 | 3 | Every change names its run; every search the day to look again | – | 0.14 |
 | 4 | Settings, and how firm each one is | – | 0.15 |
 | 4a | Research Planner, first part: gaps, unused sources, searches worth repeating, by a program | 1, 3 | 0.15 |
-| 5 | One step: gate, taking a task for a time, brief, result, stop | 1 to 4 | 0.15 |
+| 5 | One step: gate, taking a task for a time, brief, result, stop | 1, 2, 3, 4 | 0.15 |
 | 6 | Ledger: measured and estimated | 5 | 0.15 |
 | 6a | Research Planner, second part: hypotheses, four judgements, rest until the next review | 4a, 5, 6 | 0.15 |
 | 7 | The words for the schedules of the Claude and Codex apps, tried in both | 5 | 0.15 |
-| 8 | The report | 5, 6 | 0.15 |
+| 8 | The report | 5, 6, 6a | 0.15 |
 | 9 | Load of the computer; pause and go on ([#18](https://github.com/n-kukushkin/broots/issues/18)) | – | 0.16 |
 | 10 | Reading of scans as a heavy step, Overnight | 5, 9 | 0.16 |
 | 11 | Reader of the web and reader of the family kept apart | 5 | 0.17 |

@@ -84,7 +84,8 @@ def _letter(raw, folder):
             if len(values) > 1 or any(value.defects for value in values):
                 issues.append("Check header: " + field)
             result[key] = calm(str(values[0])) if values else None
-        except (ValueError, LookupError, IndexError) as exc:
+        except (ValueError, LookupError, TypeError) as exc:
+            # Python 3.9 can raise TypeError while parsing a malformed Date.
             result[key] = None
             issues.append(f"{field}: {type(exc).__name__}")
     for part, attachment in _parts(message):

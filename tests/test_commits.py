@@ -9,42 +9,41 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from broots import commits, store, textio, together, tree
+from broots import commits, store, together, tree
+from test_together_safe import FAMILY
 
 TWO = {"stories/a.md": "A", "stories/b.md": "B"}
 
 
-def dies(folder, moment, base):
-    """Runs in a process of its own and ends like a computer that loses its power."""
-    count, real, clean = [0], textio.replace, shutil.rmtree
-
-    def counted(path, text):
-        real(path, text)
-        count[0] += 1
-        if moment == f"write {count[0]}":
-            os._exit(7)
-
-    def cleaned(*args, **more):
-        if moment == "clean" and (Path(folder) / "changes.jsonl").exists():
-            os._exit(7)
-        clean(*args, **more)
-    textio.replace, shutil.rmtree = counted, cleaned
-    commits.commit(folder, TWO, base, "test", key="K")
-
-
-def tree_dies(folder, times):
-    count, real = [0], os.replace
+def dies(folder, moment, work):
+    """Runs in a process of its own and ends like a computer that loses its power: after so many files were put in their place, or during the cleaning."""
+    count, real, clean = [0], os.replace, commits.clean
 
     def counted(*args):
         real(*args)
         count[0] += 1
-        if count[0] == times:
+        if count[0] == moment:
             os._exit(7)
     os.replace = counted
-    one = tree.Tree(Path(folder) / "tree")
+    if moment == "clean":
+        def cleaned(before):
+            if (before / "0").exists() or before.exists() and not (before / "whole").exists():
+                next(before.iterdir(), before / "none").unlink(missing_ok=True)
+                os._exit(7)
+            clean(before)
+        commits.clean = cleaned
+    if work == "commit":
+        commits.commit(folder, TWO, together.revision(folder), "test", key="K")
+    else:
+        person("Mira Ash", folder)
+
+
+def person(name, folder):
+    place = Path(folder) / "tree"
+    one = tree.Tree.load(place) if (place / "people.csv").exists() else tree.Tree(place)
     before = one.snapshot()
-    one.new_person("Lina Elm")
-    one.save("new", before)
+    one.new_person(name)
+    return one.save("new", before)
 
 
 def plant(folder, answers):
@@ -78,30 +77,116 @@ class CommitTest(unittest.TestCase):
         with store.Store(self.folder) as one:
             return [row["id"] for row in one.search(words, kinds=["text"])]
 
+    def people(self):
+        with store.Store(self.folder) as one:
+            return one.status()["people"]
+
     def test_stopped_at_every_moment(self):
-        """The list is the first write, then the two stories; "clean" is after the line in the log."""
-        for moment, there in (("write 1", []), ("write 2", []), ("write 3", []), ("clean", ["a.md", "b.md"])):
+        """The list is the first write, then two stories and the log. The first to read puts the old state back."""
+        for moment, there in ((1, []), (2, []), (3, []), (4, []), ("clean", ["a.md", "b.md"])):
             with self.subTest(moment):
-                self.stop(dies, moment, self.base)
-                self.assertEqual([str(Path("stories") / name) for name in there], sorted(self.ask("a") + self.ask("b")))  # the first reader puts it right
+                self.stop(dies, moment, "commit")
+                self.assertEqual([str(Path("stories") / name) for name in there], sorted(self.ask("a") + self.ask("b")))
                 self.assertEqual(there, self.stories())
                 done = commits.commit(self.folder, TWO, self.base, "test", key="K")
                 self.assertEqual((bool(there), ["a.md", "b.md"]), (done["repeated"], self.stories()))
                 shutil.rmtree(self.folder)
                 self.folder.mkdir()
 
+    def test_a_tree_stopped_at_every_moment(self):
+        for first in (True, False):
+            for moment in (*range(1, len(commits.TREE) + 2), "clean"):
+                with self.subTest(first=first, moment=moment):
+                    if not first:
+                        person("Lina Elm", self.folder)
+                    self.stop(dies, moment, "tree")
+                    transient = together.revision(self.folder)
+                    if moment in (2, 3):  # a writer who read between two tables is refused, and the reader is not
+                        with self.assertRaisesRegex(ValueError, "has changed since"):
+                            commits.commit(self.folder, TWO, transient, "test")
+                    old = 0 if first else 1
+                    self.assertEqual(old + (moment == "clean"), self.people())
+                    journal = self.folder / "tree" / "journal.jsonl"
+                    self.assertEqual(old + (moment == "clean"), journal.read_text(encoding="utf-8").count("\n") if journal.exists() else 0)
+                    person("Vera Ash", self.folder)
+                    self.assertEqual(old + (moment == "clean") + 1, self.people())
+                    shutil.rmtree(self.folder)
+                    self.folder.mkdir()
+
     def test_a_list_from_somewhere_else_moves_nothing(self):
         other = self.folder.parent / "other.md"
         other.write_text("original", encoding="utf-8")
-        safe = self.folder / ".broots" / "before"
-        safe.mkdir(parents=True)
+        safe = self.folder / ".before"
+        safe.mkdir()
         (safe / "0").write_text("replacement", encoding="utf-8")
-        for text in ('{"../other.md": "0"}', '{"change": 1, "files": {"../other.md": "0"}}', '{"change": 1, "files": {"stories/a.md": "../../../other.md"}}', '{"change": 1, "files": {"stories/a.md": "5"}}', "no list"):
-            with self.subTest(text):
-                (safe / "whole").write_text(text, encoding="utf-8")
+        (safe / "1").symlink_to(other)
+        (self.folder / "family.md").write_text("as it was", encoding="utf-8")
+        for files in ('{"../other.md": "0"}', '{"stories/a.md": "../../other.md"}', '{"stories/a.md": "5"}', '{"family.md": 0}', '{"family.md": "1"}', '{"notes.txt": "0"}', "no list"):
+            with self.subTest(files):
+                (safe / "whole").write_text(f'{{"files": {files}}}', encoding="utf-8")
                 with self.assertRaisesRegex(ValueError, "nothing was changed"):
                     commits.commit(self.folder, TWO, self.base, "test")
-                self.assertEqual(("original", []), (other.read_text(encoding="utf-8"), self.stories()))
+                self.assertEqual(("original", "as it was", []), (other.read_text(encoding="utf-8"), (self.folder / "family.md").read_text(encoding="utf-8"), self.stories()))
+
+    def test_links_lead_nowhere(self):
+        other = self.folder.parent / "other"
+        (other / "before").mkdir(parents=True)
+        (other / "keep").write_text("original", encoding="utf-8")
+        person("Lina Elm", self.folder)
+        base = together.revision(self.folder)
+        for name in (".before", "stories", "tree/.before", "family.md", "changes.jsonl"):
+            with self.subTest(name):
+                (self.folder / name).symlink_to(other if name != "stories" else ".")
+                with self.assertRaises((ValueError, OSError)):
+                    commits.commit(self.folder, {"stories/family.md": "A", "family.md": FAMILY}, base, "test")
+                (self.folder / name).unlink()
+        (self.folder / ".broots").symlink_to(other)
+        with self.assertRaisesRegex(ValueError, "link to another place"):
+            store.Store(self.folder)
+        self.assertEqual(["before", "keep"], sorted(path.name for path in other.iterdir()))
+        (self.folder / "tree" / "people.csv.new").symlink_to(other / "keep")
+        person("Mira Ash", self.folder)
+        self.assertEqual("original", (other / "keep").read_text(encoding="utf-8"))
+
+    def test_a_folder_that_is_not_ours_keeps_its_files(self):
+        (self.folder / ".before").mkdir()
+        (self.folder / ".before" / "keep").write_text("mine", encoding="utf-8")
+        commits.commit(self.folder, TWO, self.base, "test")
+        self.assertEqual("mine", (self.folder / ".before" / "keep").read_text(encoding="utf-8"))
+
+    def test_a_hidden_story_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "are changed here"):
+            commits.commit(self.folder, {"stories/.draft.md": "A"}, self.base, "test")
+
+    @unittest.skipUnless(hasattr(os, "fork"), "no fork here")
+    def test_a_copy_of_the_process_does_not_have_the_lock(self):
+        real, child = commits.tried, []
+
+        def forked(*args):
+            real(*args)
+            if not child:
+                child.append(os.fork())
+                if not child[0]:
+                    try:
+                        commits.commit(self.folder, {"stories/a.md": "child"}, self.base, "child")
+                    except ValueError:
+                        os._exit(3)
+                    os._exit(0)
+        with mock.patch.object(commits, "tried", forked):
+            commits.commit(self.folder, {"stories/a.md": "parent"}, self.base, "parent")
+        self.assertEqual(3, os.waitpid(child[0], 0)[1] >> 8)
+        self.assertEqual(["parent"], [one["why"] for one in commits.logged(self.folder)])
+
+    def test_a_tree_of_an_older_version_that_was_stopped(self):
+        person("Lina Elm", self.folder)
+        place = self.folder / "tree"
+        safe = place / ".before"
+        safe.mkdir()
+        for name in commits.TREE:
+            shutil.copyfile(place / name, safe / name)
+        (safe / "whole").touch()
+        (place / "people.csv").write_text("half", encoding="utf-8")
+        self.assertEqual(["Lina Elm"], [one["name"] for one in tree.Tree.load(place).people])
 
     def test_a_tree_is_not_saved_in_the_middle_of_a_commit(self):
         context, real = multiprocessing.get_context("spawn"), commits.tried
@@ -118,19 +203,6 @@ class CommitTest(unittest.TestCase):
         self.assertEqual("saved 1", answers.get(timeout=30))
         other.join()
         self.assertNotEqual(done["revision"], together.revision(self.folder))
-
-    def test_the_first_save_of_a_tree_that_stops(self):
-        for times in (1, 2, len(tree.COLUMNS)):
-            with self.subTest(times):
-                self.stop(tree_dies, times)
-                with self.assertRaisesRegex(ValueError, "Begin with: tree import"):
-                    tree.Tree.load(self.folder / "tree")
-                self.assertEqual([], list((self.folder / "tree").glob("*.csv")))
-                one = tree.Tree(self.folder / "tree")
-                before = one.snapshot()
-                one.new_person("Lina Elm")
-                self.assertEqual(1, one.save("new", before))
-                shutil.rmtree(self.folder / "tree")
 
     def test_a_reason_with_a_strange_line_break(self):
         first = commits.commit(self.folder, TWO, self.base, "first\u2028second", key="K")

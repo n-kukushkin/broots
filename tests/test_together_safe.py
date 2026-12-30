@@ -118,6 +118,15 @@ class BookTest(Place):
         self.assertIn("P-1 are living in one place and dead in the other", self.book("--draft")[1])
         self.assertFalse((self.folder / "book.html").exists())
 
+    def test_somebody_who_lives_only_in_another_place_is_not_named(self):
+        (self.folder / "stories").mkdir()
+        (self.folder / "stories" / "n.md").write_text("# Our home\n- kind: story\n---\nNora Pine lives here.\n", encoding="utf-8")
+        (self.folder / "person-register.csv").write_text("person_id,preferred_label,living_status\nP-3,Nora Pine,living\n", encoding="utf-8")
+        for more in ((), ("--draft",)):
+            self.book(*more)
+            page = self.folder / "book.html"
+            self.assertNotIn("Nora", page.read_text(encoding="utf-8") if page.exists() else "")
+
     def test_neither_private_copy_nor_another_name_gets_around_it(self):
         (self.folder / "person-register.csv").write_text("person_id,preferred_label,living_status\nP-1,Ada Oak,living\n", encoding="utf-8")
         self.assertIn("a draft never shows", self.book("--draft", "--include-living")[1])

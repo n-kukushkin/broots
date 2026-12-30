@@ -239,6 +239,58 @@ class InquiryTest(unittest.TestCase):
         self.do("note", "Q-1", "not sent")
         self.do("approve", "Q-2", "sending", "--words", "yes")
 
+    def test_what_changed_between_the_yes_and_the_sending(self):
+        def closed(found):
+            found["channels"][0]["status"] = "closed"
+
+        def portal(found):
+            found["channels"].append(channel("x-portal", "portal", "https://montevago.example/ask"))
+            found["procedures"][:] = [procedure("x-portal")]
+
+        def moved(found):
+            found["channels"][0]["address"] = "new@example.org"
+        for change, said in ((closed, "no substitute"), (portal, "no substitute|names only|no such"), (moved, "another address")):
+            with self.subTest(change.__name__):
+                (self.folder / "requests.jsonl").unlink(missing_ok=True)
+                found = self.ready()
+                self.do("note", "Q-1", "checked", "--page", "https://montevago.example/")
+                change(found)
+                self.do("list")
+                self.assertRegex(self.do("note", "Q-1", "submitted", "--how", "mail", code=2), said + "|has no such open channel")
+
+    def test_a_blank_page_confirms_nothing(self):
+        self.ready()
+        self.assertIn("give --page", self.do("note", "Q-1", "checked", "--page", " ", code=2))
+
+    def test_a_consent_without_what_it_was_given_to(self):
+        self.ready()
+        path = self.folder / "requests.jsonl"
+        lines = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        del lines[-1]["digest"]
+        path.write_text("".join(json.dumps(line) + "\n" for line in lines), encoding="utf-8")
+        self.assertIn("has not agreed", self.do("note", "Q-1", "submitted", "--how", "mail", code=2))
+
+    def test_the_same_question_in_other_words_waits_too(self):
+        self.ready()
+        self.propose("--changed", "retry")
+        self.do("draft", "Q-2", *self.letter(ITALIAN + " B"))
+        self.do("note", "Q-1", "unclear", "--why", "timeout")
+        self.assertIn("nobody knows whether Q-1", self.do("approve", "Q-2", "sending", "--words", "yes", code=2))
+
+    def test_an_answer_does_not_borrow_the_search_of_an_earlier_one(self):
+        self.ready()
+        self.do("note", "Q-1", "submitted", "--how", "mail")
+        self.do("note", "Q-1", "answered", "--result", "partly", "--searched", "book A")
+        self.assertIn("proves nothing yet", self.do("note", "Q-1", "answered", "--result", "nothing"))
+
+    def test_the_index_and_the_log_name_one_state(self):
+        self.ready()
+        self.do("note", "Q-1", "submitted", "--how", "mail")
+        self.do("note", "Q-1", "quoted", "--amount", "10 EUR")
+        self.do("approve", "Q-1", "payment", "--words", "yes", "--amount", "10 EUR")
+        with store.Store(self.folder) as one:
+            self.assertEqual([{"status": self.state()}], one.sql("SELECT status FROM request"))
+
     def test_a_blank_is_no_reason(self):
         self.directory(channel("x-mail", "email", "hall@example.org"))
         self.propose()
@@ -279,6 +331,13 @@ class InquiryTest(unittest.TestCase):
         found["forms"].append(third)
         self.assertEqual([], offices.problems(found))
         self.assertEqual(third, offices.newest(found["forms"], "x-form"))
+        for data in (b"A", b"B", b"A"):
+            found["forms"].append(offices.compare_form("x-form", data, today=date(2026, 12, 29))["new"])
+        self.assertEqual([], offices.problems(found))
+        loop = {**first, "revision": "loop", "supersedes": "loop"}
+        self.assertIn("in a circle: loop", " ".join(offices.problems(dict(found, forms=[*found["forms"], loop]))))
+        other = dict(found, institutions=[*THREE, {**THREE[0], "id": "y-hall"}], procedures=[procedure("x-mail", institution="y-hall")])
+        self.assertIn("x-mail belongs to another institution", " ".join(offices.problems(other)))
         circle = dict(found, forms=[{**first, "supersedes": first["revision"]}])
         self.assertIn("0 editions are not replaced", " ".join(offices.problems(circle)))
         found["channels"][0]["review_by"] = "2099-99-99"

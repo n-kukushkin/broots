@@ -64,9 +64,13 @@ def entries(folder):
 
 
 def requests(folder):
+    return states(entries(folder))
+
+
+def states(lines):
     """{number: state}, worked out from the lines."""
     found = {}
-    for entry in entries(folder):
+    for entry in lines:
         now = found.setdefault(entry["request"], {"request": entry["request"], "status": "", "consents": {}, "events": []})
         if entry["event"] == "drafted":
             now["consents"] = {}  # another text, address or paper needs another yes
@@ -74,6 +78,8 @@ def requests(folder):
             now["consents"][entry["what"]] = entry
         if entry["event"] == "quoted":
             now["consents"].pop("payment", None)
+        if entry["event"] == "answered":  # what an earlier letter said about its search says nothing about this one
+            now.pop("searched", None)
         now.update({key: value for key, value in entry.items() if key not in ("request", "event", "time", "by", "what", "words", "said")})
         # consent to pay or to send papers changes nothing about where the letter is
         now["status"] = now["status"] if entry["event"] == "approved" and (entry["what"] != "sending" or now["status"] == "quoted") or entry["event"] == "checked" else entry["event"]
@@ -107,6 +113,9 @@ def add(folder, number, event, base=None, files=None, **more):
             if alike and not again:
                 raise ValueError(f"this was asked before: {alike[-1]['request']} is \"{alike[-1]['status']}\". Look there first; if it is really another question, say how: --changed")
         if event in ("approved", "submitted", "unclear") and (event != "approved" or more.get("what") == "sending"):
+            lost = next((one["request"] for one in twins(found, now) if one["request"] != number and one["status"] == "unclear"), None)
+            if lost:
+                raise ValueError(f"nobody knows whether {lost}, the same question, has arrived. Find that out first: request show {lost}")
             same = next((one["request"] for one in found.values() if one["request"] != number and one.get("was_sent") and one.get("digest") == now.get("digest")), None)
             if same:
                 raise ValueError(f"exactly this letter went to this address before, as {same}, or may have. See: request show {same}")
@@ -256,18 +265,28 @@ def draft(folder, number, text, translation="", channel="", papers=(), by=""):
     return now, [*one["warnings"], *look]
 
 
-def trusted(now, today=None):
-    """Is the address certain today? Somebody opened the official page lately, or the directory says so now, for this very address."""
+def certain(now, today=None):
+    """"" when the letter may go to this address today, otherwise what to do. The directory may have changed since the draft was made."""
     today = today or date.today()
+    if not now.get("office"):
+        try:
+            one = way(now, now["channel"])
+        except ValueError as error:
+            return str(error)
+        if one["address"] != now["address"]:
+            return f"the directory now gives another address, {one['address']}: a new draft is needed"
+        if one["sure"]:
+            return ""
     seen = now.get("confirmed") or (now.get("office") or {}).get("checked", "")
     if seen and (today - date.fromisoformat(seen)).days <= CHECKED_FOR:
-        return True
-    return any(one["id"] == now.get("channel") and one["address"] == now["address"] and offices.sure(one, today) for one in offices.load()["channels"])
+        return ""
+    return f"the address is not certain or out of date. Open {now['page']} today and compare, then: request note {now['request']} checked --page ADDRESS"
 
 
-def certain(now):
-    if not trusted(now):
-        raise ValueError(f"the address is not certain. Open {now['page']} today and compare, then: request note {now['request']} checked --page ADDRESS")
+def agreed(now, what):
+    """Did the person say yes to this, exactly as it stands now?"""
+    given = now["consents"].get(what) or {}
+    return bool(given.get("words")) and (given.get("amount") == now.get("amount") if what == "payment" else given.get("digest") == now.get("digest")) and bool(now.get("amount" if what == "payment" else "digest"))
 
 
 def approve(folder, number, what, words, amount="", by=""):
@@ -291,7 +310,8 @@ def approve(folder, number, what, words, amount="", by=""):
     if what == "sending":
         if re.search(r"\[[^\]\n]{2,}\]", text):
             raise ValueError("words in [brackets] are still to be filled in")
-        certain(now)
+        if certain(now):
+            raise ValueError(certain(now))
     return add(folder, number, "approved", len(now["events"]), what=what, words=words, digest=now["digest"], by=by)
 
 
@@ -305,28 +325,26 @@ def note(folder, number, event, by="", **more):
     if need and not str(more.get(need) or "").strip():
         raise ValueError(f"\"{event}\" needs --{need}")
     if event == "checked":
-        if not more.get("page"):
+        if not re.match(r"https?://\S+$", str(more.get("page")).strip()):
             raise ValueError("give --page, the official page you have opened today")
         return add(folder, number, "checked", base, page=more["page"], confirmed=date.today().isoformat(), by=by)
     if event == "submitted" or event == "unclear" and now["status"] in ("approved", "not sent"):
-        given = now["consents"]
-        if "sending" not in given:
+        if not agreed(now, "sending"):
             raise ValueError("the person has not agreed that this letter is sent. If it went out without a draft here, keep its text as a draft first")
-        if now.get("papers") and "documents" not in given:
+        if now.get("papers") and not agreed(now, "documents"):
             raise ValueError(f"the person has not agreed that these papers are sent: {', '.join(now['papers'])}")
         if letter_of(folder, now) is None:
             raise ValueError(f"the letter was changed after the consent. Put the approved text back into {now['letter']}, or if it has not gone out yet, make a new draft and ask again")
-        if now["status"] != "unclear":
-            certain(now)
+        if now["status"] != "unclear" and certain(now):
+            raise ValueError(certain(now))
     if event == "submitted":
         more.setdefault("follow_up", "")
         more["follow_up"] = more["follow_up"] or (date.today() + timedelta(days=60)).isoformat()  # ours, not a promise of the archive
     if event == "paid":
-        if "payment" not in now["consents"]:
+        if not agreed(now, "payment"):
             raise ValueError("the person has not agreed to this payment")
-        agreed = now["consents"]["payment"]["amount"]
-        if more.get("amount", agreed) != agreed or agreed != now.get("amount"):
-            raise ValueError(f"the person has agreed to {agreed}, not to {more.get('amount') or now.get('amount')}. If the archive asks for another sum: note quoted, then a new yes")
+        if more.get("amount", now["amount"]) != now["amount"]:
+            raise ValueError(f"the person has agreed to {now['amount']}, not to {more['amount']}. If the archive asks for another sum: note quoted, then a new yes")
     if event == "answered" and more["result"] not in RESULTS:
         raise ValueError(f"the result is one of: {', '.join(RESULTS)}")
     return add(folder, number, event, base, by=by, **more)
@@ -350,8 +368,8 @@ def advice(now, today=None):
     if status == "drafted":
         return "Prepared, NOT sent. Show the person the address, the text, the papers and the cost; ask for one consent at a time."
     if status in ("approved", "not sent"):
-        if not trusted(now):
-            return f"Agreed, but the address is out of date: open {now['page']} before it goes out, then: note checked --page ADDRESS."
+        if certain(now):
+            return f"Agreed, but do not send it yet: {certain(now)}."
         return "Agreed, NOT sent as far as the log knows. After it has gone: note submitted --how."
     if status == "unclear":
         return "Nobody knows whether it has arrived. Do not send it again: look into the sent mail or ask the archive, then note submitted or \"not sent\"."

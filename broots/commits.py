@@ -1,11 +1,14 @@
-"""Several files of one family changed together: all of them or none, only on what the writer has read, with a line that says who and why.
+"""The one way in which files of a family are changed: all of them or none, by one program at a time.
 
-.broots/before holds the files as they were and the list "whole" while a change is under way. The line in changes.jsonl ends it: with that line a
-change is done, without it the next program that reads or writes puts the old files back.
+swap() puts the old files into .before with a list "whole", replaces them one by one, and ends by taking the list away. While the list is there the
+change has not happened: whoever reads or writes next puts the old files back. The tree is saved this way, and so is commit(), which besides
+refuses a writer who has read an older state and writes down who and why.
 """
+import contextlib
 import datetime
 import hashlib
 import json
+import os
 import re
 import shutil
 import tempfile
@@ -14,51 +17,101 @@ from pathlib import Path
 from . import textio
 
 LOG = "changes.jsonl"
+TREE = ("people.csv", "facts.csv", "links.csv", "records.csv", "journal.jsonl")
+STORY = re.compile(r"stories/[^/\\\x00-\x1f:.][^/\\\x00-\x1f:]*\.md")
 
 
-def allowed(folder, name):
-    """Only the files a family is written in. Never a path of the caller's own choice."""
-    from .research import REGISTERS
-    path = Path(folder) / name
-    if name not in ("family.md", *REGISTERS) and not re.fullmatch(r"stories/[^/\\\x00-\x1f:]+\.md", name) or ".." in name:
-        raise ValueError(f"{name}: only family.md, the registers and stories/*.md are changed here. The tree has its own commands: tree set, tree take")
-    if path.is_symlink() or path.parent.resolve() not in (Path(folder).resolve(), Path(folder).resolve() / "stories"):
-        raise ValueError(f"{name}: it leads out of the family folder")
+def inside(folder, name):
+    """The path of a file, if no link leads somewhere else on the way."""
+    path = Path(folder)
+    for part in Path(name).parts:
+        path = path / part
+        if part == ".." or path.is_symlink():
+            raise ValueError(f"{name}: it leads out of the family folder, or through a link; nothing was changed")
     return path
+
+
+def ours(name):
+    from .research import REGISTERS
+    return name in ("family.md", LOG, *REGISTERS, *TREE) or bool(STORY.fullmatch(name))
+
+
+@contextlib.contextmanager
+def alone(folder):
+    """The family first and then its tree, always in this order."""
+    folder = Path(folder)
+    with textio.alone(folder.parent if folder.name == "tree" else folder), textio.alone(folder):
+        yield
+
+
+def settle(folder):
+    """What a stopped program has left behind, here or in the tree. Called by everybody who reads; costs nothing when there is nothing."""
+    folder = Path(folder)
+    if not textio.holding(folder) and any((place / ".before" / "whole").exists() for place in (folder, folder / "tree")):
+        with alone(folder):
+            recover(folder)
+
+
+def recover(folder):
+    for place in (Path(folder), Path(folder) / "tree"):
+        before, old = inside(place, ".before"), {}
+        if (before / "whole").exists():
+            try:
+                text = (before / "whole").read_text(encoding="utf-8")
+                # until 0.11 the list was empty and the copies had the names of the files
+                plan = json.loads(text)["files"] if text else {name: name if (before / name).exists() else "" for name in TREE}
+                for name, slot in plan.items():
+                    if not ours(name) or not isinstance(slot, str) or text and not re.fullmatch(r"\d*", slot):
+                        raise ValueError(f"{name}: {slot!r}")
+                    old[inside(place, name)] = inside(before, slot).read_bytes() if slot else None
+            except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+                raise ValueError(f"{before} is not from broots or is damaged; nothing was changed. Look at it by hand ({error})")
+            for path, data in old.items():
+                if data is None:
+                    path.unlink(missing_ok=True)
+                else:
+                    textio.replace_bytes(path, data)
+            (before / "whole").unlink()
+        clean(before)
+
+
+def clean(before):
+    """Only copies of ours; anything else in there stays, and the folder with it."""
+    if before.is_dir():
+        for path in before.iterdir():
+            if path.name.isdigit() or path.name in TREE:
+                path.unlink()
+        with contextlib.suppress(OSError):
+            before.rmdir()
+
+
+def swap(folder, files):
+    """files: {name: bytes}. The caller holds the lock and has called recover()."""
+    folder = Path(folder)
+    paths, before = {name: inside(folder, name) for name in files}, inside(folder, ".before")
+    before.mkdir(exist_ok=True)
+    plan = {name: str(at) if path.exists() else "" for at, (name, path) in enumerate(paths.items())}
+    for name, slot in plan.items():
+        if slot:
+            try:
+                os.link(paths[name], before / slot)  # files are replaced and never written over, so the old one stays as it is
+            except OSError:
+                shutil.copyfile(paths[name], before / slot)
+    textio.replace(before / "whole", json.dumps({"files": plan}))
+    try:
+        for name, path in paths.items():
+            path.parent.mkdir(exist_ok=True)
+            textio.replace_bytes(path, files[name])
+    except BaseException:
+        recover(folder)
+        raise
+    (before / "whole").unlink()  # from here on it has happened
+    clean(before)
 
 
 def logged(folder):
     log = Path(folder) / LOG
     return [json.loads(line) for line in log.read_text(encoding="utf-8").split("\n") if line.strip()] if log.is_file() else []
-
-
-def settle(folder):
-    """What a stopped program has left behind. Called by everybody who reads; costs nothing when there is nothing."""
-    folder = Path(folder)
-    if (folder / ".broots" / "before" / "whole").exists() and not textio.holding(folder):
-        with textio.alone(folder):
-            recover(folder)
-
-
-def recover(folder):
-    before = Path(folder) / ".broots" / "before"
-    if (before / "whole").exists():
-        try:
-            plan = json.loads((before / "whole").read_text(encoding="utf-8"))
-            number, old = plan["change"], {allowed(folder, name): there and before / str(int(there)) for name, there in plan["files"].items()}
-            missing = [there for there in old.values() if there and not there.is_file()]
-        except (ValueError, KeyError, TypeError, AttributeError) as error:
-            raise ValueError(f"{before} is not from broots or is damaged; nothing was changed. Look at it by hand ({error})")
-        if missing:
-            raise ValueError(f"{before} is not complete; nothing was changed. Look at it by hand")
-        if number not in [one["change"] for one in logged(folder)]:
-            for path, there in old.items():
-                if there:
-                    textio.replace_bytes(path, there.read_bytes())
-                else:
-                    path.unlink(missing_ok=True)
-        (before / "whole").unlink()
-    shutil.rmtree(before, ignore_errors=True)
 
 
 def commit(folder, files, base, why, actor="", key=""):
@@ -70,42 +123,34 @@ def commit(folder, files, base, why, actor="", key=""):
     folder = Path(folder).resolve()
     if not files or not why.strip():
         raise ValueError("a change needs files and a reason")
-    paths = {name: allowed(folder, name) for name in files}
-    (folder / ".broots").mkdir(exist_ok=True)
+    for name in files:
+        if not ours(name) or name == LOG or name in TREE:
+            raise ValueError(f"{name}: only family.md, the registers and stories/*.md are changed here. The tree has its own commands: tree set, tree take")
+        inside(folder, name)
     content = hashlib.sha256(json.dumps(files, sort_keys=True).encode("utf-8")).hexdigest()
-    with textio.alone(folder):  # a tree of this family is saved under the same lock
+    with alone(folder):
         recover(folder)
         entries = logged(folder)
-        earlier = next((one for one in entries if key and one["key"] == key), None)
-        if earlier:
-            if earlier["content"] != content:
-                raise ValueError(f"the key {key} was used for another change")
-            return {**{name: earlier[name] for name in ("change", "revision", "files")}, "conflicts": together.view(folder).hard, "repeated": True}
-        now = together.revision(folder)
-        if base != now:
-            raise ValueError(f"nothing was written: the family has changed since it was read (you read {base or 'nothing'}, now it is {now}). Read it again and repeat the change")
-        tried(folder, files)
-        safe, there, number = folder / ".broots" / "before", {}, max([one["change"] for one in entries], default=0) + 1
-        safe.mkdir()
-        for at, (name, path) in enumerate(paths.items()):
-            there[name] = str(at) if path.exists() else ""
-            if path.exists():
-                shutil.copyfile(path, safe / str(at))
-        textio.replace(safe / "whole", json.dumps({"change": number, "files": there}))
-        try:
-            for name, path in paths.items():
-                path.parent.mkdir(exist_ok=True)
-                textio.replace(path, files[name])
-            entry = {"change": number, "time": datetime.datetime.now().isoformat(timespec="seconds"), "actor": actor, "why": why.strip(), "key": key, "base": now, "revision": together.revision(folder),
-                     "content": content, "files": sorted(files)}
-            log = folder / LOG
+        entry = next((one for one in entries if key and one["key"] == key), None)
+        if entry and entry["content"] != content:
+            raise ValueError(f"the key {key} was used for another change")
+        repeated = bool(entry)
+        if not entry:
+            there = together.written(folder)
+            now = together.revision_of(there)
+            if base != now:
+                raise ValueError(f"nothing was written: the family has changed since it was read (you read {base or 'nothing'}, now it is {now}). Read it again and repeat the change")
+            tried(folder, files)
+            data = {name: text.encode("utf-8") for name, text in files.items()}
+            place = lambda name: name if name == "family.md" else "stories" if "/" in name else "the registers"
+            new = {(place(name), Path(name).name): hashlib.sha256(one).hexdigest() for name, one in data.items()}
+            after = together.revision_of([one for one in there if one[:2] not in new] + [(*where, mark) for where, mark in new.items()])
+            entry = {"change": max([one["change"] for one in entries], default=0) + 1, "time": datetime.datetime.now().isoformat(timespec="seconds"), "actor": actor, "why": why.strip(), "key": key, "base": now,
+                     "revision": after, "content": content, "files": sorted(files)}
+            log = inside(folder, LOG)
             old = log.read_bytes() if log.is_file() else b""
-            textio.replace_bytes(log, old + b"\n" * bool(old and not old.endswith(b"\n")) + (json.dumps(entry, ensure_ascii=False) + "\n").encode("utf-8"))
-        except BaseException:
-            recover(folder)
-            raise
-        recover(folder)
-        return {**{name: entry[name] for name in ("change", "revision", "files")}, "conflicts": together.view(folder).hard, "repeated": False}
+            swap(folder, {**data, LOG: old + b"\n" * bool(old and not old.endswith(b"\n")) + (json.dumps(entry, ensure_ascii=False) + "\n").encode("utf-8")})
+        return {**{name: entry[name] for name in ("change", "revision", "files")}, "conflicts": together.view(folder).hard, "repeated": repeated}
 
 
 def tried(folder, files):

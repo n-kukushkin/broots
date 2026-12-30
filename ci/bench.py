@@ -2,6 +2,9 @@
 
 The people are invented by a random generator that always starts the same way. A folder of your own is only read through a temporary copy."""
 import argparse
+import contextlib
+import csv
+import io
 import random
 import shutil
 import sys
@@ -11,7 +14,7 @@ import tracemalloc
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from broots import store, together, tree  # noqa: E402
+from broots import commits, consistency, store, together, tree  # noqa: E402
 from broots.names import name_words  # noqa: E402
 from broots.research import open_case  # noqa: E402
 
@@ -89,6 +92,36 @@ def measure(folder, label, texts=()):
     print(f"  a new program: open, compare, one question   {again * 1000:10.1f} ms", flush=True)
 
 
+def many_papers(folder, sources, claims):
+    """Registers of a small family with very many papers and statements."""
+    dice = random.Random(7)
+    words = [a + b for a in PARTS for b in PARTS]
+    tables = {"person-register.csv": (("person_id", "preferred_label", "living_status"), ((f"P-{at}", f"{GIVEN[at % 20]} Oak", "deceased") for at in range(1, 101))),
+              "artifact-register.csv": (("artifact_id", "source_title", "source_type", "person_ids", "summary"), ((f"S-{at}", f"Letter {at}", "document", f"P-{at % 100 + 1}", " ".join(dice.choices(words, k=20))) for at in range(1, sources + 1))),
+              "claims-register.csv": (("claim_id", "claim_text", "subject_person_ids", "claim_type", "artifact_ids", "status"), ((f"C-{at}", " ".join(dice.choices(words, k=6)), f"P-{at % 100 + 1}", "fact", f"S-{at % sources + 1}", "single-source") for at in range(1, claims + 1)))}
+    for name, (columns, rows) in tables.items():
+        with open(folder / name, "w", encoding="utf-8", newline="") as handle:
+            table = csv.writer(handle)
+            table.writerow(columns)
+            table.writerows(rows)
+
+
+def changes(folder):
+    """What one small change costs, in the files and in the index."""
+    family = folder / "tree"
+    link = next(row for row in tree.Tree.load(family).links if row["kind"] == "parent-of")
+    with contextlib.redirect_stdout(io.StringIO()):
+        spent, _ = timed(lambda: tree.main(["--tree", str(family), "set", f"{link['a']} {link['b']}", "--status", "hypothesis", "--why", "bench"]))
+    print(f"  change one link in the tree                  {spent * 1000:10.1f} ms", flush=True)
+    with store.Store(folder) as one:
+        print(f"  the index follows that change                {timed(one.refresh)[0] * 1000:10.1f} ms", flush=True)
+        (folder / "stories").mkdir(exist_ok=True)
+        spent, _ = timed(lambda: commits.commit(folder, {"stories/a.md": "A short story."}, together.revision(folder), "bench"))
+        print(f"  write one story safely                       {spent * 1000:10.1f} ms", flush=True)
+        print(f"  the index follows that story                 {timed(one.refresh)[0] * 1000:10.1f} ms", flush=True)
+    print(f"  look for contradictions in dates and links   {timed(lambda: consistency.Check(open_case(folder)).run())[0] * 1000:10.1f} ms, with reading", flush=True)
+
+
 def opened(folder):
     one = store.Store(folder)
     one.refresh()
@@ -101,10 +134,15 @@ def main():
     parser.add_argument("people", nargs="*", type=int)
     parser.add_argument("--case", action="append", default=[], help="a folder with family.md, a tree or registers, or a GEDCOM file")
     parser.add_argument("--texts", action="append", default=[])
+    parser.add_argument("--papers", nargs=2, type=int, metavar=("SOURCES", "STATEMENTS"), help="also 100 people with so many")
     parser.add_argument("--memory", action="store_true", help="also measure memory; everything is slower then")
     args = parser.parse_args()
     if args.memory:
         tracemalloc.start()
+    if args.papers:
+        with tempfile.TemporaryDirectory() as place:
+            many_papers(Path(place), *args.papers)
+            measure(Path(place), "100 people, {:,} sources, {:,} statements".format(*args.papers), args.texts)
     for one in (*args.people, *map(Path, args.case)):
         with tempfile.TemporaryDirectory() as place:
             folder = Path(place) / "family"
@@ -118,6 +156,8 @@ def main():
             else:
                 shutil.copytree(one, folder)
             measure(folder, f"{one} invented people" if isinstance(one, int) else "your folder", args.texts)
+            if (folder / "tree").is_dir():
+                changes(folder)
         if args.memory:
             print(f"  most memory of Python objects: {tracemalloc.get_traced_memory()[1] / 1e6:.0f} MB")
             tracemalloc.reset_peak()

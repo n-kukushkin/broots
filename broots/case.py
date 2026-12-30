@@ -101,7 +101,8 @@ def is_memory(artifact):
 class Case:
     """What may be shown. Anything that names a person who is not shown is left out as a whole."""
 
-    def __init__(self, folder, include_living=False, namesakes=()):
+    def __init__(self, folder, include_living=False, namesakes=(), elsewhere=()):
+        """elsewhere: rows of people who are not in these tables and may be living; nobody of them is named."""
         folder = Path(folder)
         self.notes, self.left_out, self.living = [], 0, include_living
         self.revision, self.conflicts = "", 0  # of the whole family folder, see together.py
@@ -109,6 +110,7 @@ class Case:
         shown = [r for r in rows if include_living or clean(r, "living_status").casefold() == "deceased"]
         self.people = {clean(r, "person_id"): r for r in shown}
         hidden = [r for r in rows if clean(r, "person_id") not in self.people]
+        hidden += [] if include_living else [r for r in elsewhere if r["person_id"] not in {clean(row, "person_id") for row in rows}]
         self.hidden_ids = {clean(r, "person_id") for r in hidden}
         self.hidden_numbers = self.joined = None
         self.hidden_pairs = set().union(*map(self.names, hidden))

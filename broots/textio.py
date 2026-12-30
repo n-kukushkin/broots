@@ -64,12 +64,16 @@ def replace(path, text):
 
 def replace_bytes(path, data):
     path = Path(path)
-    draft = path.with_name(f"{path.name}.{os.getpid()}.part")
-    with open(draft, "xb") as handle:  # never a file that somebody else left here
-        handle.write(data)
-        handle.flush()
-        os.fsync(handle.fileno())
-    os.replace(draft, path)
+    draft = path.with_name(f"{path.name}.{os.getpid()}-{time.time_ns()}.part")
+    try:
+        with open(draft, "xb") as handle:  # never a file that somebody else left here
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(draft, path)
+    except BaseException:
+        draft.unlink(missing_ok=True)
+        raise
 
 
 def seize(handle):
@@ -88,14 +92,14 @@ held = {}  # {(folder, thread): how many times}
 
 
 def holding(folder):
-    return (str(Path(folder).resolve()), threading.get_ident()) in held
+    return (str(Path(folder).resolve()), threading.get_ident(), os.getpid()) in held
 
 
 @contextlib.contextmanager
 def alone(folder, seconds=10):
     """Only one program at a time reads or writes the tables of this folder. Where files cannot be locked (a read-only copy, some network disks) it goes on without:
     whoever writes compares the state on the disk with the one it read in any case."""
-    mine = (str(Path(folder).resolve()), threading.get_ident())
+    mine = (str(Path(folder).resolve()), threading.get_ident(), os.getpid())
     if mine in held:  # a program does not wait for itself
         yield
         return

@@ -9,6 +9,7 @@ complete state. Changes go the other way: commits.py writes the files, refuses w
 """
 import argparse
 import datetime
+import functools
 import hashlib
 import json
 import os
@@ -20,7 +21,7 @@ from collections import defaultdict
 from contextlib import contextmanager
 from pathlib import Path
 
-from . import commits, textio, together
+from . import commits, inquiry, textio, together
 from .coverage import outcome
 from .evidence import clean, read_rows, split_ids, standing, status_of
 from .family import Record
@@ -90,6 +91,19 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def asks(question):
+    """A question sees the files as they are now, and one state of the index for the whole answer."""
+    @functools.wraps(question)
+    def asked(store, *args, **more):
+        store.refresh()
+        store.db.execute("BEGIN")
+        try:
+            return question(store, *args, **more)
+        finally:
+            store.db.execute("COMMIT")
+    return asked
+
+
 class Store:
     """with Store(folder) as store: store.search("oak"). Reads everywhere; writes only its own index."""
 
@@ -98,6 +112,8 @@ class Store:
         if not self.folder.is_dir():
             raise ValueError(f"{folder}: there is no such folder")
         self.path = self.folder / ".broots" / "index.sqlite"
+        if self.path.parent.is_symlink() or self.path.is_symlink():
+            raise ValueError(f"{self.path}: this is a link to another place; nothing was changed")
         self.path.parent.mkdir(exist_ok=True)
         self.db = None
         try:
@@ -114,12 +130,12 @@ class Store:
         if isinstance(error, sqlite3.OperationalError) and ("locked" in str(error) or "disk" in str(error) or "unable to open" in str(error)):
             raise ValueError(f"{self.path}: {error}. If another program is building the index, try again")
         self.close()
-        aside = self.path.with_name(f"damaged-{datetime.datetime.now():%Y%m%d-%H%M%S-%f}.sqlite")
+        aside = self.path.with_name(f"aside-{datetime.datetime.now():%Y%m%d-%H%M%S-%f}.sqlite")
         for tail in ("", "-wal", "-shm"):
             if Path(f"{self.path}{tail}").exists():
                 os.replace(f"{self.path}{tail}", f"{aside}{tail}")
         self.open()
-        print(f"note: the index was damaged ({error}) and is built anew from the files. The damaged one is kept as {aside.name}", file=sys.stderr)
+        print(f"note: the index is built anew from the files ({error}). The old one is kept as {aside.name}", file=sys.stderr)
 
     def open(self):
         if not self.path.exists():
@@ -250,7 +266,8 @@ class Store:
             stale = self.stale()
             if not stale:
                 return []
-            with self.change():
+            with textio.alone(self.folder), self.change():  # nobody changes the family while it is read
+                commits.recover(self.folder)
                 stale = self.stale()  # somebody else may have done it while we waited
                 done = [place for place in stale if self.read(place, stale[place])]
                 if self.stale():  # a file changed while it was being read
@@ -393,21 +410,11 @@ class Store:
         self.many("event_source", ((place, one.id, source, "for") for one in case.events for source in one.sources))
 
     def read_requests(self, place, data):
-        state, order = {}, defaultdict(int)
-        for number, line in enumerate(data["requests.jsonl"].decode("utf-8").split("\n"), 1):
-            if not line.strip():
-                continue
-            try:
-                entry = json.loads(line)
-                request, kind = entry["request"], entry["event"]
-            except (ValueError, KeyError, TypeError):
-                raise ValueError(f"requests.jsonl, line {number}: this is no entry of the log")
-            order[request] += 1
-            now = state.setdefault(request, {"status": "", "question": "", "institution": "", "wanted": "", "period": "", "follow_up": ""})
-            now.update({key: entry[key] for key in now if isinstance(entry.get(key), str)}, updated=entry.get("time", ""), **({"status": kind} if "status" not in entry else {}))
-            self.many("request_event", [(place, request, order[request], entry.get("time", ""), kind, entry.get("by", ""), json.dumps(entry, ensure_ascii=False))])
-            self.text(place, [("request", request, now["wanted"], " | ".join(str(value) for value in entry.values()))])
-        self.many("request", ((place, request, *(now[key] for key in ("status", "question", "institution", "wanted", "period", "follow_up", "updated"))) for request, now in state.items()))
+        state = inquiry.requests(self.folder)  # one reader for the log
+        for number, now in state.items():
+            self.many("request_event", ((place, number, at, one["time"], one["event"], one.get("by", ""), json.dumps(one, ensure_ascii=False)) for at, one in enumerate(now["events"], 1)))
+            self.text(place, (("request", number, now.get("wanted", ""), " | ".join(str(value) for value in one.values())) for one in now["events"]))
+        self.many("request", ((place, number, *(now.get(key, "") for key in ("status", "question", "institution", "wanted", "period", "follow_up", "updated"))) for number, now in state.items()))
 
     def read_directory(self, place, data):
         rows = []
@@ -451,16 +458,16 @@ class Store:
     def rows(self, query, *values):
         return [dict(row) for row in self.db.execute(query, values)]
 
+    @asks
     def status(self):
-        self.refresh()
         count = lambda table: self.db.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
         return {"revision": self.meta("revision"), "built": self.meta("built"), "leading": self.meta("lead"), "places": [row[0] for row in self.db.execute("SELECT DISTINCT place FROM file WHERE place != 'directory'")],
                 **{f"{table}s": count(table) for table in ("link", "event", "claim", "source", "fact", "change", "request")}, "people": count("people"), "searches": count("search"),
                 "texts": self.db.execute("SELECT count(*) FROM file WHERE place = 'texts'").fetchone()[0], "directory": count("directory"), "all_words": bool(self.meta("words"))}
 
+    @asks
     def person(self, number):
         """One card with everything that hangs on it, from every place that knows the number."""
-        self.refresh()
         cards = self.rows("SELECT * FROM person WHERE id = ?", number)
         if not cards:
             raise ValueError(f"{number}: there is no such person")
@@ -472,9 +479,9 @@ class Store:
                 "sources": self.rows("SELECT source.* FROM source JOIN source_person ON source_person.place = source.place AND source_person.source = source.id WHERE person = ?", number),
                 "searches": self.rows("SELECT search.* FROM search JOIN search_person ON search_person.place = search.place AND search_person.search = search.id WHERE person = ?", number)}
 
+    @asks
     def find(self, name, most=50):
         """People whose name holds all these words, or their beginnings."""
-        self.refresh()
         words = name_words(name)
         if not words:
             return []
@@ -484,12 +491,12 @@ class Store:
         return self.rows(f"SELECT DISTINCT person.place, person.id, person.name, person.living FROM name_word AS first CROSS JOIN person ON person.id = first.person AND person.place = first.place WHERE {begins.replace('one.', 'first.')}"
                          + more * (len(words) - 1) + " LIMIT ?", *(word for one in words for word in (one, one)), most)
 
+    @asks
     def search(self, words, most=20, kinds=()):
         """Rows and texts that hold all these words, best first. A word finds its longer forms; "words in quotation marks" must stand together."""
         parts = [(quoted or word) for quoted, word in re.findall(r"\"([^\"]+)\"|(\S+)", words)]
         tokens = [" ".join(re.findall(r"\w+", folded(part, False))) for part in parts]
         tokens = [one for one in tokens if one]
-        self.refresh()
         if not tokens:
             return []
         found = []
@@ -505,16 +512,16 @@ class Store:
             found += [dict(row, place=place) for row in rows]
         return sorted(found, key=lambda row: row["rank"])[:most]
 
+    @asks
     def ancestors(self, number, most=60):
         """[(generation, parent, child, standing)] upwards in the leading place, rejected links left out. The shortest way to each."""
-        self.refresh()
         return self.rows("WITH RECURSIVE up(person, child, generation, standing, role) AS (SELECT ?, NULL, 0, '', '' UNION SELECT parents.parent, parents.child, up.generation + 1, parents.standing, parents.role FROM up "
                          "CROSS JOIN parents ON parents.child = up.person WHERE up.generation < ?) SELECT min(generation) AS generation, person, people.name, child, standing, role FROM up CROSS JOIN people ON people.id = up.person "
                          "WHERE generation > 0 GROUP BY person, child ORDER BY generation, person", number, most)
 
+    @asks
     def sql(self, query, values=(), most=1000):
         """Any question in SQL. It cannot change anything, open another file or run for ever."""
-        self.refresh()
         allowed = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION, getattr(sqlite3, "SQLITE_RECURSIVE", 33)}
         steps = [0]
 
@@ -535,8 +542,8 @@ class Store:
             self.db.set_progress_handler(None, 0)
             self.db.set_authorizer(None) if sys.version_info >= (3, 11) else self.db.set_authorizer(lambda *_: sqlite3.SQLITE_OK)
 
+    @asks
     def versions(self, name=""):
-        self.refresh()
         return self.rows("SELECT name, substr(digest, 1, 12) AS version, saved, length(body) AS packed FROM version WHERE name = ? OR ? = '' ORDER BY saved DESC", name, name)
 
     def earlier(self, name, version):
@@ -566,6 +573,7 @@ def main(argv=None):
     parser.add_argument("--texts", action="append", default=[], metavar="DIR", help="also search the .md and .txt files of this folder, from now on")
     parser.add_argument("--json", action="store_true")
     todo = parser.add_subparsers(dest="do", required=True)
+    todo.add_parser("rebuild", help="put the index aside and make it again from the files; earlier versions of files stay with the old one")
     todo.add_parser("status", help="what is in the index, and the revision of the family")
     one = todo.add_parser("find", help="people by name")
     one.add_argument("name")
@@ -600,7 +608,10 @@ def main(argv=None):
             found = commits.commit(args.case, {name: Path(path).read_text(encoding="utf-8") for name, path in pairs.items()}, args.base, args.why, args.by, args.key)
         else:
             with Store(args.case, args.texts) as store:
-                if args.do == "restore":
+                if args.do == "rebuild":
+                    store.anew("asked for")
+                    found = store.status()
+                elif args.do == "restore":
                     data = store.earlier(args.name, args.version)
                     with open(args.out, "xb") as handle:
                         handle.write(data)

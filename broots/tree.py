@@ -16,16 +16,15 @@ import argparse
 import csv
 import datetime
 import hashlib
+import io
 import json
-import os
 import re
-import shutil
 import sys
 import uuid
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from . import dates, exchange, gedcom, textio
+from . import commits, dates, exchange, gedcom, textio
 from .evidence import NON_BIOLOGICAL, OPEN, SUPPORTED, circle
 from .family import NOT_A_DEATH, into_git, known_death, not_yet
 from .gedcom import Node
@@ -96,12 +95,12 @@ class Tree:
     def load(cls, folder):
         if not Path(folder).is_dir():
             raise ValueError(f"{folder} is missing. Begin with: tree import FILE.ged")
+        commits.settle(folder)
         with textio.alone(folder):
             return cls(folder).read()
 
     def read(self):
         tree = self
-        tree.recover()
         tree.revision = tree.on_disk()
         for name, columns in COLUMNS.items():
             path = tree.folder / f"{name}.csv"
@@ -120,57 +119,27 @@ class Tree:
         there = [(path.name, path.read_bytes()) for path in files if path.is_file()]
         return hashlib.sha256(b"".join(f"{name} {len(data)}\n".encode() + data for name, data in there)).hexdigest() if there else ""
 
-    def recover(self):
-        """A computer may stop in the middle of a save. Then the state before it is put back."""
-        before = self.folder / ".before"
-        if (before / "whole").exists():
-            for name in (*(f"{name}.csv" for name in COLUMNS), "journal.jsonl"):
-                if (before / name).is_file():
-                    draft = self.folder / f"{name}.new"
-                    shutil.copyfile(before / name, draft)
-                    os.replace(draft, self.folder / name)
-                else:  # it was not there before the save either
-                    (self.folder / name).unlink(missing_ok=True)
-            (before / "whole").unlink()
-            shutil.rmtree(before, ignore_errors=True)
-
     def save(self, why, before):
         """Write every table, and what changed into the journal. Returns the number of the change.
         Refused when somebody else has written since these tables were read: their work would be lost."""
         self.folder.mkdir(parents=True, exist_ok=True)
-        with textio.alone(self.folder.parent if self.folder.name == "tree" else self.folder), textio.alone(self.folder):  # the family first: see commits.py
-            self.recover()
+        with commits.alone(self.folder):
+            commits.recover(self.folder)
             if self.on_disk() != self.revision:
                 raise ValueError(f"nothing was saved: {self.folder} was changed by somebody else after it was read. Read it again and repeat the change")
-            number = self.write(why, before)
-            self.revision = self.on_disk()
-        return number
-
-    def write(self, why, before):
-        journal, safe = self.folder / "journal.jsonl", self.folder / ".before"
-        number = 1 + journal.read_text(encoding="utf-8").count("\n") if journal.exists() else 1
-        entry = {"change": number, "time": datetime.datetime.now().isoformat(timespec="seconds"), "why": why, "rows": changes_between(before, self)}
-        names = [f"{name}.csv" for name in COLUMNS]
-        shutil.rmtree(safe, ignore_errors=True)
-        safe.mkdir()
-        for name in names + [journal.name]:
-            if (self.folder / name).exists():
-                shutil.copyfile(self.folder / name, safe / name)
-        (safe / "whole").touch()
-        for name, columns in COLUMNS.items():
-            with open(self.folder / f"{name}.csv.new", "w", encoding="utf-8", newline="") as handle:
-                table = csv.DictWriter(handle, columns, lineterminator="\n")
+            journal, files = self.folder / "journal.jsonl", {}
+            old = journal.read_bytes() if journal.exists() else b""
+            number = 1 + old.count(b"\n")
+            for name, columns in COLUMNS.items():
+                text = io.StringIO()
+                table = csv.DictWriter(text, columns, lineterminator="\n")
                 table.writeheader()
                 table.writerows(getattr(self, name))
-                handle.flush()
-                os.fsync(handle.fileno())
-        for name in names:
-            os.replace(self.folder / f"{name}.new", self.folder / name)
-        with open(journal, "a", encoding="utf-8") as handle:
-            handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
-            handle.flush()
-            os.fsync(handle.fileno())
-        shutil.rmtree(safe, ignore_errors=True)
+                files[f"{name}.csv"] = text.getvalue().encode("utf-8")
+            entry = {"change": number, "time": datetime.datetime.now().isoformat(timespec="seconds"), "why": why, "rows": changes_between(before, self)}
+            files[journal.name] = old + (json.dumps(entry, ensure_ascii=False) + "\n").encode("utf-8")
+            commits.swap(self.folder, files)
+            self.revision = self.on_disk()
         return number
 
     def snapshot(self):

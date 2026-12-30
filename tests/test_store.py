@@ -111,7 +111,7 @@ class StoreTest(unittest.TestCase):
         self.assertEqual(first, whole())
         (self.folder / ".broots" / "index.sqlite").write_bytes(b"this is no database at all, only words " * 200)
         self.assertEqual(first, whole())
-        self.assertTrue(list((self.folder / ".broots").glob("damaged-*.sqlite")))
+        self.assertTrue(list((self.folder / ".broots").glob("aside-*.sqlite")))
 
     def rows_of(self, table):
         with store.Store(self.folder) as one:
@@ -225,18 +225,6 @@ class StoreTest(unittest.TestCase):
             commits.commit(self.folder, {"family.md": FAMILY, "stories/b.md": "B"}, base, "x")
         self.assertEqual(base, together.revision(self.folder))
         self.assertEqual(new, self.record.read_text(encoding="utf-8"))
-
-    def test_a_computer_that_stopped_between_two_files(self):
-        safe = self.folder / ".broots" / "before"
-        safe.mkdir(parents=True)
-        (safe / "0").write_text(FAMILY, encoding="utf-8")
-        (safe / "whole").write_text(json.dumps({"change": 1, "files": {"family.md": "0", "stories/new.md": ""}}), encoding="utf-8")
-        self.record.write_text("half", encoding="utf-8")
-        (self.folder / "stories").mkdir()
-        (self.folder / "stories" / "new.md").write_text("new", encoding="utf-8")
-        commits.recover(self.folder)
-        self.assertEqual(FAMILY, self.record.read_text(encoding="utf-8"))
-        self.assertFalse((self.folder / "stories" / "new.md").exists() or safe.exists())
 
 
 if __name__ == "__main__":

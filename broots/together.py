@@ -7,6 +7,7 @@ read, what contradicts, and the revision of all of it.
 import hashlib
 import unicodedata
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 
 from . import commits, dates
@@ -43,8 +44,13 @@ def files(folder, record="family.md"):
 
 def revision(folder, record="family.md"):
     """A short digest of everything the family is written in. The same words, the same revision, on any computer."""
-    written = {**files(folder, record), "stories": [path for path in (Path(folder) / "stories").glob("*.md") if not path.name.startswith(".")]}
-    return revision_of((place, path.name, hashlib.sha256(path.read_bytes()).hexdigest()) for place, paths in written.items() for path in paths)
+    return revision_of(written(folder, record))
+
+
+def written(folder, record="family.md"):
+    """[(place, name of the file, sha256)] of everything the family is written in."""
+    found = {**files(folder, record), "stories": [path for path in (Path(folder) / "stories").glob("*.md") if not path.name.startswith(".")]}
+    return [(place, path.name, hashlib.sha256(path.read_bytes()).hexdigest()) for place, paths in found.items() for path in paths]
 
 
 def revision_of(digests):
@@ -132,6 +138,14 @@ def view(folder, record="family.md"):
             seen.soft += less
             seen.lives += [person for person in a.people if person in b.people and {a.people[person].living, b.people[person].living} == {"living", "deceased"}]
     return seen
+
+
+def alive(seen):
+    """Rows of everybody who lives, or was born less than 110 years ago, according to any place. A book that is made from one place must know them all."""
+    year = date.today().year - 110
+    recent = lambda case, person: any(event.date.last and event.date.last.year >= year for event in case.by[person]["birth"])
+    return [{"person_id": one.id, "preferred_label": "; ".join((one.name, *one.also)), "living_status": "living"} for case in seen.places.values() for one in case.people.values()
+            if one.living == "living" or one.living != "deceased" and recent(case, one.id)]
 
 
 def look(folder):

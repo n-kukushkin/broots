@@ -289,12 +289,12 @@ def main(argv=None):
         if seen.lives:
             raise ValueError(f"no book was built: {', '.join(seen.lives[:5])} are living in one place and dead in the other. Decide this first")
         if args.case_dir:
-            case = Case(args.case_dir, args.include_living, args.namesake)
+            case = Case(args.case_dir, args.include_living, args.namesake, together.alive(seen))
         else:
             record = Record(args.family)
             with tempfile.TemporaryDirectory() as folder:
                 record.write_case(folder, born=WORDS["born"], died=WORDS["died"], lived=WORDS["lived"])
-                case = Case(folder, args.include_living, args.namesake)
+                case = Case(folder, args.include_living, args.namesake, together.alive(seen))
             case.notes += into_git(args.out, args.family) + record.notes + [f'{name}:{number} still repeats the corrected value "{wrong}"'
                                           for name, number, _, wrong in record.repeated()]
         case.revision, case.conflicts = seen.revision, len(seen.hard)

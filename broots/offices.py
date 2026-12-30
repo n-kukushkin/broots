@@ -60,11 +60,13 @@ def problems(found, holders=()):
     for one in found["channels"]:
         wrong += [f"channels: {one['id']}: the type is one of {', '.join(CHANNELS)}"] if one.get("type") not in CHANNELS else []
         wrong += [f"channels: {one['id']}: this is no address of electronic mail"] if one.get("type") == "email" and not re.fullmatch(r"[^@\s]+@[^@\s]+\.\w+", one.get("address", "")) else []
+    owner = {(part, one.get("id")): one.get("institution") for part in ("channels", "forms") for one in found[part]}
     for one in found["procedures"]:
         name = f"procedures: {one['id']}"
         wrong += [f"{name}: the type is one of {', '.join(TYPES)}"] if one.get("type") not in TYPES else []
         wrong += [f"{name}: there is no channel {ref}" for ref in one.get("channel", []) if ref not in numbers["channels"]]
         wrong += [f"{name}: there is no form {one['form']}"] if one.get("form") and one["form"] not in numbers["forms"] else []
+        wrong += [f"{name}: {ref} belongs to another institution" for part, refs in (("channels", one.get("channel", [])), ("forms", [one.get("form")])) for ref in refs if owner.get((part, ref), one["institution"]) != one["institution"]]
         for field in REQUIRES:
             told = one.get("requires", {}).get(field) or {}
             wrong += [f"{name}: {field} needs a value, \"unknown\" if nobody knows"] if not told.get("value") else [f"{name}: {field} needs the page that says so"] if told["value"] != "unknown" and not link(told.get("basis")) else []
@@ -75,6 +77,12 @@ def problems(found, holders=()):
         same = [one for one in found["forms"] if one.get("id") == number]
         last = [one for one in same if one.get("revision") not in {other.get("supersedes") for other in same}]
         wrong += [f"forms: {number}: {len(last)} editions are not replaced by another one, it must be exactly one"] if len(last) != 1 else []
+        line, now = set(), last[0]["revision"] if len(last) == 1 else ""  # from the newest back to the first: every edition once
+        earlier = {one.get("revision"): one.get("supersedes") for one in same}
+        while now and now not in line:
+            line.add(now)
+            now = earlier.get(now)
+        wrong += [f"forms: {number}: these editions replace each other in a circle: {', '.join(sorted(set(earlier) - line))}"] if len(last) == 1 and set(earlier) - line else []
     return wrong + [f"holders: {row['id']}: there is no institution {ref}" for row in holders for ref in row.get("institutions", []) if ref not in numbers["institutions"]]
 
 
@@ -113,9 +121,8 @@ def compare_form(number, data, found=None, today=None):
         return {"same": None, "known": known, "says": "nobody has kept a digest of the known edition, so they cannot be compared"}
     if mark == known["sha256"]:
         return {"same": True, "known": known, "says": f"the same file as {known['revision']}"}
-    name = f"observed-{day}"
-    if any(one["id"] == number and one["revision"] == name for one in (load() if found is None else found)["forms"]):
-        name += f"-{mark[:8]}"  # a second edition on one day
+    taken = {one["revision"] for one in (load() if found is None else found)["forms"] if one["id"] == number}
+    name = next(name for name in (f"observed-{day}", *(f"observed-{day}-{at}" for at in range(2, len(taken) + 3))) if name not in taken)
     fresh = {key: value for key, value in known.items() if key != "module"}
     fresh.update(revision=name, observed=day, sha256=mark, supersedes=known["revision"], official_version="", effective_from="", status="provisional", fields={})
     return {"same": False, "known": known, "new": fresh, "says": f"another file than {known['revision']}. Read it as a whole: which fields are new, which are gone. An old draft must not be sent on the old form. A changed file may also be the same form saved again"}

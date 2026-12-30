@@ -226,7 +226,7 @@ class TreeTest(unittest.TestCase):
                 raise KeyboardInterrupt
             real(*args)
 
-        with mock.patch.object(tree.os, "replace", replace), self.assertRaises(KeyboardInterrupt):
+        with mock.patch("os.replace", replace), self.assertRaises(KeyboardInterrupt):
             self.run_tree("add", "Eli /Oak/", "--why", "x")
         self.ok("check")
         self.assertEqual({name: (self.folder / "tree" / name).read_bytes() for name in before}, before)

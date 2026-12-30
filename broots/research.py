@@ -159,7 +159,7 @@ def from_tree(tree, place):
             case.events.append(Event(fact["fact_id"], KIND.get(fact["kind"].casefold(), "other"), about, dates.of(when), where, tuple(split_ids(fact["source_ids"])), standing(row),
                                      " ".join((words or fact["kind"]).split())))
     case.notes += [note for person, note in denied if case.people[person].living == "unknown"]
-    case.links, _ = relations(Tie(f"{row['parent_or_partner']} {row['person']}", clean(row, "type").casefold(), clean(row, "parent_or_partner"), clean(row, "person"), clean(row, "role").casefold(),
+    case.links, _ = relations(Tie(f"{row['parent_or_partner']} {row['person']}".strip(), clean(row, "type").casefold(), clean(row, "parent_or_partner"), clean(row, "person"), clean(row, "role").casefold(),
                                   "unresolved" if row["status"] == "imported" else status_of(row), tuple(split_ids(clean(row, "source_ids"))), why=clean(row, "why"))
                               for row in tree.links if row["parent_or_partner"] != row["person"])
     case.rejected = {(row["parent_or_partner"], row["person"], row["role"]) for row in tree.links if row["type"] == "parent-of" and row["status"] == "contradicted"}

@@ -46,6 +46,7 @@ jobs:
             mkdir "$1"
             gh api "$API/pulls/$NUMBER" | jq '{head: .head.sha, base: .base.ref, state, body, author: .author_association}' > "$1/pull.json"
             gh api --paginate --slurp "$API/pulls/$NUMBER/reviews?per_page=100" > "$1/reviews.json"
+            gh api --paginate --slurp "$API/pulls?state=open&per_page=100" | jq --slurpfile pull "$1/pull.json" '[.[][] | select(.head.sha == $pull[0].head) | .number]' > "$1/same.json"
           }
           facts before
           HEAD=$(jq -r .head before/pull.json)
@@ -53,7 +54,7 @@ jobs:
           mark() { gh api "$API/statuses/$HEAD" -f state="$1" -f context="risk review" -f description="$2" -f target_url="$PAGE" > sent.json; }
           mark pending "being looked at"
           # A mark belongs to a commit, not to a pull request: it must be clear which one is meant, and what is compared must not move.
-          if [ "$(jq -r '.state + " " + .base' before/pull.json)" != "open main" ] || [ "$(jq --arg sha "$HEAD" '[.[][] | select(.head.sha == $sha)] | length' open.json)" != 1 ]; then
+          if [ "$(jq -r '.state + " " + .base' before/pull.json)" != "open main" ] || [ "$(jq -c . before/same.json)" != "[$NUMBER]" ]; then
             mark failure "not one open pull request to main with this commit"; exit 1
           fi
           gh api "$API/compare/$BASE...$HEAD" | jq '[.files]' > files.json

@@ -43,7 +43,7 @@ result: accept
 What was looked at, what was found, what was corrected.
 ```
 
-Then run the check `risk review` again. Write "accept" only when a review has really taken place.
+Then ask the judge again: `gh workflow run risk -f number=NUMBER`, also after a change of the description, or when a review is taken back. Write "accept" only when a review has really taken place.
 
 ## The queue
 

@@ -61,7 +61,7 @@ def loose(name, text):
     found = [f"{name}: {action} is not pinned to a commit" for action in re.findall(r"^\s*(?:- )?uses: *(\S+)", text, re.M) if not re.search(r"@[0-9a-f]{40}$", action)]
     if not re.search(r"^permissions:\n  contents: read$", text, re.M):
         found.append(f"{name}: begin with permissions: contents: read")
-    if "pull_request_target" in text and (re.search(r"ref:.*(?:head|pull)", text) or "refs/pull" in text or "gh pr checkout" in text):
+    if re.search("pull_request_target|workflow_run", text) and (re.search(r"ref:.*(?:head|pull)", text) or "refs/pull" in text or "gh pr checkout" in text):
         found.append(f"{name}: it would run the change of a stranger with our rights")
     return found + [f"{name}: ${{{{ {what} }}}} inside a command; hand it over through env" for what in re.findall(r"^\s*(?:- )?run: *(?:\|\n(?:\s{8,}.*\n)*?)?.*\$\{\{ *(github\.(?:event|head_ref)[\w.]*)", text, re.M)]
 

@@ -24,7 +24,7 @@ flowchart LR
 | Medium | Other programs, data that agents read, cases of the trials, tests that start a program | The checks; from outside also a review |
 | High | Instructions for agents, what people paste or open in a browser, installing and updating, consent and privacy, workflows and checks, anything that opens the network, starts programs or deletes, a weaker test | A review of exactly this commit by somebody who did not write it |
 
-`ci/risk.py` decides by files and lines. It asks no model and costs nothing. The workflow takes the judge from `main` and never opens the code of the change. The review is a comment that begins with "Independent review" and names who wrote and who looked; a new commit needs a new one. If a review is taken back, the check has to be started again by hand: GitHub gives no safe signal for it.
+`ci/risk.py` decides by files and lines. It asks no model and costs nothing. The workflow starts after the tests, takes itself and the judge from `main`, never opens the code of the change, and puts its answer as a mark on the commit. The review is a comment that begins with "Independent review" and names who wrote and who looked; a new commit needs a new one. After a review, or when one is taken back, the judge is asked again by hand.
 
 ## Switched on at GitHub
 

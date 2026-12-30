@@ -13,6 +13,7 @@ from pathlib import Path
 from . import commits, inquiry, together
 from .coverage import Coverage, rows_of
 from .nextstep import Next
+from .research import open_case
 
 SECTIONS = ("Question", "Open questions", "Decisions of the person", "Next step")
 LONG = 600  # letters of one section; the rest stays in the file
@@ -31,7 +32,8 @@ def brief(folder):
 
 
 def gathered(folder):
-    case, seen = together.selected(folder)
+    # Older callers may pass a single record. Keep that report isolated from siblings.
+    case, seen = (open_case(folder), together.view(folder)) if folder.is_file() else together.selected(folder)
     words, corrections = sections(folder)
     first = next(iter(case.people), None)
     steps = Next(case, first) if first else None

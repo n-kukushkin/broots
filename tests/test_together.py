@@ -66,6 +66,15 @@ class TogetherTest(unittest.TestCase):
         self.assertEqual("Zoe Reed", case.people["P-2"].name)
         self.assertIn("the tree", seen.invalid)
 
+    def test_standalone_brief_keeps_the_original_scope(self):
+        self.both("Zoe Reed")
+        for name in ("family.md", "notes.md"):
+            record = self.folder / name
+            record.write_text(RECORD.format("Zoe Reed", "no"), encoding="utf-8")
+            data = brief.brief(record)
+            self.assertEqual(together.revision(record), data["revision"])
+            self.assertEqual([], data["compared"])
+
     def test_two_places_that_agree(self):
         self.both()
         hard, soft = together.look(self.folder)

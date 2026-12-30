@@ -8,7 +8,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import dates
+from . import commits, dates
 from .evidence import NON_BIOLOGICAL, clean, read_rows, relations, split_ids, standing, status_of
 from .family import Record, date_of
 from .tree import Tree, node_of, tells_death
@@ -181,6 +181,7 @@ def open_registers(folder):
 def open_case(place="."):
     """The case in a folder or a file. A tree leads for people and links once there is one; name family.md itself to read that."""
     path = Path(place)
+    commits.settle(path)
     if path.is_file():
         record = Record(path)
         if record.errors:

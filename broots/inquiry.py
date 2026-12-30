@@ -26,11 +26,12 @@ from .research import open_case
 
 LOG, LETTERS = "requests.jsonl", "requests"
 NEXT = {  # what may follow what
-    "": {"proposed"}, "proposed": {"declined", "drafted", "closed"}, "declined": {"proposed"}, "drafted": {"drafted", "approved", "declined", "closed"}, "approved": {"drafted", "approved", "submitted", "unclear", "declined", "closed"},
-    "unclear": {"submitted", "not sent", "acknowledged", "quoted", "answered", "redirected"}, "not sent": {"drafted", "approved", "submitted", "unclear", "declined", "closed"},
+    "": {"proposed"}, "proposed": {"declined", "drafted", "closed"}, "declined": {"proposed"}, "drafted": {"checked", "drafted", "approved", "declined", "closed"}, "approved": {"checked", "drafted", "approved", "submitted", "unclear", "declined", "closed"},
+    "unclear": {"submitted", "not sent", "acknowledged", "quoted", "answered", "redirected"}, "not sent": {"checked", "drafted", "approved", "submitted", "unclear", "declined", "closed"},
     "submitted": {"acknowledged", "quoted", "answered", "redirected", "unclear", "closed"}, "acknowledged": {"quoted", "answered", "redirected", "closed"}, "quoted": {"quoted", "approved", "paid", "answered", "redirected", "declined", "closed"},
-    "paid": {"acknowledged", "quoted", "answered", "redirected", "closed"}, "answered": {"answered", "quoted", "closed"}, "redirected": {"closed"}, "closed": set()}
+    "paid": {"acknowledged", "quoted", "answered", "redirected", "closed"}, "answered": {"answered", "quoted", "closed"}, "redirected": {"closed"}, "closed": set(), "checked": set()}  # "checked" changes no state
 WAITING = ("submitted", "acknowledged", "paid")
+CHECKED_FOR = 30  # days that an address counts as confirmed after somebody opened the official page
 RESULTS = ("found", "nothing", "partly", "not held")
 SCRIPTS = {"ru": "CYRILLIC", "uk": "CYRILLIC", "be": "CYRILLIC", "bg": "CYRILLIC", "mk": "CYRILLIC", "kk": "CYRILLIC", "fa": "ARABIC", "ar": "ARABIC", "ur": "ARABIC", "he": "HEBREW", "yi": "HEBREW", "el": "GREEK", "ka": "GEORGIAN", "hy": "ARMENIAN", "ja": "CJK", "zh": "CJK", "ko": "HANGUL"}
 UNKNOWN = "not known; the letter asks for it"
@@ -75,15 +76,16 @@ def requests(folder):
             now["consents"].pop("payment", None)
         now.update({key: value for key, value in entry.items() if key not in ("request", "event", "time", "by", "what", "words", "said")})
         # consent to pay or to send papers changes nothing about where the letter is
-        now["status"] = now["status"] if entry["event"] == "approved" and (entry["what"] != "sending" or now["status"] == "quoted") else entry["event"]
+        now["status"] = now["status"] if entry["event"] == "approved" and (entry["what"] != "sending" or now["status"] == "quoted") or entry["event"] == "checked" else entry["event"]
+        now["was_sent"] = now.get("was_sent", False) and entry["event"] not in ("not sent", "drafted") or entry["event"] in ("submitted", "unclear")
         now["updated"] = entry["time"]
         now["events"].append(entry)
     return found
 
 
-def add(folder, number, event, base=None, **more):
-    """One line at the end of the log. base: how many lines the request had when the caller read it."""
-    folder = Path(folder)
+def add(folder, number, event, base=None, files=None, **more):
+    """One line at the end of the log. base: how many lines the request had when the caller read it. files: written only if the line may be written."""
+    folder, more = Path(folder), {key: value.strip() if isinstance(value, str) else value for key, value in more.items()}
     (folder / ".broots").mkdir(exist_ok=True)
     with textio.alone(folder / ".broots"):
         found = requests(folder)
@@ -96,11 +98,21 @@ def add(folder, number, event, base=None, **more):
         if event not in NEXT[now["status"]]:
             raise ValueError(f"{number} is \"{now['status']}\"; \"{event}\" cannot follow. Possible: {', '.join(sorted(NEXT[now['status']])) or 'nothing, it is closed'}")
         if event == "proposed":
-            same = twin(found, more)
-            if same and same["status"] == "declined" and not more.get("changed"):
-                raise ValueError(f"the person has declined this before ({same['request']}: {same.get('why') or 'no reason given'}). Offer it again only when something has changed, and say what: --changed")
-            if same and same["status"] != "declined" and not more.get("changed"):
-                raise ValueError(f"this was asked before: {same['request']} is \"{same['status']}\". Look there first; if it is really another question, say how: --changed")
+            alike, again = twins(found, more), more.get("changed")
+            lost = next((one for one in alike if one["status"] == "unclear"), None)
+            if lost:
+                raise ValueError(f"nobody knows whether {lost['request']}, the same question, has arrived. Find that out first: request show {lost['request']}")
+            if alike and not again and alike[-1]["status"] == "declined":
+                raise ValueError(f"the person has declined this before ({alike[-1]['request']}: {alike[-1].get('why') or 'no reason given'}). Offer it again only when something has changed, and say what: --changed")
+            if alike and not again:
+                raise ValueError(f"this was asked before: {alike[-1]['request']} is \"{alike[-1]['status']}\". Look there first; if it is really another question, say how: --changed")
+        if event in ("approved", "submitted", "unclear") and (event != "approved" or more.get("what") == "sending"):
+            same = next((one["request"] for one in found.values() if one["request"] != number and one.get("was_sent") and one.get("digest") == now.get("digest")), None)
+            if same:
+                raise ValueError(f"exactly this letter went to this address before, as {same}, or may have. See: request show {same}")
+        for name, text in (files or {}).items():
+            (folder / name).parent.mkdir(exist_ok=True)
+            textio.replace(folder / name, text)
         entry = {"request": number, "event": event, "time": datetime.now().isoformat(timespec="seconds"), **{key: value for key, value in more.items() if event == "drafted" or value not in (None, "", [], ())}}  # a draft says also what is no longer there
         path = folder / LOG
         old = path.read_bytes() if path.is_file() else b""
@@ -108,11 +120,10 @@ def add(folder, number, event, base=None, **more):
     return requests(folder)[number]
 
 
-def twin(found, more):
-    """The same people, event and institution, and years that overlap: the same question. The latest of them."""
-    alike = [one for one in found.values() if one.get("institution") == more["institution"] and one.get("record") == more.get("record") and set(one.get("people", [])) == set(more.get("people", []))
-             and (more.get("people") or one.get("wanted", "").casefold() == more["wanted"].casefold()) and overlap(one.get("period", ""), more.get("period", ""))]
-    return alike[-1] if alike else None
+def twins(found, more):
+    """The same people, event and institution, and years that overlap: the same question. The latest one is the last."""
+    return [one for one in found.values() if one.get("institution") == more["institution"] and one.get("record") == more.get("record") and set(one.get("people", [])) == set(more.get("people", []))
+            and (more.get("people") or one.get("wanted", "").casefold() == more["wanted"].casefold()) and overlap(one.get("period", ""), more.get("period", ""))]
 
 
 def overlap(a, b):
@@ -131,7 +142,7 @@ def ideas(folder, person=""):
     for step in Next(case, person or next(iter(case.people))).steps:
         for number in step.ask.get("institutions", []) if step.ask else []:
             wanted = {"people": list(step.people[:1]), "record": step.ask["event"], "period": step.ask["date"], "institution": number, "wanted": step.what}
-            before = twin(found, wanted)
+            before = (twins(found, wanted) or [None])[-1]
             office = offices.institution(number, known) if number in names else None
             ways = [one for one in office["channels"] if one["status"] != "closed"] if office else []
             costs = sorted({one["requires"]["fee"]["value"] for one in office["procedures"]} - {"unknown"}) if office else []
@@ -158,6 +169,8 @@ def way(now, channel=""):
     ways = {one["id"]: one for one in office["channels"] if one["status"] != "closed" and one["type"] != "appointment"}
     procedures = [one for one in office["procedures"] if one["type"] == now["type"] and one["status"] != "closed"]
     named = [ref for one in procedures for ref in one["channel"] if ref in ways]
+    if any(one["channel"] for one in procedures) and not named:
+        raise ValueError(f"{now['institution']}: every channel it names for a \"{now['type']}\" is closed or needs an appointment. Another address of the same house is no substitute: open {office['url']} and look")
     if channel and channel not in ways:
         raise ValueError(f"{channel}: {now['institution']} has no such open channel. It has: {', '.join(ways) or 'none in the directory'}")
     if channel and named and channel not in named:
@@ -237,13 +250,24 @@ def draft(folder, number, text, translation="", channel="", papers=(), by=""):
     if "drafted" not in NEXT[now["status"]]:
         raise ValueError(f"{number} is \"{now['status']}\"; a new letter is a new request")
     name = f"{LETTERS}/{number}-{count}.txt"
-    (folder / LETTERS).mkdir(exist_ok=True)
-    textio.replace(folder / name, text)
-    if translation:
-        textio.replace(folder / f"{LETTERS}/{number}-{count}-translation.txt", translation)
-    now = add(folder, number, "drafted", len(now["events"]), letter=name, translation=f"{LETTERS}/{number}-{count}-translation.txt" if translation else "", language=one["language"], channel=one["id"], channel_type=one["type"], address=one["address"], page=one["page"],
-              address_sure=one["sure"], papers=list(papers), digest=digest(text, one["address"], papers), by=by)
+    letters = {name: text, **({f"{LETTERS}/{number}-{count}-translation.txt": translation} if translation else {})}
+    now = add(folder, number, "drafted", len(now["events"]), letters, letter=name, translation=f"{LETTERS}/{number}-{count}-translation.txt" if translation else "", language=one["language"], channel=one["id"], channel_type=one["type"], address=one["address"], page=one["page"],
+              confirmed="", papers=list(papers), digest=digest(text, one["address"], papers), by=by)
     return now, [*one["warnings"], *look]
+
+
+def trusted(now, today=None):
+    """Is the address certain today? Somebody opened the official page lately, or the directory says so now, for this very address."""
+    today = today or date.today()
+    seen = now.get("confirmed") or (now.get("office") or {}).get("checked", "")
+    if seen and (today - date.fromisoformat(seen)).days <= CHECKED_FOR:
+        return True
+    return any(one["id"] == now.get("channel") and one["address"] == now["address"] and offices.sure(one, today) for one in offices.load()["channels"])
+
+
+def certain(now):
+    if not trusted(now):
+        raise ValueError(f"the address is not certain. Open {now['page']} today and compare, then: request note {now['request']} checked --page ADDRESS")
 
 
 def approve(folder, number, what, words, amount="", by=""):
@@ -267,8 +291,7 @@ def approve(folder, number, what, words, amount="", by=""):
     if what == "sending":
         if re.search(r"\[[^\]\n]{2,}\]", text):
             raise ValueError("words in [brackets] are still to be filled in")
-        if not now.get("address_sure"):
-            raise ValueError(f"the address is not certain. Open {now['page']} today and compare, then: request note {number} checked --page ADDRESS")
+        certain(now)
     return add(folder, number, "approved", len(now["events"]), what=what, words=words, digest=now["digest"], by=by)
 
 
@@ -279,27 +302,31 @@ def note(folder, number, event, by="", **more):
         raise ValueError(f"{number}: there is no such request")
     base = len(now["events"])
     need = {"submitted": "how", "unclear": "why", "answered": "result", "quoted": "amount", "redirected": "to", "paid": "how"}.get(event)
-    if need and not more.get(need):
+    if need and not str(more.get(need) or "").strip():
         raise ValueError(f"\"{event}\" needs --{need}")
     if event == "checked":
         if not more.get("page"):
             raise ValueError("give --page, the official page you have opened today")
-        if now["status"] != "drafted":
-            raise ValueError("an address is checked after the draft and before the consent")
-        return add(folder, number, "drafted", base, **{key: now[key] for key in ("letter", "translation", "language", "channel", "channel_type", "address", "papers", "digest") if key in now}, page=more["page"], address_sure=True, by=by)
-    if event == "submitted" and now["status"] != "unclear" or event == "unclear" and now["status"] in ("approved", "not sent"):
+        return add(folder, number, "checked", base, page=more["page"], confirmed=date.today().isoformat(), by=by)
+    if event == "submitted" or event == "unclear" and now["status"] in ("approved", "not sent"):
         given = now["consents"]
         if "sending" not in given:
             raise ValueError("the person has not agreed that this letter is sent. If it went out without a draft here, keep its text as a draft first")
         if now.get("papers") and "documents" not in given:
             raise ValueError(f"the person has not agreed that these papers are sent: {', '.join(now['papers'])}")
         if letter_of(folder, now) is None:
-            raise ValueError("the letter was changed after the consent. It needs a new draft and a new yes")
+            raise ValueError(f"the letter was changed after the consent. Put the approved text back into {now['letter']}, or if it has not gone out yet, make a new draft and ask again")
+        if now["status"] != "unclear":
+            certain(now)
     if event == "submitted":
         more.setdefault("follow_up", "")
         more["follow_up"] = more["follow_up"] or (date.today() + timedelta(days=60)).isoformat()  # ours, not a promise of the archive
-    if event == "paid" and "payment" not in now["consents"]:
-        raise ValueError("the person has not agreed to this payment")
+    if event == "paid":
+        if "payment" not in now["consents"]:
+            raise ValueError("the person has not agreed to this payment")
+        agreed = now["consents"]["payment"]["amount"]
+        if more.get("amount", agreed) != agreed or agreed != now.get("amount"):
+            raise ValueError(f"the person has agreed to {agreed}, not to {more.get('amount') or now.get('amount')}. If the archive asks for another sum: note quoted, then a new yes")
     if event == "answered" and more["result"] not in RESULTS:
         raise ValueError(f"the result is one of: {', '.join(RESULTS)}")
     return add(folder, number, event, base, by=by, **more)
@@ -322,7 +349,9 @@ def advice(now, today=None):
     today, status = (today or date.today()).isoformat(), now["status"]
     if status == "drafted":
         return "Prepared, NOT sent. Show the person the address, the text, the papers and the cost; ask for one consent at a time."
-    if status == "approved" or status == "not sent":
+    if status in ("approved", "not sent"):
+        if not trusted(now):
+            return f"Agreed, but the address is out of date: open {now['page']} before it goes out, then: note checked --page ADDRESS."
         return "Agreed, NOT sent as far as the log knows. After it has gone: note submitted --how."
     if status == "unclear":
         return "Nobody knows whether it has arrived. Do not send it again: look into the sent mail or ask the archive, then note submitted or \"not sent\"."

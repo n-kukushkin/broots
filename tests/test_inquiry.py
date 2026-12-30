@@ -192,6 +192,72 @@ class InquiryTest(unittest.TestCase):
             log.write('{"request": "Q-1", "ev')
         self.assertIn("line 3 cannot be read", self.do("list", code=2))
 
+    def ready(self, *more, **channels):
+        """A request that the person has agreed to send."""
+        found = self.directory(channel("x-mail", "email", "hall@example.org"), procedures=[procedure("x-mail")], **channels)
+        self.propose(*more)
+        self.do("draft", "Q-1", *self.letter(ITALIAN))
+        self.do("approve", "Q-1", "sending", "--words", "yes")
+        return found
+
+    def test_paying_another_sum_than_agreed(self):
+        self.ready()
+        self.do("note", "Q-1", "submitted", "--how", "mail")
+        self.do("note", "Q-1", "quoted", "--amount", "10 EUR")
+        self.do("approve", "Q-1", "payment", "--words", "yes", "--amount", "10 EUR")
+        self.assertIn("agreed to 10 EUR, not to 900 EUR", self.do("note", "Q-1", "paid", "--how", "cash", "--amount", "900 EUR", code=2))
+        self.assertEqual("10 EUR", inquiry.requests(self.folder)["Q-1"]["amount"])
+        self.do("note", "Q-1", "paid", "--how", "cash")
+
+    def test_an_address_that_grew_old_after_the_draft(self):
+        found = self.ready()
+        found["channels"][0]["review_by"] = "2026-12-02"
+        self.assertIn("not certain", self.do("approve", "Q-1", "sending", "--words", "yes", code=2))
+        self.assertIn("not certain", self.do("note", "Q-1", "submitted", "--how", "mail", code=2))
+        self.assertIn("out of date", self.do("list"))
+        self.do("note", "Q-1", "checked", "--page", "https://montevago.example/")
+        self.do("note", "Q-1", "submitted", "--how", "mail")  # the same text to the same address: the consent still holds
+
+    def test_when_the_named_channel_closes_no_other_takes_its_place(self):
+        self.directory(channel("x-mail", "email", "hall@example.org"), channel("x-portal", "portal", "https://montevago.example/ask", status="closed"), procedures=[procedure("x-portal")])
+        self.propose()
+        self.assertIn("no substitute", self.do("draft", "Q-1", *self.letter(ITALIAN), code=2))
+
+    def test_a_letter_changed_while_nobody_knew_whether_it_arrived(self):
+        self.ready()
+        self.do("note", "Q-1", "unclear", "--why", "timeout")
+        (self.folder / "requests" / "Q-1-1.txt").write_text("Different letter", encoding="utf-8")
+        self.assertIn("changed after the consent", self.do("note", "Q-1", "submitted", "--how", "mail", code=2))
+
+    def test_the_same_letter_does_not_go_out_under_another_number(self):
+        self.ready()
+        self.do("note", "Q-1", "unclear", "--why", "timeout")
+        self.assertIn("nobody knows whether Q-1", self.propose("--changed", "retry", code=2))
+        self.propose("--record", "death")
+        self.do("draft", "Q-2", *self.letter(ITALIAN))
+        self.assertIn("went to this address before, as Q-1", self.do("approve", "Q-2", "sending", "--words", "yes", code=2))
+        self.do("note", "Q-1", "not sent")
+        self.do("approve", "Q-2", "sending", "--words", "yes")
+
+    def test_a_blank_is_no_reason(self):
+        self.directory(channel("x-mail", "email", "hall@example.org"))
+        self.propose()
+        self.do("decline", "Q-1", "--why", "no")
+        self.assertIn("declined this before", self.propose("--changed", " ", code=2))
+
+    def test_the_slower_of_two_agents_leaves_the_draft_of_the_other_alone(self):
+        self.directory(channel("x-mail", "email", "hall@example.org"))
+        self.propose()
+        real = inquiry.add
+
+        def late(*args, **more):
+            with mock.patch.object(inquiry, "add", real):
+                inquiry.draft(self.folder, "Q-1", ITALIAN + " A", "A")
+            return real(*args, **more)
+        with mock.patch.object(inquiry, "add", late), self.assertRaisesRegex(ValueError, "somebody else"):
+            inquiry.draft(self.folder, "Q-1", ITALIAN + " B", "B")
+        self.assertEqual(ITALIAN + " A", inquiry.letter_of(self.folder, inquiry.requests(self.folder)["Q-1"]))
+
     def test_the_directory_is_whole(self):
         self.assertEqual([], offices.problems(offices.load(), routing.rows()))
         broken = {"institutions": THREE, "channels": [channel("a", "email", "no address", basis="")], "procedures": [procedure("b")], "forms": []}
@@ -209,6 +275,15 @@ class InquiryTest(unittest.TestCase):
         self.assertEqual((False, "observed-2026-01-01", "provisional"), (new["same"], new["new"]["supersedes"], new["new"]["status"]))
         found["forms"].append(new["new"])
         self.assertEqual("observed-2026-12-29", offices.newest(found["forms"], "x-form")["revision"])
+        third = offices.compare_form("x-form", b"another one on the same day", today=date(2026, 12, 29))["new"]
+        found["forms"].append(third)
+        self.assertEqual([], offices.problems(found))
+        self.assertEqual(third, offices.newest(found["forms"], "x-form"))
+        circle = dict(found, forms=[{**first, "supersedes": first["revision"]}])
+        self.assertIn("0 editions are not replaced", " ".join(offices.problems(circle)))
+        found["channels"][0]["review_by"] = "2099-99-99"
+        self.assertIn("review_by must be a day", " ".join(offices.problems(found)))
+        found["channels"][0]["review_by"] = "2099-01-01"
         self.assertEqual([], offices.problems(found))
 
     def test_it_never_reaches_the_internet(self):

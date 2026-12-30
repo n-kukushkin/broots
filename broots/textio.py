@@ -4,6 +4,7 @@ import contextlib
 import csv
 import os
 import re
+import threading
 import time
 from pathlib import Path
 
@@ -83,10 +84,21 @@ def seize(handle):
         raise BlockingIOError(str(error))
 
 
+held = {}  # {(folder, thread): how many times}
+
+
+def holding(folder):
+    return (str(Path(folder).resolve()), threading.get_ident()) in held
+
+
 @contextlib.contextmanager
 def alone(folder, seconds=10):
     """Only one program at a time reads or writes the tables of this folder. Where files cannot be locked (a read-only copy, some network disks) it goes on without:
     whoever writes compares the state on the disk with the one it read in any case."""
+    mine = (str(Path(folder).resolve()), threading.get_ident())
+    if mine in held:  # a program does not wait for itself
+        yield
+        return
     handle = None
     try:
         handle = open(Path(folder) / ".lock", "a+b")
@@ -104,7 +116,9 @@ def alone(folder, seconds=10):
                 time.sleep(0.02)
             except OSError:
                 break
+        held[mine] = True
         yield
     finally:
+        held.pop(mine, None)
         if handle:
             handle.close()

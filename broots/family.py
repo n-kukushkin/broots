@@ -12,7 +12,7 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
-from . import chapters, dates, revisit
+from . import chapters, commits, dates, revisit
 from .evidence import NON_BIOLOGICAL, circle
 
 REGISTERS = Path(__file__).resolve().parent / "registers"
@@ -52,6 +52,7 @@ class Record:
 
     def __init__(self, path):
         self.path = Path(path)
+        commits.settle(self.path.parent)
         self.people, self.sources, self.corrections, self.searches = {}, {}, [], []
         self.places = {}  # every name of a place -> (its first name, latitude, longitude)
         self.errors, self.notes, self.lines = [], [], []

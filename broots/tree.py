@@ -124,15 +124,21 @@ class Tree:
         """A computer may stop in the middle of a save. Then the state before it is put back."""
         before = self.folder / ".before"
         if (before / "whole").exists():
-            for path in before.glob("*.*"):
-                shutil.copyfile(path, self.folder / path.name)
-            shutil.rmtree(before)
+            for name in (*(f"{name}.csv" for name in COLUMNS), "journal.jsonl"):
+                if (before / name).is_file():
+                    draft = self.folder / f"{name}.new"
+                    shutil.copyfile(before / name, draft)
+                    os.replace(draft, self.folder / name)
+                else:  # it was not there before the save either
+                    (self.folder / name).unlink(missing_ok=True)
+            (before / "whole").unlink()
+            shutil.rmtree(before, ignore_errors=True)
 
     def save(self, why, before):
         """Write every table, and what changed into the journal. Returns the number of the change.
         Refused when somebody else has written since these tables were read: their work would be lost."""
         self.folder.mkdir(parents=True, exist_ok=True)
-        with textio.alone(self.folder):
+        with textio.alone(self.folder.parent if self.folder.name == "tree" else self.folder), textio.alone(self.folder):  # the family first: see commits.py
             self.recover()
             if self.on_disk() != self.revision:
                 raise ValueError(f"nothing was saved: {self.folder} was changed by somebody else after it was read. Read it again and repeat the change")
@@ -145,12 +151,12 @@ class Tree:
         number = 1 + journal.read_text(encoding="utf-8").count("\n") if journal.exists() else 1
         entry = {"change": number, "time": datetime.datetime.now().isoformat(timespec="seconds"), "why": why, "rows": changes_between(before, self)}
         names = [f"{name}.csv" for name in COLUMNS]
-        if all((self.folder / name).exists() for name in names):
-            shutil.rmtree(safe, ignore_errors=True)
-            safe.mkdir()
-            for name in names + [journal.name] * journal.exists():
+        shutil.rmtree(safe, ignore_errors=True)
+        safe.mkdir()
+        for name in names + [journal.name]:
+            if (self.folder / name).exists():
                 shutil.copyfile(self.folder / name, safe / name)
-            (safe / "whole").touch()
+        (safe / "whole").touch()
         for name, columns in COLUMNS.items():
             with open(self.folder / f"{name}.csv.new", "w", encoding="utf-8", newline="") as handle:
                 table = csv.DictWriter(handle, columns, lineterminator="\n")

@@ -4,6 +4,7 @@ import io
 import multiprocessing
 import os
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -117,6 +118,19 @@ class BookTest(Place):
         self.assertIn("P-1 are living in one place and dead in the other", self.book("--draft")[1])
         self.assertFalse((self.folder / "book.html").exists())
 
+    def test_neither_private_copy_nor_another_name_gets_around_it(self):
+        (self.folder / "person-register.csv").write_text("person_id,preferred_label,living_status\nP-1,Ada Oak,living\n", encoding="utf-8")
+        self.assertIn("a draft never shows", self.book("--draft", "--include-living")[1])
+        copy = self.folder / "copy.md"
+        copy.write_bytes((self.folder / "family.md").read_bytes())
+        code, said = self.run_on(book.main, "--family", copy, "--out", self.folder / "book.html")
+        self.assertEqual(2, code)
+        self.assertIn("contradicts itself", said)
+        self.assertFalse((self.folder / "book.html").exists())
+        (self.folder / "person-register.csv").unlink()
+        self.assertEqual(0, self.run_on(book.main, "--family", copy, "--out", self.folder / "book.html")[0])
+        self.assertIn("broots-revision", (self.folder / "book.html").read_text(encoding="utf-8"))
+
     def test_an_old_book_is_known_by_its_revision(self):
         self.book()
         self.assertNotIn("earlier state", self.check()[1])
@@ -222,9 +236,19 @@ class WritersTest(Place):
         self.assertEqual(3, len(tree.Tree.load(folder).people))
 
     def test_a_lock_that_nobody_lets_go(self):
-        with textio.alone(self.folder), self.assertRaisesRegex(ValueError, "another program is writing"):
-            with textio.alone(self.folder, seconds=0.1):
-                pass
+        said = []
+
+        def other():
+            try:
+                with textio.alone(self.folder, seconds=0.1):
+                    said.append("in")
+            except ValueError as error:
+                said.append(str(error))
+        with textio.alone(self.folder), textio.alone(self.folder):  # a program does not wait for itself
+            one = threading.Thread(target=other)
+            one.start()
+            one.join()
+        self.assertIn("another program is writing", said[0])
         with textio.alone(self.folder, seconds=0.1):
             pass
 

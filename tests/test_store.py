@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from broots import store, together, tree
+from broots import commits, store, together, tree
 from test_together_safe import FAMILY, GED
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -28,7 +28,7 @@ def ask(folder, gate, answers):
 def write(folder, number, base, gate, answers):
     gate.wait()
     try:
-        answers.put(store.commit(folder, {f"stories/{number}.md": f"Story {number}"}, base, "a story", f"agent {number}")["change"])
+        answers.put(commits.commit(folder, {f"stories/{number}.md": f"Story {number}"}, base, "a story", f"agent {number}")["change"])
     except ValueError as error:
         answers.put(str(error))
 
@@ -129,6 +129,17 @@ class StoreTest(unittest.TestCase):
             store.Store(self.folder)
         self.assertEqual(before, path.read_bytes())
 
+    def test_a_database_with_nothing_but_the_mark_of_somebody_else(self):
+        (self.folder / ".broots").mkdir()
+        path = self.folder / ".broots" / "index.sqlite"
+        other = sqlite3.connect(path)
+        other.execute("PRAGMA application_id = 12345")
+        other.close()
+        before = path.read_bytes()
+        with self.assertRaisesRegex(ValueError, "another program"):
+            store.Store(self.folder)
+        self.assertEqual(before, path.read_bytes())
+
     def test_a_file_with_mistakes_changes_nothing(self):
         one = self.open()
         self.record.write_text(FAMILY.replace("[S-1]", "[S-7]"), encoding="utf-8")
@@ -195,14 +206,14 @@ class StoreTest(unittest.TestCase):
 
     def test_commit_writes_all_or_nothing(self):
         base, new = together.revision(self.folder), FAMILY.replace("Leon", "Leonard")
-        done = store.commit(self.folder, {"family.md": new, "stories/a.md": "A"}, base, "spelling", "agent 1", "k1")
+        done = commits.commit(self.folder, {"family.md": new, "stories/a.md": "A"}, base, "spelling", "agent 1", "k1")
         self.assertEqual((1, False, together.revision(self.folder)), (done["change"], done["repeated"], done["revision"]))
-        again = store.commit(self.folder, {"family.md": new, "stories/a.md": "A"}, base, "spelling", "agent 1", "k1")
+        again = commits.commit(self.folder, {"family.md": new, "stories/a.md": "A"}, base, "spelling", "agent 1", "k1")
         self.assertEqual((1, True), (again["change"], again["repeated"]))
         base = done["revision"]
         for files, why in (({"family.md": FAMILY}, "k1"), ({"family.md": FAMILY.replace("[S-1]", "[S-8]")}, "mistakes"), ({"../x.md": ""}, "only family.md"), ({"stories/../../x.md": ""}, "only family.md"), ({"tree/people.csv": ""}, "own commands")):
             with self.subTest(why), self.assertRaisesRegex(ValueError, why):
-                store.commit(self.folder, files, base, "x", key="k1" if why == "k1" else "")
+                commits.commit(self.folder, files, base, "x", key="k1" if why == "k1" else "")
         real, calls = os.replace, []
 
         def broken(*args):
@@ -211,7 +222,7 @@ class StoreTest(unittest.TestCase):
                 raise OSError("the disk is full")
             return real(*args)
         with mock.patch("os.replace", broken), self.assertRaises(OSError):
-            store.commit(self.folder, {"family.md": FAMILY, "stories/b.md": "B"}, base, "x")
+            commits.commit(self.folder, {"family.md": FAMILY, "stories/b.md": "B"}, base, "x")
         self.assertEqual(base, together.revision(self.folder))
         self.assertEqual(new, self.record.read_text(encoding="utf-8"))
 
@@ -219,11 +230,11 @@ class StoreTest(unittest.TestCase):
         safe = self.folder / ".broots" / "before"
         safe.mkdir(parents=True)
         (safe / "0").write_text(FAMILY, encoding="utf-8")
-        (safe / "whole").write_text(json.dumps({"family.md": "0", "stories/new.md": ""}), encoding="utf-8")
+        (safe / "whole").write_text(json.dumps({"change": 1, "files": {"family.md": "0", "stories/new.md": ""}}), encoding="utf-8")
         self.record.write_text("half", encoding="utf-8")
         (self.folder / "stories").mkdir()
         (self.folder / "stories" / "new.md").write_text("new", encoding="utf-8")
-        store.recover(self.folder)
+        commits.recover(self.folder)
         self.assertEqual(FAMILY, self.record.read_text(encoding="utf-8"))
         self.assertFalse((self.folder / "stories" / "new.md").exists() or safe.exists())
 

@@ -5,7 +5,7 @@ the next question builds it again. Nothing is ever written into it alone, with o
 files, kept so that a lost line can be brought back.
 
 Every question first compares the files with what was read. Only the places that changed are read again. Many programs may ask while one builds: they see the last
-complete state. Changes go the other way: commit() writes the files, refuses whoever read an older state, and the index follows.
+complete state. Changes go the other way: commits.py writes the files, refuses whoever read an older state, and the index follows.
 """
 import argparse
 import datetime
@@ -13,16 +13,14 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import sqlite3
 import sys
-import tempfile
 import zlib
 from collections import defaultdict
 from contextlib import contextmanager
 from pathlib import Path
 
-from . import textio, together
+from . import commits, textio, together
 from .coverage import outcome
 from .evidence import clean, read_rows, split_ids, standing, status_of
 from .family import Record
@@ -93,7 +91,7 @@ def digest(data):
 
 
 class Store:
-    """with Store(folder) as store: store.search("oak"). Reads everywhere; writes only its own index and, in commit(), the files."""
+    """with Store(folder) as store: store.search("oak"). Reads everywhere; writes only its own index."""
 
     def __init__(self, folder=".", texts=()):
         self.folder = Path(folder).resolve()
@@ -105,19 +103,23 @@ class Store:
         try:
             self.open()
         except sqlite3.DatabaseError as error:
-            if isinstance(error, sqlite3.OperationalError) and "locked" in str(error):
-                raise ValueError(f"{self.path}: another program is building the index. Try again")
-            self.close()
-            aside = self.path.with_name(f"damaged-{datetime.datetime.now():%Y%m%d-%H%M%S-%f}.sqlite")
-            for tail in ("", "-wal", "-shm"):
-                if Path(f"{self.path}{tail}").exists():
-                    os.replace(f"{self.path}{tail}", f"{aside}{tail}")
-            self.open()
-            print(f"note: the index was damaged and is built anew from the files. The damaged one is kept as {aside.name}", file=sys.stderr)
+            self.anew(error)
         if texts:
             now = sorted({*self.meta("texts", []), *(str(Path(one).resolve()) for one in texts)})
             with self.change():
                 self.put("texts", now)
+
+    def anew(self, error):
+        """The index cannot be read: put it aside and begin another. The files have everything."""
+        if isinstance(error, sqlite3.OperationalError) and ("locked" in str(error) or "disk" in str(error) or "unable to open" in str(error)):
+            raise ValueError(f"{self.path}: {error}. If another program is building the index, try again")
+        self.close()
+        aside = self.path.with_name(f"damaged-{datetime.datetime.now():%Y%m%d-%H%M%S-%f}.sqlite")
+        for tail in ("", "-wal", "-shm"):
+            if Path(f"{self.path}{tail}").exists():
+                os.replace(f"{self.path}{tail}", f"{aside}{tail}")
+        self.open()
+        print(f"note: the index was damaged ({error}) and is built anew from the files. The damaged one is kept as {aside.name}", file=sys.stderr)
 
     def open(self):
         if not self.path.exists():
@@ -125,7 +127,7 @@ class Store:
         self.db = sqlite3.connect(str(self.path), timeout=60, isolation_level=None)
         self.db.row_factory = sqlite3.Row
         mark, version = (self.db.execute(f"PRAGMA {name}").fetchone()[0] for name in ("application_id", "user_version"))
-        if mark != MARK and self.db.execute("SELECT count(*) FROM sqlite_master").fetchone()[0]:
+        if mark not in (0, MARK) or mark == 0 and (version or self.db.execute("SELECT count(*) FROM sqlite_master").fetchone()[0]):
             self.close()
             raise ValueError(f"{self.path} is a database of another program; nothing was changed")
         try:
@@ -136,6 +138,10 @@ class Store:
         self.db.execute("PRAGMA foreign_keys = OFF")
         if version != VERSION or mark != MARK:
             self.create()
+        wanted = {line.partition("(")[0] for line in TABLES.strip().splitlines()} | {*VIEWS, "meta", "file", "file_text", "version", *map(text_table, (*PLACES, "texts"))}
+        missing = wanted - {row[0] for row in self.db.execute("SELECT name FROM sqlite_master")}
+        if missing:
+            raise sqlite3.DatabaseError(f"a table is missing: {min(missing)}")
 
     def create(self):
         with self.change():
@@ -146,6 +152,7 @@ class Store:
                     self.db.execute(f"DROP {kind} IF EXISTS {name}")
             self.db.execute("CREATE TABLE meta(key TEXT PRIMARY KEY, value) WITHOUT ROWID")
             self.db.execute("CREATE TABLE file(place, name, stamp, digest, PRIMARY KEY (place, name)) WITHOUT ROWID")
+            self.db.execute("CREATE TABLE file_text(id INTEGER PRIMARY KEY, name UNIQUE)")
             self.db.execute("CREATE TABLE IF NOT EXISTS version(name, digest, saved, body BLOB, PRIMARY KEY (name, digest))")
             for line in TABLES.strip().splitlines():
                 self.db.execute(f"CREATE TABLE {line}")
@@ -225,12 +232,20 @@ class Store:
                 below[:] = sorted(one for one in below if not one.startswith("."))
                 for name in names:
                     path = Path(folder) / name
-                    if path.suffix.lower() in TEXTS and not name.startswith(".") and not path.is_symlink():
+                    if path.suffix.lower() in TEXTS and not name.startswith(".") and (root == self.folder / "stories" or not path.is_symlink()) and path.is_file():
                         found[str(path.relative_to(self.folder)) if self.folder in path.parents else str(path)] = path
         return found
 
     def refresh(self):
-        """Read again what has changed since the last time. Returns the names of the places that were read."""
+        """Read again what has changed since the last time. Returns the names of the places that were read. Every question below begins with it."""
+        try:
+            return self.follow()
+        except sqlite3.DatabaseError as error:
+            self.anew(error)
+            return self.follow()
+
+    def follow(self):
+        commits.settle(self.folder)
         for _ in range(5):
             stale = self.stale()
             if not stale:
@@ -244,10 +259,21 @@ class Store:
                     continue
                 there = {row[0] for row in self.db.execute("SELECT DISTINCT place FROM person")}
                 self.put("lead", next((place for place in LEAD if place in there), ""))
-                self.put("revision", together.revision(self.folder))
+                self.put("revision", self.read_revision())
                 self.put("built", datetime.datetime.now().isoformat(timespec="seconds"))
             return done
         raise ValueError("the files change faster than they can be read. Try again when the other program has finished")
+
+    def read_revision(self):
+        """together.revision, worked out from the files as they were read, and not from what may lie there by now."""
+        written = []
+        for place, name, mark in self.db.execute("SELECT place, name, digest FROM file"):
+            path = Path(name)
+            if place in LEAD and path.name != "journal.jsonl":
+                written.append((place, path.name, mark))
+            elif place == "texts" and path.parent == Path("stories") and path.suffix == ".md":
+                written.append(("stories", path.name, mark))
+        return together.revision_of(written)
 
     def stale(self):
         """{place: {name: (path, stamp)}} of places where something is new, changed or gone."""
@@ -368,7 +394,7 @@ class Store:
 
     def read_requests(self, place, data):
         state, order = {}, defaultdict(int)
-        for number, line in enumerate(data["requests.jsonl"].decode("utf-8").splitlines(), 1):
+        for number, line in enumerate(data["requests.jsonl"].decode("utf-8").split("\n"), 1):
             if not line.strip():
                 continue
             try:
@@ -401,13 +427,12 @@ class Store:
             if name in marks and digest(marks[name][0].read_bytes()) == before[name][1]:
                 self.db.execute("UPDATE file SET stamp = ? WHERE place = 'texts' AND name = ?", (marks[name][1], name))
                 continue
-            row = self.db.execute("SELECT id FROM file_text WHERE name = ?", (name,)).fetchone() if self.has("file_text") else None
+            row = self.db.execute("SELECT id FROM file_text WHERE name = ?", (name,)).fetchone()
             if row:
                 self.db.execute(f"DELETE FROM {table} WHERE rowid = ?", (row[0],))
                 self.db.execute("DELETE FROM file_text WHERE name = ?", (name,))
             self.db.execute("DELETE FROM file WHERE place = 'texts' AND name = ?", (name,))
             changed = True
-        self.db.execute("CREATE TABLE IF NOT EXISTS file_text(id INTEGER PRIMARY KEY, name UNIQUE)")
         have = {row[0] for row in self.db.execute("SELECT name FROM file WHERE place = 'texts'")}
         for name, (path, mark) in marks.items():
             if name in have:
@@ -421,15 +446,13 @@ class Store:
                 self.remember(name, data)
         return changed
 
-    def has(self, table):
-        return bool(self.db.execute("SELECT 1 FROM sqlite_master WHERE name = ?", (table,)).fetchone())
-
     # --- questions. Each returns plain data
 
     def rows(self, query, *values):
         return [dict(row) for row in self.db.execute(query, values)]
 
     def status(self):
+        self.refresh()
         count = lambda table: self.db.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
         return {"revision": self.meta("revision"), "built": self.meta("built"), "leading": self.meta("lead"), "places": [row[0] for row in self.db.execute("SELECT DISTINCT place FROM file WHERE place != 'directory'")],
                 **{f"{table}s": count(table) for table in ("link", "event", "claim", "source", "fact", "change", "request")}, "people": count("people"), "searches": count("search"),
@@ -437,6 +460,7 @@ class Store:
 
     def person(self, number):
         """One card with everything that hangs on it, from every place that knows the number."""
+        self.refresh()
         cards = self.rows("SELECT * FROM person WHERE id = ?", number)
         if not cards:
             raise ValueError(f"{number}: there is no such person")
@@ -450,6 +474,7 @@ class Store:
 
     def find(self, name, most=50):
         """People whose name holds all these words, or their beginnings."""
+        self.refresh()
         words = name_words(name)
         if not words:
             return []
@@ -464,6 +489,7 @@ class Store:
         parts = [(quoted or word) for quoted, word in re.findall(r"\"([^\"]+)\"|(\S+)", words)]
         tokens = [" ".join(re.findall(r"\w+", folded(part, False))) for part in parts]
         tokens = [one for one in tokens if one]
+        self.refresh()
         if not tokens:
             return []
         found = []
@@ -481,12 +507,14 @@ class Store:
 
     def ancestors(self, number, most=60):
         """[(generation, parent, child, standing)] upwards in the leading place, rejected links left out. The shortest way to each."""
+        self.refresh()
         return self.rows("WITH RECURSIVE up(person, child, generation, standing, role) AS (SELECT ?, NULL, 0, '', '' UNION SELECT parents.parent, parents.child, up.generation + 1, parents.standing, parents.role FROM up "
                          "CROSS JOIN parents ON parents.child = up.person WHERE up.generation < ?) SELECT min(generation) AS generation, person, people.name, child, standing, role FROM up CROSS JOIN people ON people.id = up.person "
                          "WHERE generation > 0 GROUP BY person, child ORDER BY generation, person", number, most)
 
     def sql(self, query, values=(), most=1000):
         """Any question in SQL. It cannot change anything, open another file or run for ever."""
+        self.refresh()
         allowed = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION, getattr(sqlite3, "SQLITE_RECURSIVE", 33)}
         steps = [0]
 
@@ -508,6 +536,7 @@ class Store:
             self.db.set_authorizer(None) if sys.version_info >= (3, 11) else self.db.set_authorizer(lambda *_: sqlite3.SQLITE_OK)
 
     def versions(self, name=""):
+        self.refresh()
         return self.rows("SELECT name, substr(digest, 1, 12) AS version, saved, length(body) AS packed FROM version WHERE name = ? OR ? = '' ORDER BY saved DESC", name, name)
 
     def earlier(self, name, version):
@@ -529,94 +558,6 @@ def every(nodes):
 
 def text_table(place):
     return "text_" + re.sub(r"\W", "_", place)
-
-
-# --- changes, always to the files
-
-def allowed(folder, name):
-    """Only the files a family is written in. Never a path of the caller's own choice."""
-    path = Path(folder) / name
-    if name not in ("family.md", *REGISTERS) and not re.fullmatch(r"stories/[^/\\\x00-\x1f:]+\.md", name) or ".." in name:
-        raise ValueError(f"{name}: only family.md, the registers and stories/*.md are changed here. The tree has its own commands: tree set, tree take")
-    if path.is_symlink() or path.parent.resolve() not in (Path(folder).resolve(), Path(folder).resolve() / "stories"):
-        raise ValueError(f"{name}: it leads out of the family folder")
-    return path
-
-
-def recover(folder):
-    """A computer may stop between two files. Then the state before the change is put back."""
-    before = Path(folder) / ".broots" / "before"
-    if (before / "whole").exists():
-        for name, there in json.loads((before / "whole").read_text(encoding="utf-8")).items():
-            if there:
-                textio.replace_bytes(Path(folder) / name, (before / there).read_bytes())
-            else:
-                (Path(folder) / name).unlink(missing_ok=True)
-    shutil.rmtree(before, ignore_errors=True)
-
-
-def commit(folder, files, base, why, actor="", key=""):
-    """Write several files of the family at once or none. files: {name: new text}.
-
-    base is the revision that the writer had read: if the family has gone on since, nothing is written. key makes a repeated call harmless: the
-    first answer is given again. Returns {"change", "revision", "files", "conflicts", "repeated"}."""
-    folder = Path(folder).resolve()
-    if not files or not why.strip():
-        raise ValueError("a change needs files and a reason")
-    paths = {name: allowed(folder, name) for name in files}
-    (folder / ".broots").mkdir(exist_ok=True)
-    log = folder / "changes.jsonl"
-    same = digest(json.dumps(files, sort_keys=True).encode("utf-8"))
-    with textio.alone(folder / ".broots"):
-        recover(folder)
-        entries = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines() if line.endswith("}")] if log.is_file() else []
-        earlier = next((one for one in entries if key and one["key"] == key), None)
-        if earlier:
-            if earlier["content"] != same:
-                raise ValueError(f"the key {key} was used for another change")
-            return {**{name: earlier[name] for name in ("change", "revision", "files")}, "conflicts": together.view(folder).hard, "repeated": True}
-        now = together.revision(folder)
-        if base != now:
-            raise ValueError(f"nothing was written: the family has changed since it was read (you read {base or 'nothing'}, now it is {now}). Read it again and repeat the change")
-        tried(folder, files)
-        safe = folder / ".broots" / "before"
-        safe.mkdir(parents=True)
-        there = {}
-        for at, (name, path) in enumerate(paths.items()):
-            there[name] = str(at) if path.exists() else ""
-            if path.exists():
-                shutil.copyfile(path, safe / str(at))
-        textio.replace(safe / "whole", json.dumps(there))
-        try:
-            for name, path in paths.items():
-                path.parent.mkdir(exist_ok=True)
-                textio.replace(path, files[name])
-            entry = {"change": len(entries) + 1, "time": datetime.datetime.now().isoformat(timespec="seconds"), "actor": actor, "why": why.strip(), "key": key, "base": now, "revision": together.revision(folder),
-                     "content": same, "files": sorted(files)}
-            old = log.read_bytes() if log.is_file() else b""
-            textio.replace_bytes(log, old + b"\n" * bool(old and not old.endswith(b"\n")) + (json.dumps(entry, ensure_ascii=False) + "\n").encode("utf-8"))
-        except BaseException:
-            recover(folder)
-            raise
-        shutil.rmtree(safe)
-        return {**{name: entry[name] for name in ("change", "revision", "files")}, "conflicts": together.view(folder).hard, "repeated": False}
-
-
-def tried(folder, files):
-    """The new files must be readable before they replace the old ones."""
-    with tempfile.TemporaryDirectory() as place:
-        place = Path(place)
-        for name in ("family.md", *REGISTERS):
-            if name in files:
-                (place / name).write_text(files[name], encoding="utf-8")
-            elif (Path(folder) / name).is_file():
-                shutil.copyfile(Path(folder) / name, place / name)
-        if "family.md" in files:
-            errors = Record(place / "family.md").errors
-            if errors:
-                raise ValueError("nothing was written: the new family.md has mistakes\n  " + "\n  ".join(errors[:10]))
-        if any(name in REGISTERS for name in files):
-            from_tables({name: read_rows(place / name, key, name == "person-register.csv") for name, key in REGISTERS.items()}, place)
 
 
 def main(argv=None):
@@ -656,10 +597,9 @@ def main(argv=None):
             pairs = dict(one.split("=", 1) for one in args.put if "=" in one)
             if len(pairs) != len(args.put):
                 raise ValueError("--put needs NAME=FILE, each name once")
-            found = commit(args.case, {name: Path(path).read_text(encoding="utf-8") for name, path in pairs.items()}, args.base, args.why, args.by, args.key)
+            found = commits.commit(args.case, {name: Path(path).read_text(encoding="utf-8") for name, path in pairs.items()}, args.base, args.why, args.by, args.key)
         else:
             with Store(args.case, args.texts) as store:
-                store.refresh()
                 if args.do == "restore":
                     data = store.earlier(args.name, args.version)
                     with open(args.out, "xb") as handle:

@@ -9,7 +9,7 @@ import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import dates
+from . import commits, dates
 from .coverage import alike, family_name
 from .names import PATRONYMIC, name_words, unnamed
 from .research import REGISTERS, open_case, open_registers
@@ -33,23 +33,23 @@ class View:
         return {"revision": self.revision, "compared": list(self.places), "missing": self.missing, "invalid": self.invalid, "conflicts": self.hard, "differences": self.soft}
 
 
-def files(folder):
+def files(folder, record="family.md"):
     """{name of the place: the files that make it}, as far as they are there."""
     folder = Path(folder)
     tree = folder if (folder / "people.csv").is_file() else folder / "tree"
-    found = {"family.md": [folder / "family.md"], "the tree": [tree / f"{name}.csv" for name in COLUMNS], "the registers": [folder / name for name in REGISTERS]}
+    found = {"family.md": [folder / record], "the tree": [tree / f"{name}.csv" for name in COLUMNS], "the registers": [folder / name for name in REGISTERS]}
     return {name: [path for path in paths if path.is_file()] for name, paths in found.items()}
 
 
-def revision(folder):
+def revision(folder, record="family.md"):
     """A short digest of everything the family is written in. The same words, the same revision, on any computer."""
-    mark = hashlib.sha256()
-    stories = sorted((Path(folder) / "stories").glob("*.md"))
-    for name, paths in {**files(folder), "stories": stories}.items():
-        for path in paths:
-            data = path.read_bytes()
-            mark.update(f"{name} {path.name} {len(data)}\n".encode() + data)
-    return mark.hexdigest()[:12]
+    written = {**files(folder, record), "stories": [path for path in (Path(folder) / "stories").glob("*.md") if not path.name.startswith(".")]}
+    return revision_of((place, path.name, hashlib.sha256(path.read_bytes()).hexdigest()) for place, paths in written.items() for path in paths)
+
+
+def revision_of(digests):
+    """The same out of (place, name of the file, sha256), for whoever has read the files already."""
+    return hashlib.sha256("".join(f"{place} {name} {mark}\n" for place, name, mark in sorted(digests)).encode("utf-8")).hexdigest()[:12]
 
 
 def script(words):
@@ -111,9 +111,10 @@ def differences(first, a, second, b):
     return hard, soft
 
 
-def view(folder):
-    """Every place of one folder, read and compared in pairs."""
-    seen, there = View(Path(folder), revision=revision(folder)), files(folder)
+def view(folder, record="family.md"):
+    """Every place of one folder, read and compared in pairs. record: another name of the file that stands for family.md."""
+    commits.settle(folder)
+    seen, there = View(Path(folder), revision=revision(folder, record)), files(folder, record)
     for name, paths in there.items():
         if not paths:
             seen.missing.append(name)

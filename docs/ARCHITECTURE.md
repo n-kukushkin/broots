@@ -108,7 +108,7 @@ Decided for the tree of 0.6.0:
 - **A revision** is a digest of everything the family is written in. A book carries the revision it was built from, and `check` says when the family has gone on since.
 - **Nobody overwrites anybody.** Tables are read and written under a lock that the system releases when a program dies. Whoever saves must have read the state that lies there now; otherwise nothing is written and the answer is "read it again". Helpers read and propose, one writer saves.
 
-**Changes to several files at once** go through `store.commit`: all of them or none, only on the revision the writer has read, with a line in `changes.jsonl` that says who and why. The same key twice is one change.
+**Changes to several files at once** go through `commits.commit`: all of them or none, only on the revision the writer has read, with a line in `changes.jsonl` that says who and why. The same key twice is one change. A program that stops half way leaves the old files beside a list; whoever reads or writes next puts them back, unless the line in the log is there already.
 
 A service (MCP, an API) calls the same functions. It adds who may do what, a key that makes a repeated request harmless, and one folder per family; it never gets a shell or a path of its own choice.
 
@@ -122,7 +122,7 @@ flowchart LR
   directory[(modules: holders, sources, offices)] --> index
   index --> ask[search, person, ancestors, SQL]
   ask --> agents[agents, later MCP and API]
-  agents -- store.commit, tree set, request note --> files
+  agents -- commits.commit, tree set, request note --> files
 ```
 
 | Question | Answer |
@@ -144,11 +144,11 @@ Measured on 29 December 2026 on one Mac, Python 3.14, invented families (`python
 |---|---|---|---|
 | Read all files, as every command does | 0.06 s | 0.5 s | 39 s |
 | Build the index, once | 0.15 s | 1.6 s | 228 s |
-| Has anything changed? | 0.4 ms | 0.4 ms | 1.5 ms |
-| People by name | 0.04 ms | 0.03 ms | 0.4 ms |
-| Everybody above one person | 0.3 ms | 0.1 ms | 0.4 ms |
-| All words, the 20 best | 0.2 ms | 0.3 ms | 1.2 ms |
-| A new program: open, compare, one question | 1.4 ms | 1.5 ms | 6 ms |
+| Has anything changed? (part of every question below) | 0.4 ms | 0.4 ms | 1.5 ms |
+| People by name | 0.5 ms | 0.5 ms | 2 ms |
+| Everybody above one person | 0.7 ms | 0.5 ms | 2 ms |
+| All words, the 20 best | 0.7 ms | 0.7 ms | 3 ms |
+| A new program: open, compare, one question | 2 ms | 2 ms | 6 ms |
 
 Every run compares both ways for the names and the ancestors, and stops if the answers differ. **What this does not mean:** `kin`, `next`, `check` and `book` still read the files themselves. For a family of a thousand people that is fast enough; they move to the index one by one, when a measurement says that it helps and the answers are the same.
 

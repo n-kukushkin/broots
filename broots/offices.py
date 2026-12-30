@@ -38,7 +38,12 @@ def load(folder=MODULES):
 def problems(found, holders=()):
     """What is wrong with the entries, without the internet."""
     wrong, numbers = [], {part: [one.get("id", "?") for one in found[part]] for part in PARTS}
-    day = lambda text: isinstance(text, str) and bool(re.fullmatch(r"\d{4}-\d\d-\d\d", text))
+
+    def day(text):
+        try:
+            return isinstance(text, str) and date.fromisoformat(text).isoformat() == text
+        except ValueError:
+            return False
     link = lambda text: isinstance(text, str) and bool(re.match(r"https?://\S+$", text))
     for part in PARTS:
         seen = set()
@@ -66,6 +71,10 @@ def problems(found, holders=()):
     for one in found["forms"]:
         wrong += [f"forms: {one['id']} {one['revision']}: sha256 must be 64 signs"] if one.get("sha256") and not re.fullmatch(r"[0-9a-f]{64}", one["sha256"]) else []
         wrong += [f"forms: {one['id']} {one['revision']}: there is no earlier edition {one['supersedes']}"] if one.get("supersedes") and (one["id"], one["supersedes"]) not in {(old["id"], old["revision"]) for old in found["forms"]} else []
+    for number in dict.fromkeys(numbers["forms"]):
+        same = [one for one in found["forms"] if one.get("id") == number]
+        last = [one for one in same if one.get("revision") not in {other.get("supersedes") for other in same}]
+        wrong += [f"forms: {number}: {len(last)} editions are not replaced by another one, it must be exactly one"] if len(last) != 1 else []
     return wrong + [f"holders: {row['id']}: there is no institution {ref}" for row in holders for ref in row.get("institutions", []) if ref not in numbers["institutions"]]
 
 
@@ -104,8 +113,11 @@ def compare_form(number, data, found=None, today=None):
         return {"same": None, "known": known, "says": "nobody has kept a digest of the known edition, so they cannot be compared"}
     if mark == known["sha256"]:
         return {"same": True, "known": known, "says": f"the same file as {known['revision']}"}
+    name = f"observed-{day}"
+    if any(one["id"] == number and one["revision"] == name for one in (load() if found is None else found)["forms"]):
+        name += f"-{mark[:8]}"  # a second edition on one day
     fresh = {key: value for key, value in known.items() if key != "module"}
-    fresh.update(revision=f"observed-{day}", observed=day, sha256=mark, supersedes=known["revision"], official_version="", effective_from="", status="provisional", fields={})
+    fresh.update(revision=name, observed=day, sha256=mark, supersedes=known["revision"], official_version="", effective_from="", status="provisional", fields={})
     return {"same": False, "known": known, "new": fresh, "says": f"another file than {known['revision']}. Read it as a whole: which fields are new, which are gone. An old draft must not be sent on the old form. A changed file may also be the same form saved again"}
 
 

@@ -12,10 +12,12 @@
 
 New:
 
-- **`broots request`: asking an archive.** The agent offers it by itself when a record that probably exists is not online. A draft in the language of the archive with a translation, consents to sending, papers and payment apart from each other and bound to the exact text, a log that survives the window, no second letter for the same question, and what an empty answer does and does not prove. Nothing is sent or paid by the program. Tried on two invented conversations; no real letter has gone out through it.
+- **`broots request`: asking an archive.** The agent offers it by itself when a record that probably exists is not online. A draft in the language of the archive with a translation, consents to sending, papers and payment apart from each other and bound to the exact text, a log that survives the window, no second letter for the same question, and what an empty answer does and does not prove. Nothing is sent or paid by the program. Tried on invented conversations; no real letter has gone out through it.
 - **`broots office`: a directory of institutions, channels, rules and forms,** each with its official page and the day it was seen. Begun with the state archives of Penza and Vologda.
 - **`broots store`: an index in SQLite,** made from the files and never ahead of them. Search in all words, one card with everything that hangs on it, ancestors, SQL that can only ask, earlier versions of files, and one safe way to change several files together. No installation: it is in Python.
 - `broots where` knows Penza and Vologda in Russia: ten rows.
+
+An independent review of these new parts before the release found 22 faults, most of them in what happens when a program stops half way, when two write at once, or when an address, a price or a letter changes after the consent. All are corrected, with tests.
 
 ## 0.11.0, December 2026
 

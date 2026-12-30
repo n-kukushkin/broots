@@ -279,12 +279,15 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         home = Path(args.case_dir) if args.case_dir else Path(args.family).parent
-        seen = together.view(home) if args.case_dir or Path(args.family).name == "family.md" else together.View(home)
+        name = "family.md" if args.case_dir else Path(args.family).name  # a copy under another name is compared like the original
+        if args.draft and args.include_living:
+            raise ValueError("a draft never shows somebody who may be living. Settle the contradiction first, or build the draft without --include-living")
+        seen = together.view(home, name)
         if seen.hard and not args.draft and (args.case_dir or "family.md" not in seen.invalid):  # its own mistakes are listed when it is read, below
             raise ValueError("no book was built, because this folder contradicts itself:\n  " + "\n  ".join(seen.hard[:10])
                              + "\nCorrect the place that is wrong. To look at it as it stands: --draft")
-        if seen.lives and not args.include_living:
-            raise ValueError(f"no book was built: {', '.join(seen.lives[:5])} are living in one place and dead in the other. Decide this first, or make a private copy with --include-living")
+        if seen.lives:
+            raise ValueError(f"no book was built: {', '.join(seen.lives[:5])} are living in one place and dead in the other. Decide this first")
         if args.case_dir:
             case = Case(args.case_dir, args.include_living, args.namesake)
         else:
@@ -305,7 +308,7 @@ def main(argv=None):
             own = {name: one for name, one in case.chapters.items() if one["version of"] in wanted and name not in wanted}
             case.chosen = True
             case.chapters = {**{name: case.chapters[name] for name in wanted}, **own}
-        if seen.revision and together.revision(home) != seen.revision:
+        if seen.revision and together.revision(home, name) != seen.revision:
             raise ValueError("no book was built: somebody changed the family while it was being read. Try again")
         write(args.out, Book(case, args.title, args.subtitle, (args.reader, STEPS.index(args.who))).html())
     except (OSError, ValueError, csv.Error) as error:

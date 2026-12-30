@@ -149,15 +149,15 @@ def private(history=True):
 
 def official(line):
     """The public address of an institution, in the one place made for it."""
-    found = re.match(r"(?:history, blob (\w+)|(broots/modules/[\w-]+/offices\.json)):(\d+): (?:email address|phone number)$", line)
+    found = re.match(r"(?:history, blob (\w+)|(broots/modules/[\w-]+/offices\.json)( \(staged\))?):(\d+): (?:email address|phone number)$", line)
     if not found:
         return False
-    text = git("cat-file", "blob", found[1]) if found[1] else (ROOT / found[2]).read_text(encoding="utf-8")
+    text = git("cat-file", "blob", found[1]) if found[1] else git("show", f":{found[2]}") if found[3] else (ROOT / found[2]).read_text(encoding="utf-8")
     try:
         known = {one["address"] for one in json.loads(text)["channels"] if one["basis"].startswith("https://")}
     except (ValueError, KeyError, TypeError):
         return False
-    given = re.fullmatch(r'\s*"address": "([^"]+)",?', text.split("\n")[int(found[3]) - 1])
+    given = re.fullmatch(r'\s*"address": "([^"]+)",?', text.split("\n")[int(found[4]) - 1])
     return bool(given) and given[1] in known
 
 

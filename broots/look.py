@@ -7,7 +7,7 @@ WORDS = {
     "i_am": "Who are you to them?", "you": "You", "possibly": "possibly", "parents": "Parents", "children": "Children",
     "partners": "Spouses", "known": "What we know", "sources": "Sources", "differs": "Told or written differently",
     "hidden_source": "Some sources are left out of this book", "no_source": "No source yet", "open": "Still open", "disputed": "The sources disagree",
-    "born": "Born", "died": "Died", "undated": "Without a year", "draft": "Draft, not for sharing: the family record contradicts itself in {} places. This shows only one side.", "people": "People", "kept": "Kept at", "link": "Web page", "named": "Names",
+    "born": "Born", "died": "Died", "undated": "Without a year", "draft": "Draft, not for sharing: the family record contradicts itself (contradictions: {}). This shows only one side.", "people": "People", "kept": "Kept at", "link": "Web page", "named": "Names",
     "memory_note": "These are memories, not documents. They are kept even where a document says otherwise.",
     "status": {"single-source": "one source", "corroborated": "several independent sources",
                "strongly-corroborated": "many independent sources", "hypothesis": "a guess, not proven",

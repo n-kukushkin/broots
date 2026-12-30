@@ -169,6 +169,16 @@ Every run compares both ways for the names and the ancestors, and stops if the a
 - **The program has no way to send or to pay.** That is done by the person, or by the agent with a mail connection the person gave it.
 - **The language is that of the archive's country**, with a translation for the person. This repository holds only the English skeleton; the agent writes the letter.
 
+## Work that goes on by itself (planned)
+
+Decided on 30 December 2026, not built: [Continuous Research](CONTINUOUS_RESEARCH.md). What it asks of every part from now on:
+
+- **No program that always runs.** One step that anything may start; whether something is due stands in our own log.
+- **Files, not memory of a conversation.** Tasks, proposals, costs and reasons survive a restart and a change of agent.
+- **Proposals, not changes.** Background work writes beside the record, through `commits.commit` and under the number of its run, so that a whole run can be undone.
+- **Whoever reads strangers' pages does not see the family folder**, and the other way round.
+- **The gate needs no model.** Consent, budget and computer are checked by a program.
+
 ## Three separate places
 
 1. **Private archive.** Scans, letters, registers and conclusions about real people. Never in this repository.

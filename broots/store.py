@@ -122,6 +122,8 @@ def excerpts(bodies, tokens):
     with contextlib.closing(sqlite3.connect(":memory:")) as db:
         db.execute(f"CREATE VIRTUAL TABLE piece USING fts5(body, {TOKENS})")
         for body in bodies:
+            # An empty column or a row of dots is no distance between two words of a list.
+            body = re.sub(r"([!-/:-@\[-`{-~\u00b7\u2013\u2014\u2026])\1{3,}", r"\1\1\1", " ".join(body.split()))
             db.execute("DELETE FROM piece")
             db.executemany("INSERT INTO piece(rowid, body) VALUES (?, ?)", pieces(body))
             for query in (" AND ".join(ways), " OR ".join(ways)):

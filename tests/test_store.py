@@ -106,6 +106,10 @@ class StoreTest(unittest.TestCase):
             self.assertIn("real,[3],end", passage(before + "b," * 250 + "real,3,end," + "b," * 400, "3"))
         for before in ("pad\u00a0" * 150, "pad\u3002" * 150, "x" * 590 + " "):
             self.assertIn("[oak gate]", passage(before + "oak gate " + "pad " * 400, "oak gate"))
+        for empty in " \u00a0\u3000._-\u2026":
+            rows = "".join((f"{n:04}   " + ("Reed" if n == 1 else "Hill").ljust(224) + ("Anna" if n == 1 else "John")).ljust(383) + "\n" for n in range(10))
+            self.assertIn("Reed", passage(rows.replace(" ", empty), "reed anna"), empty)
+            self.assertIn("Anna]", passage(rows.replace(" ", empty), "reed anna"), empty)
         text = "word, " * 50 + "x" * 3000 + " " + "word-word " * 500
         cut = list(store.pieces(text))
         self.assertTrue(all(piece in text for _, piece in cut) and cut[-1][1].endswith("word ") and len(cut) > 5)

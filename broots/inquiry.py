@@ -3,7 +3,7 @@
     broots request ideas [PERSON]                which record could be asked for, from whom, and whether it was asked before
     broots request propose --about P-2 ...       write down an offer; request decline Q-1 when the person says no
     broots request draft Q-1 --text F --translation F
-    broots request approve Q-1 sending --words "yes, send it"
+    broots request approve Q-1 sending --letter requests/Q-1-1.txt --words "yes, send it"
     broots request note Q-1 submitted ...        what has really happened
     broots request list | show Q-1
 
@@ -289,8 +289,8 @@ def agreed(now, what):
     return bool(given.get("words")) and (given.get("amount") == now.get("amount") if what == "payment" else given.get("digest") == now.get("digest")) and bool(now.get("amount" if what == "payment" else "digest"))
 
 
-def approve(folder, number, what, words, amount="", by=""):
-    """The person has said yes to one thing: sending, documents or payment. Their words are kept."""
+def approve(folder, number, what, words, amount="", by="", letter=""):
+    """The person has said yes to one thing: sending, documents or payment. Their words are kept. letter: the draft they have seen, for somebody else may have written a newer one meanwhile."""
     now = requests(folder).get(number)
     if not now:
         raise ValueError(f"{number}: there is no such request")
@@ -302,6 +302,8 @@ def approve(folder, number, what, words, amount="", by=""):
         if not amount or amount != now.get("amount"):
             raise ValueError(f"the consent has to name the amount the archive asked for: {now.get('amount') or 'nothing was quoted yet'}")
         return add(folder, number, "approved", len(now["events"]), what=what, words=words, amount=amount, by=by)
+    if not letter or Path(letter).name != Path(now["letter"]).name:
+        raise ValueError(f"the yes is for {letter or 'which letter? Give --letter'}; the draft is now {now['letter']}. Show the person this one, with its papers and address, and ask again")
     text = letter_of(folder, now)
     if text is None:
         raise ValueError(f"the letter was changed after it was shown. Keep it as a new draft first: request draft {number}")
@@ -423,6 +425,7 @@ def main(argv=None):
     one.add_argument("id")
     one.add_argument("what", choices=("sending", "documents", "payment"))
     one.add_argument("--words", required=True, help="the words of the person")
+    one.add_argument("--letter", default="", help="for sending and documents: the draft the person has seen, as show names it")
     one.add_argument("--amount", default="")
     one = todo.add_parser("note", help="what has really happened")
     one.add_argument("id")
@@ -482,7 +485,7 @@ def run(args):
         now, warnings = draft(folder, args.id, read(args.text), read(args.translation), args.channel, args.paper, args.by)
         return {**now, "warnings": warnings}, "\n".join([*shown(now), *(f"  look: {one}" for one in warnings)])
     elif args.do == "approve":
-        now = approve(folder, args.id, args.what, args.words, args.amount, args.by)
+        now = approve(folder, args.id, args.what, args.words, args.amount, args.by, args.letter)
     elif args.do == "note":
         now = note(folder, args.id, args.event, args.by, **{key: getattr(args, key) for key in ("how", "page", "why", "reference", "amount", "to", "result", "searched", "follow_up") if getattr(args, key)})
         if args.event == "answered":

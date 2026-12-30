@@ -2,6 +2,7 @@
 import contextlib
 import csv
 import io
+import os
 import json
 import random
 import tempfile
@@ -218,7 +219,7 @@ class TreeTest(unittest.TestCase):
 
     def test_a_save_that_was_cut_off(self):
         before = {path.name: path.read_bytes() for path in (self.folder / "tree").glob("*.*") if path.is_file()}
-        real, times = tree.os.replace, []
+        real, times = os.replace, []
 
         def replace(*args):
             times.append(args)

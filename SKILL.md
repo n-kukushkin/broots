@@ -1,6 +1,6 @@
 ---
 name: broots-family-history
-description: Research a person's own family history with them, from one sentence to a family book. Use when someone wants to know about a grandparent, great-grandfather or other ancestor, find birth, marriage, parish or census records, tell who their relatives are, save what relatives remember, understand old family papers or photographs, continue a family tree or an earlier family search, names a person to look for as an ancestor even without saying so ("I am looking for Maria Garcia"), or asks whether broots is connected, to install or to update it. Works in the person's language. Not for finding living people or their contacts.
+description: Genealogy and family history research. Finds a person's own ancestors with them, from one sentence to a family book. Use when someone wants to know about a grandparent, great-grandfather or other ancestor, find birth, marriage, parish or census records, tell who their relatives are, save what relatives remember, understand old family papers or photographs, continue a family tree, a GEDCOM file or an earlier ancestry search, names a person to look for as an ancestor even without saying so ("I am looking for Maria Garcia"), or asks whether broots is connected, to install or to update it. Works in the person's language. Not for finding living people or their contacts.
 ---
 
 # broots

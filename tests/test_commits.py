@@ -252,6 +252,44 @@ class CommitTest(unittest.TestCase):
         entry = json.loads((self.folder / "changes.jsonl").read_text(encoding="utf-8"))
         self.assertEqual(("agent 7", "two stories", self.base, sorted(TWO)), (entry["actor"], entry["why"], entry["base"], entry["files"]))
 
+    def test_a_reader_never_sees_a_change_that_is_taken_back(self):
+        person("Lina Elm", self.folder)
+        real, once = commits.settle, []
+
+        def settle(folder):
+            real(folder)
+            if not once:
+                once.append(1)
+                one = multiprocessing.get_context("spawn").Process(target=dies, args=(self.folder, 3, "tree"))
+                one.start()
+                one.join()
+        with mock.patch.object(commits, "settle", settle):
+            seen = tree.Tree.load(self.folder / "tree")
+        self.assertEqual(["Lina Elm"], [row["name"] for row in seen.people])
+
+    def test_a_save_of_0_11_that_was_only_not_cleaned_up_is_kept(self):
+        place, safe = self.folder / "tree", self.folder / "tree" / ".before"
+        for gone in (("people.csv",), ("journal.jsonl",), (), commits.TREE):
+            shutil.rmtree(place, ignore_errors=True)
+            person("Lina Elm", self.folder)
+            old = {name: (place / name).read_bytes() for name in commits.TREE}
+            person("Mira Ash", self.folder)
+            safe.mkdir()
+            for name in commits.TREE:
+                if name not in gone:
+                    (safe / name).write_bytes(old[name])
+            (safe / "whole").touch()
+            with self.subTest(gone):
+                self.assertEqual(["Lina Elm", "Mira Ash"], [row["name"] for row in tree.Tree.load(place).people])
+                self.assertFalse(safe.exists())
+
+    def test_half_an_imported_file_is_written_again(self):
+        one = tree.Tree(self.folder / "tree")
+        name = one.keep(b"0 HEAD\n0 TRLR\n")
+        (self.folder / "tree" / "imports" / name).write_bytes(b"0 HE")
+        self.assertEqual(name, one.keep(b"0 HEAD\n0 TRLR\n"))
+        self.assertEqual(b"0 HEAD\n0 TRLR\n", (self.folder / "tree" / "imports" / name).read_bytes())
+
 
 if __name__ == "__main__":
     unittest.main()

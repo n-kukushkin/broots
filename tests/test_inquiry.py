@@ -56,6 +56,8 @@ class InquiryTest(unittest.TestCase):
         (self.folder / "family.md").write_text(FAMILY, encoding="utf-8")
 
     def do(self, *words, code=0):
+        if words[0] == "approve" and "--letter" not in words:
+            words += ("--letter", inquiry.requests(self.folder)[words[1]].get("letter", "none"))
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             done = inquiry.main(["--case", str(self.folder), *words])
@@ -309,6 +311,16 @@ class InquiryTest(unittest.TestCase):
         with mock.patch.object(inquiry, "add", late), self.assertRaisesRegex(ValueError, "somebody else"):
             inquiry.draft(self.folder, "Q-1", ITALIAN + " B", "B")
         self.assertEqual(ITALIAN + " A", inquiry.letter_of(self.folder, inquiry.requests(self.folder)["Q-1"]))
+
+    def test_a_yes_is_for_the_letter_that_was_shown(self):
+        self.directory(channel("x-mail", "email", "hall@example.org"))
+        self.propose()
+        self.do("draft", "Q-1", *self.letter(ITALIAN))
+        seen = inquiry.requests(self.folder)["Q-1"]["letter"]
+        self.do("draft", "Q-1", *self.letter(ITALIAN.replace("1888", "1899")))  # another agent, while the person thinks
+        self.assertIn("ask again", self.do("approve", "Q-1", "sending", "--letter", seen, "--words", "yes", code=2))
+        self.assertIn("which letter", self.do("approve", "Q-1", "sending", "--letter", "", "--words", "yes", code=2))
+        self.do("approve", "Q-1", "sending", "--words", "yes")
 
     def test_the_directory_is_whole(self):
         self.assertEqual([], offices.problems(offices.load(), routing.rows()))

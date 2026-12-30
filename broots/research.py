@@ -97,7 +97,7 @@ def from_tables(tables, place):
     for row in tables["person-register.csv"]:
         person = clean(row, "person_id")
         case.people[person] = Person(person, clean(row, "preferred_label"), clean(row, "sex")[:1].upper(), clean(row, "living_status").casefold() or "unknown",
-                                     tuple(split_names(clean(row, "names_as_written"))))
+                                     tuple(dict.fromkeys(split_names(clean(row, "names_as_written")) + split_names(clean(row, "normalized_name_variants")))))
     for row in tables.get("claims-register.csv", []):
         kind, about = KIND.get(clean(row, "claim_type").casefold(), ""), split_ids(clean(row, "subject_person_ids"))
         if kind in ("birth", "death") and len(about) == 1:
@@ -181,7 +181,10 @@ def open_registers(folder):
 def open_case(place="."):
     """The case in a folder or a file. A tree leads for people and links once there is one; name family.md itself to read that."""
     path = Path(place)
-    commits.settle(path)
+    return commits.steady(path.parent if path.is_file() else path, lambda: read_case(path))
+
+
+def read_case(path):
     if path.is_file():
         record = Record(path)
         if record.errors:

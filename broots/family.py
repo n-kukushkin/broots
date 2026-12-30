@@ -52,12 +52,11 @@ class Record:
 
     def __init__(self, path):
         self.path = Path(path)
-        commits.settle(self.path.parent)
         self.people, self.sources, self.corrections, self.searches = {}, {}, [], []
         self.places = {}  # every name of a place -> (its first name, latitude, longitude)
         self.errors, self.notes, self.lines = [], [], []
         section, entry, last = "", None, None
-        for number, raw in enumerate(self.path.read_text(encoding="utf-8-sig").splitlines(), 1):
+        for number, raw in enumerate(commits.steady(self.path.parent, lambda: self.path.read_text(encoding="utf-8-sig")).splitlines(), 1):
             line = raw.strip()
             heading = re.match(r"(#{1,6})\s+(.*)", line)
             if heading and section not in ("people", "sources") and re.match(r"[PS]-\d+\b", heading[2]):

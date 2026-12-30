@@ -110,7 +110,7 @@ class Case:
         shown = [r for r in rows if include_living or clean(r, "living_status").casefold() == "deceased"]
         self.people = {clean(r, "person_id"): r for r in shown}
         hidden = [r for r in rows if clean(r, "person_id") not in self.people]
-        hidden += [] if include_living else [r for r in elsewhere if r["person_id"] not in {clean(row, "person_id") for row in rows}]
+        hidden += [] if include_living else [r for r in elsewhere if r["person_id"] not in self.people]
         self.hidden_ids = {clean(r, "person_id") for r in hidden}
         self.hidden_numbers = self.joined = None
         self.hidden_pairs = set().union(*map(self.names, hidden))

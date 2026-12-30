@@ -109,9 +109,9 @@ def many_papers(folder, sources, claims):
 def changes(folder):
     """What one small change costs, in the files and in the index."""
     family = folder / "tree"
-    link = next(row for row in tree.Tree.load(family).links if row["kind"] == "parent-of")
+    link = next(row for row in tree.Tree.load(family).links if row["type"] == "parent-of")
     with contextlib.redirect_stdout(io.StringIO()):
-        spent, _ = timed(lambda: tree.main(["--tree", str(family), "set", f"{link['a']} {link['b']}", "--status", "hypothesis", "--why", "bench"]))
+        spent, _ = timed(lambda: tree.main(["--tree", str(family), "set", f"{link['parent_or_partner']} {link['person']}", "--status", "hypothesis", "--why", "bench"]))
     print(f"  change one link in the tree                  {spent * 1000:10.1f} ms", flush=True)
     with store.Store(folder) as one:
         print(f"  the index follows that change                {timed(one.refresh)[0] * 1000:10.1f} ms", flush=True)

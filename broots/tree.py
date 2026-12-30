@@ -95,9 +95,7 @@ class Tree:
     def load(cls, folder):
         if not Path(folder).is_dir():
             raise ValueError(f"{folder} is missing. Begin with: tree import FILE.ged")
-        commits.settle(folder)
-        with textio.alone(folder):
-            return cls(folder).read()
+        return commits.steady(folder, lambda: cls(folder).read())
 
     def read(self):
         tree = self
@@ -151,8 +149,8 @@ class Tree:
         folder.mkdir(parents=True, exist_ok=True)
         mark = hashlib.sha256(data).hexdigest()[:8]
         name = next((path.name for path in folder.glob(f"*-{mark}.ged")), f"{datetime.date.today()}-{mark}.ged")
-        if not (folder / name).exists():
-            (folder / name).write_bytes(data)
+        if not (folder / name).exists() or (folder / name).read_bytes() != data:  # a computer that stopped has left a part of it
+            textio.replace_bytes(folder / name, data)
         return name
 
     def add(self, records, origin):

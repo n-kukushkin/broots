@@ -119,7 +119,10 @@ def differences(first, a, second, b):
 
 def view(folder, record="family.md"):
     """Every place of one folder, read and compared in pairs. record: another name of the file that stands for family.md."""
-    commits.settle(folder)
+    return commits.steady(folder, lambda: compared(folder, record))
+
+
+def compared(folder, record):
     seen, there = View(Path(folder), revision=revision(folder, record)), files(folder, record)
     for name, paths in there.items():
         if not paths:

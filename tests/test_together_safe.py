@@ -126,6 +126,15 @@ class BookTest(Place):
             self.book(*more)
             page = self.folder / "book.html"
             self.assertNotIn("Nora", page.read_text(encoding="utf-8") if page.exists() else "")
+        text = (self.folder / "family.md").read_text(encoding="utf-8")  # hidden here under another surname
+        (self.folder / "family.md").write_text(text.replace("## Sources", "### P-3 Nora Oak\n- living: yes\n## Sources"), encoding="utf-8")
+        for more in ((), ("--draft",)):
+            self.book(*more)
+            self.assertNotIn("Pine", page.read_text(encoding="utf-8") if page.exists() else "")
+        (self.folder / "family.md").write_text(text, encoding="utf-8")
+        (self.folder / "person-register.csv").write_text("person_id,preferred_label,living_status,normalized_name_variants\nP-3,Nora Oak,living,Nora Pine\n", encoding="utf-8")
+        self.book()
+        self.assertNotIn("Pine", page.read_text(encoding="utf-8") if page.exists() else "")
 
     def test_neither_private_copy_nor_another_name_gets_around_it(self):
         (self.folder / "person-register.csv").write_text("person_id,preferred_label,living_status\nP-1,Ada Oak,living\n", encoding="utf-8")

@@ -52,14 +52,52 @@ def settle(folder):
             recover(folder)
 
 
+def state(folder):
+    """Every file that a change may replace, as the system numbers it. A replaced file is another file."""
+    found = []
+    for place in (Path(folder), Path(folder) / "tree", Path(folder) / "stories"):
+        with contextlib.suppress(FileNotFoundError, NotADirectoryError), os.scandir(place) as entries:
+            for one in entries:
+                if one.name.endswith((".csv", ".md", ".jsonl")):
+                    about = os.stat(one.path)
+                    found.append((one.path, about.st_ino, about.st_mtime_ns, about.st_size))
+    return sorted(found), (Path(folder) / ".before" / "whole").exists() or (Path(folder) / "tree" / ".before" / "whole").exists()
+
+
+def steady(folder, read):
+    """What read() returns, out of one state of the files and never out of the middle of a change. Readers need no lock and leave no file."""
+    if textio.holding(folder):
+        return read()
+    for _ in range(5):
+        settle(folder)
+        was = state(folder)
+        try:
+            got = read()
+        except (OSError, ValueError, KeyError):
+            if was == state(folder) and not was[1]:
+                raise
+            continue
+        if was == state(folder) and not was[1]:
+            return got
+    with alone(folder):  # somebody writes all the time
+        recover(folder)
+        return read()
+
+
+def finished(before, place):
+    """A save by broots until 0.11: its list was empty, and the journal was written last. It took the copies away in any order, so a missing table means the end too."""
+    journal, copy = place / "journal.jsonl", before / "journal.jsonl"
+    now = journal.read_bytes() if journal.exists() else b""
+    return any(not (before / name).exists() for name in TREE if name != "journal.jsonl") or now.endswith(b"\n") and now != (copy.read_bytes() if copy.exists() else b"")
+
+
 def recover(folder):
     for place in (Path(folder), Path(folder) / "tree"):
         before, old = inside(place, ".before"), {}
         if (before / "whole").exists():
             try:
                 text = (before / "whole").read_text(encoding="utf-8")
-                # until 0.11 the list was empty and the copies had the names of the files
-                plan = json.loads(text)["files"] if text else {name: name if (before / name).exists() else "" for name in TREE}
+                plan = json.loads(text)["files"] if text else {} if finished(before, place) else {name: name if (before / name).exists() else "" for name in TREE}
                 for name, slot in plan.items():
                     if not ours(name) or not isinstance(slot, str) or text and not re.fullmatch(r"\d*", slot):
                         raise ValueError(f"{name}: {slot!r}")

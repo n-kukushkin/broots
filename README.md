@@ -175,6 +175,7 @@ You were asked to install broots. Do it yourself and give the person no commands
 | `broots kin` | Shows the family from the side of the one who tells it: a small scheme of the ancestors, how everybody else is connected, and who is connected to nobody. The agent uses it to say what it understood before it asks or searches |
 | `broots gedcomx` | Reads one record saved as GEDCOM X JSON, the format of FamilySearch, into proposed people, links and events. Names who in your case has the same name, keeps the date as written, and reports what it could not read. Fetches nothing, writes nothing, proves nothing |
 | `broots consistency` | Finds dates, places and links that cannot all be true: a child older than the parent, a marriage after death, two places on one day, two people taken for one. Knows approximate dates, intervals and the Julian, Hijri and Iranian calendars. Explains every remark, lists what it could not check, and never rejects anybody |
+| `broots brief` | Where the research stands, on one page, so that an agent can go on without reading the whole record again. In our example it is a twelfth of the record |
 | `broots request` | Asking an archive: sees by itself which open record an institution could be asked for, keeps the letter in the language of that country with a translation for you, your consent to exactly that text, and what was answered. It sends and pays nothing itself. New; tried on invented families only |
 | `broots office` | Whom one can write to, what they ask for, whether their form has changed, and how sure that is. Begun: two state archives in Russia |
 | `broots store` | Asks the whole folder at once: people, sources, every word of letters and stories, SQL. Made from your files with the SQLite that comes with Python; delete it and it comes back |
@@ -231,7 +232,7 @@ Reading the record from other programs (MCP), a search that waits for an archive
 - [Three ways to work](docs/MODES.md)
 - [The family book](docs/BOOK.md)
 - [Modules of knowledge: add your country](docs/MODULES.md)
-- [Architecture](docs/ARCHITECTURE.md)
+- [Architecture](docs/ARCHITECTURE.md) and [data model](docs/DATA_MODEL.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Changes](CHANGELOG.md)
 - [Trials of the instructions](evals/README.md)

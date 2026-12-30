@@ -108,7 +108,7 @@ Decided for the tree of 0.6.0:
 - **A revision** is a digest of everything the family is written in. A book carries the revision it was built from, and `check` says when the family has gone on since.
 - **Nobody overwrites anybody.** Tables are read and written under a lock that the system releases when a program dies. Whoever saves must have read the state that lies there now; otherwise nothing is written and the answer is "read it again". Helpers read and propose, one writer saves.
 
-**Changes to several files at once** go through `commits.commit`: all of them or none, only on the revision the writer has read, with a line in `changes.jsonl` that says who and why. The same key twice is one change. A program that stops half way leaves the old files beside a list; whoever reads or writes next puts them back, unless the line in the log is there already.
+**Every change of files** goes through `commits.swap`: the old files are put aside in `.before` with a list, the new ones take their place one by one, and the change has happened when the list is taken away. A program that stops before that leaves the old state, which the next reader puts back. Readers take no lock: `commits.steady` reads again if a file was replaced meanwhile. `commits.commit` adds what several agents need: only on the revision the writer has read, with a line in `changes.jsonl` that says who and why, and the same key twice is one change. The index is made anew with `store rebuild`.
 
 A service (MCP, an API) calls the same functions. It adds who may do what, a key that makes a repeated request harmless, and one folder per family; it never gets a shell or a path of its own choice.
 

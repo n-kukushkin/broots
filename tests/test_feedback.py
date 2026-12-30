@@ -53,6 +53,12 @@ class FeedbackTest(unittest.TestCase):
             must, look = feedback.looked_through("an oak table", Path(tmp))
             self.assertEqual(([], 1), (must, len(look)))
 
+    def test_a_short_name_is_a_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "family.md").write_text("# Family\n\n## People\n\n### P-1 Li\n- living: unknown\n", encoding="utf-8")
+            self.assertEqual(["a name from the family record: Li"], feedback.looked_through("Li", Path(tmp))[0])
+            self.assertEqual(1, len(feedback.looked_through("li", Path(tmp))[1]))
+
     def test_an_old_date_does_not_get_through_however_it_is_written(self):
         for written in ("May 3, 1890", "3 may 1890", "3rd of May 1890", "1890-05-03", "3.5.1890", "03/05/1890", "03-May-1890", "May 3,1890", "1890 May 3", "3 May  1890"):
             with self.subTest(written):

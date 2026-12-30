@@ -43,7 +43,7 @@ def stem(word):
 
 
 def words(text):
-    return re.findall(r"[^\W\d_]{3,}", text)
+    return re.findall(r"[^\W\d_]{2,}", text)  # Li and Ng are whole names
 
 
 FULL_DATE = re.compile(r"\b\d{1,2}(?:st|nd|rd|th)?[\s.,/-]+(?:of )?[^\W\d_]{3,}[\s.,/-]+\d{4}\b|\b[^\W\d_]{3,}[\s.,/-]+\d{1,2}(?:st|nd|rd|th)?[\s.,/-]+\d{4}\b"

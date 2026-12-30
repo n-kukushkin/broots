@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import commits, dates
-from .evidence import NON_BIOLOGICAL, clean, read_rows, relations, split_ids, standing, status_of
+from .evidence import NON_BIOLOGICAL, Tie, clean, read_rows, relations, split_ids, standing, status_of, ties
 from .family import Record, date_of
 from .tree import Tree, node_of, tells_death
 
@@ -114,10 +114,10 @@ def from_tables(tables, place):
         for column, kind in (("birth_estimate", "birth"), ("death_estimate", "death")):
             if clean(row, column) and (clean(row, "person_id"), kind) not in told:
                 case.add(Event(f"{clean(row, 'person_id')} {column}", kind, (clean(row, "person_id"),), dates.of(clean(row, column)), words=column))
-    case.links, notes = relations(tables.get("relationship-register.csv", []))
+    told = ties(tables.get("relationship-register.csv", []))
+    case.links, notes = relations(told)
     case.notes += notes
-    case.rejected = {(clean(row, "person_a_id"), clean(row, "person_b_id"), written if written in NON_BIOLOGICAL else "" if written else None) for row in tables.get("relationship-register.csv", [])
-                     for written in [clean(row, "biological_legal_household").casefold()] if clean(row, "relationship_type").casefold() == "parent-of" and status_of(row) == "contradicted"}
+    case.rejected = {(tie.a, tie.b, tie.role if tie.role in NON_BIOLOGICAL else "" if tie.role else None) for tie in told if tie.kind == "parent-of" and tie.status == "contradicted"}
     for (_, a, b), link in case.links.items():
         lost = [person for person in (a, b) if person not in case.people]
         if lost:
@@ -159,10 +159,9 @@ def from_tree(tree, place):
             case.events.append(Event(fact["fact_id"], KIND.get(fact["kind"].casefold(), "other"), about, dates.of(when), where, tuple(split_ids(fact["source_ids"])), standing(row),
                                      " ".join((words or fact["kind"]).split())))
     case.notes += [note for person, note in denied if case.people[person].living == "unknown"]
-    rows = [{"relationship_id": f"{row['parent_or_partner']} {row['person']}", "person_a_id": row["parent_or_partner"], "relationship_type": row["type"], "person_b_id": row["person"],
-             "biological_legal_household": row["role"], "supporting_artifact_ids": row["source_ids"], "status": "unresolved" if row["status"] == "imported" else row["status"], "rationale": row["why"]}
-            for row in tree.links if row["parent_or_partner"] != row["person"]]
-    case.links, _ = relations(rows)
+    case.links, _ = relations(Tie(f"{row['parent_or_partner']} {row['person']}", clean(row, "type").casefold(), clean(row, "parent_or_partner"), clean(row, "person"), clean(row, "role").casefold(),
+                                  "unresolved" if row["status"] == "imported" else status_of(row), tuple(split_ids(clean(row, "source_ids"))), why=clean(row, "why"))
+                              for row in tree.links if row["parent_or_partner"] != row["person"])
     case.rejected = {(row["parent_or_partner"], row["person"], row["role"]) for row in tree.links if row["type"] == "parent-of" and row["status"] == "contradicted"}
     case.sources = {row["xref"]: row for row in tree.records if row["kind"] == "SOUR"}
     return case.index()

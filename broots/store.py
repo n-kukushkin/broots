@@ -117,13 +117,17 @@ class Store:
         self.path.parent.mkdir(exist_ok=True)
         self.db = None
         try:
-            self.open()
-        except sqlite3.DatabaseError as error:
-            self.anew(error)
-        if texts:
-            now = sorted({*self.meta("texts", []), *(str(Path(one).resolve()) for one in texts)})
-            with self.change():
-                self.put("texts", now)
+            try:
+                self.open()
+            except sqlite3.DatabaseError as error:
+                self.anew(error)
+            if texts:
+                now = sorted({*self.meta("texts", []), *(str(Path(one).resolve()) for one in texts)})
+                with self.change():
+                    self.put("texts", now)
+        except BaseException:
+            self.close()  # nobody gets this object, so nobody else could let go of the file
+            raise
 
     def anew(self, error):
         """The index cannot be read: put it aside and begin another. The files have everything."""

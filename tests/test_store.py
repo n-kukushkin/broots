@@ -199,6 +199,19 @@ class StoreTest(unittest.TestCase):
             with store.Store(folder) as one:
                 self.assertEqual(1, len(one.find("Ada")))
 
+    def test_who_cannot_open_the_index_lets_go_of_it(self):
+        path, closed = self.folder / ".broots" / "index.sqlite", []
+        shutil.rmtree(path.parent, ignore_errors=True)
+        path.parent.mkdir()
+        with sqlite3.connect(path) as strange:
+            strange.execute("CREATE TABLE mine(x)")
+        strange.close()
+        real = store.Store.close
+        with mock.patch.object(store.Store, "close", lambda one: (real(one), closed.append(one.db))):
+            with self.assertRaisesRegex(ValueError, "another program"):
+                store.Store(self.folder)
+        self.assertEqual(None, closed[-1])
+
     def test_many_ask_at_once(self):
         self.grow()
         self.crowd(ask, [(str(self.folder),)] * 4, [6] * 4)

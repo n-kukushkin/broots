@@ -135,19 +135,19 @@ def excerpts(bodies, tokens):
 def pieces(body, size=600, over=200):
     """(number, piece): each repeats the end of the one before, so that words near each other stand together in one.
 
-    It is cut only where a word ends for certain, at a space or a plain sign. Where there is none the piece grows: half a word would be a find that is none.
+    It is cut only where a word ends for certain, at a space or a plain sign, and only where there is something to repeat. Otherwise the piece grows: half a
+    word would be a find that is none, and a phrase cut in two would not be found.
     """
-    cuts = [found.start() for found in re.finditer(r"[\x00-\x2f\x3a-\x40\x5b-\x60\x7b-\x7f]", body)]
+    cuts = [found.start() for found in re.finditer(r"[\s\x00-\x2f\x3a-\x40\x5b-\x60\x7b-\x7f]", body)]
     number, begin = 1, 0
     while begin + size < len(body):
-        at = bisect.bisect_right(cuts, begin + size) - 1
-        if at < 0 or cuts[at] <= begin + over:
+        at = max(1, bisect.bisect_right(cuts, begin + size) - 1)
+        while at < len(cuts) and (cuts[at] <= begin + over or cuts[at] - cuts[max(0, bisect.bisect_left(cuts, cuts[at] - over))] < over // 2):
             at += 1
-        if at == len(cuts):
+        if at >= len(cuts):
             break
-        end = cuts[at]
-        yield number, body[begin:end]
-        number, begin = number + 1, max(begin + 1, cuts[bisect.bisect_left(cuts, end - over)])
+        yield number, body[begin:cuts[at]]
+        number, begin = number + 1, max(begin + 1, cuts[bisect.bisect_left(cuts, cuts[at] - over)])
     yield number, body[begin:]
 
 

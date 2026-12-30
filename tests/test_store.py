@@ -104,6 +104,8 @@ class StoreTest(unittest.TestCase):
         self.assertTrue(passage("x" * 5000, "nothing"))
         for before in ("aaa," * 149 + "xx,3000,", "aaa," * 149 + "xx,3\ue000000,", "a," * 99 + "x" * 201 + "\u0e01\u0e31" * 100 + "3000,"):
             self.assertIn("real,[3],end", passage(before + "b," * 250 + "real,3,end," + "b," * 400, "3"))
+        for before in ("pad\u00a0" * 150, "pad\u3002" * 150, "x" * 590 + " "):
+            self.assertIn("[oak gate]", passage(before + "oak gate " + "pad " * 400, "oak gate"))
         text = "word, " * 50 + "x" * 3000 + " " + "word-word " * 500
         cut = list(store.pieces(text))
         self.assertTrue(all(piece in text for _, piece in cut) and cut[-1][1].endswith("word ") and len(cut) > 5)

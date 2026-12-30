@@ -147,14 +147,14 @@ def passage(marked, tokens, later, room=16):
             hits.append((size, size + len(inside)))
         parts.append(inside + rest)
         size += len(parts[-1])
-    text, wanted = "".join(parts), [plain(one) for one in tokens]
+    text, wanted = "".join(parts), [plain(one) + (" " if whole(one) else "") for one in tokens]
     signs = "".join("x" if sign.isalnum() or unicodedata.category(sign)[0] == "M" else " " for sign in text)
     starts = [found.start() for found in re.finditer("x+", signs)] or [0]
     best, most = hits[:1], 0
     for number, (begin, _) in enumerate(hits):
         at = max(0, bisect.bisect_right(starts, begin) - 1) + room
         near = [hits[number], *itertools.takewhile(lambda hit: at >= len(starts) or hit[1] <= starts[at], hits[number + 1:number + room])]
-        kinds = len({one for one in wanted for begin, end in near if one in plain(text[begin:end])})
+        kinds = len({one for one in wanted for begin, end in near if one in plain(text[begin:end]) + " "})
         if kinds > most:
             best, most = near, kinds
         if most == len(wanted):

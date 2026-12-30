@@ -115,6 +115,7 @@ class StoreTest(unittest.TestCase):
         self.assertIn("[" + "oak " * 24 + "gate]", passage("pad " * 400 + "oak " * 24 + "gate " + "pad " * 400, "oak " * 24 + "gate"))
         self.assertLess(len(passage("\u7530\u4e2d\u3001" * 900 + "\u6797\u3002" + "\u7530\u4e2d\u3001" * 900, "\u6797")), 90)
         self.assertIn("d'[Or | Reed]", passage("| Hill | 1902 " * 9 + "| d'Or | Reed " + "| Hill | 1902 " * 9, "or reed"))
+        self.assertIn("[1] January [1902] John Hill", passage("Marriage register 1902\nParish of Saint Andrew in the county of Kent\nEntries for the month of January\n1 January 1902 John Hill and Mary Reed\n", "1", "1902"))
         names = "Ana Maria Ruiz Diaz Jose Luis Ruiz Soto Rosa Diaz"
         rows = "".join("".join(word.ljust(25) for word in [str(n), *(names if n == 5 else "Juan \u2014 Perez Gil Jose Luis Perez Sol Ana Gil").split(), "1902"]) + "\n" for n in range(15))
         self.assertIn(f"5 [{names}] 1902", passage(rows, names.lower()))

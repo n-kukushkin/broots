@@ -1,0 +1,101 @@
+{
+ "format": 1,
+ "name": "azerbaijan",
+ "title": "Azerbaijan",
+ "about": "By broots. Each source says whether we found it, opened it or searched it with success.",
+ "places": [
+  [
+   "azerbaijan",
+   "azerbaijani",
+   "aserbaidschan",
+   "\u0430\u0437\u0435\u0440\u0431\u0430\u0439\u0434\u0436\u0430\u043d"
+  ],
+  [
+   "baku",
+   "baki",
+   "\u0431\u0430\u043a\u0443"
+  ],
+  [
+   "elizavetpol",
+   "elisabethpol",
+   "elisavetpol",
+   "ganja",
+   "ganca",
+   "kirovabad",
+   "\u0435\u043b\u0438\u0437\u0430\u0432\u0435\u0442\u043f\u043e\u043b"
+  ],
+  [
+   "shusha",
+   "karabakh",
+   "\u0448\u0443\u0448\u0430"
+  ],
+  [
+   "shamakhi",
+   "shemakha",
+   "\u0448\u0435\u043c\u0430\u0445\u0430"
+  ],
+  [
+   "nakhchivan",
+   "nakhichevan",
+   "\u043d\u0430\u0445\u0438\u0447\u0435\u0432\u0430\u043d\u044c"
+  ],
+  [
+   "quba",
+   "guba",
+   "kuba uyezd"
+  ],
+  [
+   "lankaran",
+   "lenkoran",
+   "\u043b\u0435\u043d\u043a\u043e\u0440\u0430\u043d\u044c"
+  ],
+  [
+   "sheki",
+   "shaki",
+   "nukha",
+   "\u043d\u0443\u0445\u0430"
+  ],
+  [
+   "zaqatala",
+   "zakatala"
+  ],
+  [
+   "helenendorf",
+   "annenfeld",
+   "goygol"
+  ],
+  [
+   "south caucasus",
+   "transcaucasia",
+   "\u0437\u0430\u043a\u0430\u0432\u043a\u0430\u0437"
+  ]
+ ],
+ "unless": {
+  "azerbaijan": [
+   "tabriz",
+   "iranian",
+   "ardabil",
+   "urmia"
+  ]
+ },
+ "guides": [
+  {
+   "file": "way-back.md",
+   "use": "read this first if the place of birth before emigration is not known, otherwise skip it: which record names that place, step by step",
+   "base": true
+  },
+  {
+   "file": "search.md",
+   "use": "who recorded births, marriages and deaths in which years, what each record says, and the order of steps",
+   "base": true
+  },
+  {
+   "file": "sources.md",
+   "use": "where to look: archives, databases, church books, newspapers, with access and how far we tried them ourselves",
+   "base": true
+  }
+ ],
+ "look_for_new": [
+  "*.md"
+ ]
+}

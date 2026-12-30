@@ -1,0 +1,349 @@
+[
+ {
+  "id": "it-most-civil",
+  "country": "Italy",
+  "place": "Italy, except Veneto, the province of Rome, Trentino and South Tyrol",
+  "names": [
+   "Italy",
+   "Italia"
+  ],
+  "except": [
+   "Veneto",
+   "Venetia",
+   "Venezia Euganea",
+   "Rome",
+   "Roma",
+   "Province of Rome",
+   "Trentino",
+   "Welschtirol",
+   "South Tyrol",
+   "Alto Adige",
+   "Sudtirol"
+  ],
+  "rank": 0,
+  "from": "1866",
+  "to": "",
+  "held_by": "Kingdom of Italy, later the Republic",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Civil registrar of the municipality",
+  "where_now": "Municipality; the court original, where transferred, in the state archive of the province",
+  "sources": [
+   "it-antenati-names"
+  ],
+  "caution": false,
+  "not_known": "Other places that joined Italy after 1866, such as Gorizia and Trieste. Mantua, which joined in 1866, was not checked either.",
+  "basis": [
+   {
+    "url": "https://ciec1.org/guide-pratique/italie/",
+    "says": "municipal civil registration in most of Italy from 1866, in Veneto from 1871"
+   },
+   {
+    "url": "https://cms-b-assets.familysearch.org/19/c1/fa528aa64915b544461efd5af51b/rtc2021adamsbeginyourjourneycivilregistration.pdf",
+    "says": "from 1866; the province of Rome from 1871"
+   },
+   {
+    "url": "https://moodle2.units.it/pluginfile.php/296183/mod_resource/content/2/Codice%20civile%201865.pdf",
+    "says": "Articles 356, 360: two originals, one to the municipal archive, one to the court"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "it-veneto-parish",
+  "country": "Italy",
+  "place": "Veneto",
+  "names": [
+   "Veneto",
+   "Venetia",
+   "Venezia Euganea"
+  ],
+  "except": [],
+  "rank": 1,
+  "from": "",
+  "to": "1871-08-31",
+  "held_by": "",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "Catholic",
+  "keeper": "Parish priest, acting as civil registrar under Austrian law",
+  "where_now": "The parish of birth",
+  "sources": [],
+  "caution": false,
+  "not_known": "Start date; the ruling state by year; records of other religions. For about 1806-1815 look for municipal Napoleonic registers first.",
+  "basis": [
+   {
+    "url": "https://www.regione.veneto.it/web/cultura/ricerche-anagrafiche",
+    "says": "until 1 September 1871 the parishes kept the civil registers, following Austrian legislation"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "it-veneto-napoleonic",
+  "country": "Italy",
+  "place": "Veneto and Lombardy",
+  "names": [
+   "Veneto",
+   "Venetia",
+   "Venezia Euganea",
+   "Lombardy",
+   "Lombardia"
+  ],
+  "except": [],
+  "rank": 1,
+  "from": "1806",
+  "to": "1815",
+  "held_by": "",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Municipality, Napoleonic civil registration",
+  "where_now": "State archive of the province",
+  "sources": [
+   "it-antenati-names"
+  ],
+  "caution": false,
+  "not_known": "Years are approximate and differ by town.",
+  "basis": [
+   {
+    "url": "https://cms-b-assets.familysearch.org/19/c1/fa528aa64915b544461efd5af51b/rtc2021adamsbeginyourjourneycivilregistration.pdf",
+    "says": "Napoleonic records began about 1806 and ended in 1814 or 1815"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "it-veneto-civil",
+  "country": "Italy",
+  "place": "Veneto",
+  "names": [
+   "Veneto",
+   "Venetia",
+   "Venezia Euganea"
+  ],
+  "except": [],
+  "rank": 1,
+  "from": "1871-09-01",
+  "to": "",
+  "held_by": "Kingdom of Italy, later the Republic",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Civil registrar of the municipality",
+  "where_now": "Municipality",
+  "sources": [
+   "it-antenati-names"
+  ],
+  "caution": false,
+  "not_known": "A guide that gives 1866 for all of Italy is wrong here.",
+  "basis": [
+   {
+    "url": "https://www.regione.veneto.it/web/cultura/ricerche-anagrafiche",
+    "says": "municipal civil registry offices were opened from 1 September 1871"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "it-rome-civil",
+  "country": "Italy",
+  "place": "Province of Rome",
+  "names": [
+   "Province of Rome",
+   "Provincia di Roma",
+   "Rome",
+   "Roma"
+  ],
+  "except": [],
+  "rank": 1,
+  "from": "1871",
+  "to": "",
+  "held_by": "Kingdom of Italy, later the Republic",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Civil registrar of the municipality",
+  "where_now": "Municipality",
+  "sources": [
+   "it-antenati-names"
+  ],
+  "caution": false,
+  "not_known": "Day of the start. Present Lazio is not the same area as the province of that time. Before 1871 look for parish books: their keeper was not checked.",
+  "basis": [
+   {
+    "url": "https://cms-b-assets.familysearch.org/19/c1/fa528aa64915b544461efd5af51b/rtc2021adamsbeginyourjourneycivilregistration.pdf",
+    "says": "the province of Rome did not begin keeping records until 1871"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "it-sicily-civil",
+  "country": "Italy",
+  "place": "Sicily",
+  "names": [
+   "Sicily",
+   "Sicilia"
+  ],
+  "except": [],
+  "rank": 1,
+  "from": "1820",
+  "to": "1865",
+  "held_by": "",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Municipality",
+  "where_now": "State archive of the province",
+  "sources": [
+   "it-antenati-names"
+  ],
+  "caution": false,
+  "not_known": "The ruling state is not stated in this row.",
+  "basis": [
+   {
+    "url": "https://cms-b-assets.familysearch.org/19/c1/fa528aa64915b544461efd5af51b/rtc2021adamsbeginyourjourneycivilregistration.pdf",
+    "says": "civil registration in Sicily began in 1820; Napoleon never ruled the island"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "it-naples-civil-1",
+  "country": "Italy",
+  "place": "Mainland South of Italy (former Kingdom of Naples)",
+  "names": [
+   "Kingdom of Naples",
+   "Kingdom of the Two Sicilies",
+   "Southern Italy",
+   "Mainland South",
+   "Mezzogiorno"
+  ],
+  "except": [],
+  "rank": 1,
+  "from": "1809-01",
+  "to": "1815",
+  "held_by": "Kingdom of Naples under Murat",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Municipality",
+  "where_now": "State archive of the province",
+  "sources": [
+   "it-antenati-names"
+  ],
+  "caution": false,
+  "not_known": "Whether books of late 1815 exist in each town.",
+  "basis": [
+   {
+    "url": "https://cms-b-assets.familysearch.org/19/c1/fa528aa64915b544461efd5af51b/rtc2021adamsbeginyourjourneycivilregistration.pdf",
+    "says": "introduced in January 1809 by Murat, introduced again in 1816"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "it-naples-civil-2",
+  "country": "Italy",
+  "place": "Mainland South of Italy (former Kingdom of Naples)",
+  "names": [
+   "Kingdom of Naples",
+   "Kingdom of the Two Sicilies",
+   "Southern Italy",
+   "Mainland South",
+   "Mezzogiorno"
+  ],
+  "except": [],
+  "rank": 1,
+  "from": "1816",
+  "to": "1865",
+  "held_by": "",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Municipality",
+  "where_now": "State archive of the province",
+  "sources": [
+   "it-antenati-names"
+  ],
+  "caution": false,
+  "not_known": "The ruling state changed within this period; not entered here.",
+  "basis": [
+   {
+    "url": "https://cms-b-assets.familysearch.org/19/c1/fa528aa64915b544461efd5af51b/rtc2021adamsbeginyourjourneycivilregistration.pdf",
+    "says": "introduced again in 1816 under the Bourbon king; the Restoration records run to 1865"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "it-trentino-parish",
+  "country": "Italy",
+  "place": "Trentino",
+  "names": [
+   "Trentino",
+   "Welschtirol",
+   "Venezia Tridentina"
+  ],
+  "except": [],
+  "rank": 1,
+  "from": "1815",
+  "to": "1918",
+  "held_by": "Austria, later Austria-Hungary",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "Catholic",
+  "keeper": "Parish priest, keeping the civil registers",
+  "where_now": "Originals normally at the parish; digital images at the Diocesan Archive of Trento; births 1815-1923 in an online index",
+  "sources": [
+   "it-nati-trentino",
+   "it-diocese-trento"
+  ],
+  "caution": false,
+  "not_known": "When Italian municipal registration began. The index runs to 1923, so ask the parish and the municipality for 1919-1923. South Tyrol was not checked.",
+  "basis": [
+   {
+    "url": "https://cms-b-assets.familysearch.org/19/c1/fa528aa64915b544461efd5af51b/rtc2021adamsbeginyourjourneycivilregistration.pdf",
+    "says": "in Trentino-Alto Adige parish priests recorded the civil registers"
+   },
+   {
+    "url": "https://www.diocesitn.it/area-cultura/ricerche-genealogiche/",
+    "says": "originals are normally at parishes with a resident priest; birth index 1815-1923; digital photographs acquired"
+   },
+   {
+    "url": "https://it.wikipedia.org/wiki/Trentino",
+    "says": "Austrian and later Austro-Hungarian 1815-1918; annexed by Italy in 1919"
+   }
+  ],
+  "checked": "2026-12-29"
+ }
+]

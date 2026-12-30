@@ -1,0 +1,20 @@
+{
+  "name": "broots",
+  "version": "0.12.0",
+  "description": "Genealogy with an AI agent: research your own family history, from one sentence to a family book",
+  "author": {
+    "name": "n-kukushkin",
+    "url": "https://github.com/n-kukushkin"
+  },
+  "homepage": "https://github.com/n-kukushkin/broots",
+  "repository": "https://github.com/n-kukushkin/broots",
+  "license": "Apache-2.0",
+  "keywords": [
+    "genealogy",
+    "family history",
+    "ancestry",
+    "ancestors",
+    "family tree",
+    "gedcom"
+  ]
+}

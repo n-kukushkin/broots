@@ -1,0 +1,195 @@
+[
+ {
+  "id": "es-parish-before-1871",
+  "country": "Spain",
+  "place": "Spain",
+  "names": [
+   "Spain",
+   "Espa\u00f1a",
+   "Espana"
+  ],
+  "except": [],
+  "rank": 0,
+  "from": "",
+  "to": "1870-12-31",
+  "held_by": "",
+  "events": [
+   "baptism",
+   "marriage",
+   "burial"
+  ],
+  "religion": "Catholic",
+  "keeper": "Catholic parish",
+  "where_now": "Parish archive or diocesan archive",
+  "sources": [
+   "es-fs-catholic",
+   "es-dokuklik-sacramental"
+  ],
+  "caution": false,
+  "not_known": "Start year differs by parish. Parish books continue after 1870; \"to\" marks only the time without the national civil registry.",
+  "basis": [
+   {
+    "url": "https://www.cultura.gob.es/cultura/areas/archivos/mc/archivos/aga/consultas-e-investigacion/consultas-frecuentes/certificados-nacimiento.html",
+    "says": "civil records are in the registry of the place of origin; parish books in the parish, very often moved to the diocesan archive; consular events have copies in the Central Civil Registry; AGA holds no birth, marriage or death registers of Spaniards"
+   },
+   {
+    "url": "https://boe.es/gazeta/dias/1870/12/14/pdfs/GMD-1870-348.pdf",
+    "says": "the civil registry regulation is in force from 1 January 1871"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "es-municipal-preregisters",
+  "country": "Spain",
+  "place": "Some municipalities (described for the province of Almer\u00eda)",
+  "names": [
+   "Almer\u00eda"
+  ],
+  "except": [],
+  "rank": 1,
+  "from": "1841",
+  "to": "1870",
+  "held_by": "",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Municipality",
+  "where_now": "Municipal archive",
+  "sources": [],
+  "caution": false,
+  "not_known": "Outside Almer\u00eda. Most small places may have none.",
+  "basis": [
+   {
+    "url": "https://www.juntadeandalucia.es/cultura/archivos_html/sites/default/contenidos/archivos/ahpalmeria/documentos/GENEALOGxA_AHPAL_PRINCIPALES_FUENTES_DOCUMENTALES.pdf",
+    "says": "municipal pre-registers 1841-1870, mainly in provincial capitals, district towns and places over 500 householders; kept in municipal archives"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "es-civil-1871",
+  "country": "Spain",
+  "place": "Peninsula, adjacent islands and Canary Islands",
+  "names": [
+   "Spain",
+   "Espa\u00f1a",
+   "Espana"
+  ],
+  "except": [
+   "Spaniards abroad",
+   "Spanish consulate"
+  ],
+  "rank": 0,
+  "from": "1871-01-01",
+  "to": "",
+  "held_by": "Spain",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Civil registry of the municipal judge",
+  "where_now": "Civil registry of the district or municipality of the event",
+  "sources": [
+   "es-justicia-certificates"
+  ],
+  "caution": false,
+  "not_known": "Losses in the Civil War. Former colonies.",
+  "basis": [
+   {
+    "url": "https://boe.es/gazeta/dias/1870/06/20/pdfs/GMD-1870-171.pdf",
+    "says": "provisional civil registry law of 17 June 1870 for the peninsula, adjacent islands and the Canaries"
+   },
+   {
+    "url": "https://boe.es/gazeta/dias/1870/12/14/pdfs/GMD-1870-348.pdf",
+    "says": "in force from 1 January 1871"
+   },
+   {
+    "url": "https://www.cultura.gob.es/cultura/areas/archivos/mc/archivos/aga/consultas-e-investigacion/consultas-frecuentes/certificados-nacimiento.html",
+    "says": "civil records are in the registry of the place of origin; parish books in the parish, very often moved to the diocesan archive; consular events have copies in the Central Civil Registry; AGA holds no birth, marriage or death registers of Spaniards"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "es-consular",
+  "country": "Spain",
+  "place": "Spaniards abroad",
+  "names": [
+   "Spaniards abroad",
+   "Spanish consulate"
+  ],
+  "except": [],
+  "rank": 2,
+  "from": "1871-01-01",
+  "to": "",
+  "held_by": "Spain",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Spanish consul",
+  "where_now": "The consulate, or the Central Civil Registry, which holds copies",
+  "sources": [
+   "es-justicia-certificates"
+  ],
+  "caution": false,
+  "not_known": "Whether a given consulate's books survive. An emigrant's event may only be in the foreign country's records.",
+  "basis": [
+   {
+    "url": "https://boe.es/gazeta/dias/1870/06/20/pdfs/GMD-1870-171.pdf",
+    "says": "Spanish consuls keep a civil register abroad"
+   },
+   {
+    "url": "https://boe.es/gazeta/dias/1870/12/14/pdfs/GMD-1870-348.pdf",
+    "says": "in force from 1 January 1871"
+   },
+   {
+    "url": "https://www.cultura.gob.es/cultura/areas/archivos/mc/archivos/aga/consultas-e-investigacion/consultas-frecuentes/certificados-nacimiento.html",
+    "says": "civil records are in the registry of the place of origin; parish books in the parish, very often moved to the diocesan archive; consular events have copies in the Central Civil Registry; AGA holds no birth, marriage or death registers of Spaniards"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "es-padrones",
+  "country": "Spain",
+  "place": "Spain, by municipality",
+  "names": [
+   "Spain",
+   "Espa\u00f1a",
+   "Espana"
+  ],
+  "except": [
+   "Spaniards abroad",
+   "Spanish consulate"
+  ],
+  "rank": 0,
+  "from": "",
+  "to": "",
+  "held_by": "",
+  "events": [
+   "household"
+  ],
+  "religion": "any",
+  "keeper": "Municipality",
+  "where_now": "Municipal archive",
+  "sources": [],
+  "caution": false,
+  "not_known": "Whether the lists of a given town survive, and for which years.",
+  "basis": [
+   {
+    "url": "https://www.cultura.gob.es/cultura/areas/archivos/mc/archivos/aga/consultas-e-investigacion/consultas-frecuentes/certificados-nacimiento.html",
+    "says": "a municipal archive may keep censuses and lists of residents (padrones) of the time"
+   }
+  ],
+  "checked": "2026-12-29"
+ }
+]

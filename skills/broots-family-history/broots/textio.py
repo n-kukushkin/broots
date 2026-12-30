@@ -1,0 +1,128 @@
+"""Reading and writing files in one place: letters of old programs, tables with a stray quote, a write that never leaves half a file."""
+import codecs
+import contextlib
+import csv
+import os
+import re
+import threading
+import time
+from pathlib import Path
+
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
+    import msvcrt
+
+csv.field_size_limit(2 ** 31 - 1)  # a cemetery register may name thousands of people in one field
+
+
+def encoding_of(path):
+    """The whole file decides: old Windows letters may first stand far below an English beginning."""
+    with open(path, "rb") as handle:
+        start = handle.read(4)
+        if start.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+            return "utf-16"
+        decoder, part = codecs.getincrementaldecoder("utf-8")(), start
+        try:
+            while part:
+                decoder.decode(part)
+                part = handle.read(1 << 20)
+            decoder.decode(b"", True)
+        except UnicodeDecodeError:
+            return "cp1251"
+    return "utf-8-sig" if start.startswith(codecs.BOM_UTF8) else "utf-8"
+
+
+def decode(data):
+    if data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        return data.decode("utf-16", "replace")
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return data.decode("cp1251", "replace")
+
+
+def table(path):
+    """Rows of a register. A quotation mark that was never closed would swallow the rows after it, and people with them: that is an error."""
+    with open(path, encoding="utf-8-sig", newline="") as handle:
+        try:
+            rows = list(csv.DictReader(handle, strict=True))
+        except csv.Error as error:
+            raise ValueError(f"{Path(path).name}: a quotation mark is not closed or stands in a wrong place ({error})")
+    for row in rows:
+        for column, value in row.items():
+            if column and isinstance(value, str) and "\n" in value.strip() and re.search(r"(?:^|_)(?:id|ids|status|label|type)$", column):
+                raise ValueError(f"{Path(path).name}: {column} {value.split()[0][:40]!r} goes on over several lines. Look for a quotation mark that is not closed")
+    return [row for row in rows if any(isinstance(value, str) and value.strip() for value in row.values())]
+
+
+def replace(path, text):
+    """Write a file completely or not at all."""
+    replace_bytes(path, text.encode("utf-8"))
+
+
+def replace_bytes(path, data):
+    path = Path(path)
+    draft = path.with_name(f"{path.name}.{os.getpid()}-{time.time_ns()}.part")
+    try:
+        with open(draft, "xb") as handle:  # never a file that somebody else left here
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(draft, path)
+    except BaseException:
+        draft.unlink(missing_ok=True)
+        raise
+
+
+def seize(handle):
+    """The lock of an open file, or BlockingIOError while somebody else has it. The system lets it go when the program ends, also after a crash."""
+    if fcntl:
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return
+    try:
+        handle.seek(0)
+        msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+    except PermissionError as error:
+        raise BlockingIOError(str(error))
+
+
+held = {}  # {(folder, thread): how many times}
+
+
+def holding(folder):
+    return (str(Path(folder).resolve()), threading.get_ident(), os.getpid()) in held
+
+
+@contextlib.contextmanager
+def alone(folder, seconds=10):
+    """Only one program at a time reads or writes the tables of this folder. Where files cannot be locked (a read-only copy, some network disks) it goes on without:
+    whoever writes compares the state on the disk with the one it read in any case."""
+    mine = (str(Path(folder).resolve()), threading.get_ident(), os.getpid())
+    if mine in held:  # a program does not wait for itself
+        yield
+        return
+    handle = None
+    try:
+        handle = open(Path(folder) / ".lock", "a+b")
+    except OSError:
+        pass
+    try:
+        until = time.monotonic() + seconds
+        while handle:
+            try:
+                seize(handle)
+                break
+            except BlockingIOError:
+                if time.monotonic() > until:
+                    raise ValueError(f"{folder}: another program is writing there. Try again when it has finished")
+                time.sleep(0.02)
+            except OSError:
+                break
+        held[mine] = True
+        yield
+    finally:
+        held.pop(mine, None)
+        if handle:
+            handle.close()

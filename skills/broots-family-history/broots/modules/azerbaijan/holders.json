@@ -1,0 +1,209 @@
+[
+ {
+  "id": "az-baku-gov-muslim",
+  "country": "Azerbaijan",
+  "place": "Baku governorate",
+  "names": [
+   "Baku governorate",
+   "Baku guberniya",
+   "\u0411\u0430\u043a\u0438\u043d\u0441\u043a\u0430\u044f \u0433\u0443\u0431\u0435\u0440\u043d\u0438\u044f",
+   "Shemakha governorate",
+   "Baku",
+   "Bak\u0131",
+   "\u0411\u0430\u043a\u0443"
+  ],
+  "except": [],
+  "rank": 1,
+  "from": "1872-04-05",
+  "to": "1917",
+  "held_by": "Russian Empire",
+  "events": [
+   "birth",
+   "marriage",
+   "divorce",
+   "death"
+  ],
+  "religion": "Muslim",
+  "keeper": "Mullah of the mosque parish, under the Transcaucasian Shia or Sunni board",
+  "where_now": "State Historical Archive in Baku holds many of the books",
+  "sources": [
+   "az-state-historical-archive"
+  ],
+  "caution": false,
+  "not_known": "Survival by village and year. Books before 1872. \"From\" is the date of the statute (Julian calendar), not of the first book; the books studied in the source are of 1877 and 1881.",
+  "basis": [
+   {
+    "url": "https://dergipark.org.tr/tr/download/article-file/3275239",
+    "says": "Transcaucasian Shia and Sunni Muslim boards under the statute of 1872 until 1917"
+   },
+   {
+    "url": "https://eprints.lib.hokudai.ac.jp/dspace/bitstream/2115/88375/1/JB015_007shionozaki.pdf",
+    "says": "metrical books of rural South-East Caucasus kept by mosque-parish mullahs, separate books for births, marriages, divorces, deaths; studied books of 1877 and 1881; many in the State Historical Archive in Baku"
+   },
+   {
+    "url": "https://ru.wikipedia.org/wiki/\u0411\u0430\u043a\u0438\u043d\u0441\u043a\u0430\u044f_\u0433\u0443\u0431\u0435\u0440\u043d\u0438\u044f",
+    "says": "Baku governorate of the Russian Empire, 1859-1920"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "az-elisavetpol-gov-muslim",
+  "country": "Azerbaijan",
+  "place": "Elisavetpol governorate, the part now in Azerbaijan",
+  "names": [
+   "Elisavetpol governorate",
+   "\u0415\u043b\u0438\u0437\u0430\u0432\u0435\u0442\u043f\u043e\u043b\u044c\u0441\u043a\u0430\u044f \u0433\u0443\u0431\u0435\u0440\u043d\u0438\u044f",
+   "Elisavetpol",
+   "Ganja",
+   "G\u0259nc\u0259"
+  ],
+  "except": [],
+  "rank": 1,
+  "from": "1872-04-05",
+  "to": "1917",
+  "held_by": "Russian Empire",
+  "events": [
+   "birth",
+   "marriage",
+   "divorce",
+   "death"
+  ],
+  "religion": "Muslim",
+  "keeper": "Mullah of the mosque parish, under the Transcaucasian Shia or Sunni board",
+  "where_now": "State Historical Archive in Baku holds many of the books",
+  "sources": [
+   "az-state-historical-archive"
+  ],
+  "caution": false,
+  "not_known": "Part of the governorate is now outside Azerbaijan. Survival by village. \"From\" is the date of the statute (Julian calendar), not of the first book; the books studied in the source are of 1877 and 1881.",
+  "basis": [
+   {
+    "url": "https://dergipark.org.tr/tr/download/article-file/3275239",
+    "says": "Transcaucasian Shia and Sunni Muslim boards under the statute of 1872 until 1917"
+   },
+   {
+    "url": "https://eprints.lib.hokudai.ac.jp/dspace/bitstream/2115/88375/1/JB015_007shionozaki.pdf",
+    "says": "metrical books of rural South-East Caucasus kept by mosque-parish mullahs, separate books for births, marriages, divorces, deaths; studied books of 1877 and 1881; many in the State Historical Archive in Baku"
+   },
+   {
+    "url": "https://ru.wikipedia.org/wiki/\u0415\u043b\u0438\u0437\u0430\u0432\u0435\u0442\u043f\u043e\u043b\u044c\u0441\u043a\u0430\u044f_\u0433\u0443\u0431\u0435\u0440\u043d\u0438\u044f",
+    "says": "Elisavetpol governorate formed in 1867, renamed Ganja in 1918, abolished 1920"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "az-nakhchivan-muslim",
+  "country": "Azerbaijan",
+  "place": "Nakhchivan (then in Erivan governorate)",
+  "names": [
+   "Nakhchivan",
+   "Nakhichevan",
+   "\u041d\u0430\u0445\u0438\u0447\u0435\u0432\u0430\u043d\u044c",
+   "Nax\u00e7\u0131van"
+  ],
+  "except": [],
+  "rank": 1,
+  "from": "1872-04-05",
+  "to": "1917",
+  "held_by": "Russian Empire",
+  "events": [
+   "birth",
+   "marriage",
+   "divorce",
+   "death"
+  ],
+  "religion": "Muslim",
+  "keeper": "Mullah of the mosque parish, under the Transcaucasian Shia or Sunni board",
+  "where_now": "",
+  "sources": [],
+  "caution": false,
+  "not_known": "Which archive holds these books now is not known. Do not assume Baku. \"From\" is the date of the statute (Julian calendar), not of the first book; the books studied in the source are of 1877 and 1881.",
+  "basis": [
+   {
+    "url": "https://dergipark.org.tr/tr/download/article-file/3275239",
+    "says": "Transcaucasian Shia and Sunni Muslim boards under the statute of 1872 until 1917"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Nakhchivan_Autonomous_Republic",
+    "says": "under the Empire a district of Erivan governorate; autonomy under Azerbaijan from 1921; ASSR from 1924"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "az-family-lists-1886",
+  "country": "Azerbaijan",
+  "place": "Transcaucasia, by town and village",
+  "names": [
+   "Azerbaijan",
+   "Transcaucasia"
+  ],
+  "except": [
+   "Iranian Azerbaijan"
+  ],
+  "rank": 0,
+  "from": "1886",
+  "to": "1886",
+  "held_by": "Russian Empire",
+  "events": [
+   "household"
+  ],
+  "religion": "any",
+  "keeper": "Imperial administration",
+  "where_now": "State Historical Archive in Baku: ask by village",
+  "sources": [
+   "az-state-historical-archive"
+  ],
+  "caution": false,
+  "not_known": "Survival of the list for a given village; the article studies Tiflis governorate.",
+  "basis": [
+   {
+    "url": "https://eo.iea.ras.ru/wp-content/uploads/1989/05/eoarchive_1989_6_109_topchishvili.pdf",
+    "says": "family lists compiled May to end of 1886 for the Transcaucasian region, with family members, estate, faith, language and migrations"
+   },
+   {
+    "url": "https://milliarxiv.gov.az/az/ardta",
+    "says": "the State Historical Archive holds files of 1805-1922"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "az-baku-civil-to-1939",
+  "country": "Azerbaijan",
+  "place": "City of Baku",
+  "names": [
+   "Baku",
+   "Bak\u0131",
+   "\u0411\u0430\u043a\u0443"
+  ],
+  "except": [],
+  "rank": 1,
+  "from": "",
+  "to": "1939",
+  "held_by": "",
+  "events": [
+   "birth",
+   "marriage",
+   "divorce",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Civil registry",
+  "where_now": "National Archive Department keeps records up to 1939; later ones at the district registry office",
+  "sources": [
+   "az-archive-eservice"
+  ],
+  "caution": false,
+  "not_known": "Year civil registration began. The list of events here is assumed to be the usual civil acts.",
+  "basis": [
+   {
+    "url": "https://asan.gov.az/en/service/asan-xidmetler/arxiv-arayislarinin-arxiv-senedlerinden-cixarislarin-arxiv-senedlerinin-tesdiq-olunmus-suretlerinin-verilmesi",
+    "says": "for Baku, civil records up to 1939 are kept by the National Archive Department; for later years apply to the district registry office"
+   }
+  ],
+  "checked": "2026-12-29"
+ }
+]

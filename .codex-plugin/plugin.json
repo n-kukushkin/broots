@@ -1,0 +1,35 @@
+{
+  "name": "broots",
+  "version": "0.12.0",
+  "description": "Genealogy with an AI agent: research your own family history, from one sentence to a family book",
+  "author": {
+    "name": "n-kukushkin",
+    "url": "https://github.com/n-kukushkin"
+  },
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/n-kukushkin/broots",
+  "repository": "https://github.com/n-kukushkin/broots",
+  "keywords": [
+    "genealogy",
+    "family history",
+    "ancestry",
+    "ancestors",
+    "family tree",
+    "gedcom"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "broots: family history",
+    "shortDescription": "Find out who your ancestors were",
+    "longDescription": "Write one sentence about an ancestor. The agent asks a few questions, looks for records, keeps documents apart from memories and guesses, and turns what it finds into a family book.",
+    "developerName": "n-kukushkin",
+    "category": "Lifestyle",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "I want to know the history of my great-grandfather."
+    ]
+  }
+}

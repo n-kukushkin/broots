@@ -1,0 +1,448 @@
+[
+ {
+  "id": "ru-penza-church",
+  "country": "Russia",
+  "place": "Penza governorate",
+  "names": [
+   "Penza governorate",
+   "Penza Oblast"
+  ],
+  "except": [
+   "Inza district",
+   "Saransk district",
+   "Insar district",
+   "Krasnoslobodsk district"
+  ],
+  "rank": 1,
+  "from": "",
+  "to": "1918",
+  "held_by": "Russian Empire, later the Russian Republic",
+  "events": [
+   "baptism",
+   "marriage",
+   "burial"
+  ],
+  "religion": "Orthodox",
+  "keeper": "Parish clergy; metrical books checked by church authorities and passed to the consistory",
+  "where_now": "State Archive of Penza Oblast, fond 182",
+  "institutions": [
+   "ru-penza-state-archive"
+  ],
+  "sources": [],
+  "caution": false,
+  "not_known": "Survival by parish and year. Whether books of a village now in another region stayed in Penza. Some books run later than 1918.",
+  "basis": [
+   {
+    "url": "https://arhivpnz.ru/upload/documents/2b2/a15l8hxogay0md4iu8kdqo0ouxgwz3rt/putevoditel.doc",
+    "says": "archive guide: fond 182, Penza consistory, 1730-1933; metrical books of churches of Penza governorate for 1758-1918; single metrical and civil act books have entries up to 1933"
+   },
+   {
+    "url": "https://ru.wikipedia.org/wiki/%D0%9F%D0%B5%D0%BD%D0%B7%D0%B5%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_%D0%B3%D1%83%D0%B1%D0%B5%D1%80%D0%BD%D0%B8%D1%8F",
+    "says": "ten districts 1801-1918; districts regrouped in 1918-1925; governorate abolished 14 May 1928, its territory went to Middle Volga region"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "ru-penza-church-now-ulyanovsk",
+  "country": "Russia",
+  "place": "Part of Gorodishche district of Penza governorate, now Inza district of Ulyanovsk Oblast",
+  "names": [
+   "Inza district"
+  ],
+  "except": [],
+  "rank": 2,
+  "from": "",
+  "to": "1918",
+  "held_by": "Russian Empire, later the Russian Republic",
+  "events": [
+   "baptism",
+   "marriage",
+   "burial"
+  ],
+  "religion": "Orthodox",
+  "keeper": "Parish clergy under the Penza consistory",
+  "where_now": "Ask both: State Archive of Ulyanovsk Oblast and State Archive of Penza Oblast",
+  "institutions": [
+   "ru-penza-state-archive"
+  ],
+  "sources": [],
+  "caution": false,
+  "not_known": "Which years are in which archive: neither guide gives this by village. Part of Inza district came from Karsun district of Simbirsk governorate; check the old district of the village first.",
+  "basis": [
+   {
+    "url": "https://ogugauo.ru/guides",
+    "says": "archive guide, part I: parish metrical books and revision lists of Simbirsk and of some districts of Samara, Saratov and Penza governorates; fond 134, Simbirsk consistory, 1738-1930"
+   },
+   {
+    "url": "https://arhivpnz.ru/upload/documents/2b2/a15l8hxogay0md4iu8kdqo0ouxgwz3rt/putevoditel.doc",
+    "says": "archive guide: fond 182, Penza consistory, 1730-1933; metrical books of churches of Penza governorate for 1758-1918; single metrical and civil act books have entries up to 1933"
+   },
+   {
+    "url": "https://ru.wikipedia.org/wiki/%D0%98%D0%BD%D0%B7%D0%B5%D0%BD%D1%81%D0%BA%D0%B8%D0%B9_%D1%80%D0%B0%D0%B9%D0%BE%D0%BD",
+    "says": "district formed in 1929 from parts of Karsun and Gorodishche districts; Kuibyshev Oblast from 1936, Ulyanovsk Oblast from 1943"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "ru-penza-church-now-mordovia",
+  "country": "Russia",
+  "place": "Saransk, Insar and Krasnoslobodsk districts of Penza governorate, now wholly or partly in Mordovia",
+  "names": [
+   "Saransk district",
+   "Insar district",
+   "Krasnoslobodsk district"
+  ],
+  "except": [],
+  "rank": 2,
+  "from": "",
+  "to": "1918",
+  "held_by": "Russian Empire, later the Russian Republic",
+  "events": [
+   "baptism",
+   "marriage",
+   "burial"
+  ],
+  "religion": "Orthodox",
+  "keeper": "Parish clergy under the Penza consistory",
+  "where_now": "",
+  "institutions": [],
+  "sources": [],
+  "caution": false,
+  "not_known": "Present keeper not confirmed: no official page of the Mordovian state archive was read. The Penza guide speaks of the whole governorate, so ask Penza too. For Insar and Krasnoslobodsk the present region was not checked on a page.",
+  "basis": [
+   {
+    "url": "https://arhivpnz.ru/upload/documents/2b2/a15l8hxogay0md4iu8kdqo0ouxgwz3rt/putevoditel.doc",
+    "says": "archive guide: fond 182, Penza consistory, 1730-1933; metrical books of churches of Penza governorate for 1758-1918; single metrical and civil act books have entries up to 1933"
+   },
+   {
+    "url": "https://ru.wikipedia.org/wiki/%D0%A1%D0%B0%D1%80%D0%B0%D0%BD%D1%81%D0%BA%D0%B8%D0%B9_%D1%83%D0%B5%D0%B7%D0%B4",
+    "says": "district of Penza governorate 1780-1928; in 1928 Saransk went to the Mordovian okrug of Middle Volga region"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "ru-penza-civil",
+  "country": "Russia",
+  "place": "Penza governorate",
+  "names": [
+   "Penza governorate",
+   "Penza Oblast"
+  ],
+  "except": [
+   "Inza district",
+   "Saransk district",
+   "Insar district",
+   "Krasnoslobodsk district"
+  ],
+  "rank": 1,
+  "from": "1917-12-31",
+  "to": "1928-05-14",
+  "held_by": "Russian SFSR",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Local civil registry section",
+  "where_now": "Entries over one hundred years old: State Archive of Penza Oblast by law; younger ones: civil registry offices",
+  "institutions": [
+   "ru-penza-state-archive"
+  ],
+  "sources": [],
+  "caution": false,
+  "not_known": "When each local office opened: \"from\" is the date the decree was published. Whether every book over one hundred years old has been handed over. For 1918 look in church and civil books.",
+  "basis": [
+   {
+    "url": "https://ru.wikisource.org/wiki/%D0%94%D0%B5%D0%BA%D1%80%D0%B5%D1%82_%D0%BE_%D0%B3%D1%80%D0%B0%D0%B6%D0%B4%D0%B0%D0%BD%D1%81%D0%BA%D0%BE%D0%BC_%D0%B1%D1%80%D0%B0%D0%BA%D0%B5,_%D0%BE_%D0%B4%D0%B5%D1%82%D1%8F%D1%85_%D0%B8_%D0%BE_%D0%B2%D0%B5%D0%B4%D0%B5%D0%BD%D0%B8%D0%B8_%D0%BA%D0%BD%D0%B8%D0%B3_%D0%B0%D0%BA%D1%82%D0%BE%D0%B2_%D1%81%D0%BE%D1%81%D1%82%D0%BE%D1%8F%D0%BD%D0%B8%D1%8F",
+    "says": "decree published 18 (31) December 1917: births, marriages and deaths are entered by registry sections at local boards; marriage and birth books in two copies, one sent to the court each year"
+   },
+   {
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_16758/7bffa90c9f7761365b38aa5eb603a386d4c6c4c5/",
+    "says": "Article 77: act books stay in civil registry offices for one hundred years from the entry, then go to state archives"
+   },
+   {
+    "url": "https://arhivpnz.ru/upload/documents/2b2/a15l8hxogay0md4iu8kdqo0ouxgwz3rt/putevoditel.doc",
+    "says": "archive guide: fond 182, Penza consistory, 1730-1933; metrical books of churches of Penza governorate for 1758-1918; single metrical and civil act books have entries up to 1933"
+   },
+   {
+    "url": "https://ru.wikipedia.org/wiki/%D0%9F%D0%B5%D0%BD%D0%B7%D0%B5%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_%D0%B3%D1%83%D0%B1%D0%B5%D1%80%D0%BD%D0%B8%D1%8F",
+    "says": "ten districts 1801-1918; districts regrouped in 1918-1925; governorate abolished 14 May 1928, its territory went to Middle Volga region"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "ru-inza-civil",
+  "country": "Russia",
+  "place": "Inza district of Ulyanovsk Oblast",
+  "names": [
+   "Inza district"
+  ],
+  "except": [],
+  "rank": 2,
+  "from": "1917-12-31",
+  "to": "",
+  "held_by": "Russian SFSR, later the Russian Federation",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Local civil registry section",
+  "where_now": "Entries under one hundred years old: civil registry offices; older ones: a state archive",
+  "institutions": [
+   "ru-penza-state-archive"
+  ],
+  "sources": [],
+  "caution": false,
+  "not_known": "The district was formed in 1929 and changed region in 1936 and 1943. Which region holds the first and the second copy of each year was not found.",
+  "basis": [
+   {
+    "url": "https://ru.wikisource.org/wiki/%D0%94%D0%B5%D0%BA%D1%80%D0%B5%D1%82_%D0%BE_%D0%B3%D1%80%D0%B0%D0%B6%D0%B4%D0%B0%D0%BD%D1%81%D0%BA%D0%BE%D0%BC_%D0%B1%D1%80%D0%B0%D0%BA%D0%B5,_%D0%BE_%D0%B4%D0%B5%D1%82%D1%8F%D1%85_%D0%B8_%D0%BE_%D0%B2%D0%B5%D0%B4%D0%B5%D0%BD%D0%B8%D0%B8_%D0%BA%D0%BD%D0%B8%D0%B3_%D0%B0%D0%BA%D1%82%D0%BE%D0%B2_%D1%81%D0%BE%D1%81%D1%82%D0%BE%D1%8F%D0%BD%D0%B8%D1%8F",
+    "says": "decree published 18 (31) December 1917: births, marriages and deaths are entered by registry sections at local boards; marriage and birth books in two copies, one sent to the court each year"
+   },
+   {
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_16758/7bffa90c9f7761365b38aa5eb603a386d4c6c4c5/",
+    "says": "Article 77: act books stay in civil registry offices for one hundred years from the entry, then go to state archives"
+   },
+   {
+    "url": "https://ru.wikipedia.org/wiki/%D0%98%D0%BD%D0%B7%D0%B5%D0%BD%D1%81%D0%BA%D0%B8%D0%B9_%D1%80%D0%B0%D0%B9%D0%BE%D0%BD",
+    "says": "district formed in 1929 from parts of Karsun and Gorodishche districts; Kuibyshev Oblast from 1936, Ulyanovsk Oblast from 1943"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "ru-vologda-church",
+  "country": "Russia",
+  "place": "Vologda governorate, western districts",
+  "names": [
+   "Vologda governorate",
+   "Vologda Oblast"
+  ],
+  "except": [
+   "Veliky Ustyug district",
+   "Nikolsk district",
+   "Solvychegodsk district",
+   "Ust-Sysolsk district",
+   "Yarensk district"
+  ],
+  "rank": 1,
+  "from": "",
+  "to": "1919",
+  "held_by": "Russian Empire, later the Russian Republic and the Russian SFSR",
+  "events": [
+   "baptism",
+   "marriage",
+   "burial"
+  ],
+  "religion": "Orthodox",
+  "keeper": "Parish clergy",
+  "where_now": "State Archive of Vologda Oblast, fond 496 and joint fond 1063",
+  "institutions": [
+   "ru-vologda-state-archive"
+  ],
+  "sources": [],
+  "caution": false,
+  "not_known": "Survival by parish and year. Parts of the governorate that are now in Arkhangelsk Oblast. Vologda Oblast also includes lands of the former Novgorod and Olonets governorates.",
+  "basis": [
+   {
+    "url": "https://arhiv-vologda.ru/requests/genealogy",
+    "says": "the archive keeps metrical books of churches to 1919 and civil act books to 1924; from 1925 the acts are kept by civil registry offices"
+   },
+   {
+    "url": "https://arhiv-vologda.ru/storage/documents/putevoditel-gavo/razdel-17-1-1.pdf",
+    "says": "archive guide: fond 496, Vologda consistory, 1654-1936, includes metrical books"
+   },
+   {
+    "url": "https://arhiv-vologda.ru/storage/documents/putevoditel-gavo/razdel-17-1-3.pdf",
+    "says": "archive guide: parish clergy kept the metrical books; joint fond 1063 holds books of churches of the Vologda diocese, 1723-1935"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "ru-vologda-civil-to-1924",
+  "country": "Russia",
+  "place": "Vologda governorate, western districts",
+  "names": [
+   "Vologda governorate",
+   "Vologda Oblast"
+  ],
+  "except": [
+   "Veliky Ustyug district",
+   "Nikolsk district",
+   "Solvychegodsk district",
+   "Ust-Sysolsk district",
+   "Yarensk district"
+  ],
+  "rank": 1,
+  "from": "1917-12-31",
+  "to": "1924",
+  "held_by": "Russian SFSR",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Local civil registry section",
+  "where_now": "State Archive of Vologda Oblast",
+  "institutions": [
+   "ru-vologda-state-archive"
+  ],
+  "sources": [],
+  "caution": false,
+  "not_known": "When each local office opened: \"from\" is the date the decree was published. The archive moves this limit as books reach one hundred years.",
+  "basis": [
+   {
+    "url": "https://ru.wikisource.org/wiki/%D0%94%D0%B5%D0%BA%D1%80%D0%B5%D1%82_%D0%BE_%D0%B3%D1%80%D0%B0%D0%B6%D0%B4%D0%B0%D0%BD%D1%81%D0%BA%D0%BE%D0%BC_%D0%B1%D1%80%D0%B0%D0%BA%D0%B5,_%D0%BE_%D0%B4%D0%B5%D1%82%D1%8F%D1%85_%D0%B8_%D0%BE_%D0%B2%D0%B5%D0%B4%D0%B5%D0%BD%D0%B8%D0%B8_%D0%BA%D0%BD%D0%B8%D0%B3_%D0%B0%D0%BA%D1%82%D0%BE%D0%B2_%D1%81%D0%BE%D1%81%D1%82%D0%BE%D1%8F%D0%BD%D0%B8%D1%8F",
+    "says": "decree published 18 (31) December 1917: births, marriages and deaths are entered by registry sections at local boards; marriage and birth books in two copies, one sent to the court each year"
+   },
+   {
+    "url": "https://arhiv-vologda.ru/requests/genealogy",
+    "says": "the archive keeps metrical books of churches to 1919 and civil act books to 1924; from 1925 the acts are kept by civil registry offices"
+   },
+   {
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_16758/7bffa90c9f7761365b38aa5eb603a386d4c6c4c5/",
+    "says": "Article 77: act books stay in civil registry offices for one hundred years from the entry, then go to state archives"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "ru-vologda-civil-from-1925",
+  "country": "Russia",
+  "place": "Vologda governorate, later Vologda Oblast",
+  "names": [
+   "Vologda governorate",
+   "Vologda Oblast"
+  ],
+  "except": [
+   "Veliky Ustyug district",
+   "Nikolsk district",
+   "Solvychegodsk district",
+   "Ust-Sysolsk district",
+   "Yarensk district"
+  ],
+  "rank": 1,
+  "from": "1925",
+  "to": "",
+  "held_by": "Russian SFSR, later the Russian Federation",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Local civil registry section",
+  "where_now": "Civil registry offices; the archive says it does not hold these years",
+  "institutions": [],
+  "sources": [],
+  "caution": false,
+  "not_known": "Which registry office holds a given village. Entries of 1925 and 1926 are already one hundred years old and may be on their way to the archive.",
+  "basis": [
+   {
+    "url": "https://arhiv-vologda.ru/requests/genealogy",
+    "says": "the archive keeps metrical books of churches to 1919 and civil act books to 1924; from 1925 the acts are kept by civil registry offices"
+   },
+   {
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_16758/7bffa90c9f7761365b38aa5eb603a386d4c6c4c5/",
+    "says": "Article 77: act books stay in civil registry offices for one hundred years from the entry, then go to state archives"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "ru-vologda-east-church",
+  "country": "Russia",
+  "place": "Eastern districts of Vologda governorate: Veliky Ustyug, Nikolsk, Solvychegodsk, Ust-Sysolsk, Yarensk",
+  "names": [
+   "Veliky Ustyug district",
+   "Nikolsk district",
+   "Solvychegodsk district",
+   "Ust-Sysolsk district",
+   "Yarensk district"
+  ],
+  "except": [],
+  "rank": 2,
+  "from": "",
+  "to": "1918",
+  "held_by": "Russian Empire, later the Russian Republic",
+  "events": [
+   "baptism",
+   "marriage",
+   "burial"
+  ],
+  "religion": "Orthodox",
+  "keeper": "Parish clergy",
+  "where_now": "",
+  "institutions": [
+   "ru-vologda-state-archive"
+  ],
+  "sources": [],
+  "caution": false,
+  "not_known": "Present keeper by district. The Vologda archive is only the first place to ask; the state archives of Arkhangelsk Oblast, Kirov Oblast and Komi were not checked.",
+  "basis": [
+   {
+    "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%BE%D0%BB%D0%BE%D0%B3%D0%BE%D0%B4%D1%81%D0%BA%D0%B0%D1%8F_%D0%B3%D1%83%D0%B1%D0%B5%D1%80%D0%BD%D0%B8%D1%8F",
+    "says": "in 1918 the Veliky Ustyug, Nikolsk, Solvychegodsk, Ust-Sysolsk and Yarensk districts went to the new Northern Dvina governorate; Vologda governorate abolished 14 January 1929"
+   },
+   {
+    "url": "https://arhiv-vologda.ru/storage/documents/putevoditel-gavo/razdel-17-1-3.pdf",
+    "says": "archive guide: parish clergy kept the metrical books; joint fond 1063 holds books of churches of the Vologda diocese, 1723-1935"
+   }
+  ],
+  "checked": "2026-12-29"
+ },
+ {
+  "id": "ru-northern-dvina-civil",
+  "country": "Russia",
+  "place": "Northern Dvina governorate",
+  "names": [
+   "Northern Dvina governorate",
+   "Veliky Ustyug district",
+   "Nikolsk district",
+   "Solvychegodsk district",
+   "Ust-Sysolsk district",
+   "Yarensk district"
+  ],
+  "except": [],
+  "rank": 2,
+  "from": "1918-06-17",
+  "to": "1929-10-01",
+  "held_by": "Russian SFSR",
+  "events": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "religion": "any",
+  "keeper": "Local civil registry section",
+  "where_now": "",
+  "institutions": [],
+  "sources": [],
+  "caution": false,
+  "not_known": "Present keeper. The lands are now divided between several regions; Ust-Sysolsk district and part of Yarensk district left the governorate for the Komi autonomous region in the early 1920s.",
+  "basis": [
+   {
+    "url": "https://ru.wikisource.org/wiki/%D0%94%D0%B5%D0%BA%D1%80%D0%B5%D1%82_%D0%BE_%D0%B3%D1%80%D0%B0%D0%B6%D0%B4%D0%B0%D0%BD%D1%81%D0%BA%D0%BE%D0%BC_%D0%B1%D1%80%D0%B0%D0%BA%D0%B5,_%D0%BE_%D0%B4%D0%B5%D1%82%D1%8F%D1%85_%D0%B8_%D0%BE_%D0%B2%D0%B5%D0%B4%D0%B5%D0%BD%D0%B8%D0%B8_%D0%BA%D0%BD%D0%B8%D0%B3_%D0%B0%D0%BA%D1%82%D0%BE%D0%B2_%D1%81%D0%BE%D1%81%D1%82%D0%BE%D1%8F%D0%BD%D0%B8%D1%8F",
+    "says": "decree published 18 (31) December 1917: births, marriages and deaths are entered by registry sections at local boards; marriage and birth books in two copies, one sent to the court each year"
+   },
+   {
+    "url": "https://ru.wikipedia.org/wiki/%D0%A1%D0%B5%D0%B2%D0%B5%D1%80%D0%BE-%D0%94%D0%B2%D0%B8%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_%D0%B3%D1%83%D0%B1%D0%B5%D1%80%D0%BD%D0%B8%D1%8F",
+    "says": "governorate existed from 17 June 1918 to 1 October 1929; Ust-Sysolsk district and part of Yarensk district went to the Komi autonomous region"
+   },
+   {
+    "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%BE%D0%BB%D0%BE%D0%B3%D0%BE%D0%B4%D1%81%D0%BA%D0%B0%D1%8F_%D0%B3%D1%83%D0%B1%D0%B5%D1%80%D0%BD%D0%B8%D1%8F",
+    "says": "in 1918 the Veliky Ustyug, Nikolsk, Solvychegodsk, Ust-Sysolsk and Yarensk districts went to the new Northern Dvina governorate; Vologda governorate abolished 14 January 1929"
+   }
+  ],
+  "checked": "2026-12-29"
+ }
+]

@@ -1,0 +1,145 @@
+{
+ "format": 1,
+ "name": "spain",
+ "title": "Spain",
+ "about": "By broots. Each source says whether we found it, opened it or searched it with success.",
+ "places": [
+  [
+   "spain",
+   "espana",
+   "spanish"
+  ],
+  [
+   "galicia",
+   "coruna",
+   "lugo",
+   "ourense",
+   "orense",
+   "pontevedra",
+   "vigo"
+  ],
+  [
+   "asturias",
+   "oviedo"
+  ],
+  [
+   "catalonia",
+   "cataluna",
+   "catalunya",
+   "barcelona",
+   "tarragona",
+   "girona",
+   "lleida"
+  ],
+  [
+   "basque",
+   "vasco",
+   "euskadi",
+   "bilbao",
+   "vizcaya",
+   "bizkaia",
+   "gipuzkoa",
+   "guipuzcoa",
+   "alava"
+  ],
+  [
+   "navarre",
+   "navarra",
+   "pamplona"
+  ],
+  [
+   "castile",
+   "castilla",
+   "leon spain",
+   "salamanca",
+   "zamora",
+   "burgos",
+   "soria"
+  ],
+  [
+   "andalusia",
+   "andalucia",
+   "sevilla",
+   "seville",
+   "malaga",
+   "almeria",
+   "granada",
+   "cadiz"
+  ],
+  [
+   "valencia",
+   "alicante",
+   "castellon"
+  ],
+  [
+   "aragon",
+   "zaragoza",
+   "huesca",
+   "teruel"
+  ],
+  [
+   "madrid"
+  ],
+  [
+   "canary islands",
+   "canarias",
+   "tenerife",
+   "gran canaria"
+  ],
+  [
+   "cantabria",
+   "santander"
+  ],
+  [
+   "mallorca",
+   "menorca",
+   "balearic"
+  ],
+  [
+   "murcia"
+  ],
+  [
+   "extremadura",
+   "badajoz",
+   "caceres"
+  ]
+ ],
+ "unless": {
+  "galicia": [
+   "lviv",
+   "lemberg",
+   "poland",
+   "ukraine",
+   "austria",
+   "ternopil",
+   "krakow"
+  ],
+  "valencia": [
+   "venezuela"
+  ],
+  "granada": [
+   "nicaragua"
+  ],
+  "santander": [
+   "colombia"
+  ],
+  "zamora": [
+   "mexico"
+  ]
+ },
+ "guides": [
+  {
+   "file": "search.md",
+   "use": "who recorded births, marriages and deaths in which years, what each record says, and the order of steps",
+   "base": true
+  },
+  {
+   "file": "sources.md",
+   "use": "where to look: archives, databases, church books, newspapers, with access and how far we tried them ourselves",
+   "base": true
+  }
+ ],
+ "look_for_new": [
+  "*.md"
+ ]
+}

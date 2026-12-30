@@ -1,0 +1,112 @@
+"""Is broots connected, which version, and what works in this place.
+
+    broots about [--online] [--json]
+
+An agent runs it when a person asks "are you really using broots?" and tells the answer in plain words. It sends nothing; --online asks
+github.com for one page, to learn whether guides about countries and new versions can be fetched from here.
+"""
+import argparse
+import json
+import platform
+import sys
+import tempfile
+import urllib.request
+from pathlib import Path
+
+from . import __version__
+
+PACKAGE = Path(__file__).resolve().parent
+NEWS = "https://raw.githubusercontent.com/n-kukushkin/broots/main/broots/__init__.py"
+
+
+def way_of_installing():
+    """Where this program lies. (kind, folder, how it is updated)"""
+    if PACKAGE.parent.name == "program" and PACKAGE.parent.parent.name == ".broots":
+        return "the copy inside this family folder", PACKAGE.parents[2], "comes with the skill or plugin: broots update FOLDER"
+    source = PACKAGE.parent
+    if (source / ".git").exists():
+        return "a copy from GitHub", source, "git pull"
+    if "plugins" in source.parts:
+        return "a plugin", source, "the plugin list of your AI program"
+    return "a copied skill", source, "install the new version over it"
+
+
+def family_near(folder):
+    for place in (folder, *folder.parents):
+        try:
+            installed = json.loads((place / ".broots" / "installed.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(installed, dict):
+            return place, str(installed.get("version", "unknown"))
+    return None, ""
+
+
+def can_write(folder):
+    try:
+        with tempfile.TemporaryFile(dir=folder):
+            return True
+    except OSError:
+        return False
+
+
+def newest():
+    """The version on GitHub, or why it could not be asked."""
+    try:
+        with urllib.request.urlopen(NEWS, timeout=10) as answer:
+            text = answer.read(20000).decode("utf-8", "replace")
+        return text.partition('__version__ = "')[2].partition('"')[0] or "unknown", ""
+    except (OSError, ValueError) as error:
+        return "", str(error)[:120]
+
+
+def number(version):
+    """0.10.0 is newer than 0.9.1."""
+    return [int(part) for part in version.split(".") if part.isdigit()]
+
+
+def look(online=False):
+    here = Path.cwd()
+    kind, source, updating = way_of_installing()
+    family, version = family_near(here)
+    data = {"broots": __version__, "installed_as": kind, "program": str(source), "update_by": updating, "python": platform.python_version(),
+            "family_folder": str(family) if family else "", "family_version": version, "notes_begun": bool(family and (family / "family.md").is_file()), "can_write_here": can_write(here), "works": {}}
+    works = data["works"]
+    works["family record, checks, scheme of relations"] = "yes" if data["can_write_here"] else "no: this folder cannot be written to"
+    works["family tree files (GEDCOM), family book"] = works["family record, checks, scheme of relations"]
+    works["notes stay after this conversation"] = "only if this folder is on the person's computer or belongs to a project: the program cannot see that"
+    if online:
+        there, why = newest()
+        data["newest"] = there
+        works["guides from GitHub, new versions"] = "yes" if there else f"no: {why}. The guides inside broots still work"
+    else:
+        works["guides from GitHub, new versions"] = "not asked: add --online"
+    works["search on the web, reading pictures, a browser"] = "depends on the AI program, not on broots: the agent knows its own tools"
+    return data
+
+
+def shown(data):
+    lines = [f"broots {data['broots']} is connected: {data['installed_as']}, {data['program']}", f"Python {data['python']}"]
+    if data["family_folder"]:
+        old = "" if data["family_version"] == data["broots"] else f" (made by broots {data['family_version']}: run update)"
+        begun = "" if data["notes_begun"] else ", not begun yet"
+        lines.append(f"Family notes: {data['family_folder']}/family.md{begun}{old}")
+    else:
+        lines.append("Family notes: none in this folder or above it")
+    if data.get("newest"):
+        lines.append(f"Newest version on GitHub: {data['newest']}" + (f"; update by: {data['update_by']}" if number(data["newest"]) > number(data["broots"]) else ", nothing to update"))
+    return "\n".join([*lines, "", "What works here:", *(f"  {what}: {answer}" for what, answer in data["works"].items())])
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="broots about", description="Say whether broots is connected, which version, and what works here.")
+    parser.add_argument("--online", action="store_true", help="also ask GitHub for the newest version; nothing about you is sent")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    data = look(args.online)
+    print(json.dumps(data, ensure_ascii=False, indent=2) if args.json else shown(data))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

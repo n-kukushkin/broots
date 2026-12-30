@@ -1,0 +1,94 @@
+{
+ "format": 1,
+ "name": "argentina",
+ "title": "Argentina",
+ "about": "By broots. Each source says whether we found it, opened it or searched it with success.",
+ "places": [
+  [
+   "argentina",
+   "argentin"
+  ],
+  [
+   "buenos aires",
+   "capital federal"
+  ],
+  [
+   "rosario"
+  ],
+  [
+   "santa fe"
+  ],
+  [
+   "cordoba argentina"
+  ],
+  [
+   "mendoza"
+  ],
+  [
+   "entre rios"
+  ],
+  [
+   "tucuman"
+  ],
+  [
+   "la plata"
+  ],
+  [
+   "bahia blanca"
+  ],
+  [
+   "misiones"
+  ],
+  [
+   "chaco"
+  ],
+  [
+   "patagonia"
+  ],
+  [
+   "salta"
+  ],
+  [
+   "san juan argentina"
+  ],
+  [
+   "corrientes"
+  ],
+  [
+   "mar del plata"
+  ]
+ ],
+ "unless": {
+  "santa fe": [
+   "new mexico"
+  ],
+  "rosario": [
+   "mexico",
+   "uruguay",
+   "chile"
+  ],
+  "mendoza": [
+   "peru"
+  ]
+ },
+ "guides": [
+  {
+   "file": "way-back.md",
+   "use": "read this first if the place of birth before emigration is not known, otherwise skip it: which record names that place, step by step",
+   "base": true
+  },
+  {
+   "file": "search.md",
+   "use": "who recorded births, marriages and deaths in which years, what each record says, and the order of steps",
+   "base": true
+  },
+  {
+   "file": "sources.md",
+   "use": "where to look: archives, databases, church books, newspapers, with access and how far we tried them ourselves",
+   "base": true
+  }
+ ],
+ "look_for_new": [
+  "*.md"
+ ]
+}

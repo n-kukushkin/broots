@@ -192,6 +192,8 @@ def official(line):
 def theirs(line):
     """Address and time zone in the commits of others are their own choice. We guard them only for people who hide their address."""
     found = re.match(r"history, commit (\w+)(?::\d+)?: (?:time zone|email address)", line)
+    if found and git("log", "-1", "--format=%ce", found[1]).strip() == "noreply" + "@github.com":
+        return True  # a merge by GitHub: it writes its own address and the time zone of the account
     me = git("config", "user.email").strip()
     return bool(found) and not (me.endswith("@users.noreply.github.com") and git("log", "-1", "--format=%ae", found[1]).strip() == me)
 

@@ -37,7 +37,7 @@ STYLE = """*{box-sizing:border-box}body{margin:0;background:#1f3a44;color:#23262
 
 # The states of a letter, said to a person.
 SAY = {"proposed": ("Offered", "The agent saw that the record probably exists."), "drafted": ("Written, not sent", "You read the address, the text and the price, if it is known."),
-       "approved": ("You said yes", "It counts for this very text. Papers and payment are asked about separately."), "submitted": ("Sent by you, from your own mail", "The agent asks again on {again}.")}
+       "approved": ("You said yes", "It counts for this very text. Papers and payment are asked about separately."), "submitted": ("Sent by you, from your own mail", "If you come back after {again}, the agent asks whether they answered.")}
 
 
 def run(program, folder, *words):
@@ -77,9 +77,10 @@ def going_on(folder):
     everybody = " ".join(parts[ancestors])
     maybe = everybody.count("(open)")
     found = len(re.findall(r"P-\d+", everybody)) - maybe
+    against = "".join(f"For one of them, {html.escape(name)}, a source speaks against the link. " for name in re.findall(r"P-\d+ ([^;(:]+?) \(disputed\)", everybody))
     asks = "".join(f"<li>{line}</li>" for line in parts["OPEN QUESTIONS"])
     return f"""<p class="head">A year later</p>{you("Continue.")}<div class="card agent"><p>You wanted to know: <b>{parts["QUESTION"][0].split("? ")[0].rstrip("?")}?</b></p>
-<p>We know {found} ancestors of {html.escape(ancestors.split(" ", 3)[3])}, and {maybe} more who is only possible. Still open:</p><ul>{asks}</ul><p>Next I would look for this: <b>{parts["NEXT STEP"][0]}</b> Shall I?</p></div>
+<p>We have {found} ancestors of {html.escape(ancestors.split(" ", 3)[3])}. {against}{maybe} more is only possible. Still open:</p><ul>{asks}</ul><p>Next I would look for this: <b>{parts["NEXT STEP"][0]}</b> Shall I?</p></div>
 <p class="note">Invented family. The facts are from the page that broots makes for an agent that comes back; the conversation is an example.</p>"""
 
 

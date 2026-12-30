@@ -26,7 +26,7 @@ Tell your AI app what you know about your family. With broots it asks the right 
 Install broots from https://github.com/n-kukushkin/broots and help me discover my family history.
 ```
 
-The first reply says "broots is connected" and asks you a few questions. Answer in your own language; "I don't know" is fine. Another day, start a new conversation in the same folder and write "continue with broots".
+The first reply should say "broots is connected" and ask you a few questions. We have not tried this in the desktop apps yet, only in the terminal and once in Claude Cowork; if it does not say so, see [Help](docs/INSTALL.md). Answer in your own language; "I don't know" is fine. Another day, start a new conversation in the same folder and write "continue with broots".
 
 **The app may ask before it does something,** sometimes with a line of computer code. To install broots it has to download it from github.com and save files. If a request is not clear, ask: "What will this do?" Say no to deleting or sending anything you did not ask for.
 
@@ -45,7 +45,7 @@ The first reply says "broots is connected" and asks you a few questions. Answer 
 | **A tree on another site** | "Here is my tree. What in it is really proven?" | Your GEDCOM file taken in without loss, every line a lead until a source proves it |
 | **Folders of scans and notes** | "Put this in order, but change nothing" | Copies and contradictions found; the originals stay as they are |
 | **A place and a year** | "Who has the birth records?" | The archive that holds the book today, or an honest "not known" |
-| **A family that came from another country** | "Find out where they came from" | Which records of the new country may name the village, and then which archive at home keeps its books. We know <!--countries-->seven<!--/--> countries so far, little tried; elsewhere the agent searches by itself |
+| **A family that came from another country** | "Find out where they came from" | Which records of the new country may name the village, and then which archive at home keeps its books. For the new country we have such records only for Argentina so far. For the old home we know who keeps the books in <!--countries-->seven<!--/--> countries, little tried; elsewhere the agent searches by itself |
 | **Two papers that disagree** | "What does not fit together?" | Both sides, and what each of them rests on |
 | **A few facts and photographs** | "Make a book for my daughter" | [One file](#the-book) with stories, tree, map and documents |
 

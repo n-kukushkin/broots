@@ -18,7 +18,7 @@ The agent may use the tools you allow. For a closed trial pass `--settings` with
 [All results, with cost and time](RESULTS.md). Nearly all are single runs, held and judged by ourselves.
 
 - **It is not shown that broots finds more** than the same model without instructions. In small cases the plain model also kept namesakes and memories apart.
-- **What the instructions change:** a written record that lasts, an orderly scheme of a family told in one breath, the next step, and searches noted even when they found nothing.
+- **What we saw with the instructions, mostly:** a written record in files, a scheme of a family told in one breath, a next step, and searches noted even when they found nothing. In one early trial nothing was written down.
 - **A program that reaches a database helps** where a reader of web pages cannot. Where the web describes the way well, it added little.
 - **Weak points we saw:** too many questions about papers at home, a parent written once without "possibly", an answer in the wrong language. Some are corrected and not tried again.
 

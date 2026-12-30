@@ -23,7 +23,7 @@ HIGH = [
     (r"broots/(?:start|upstream|about|backup)\.py$|broots/upstream\.lock\.json$", "installing, updating, and the code of others"),
     (r"broots/(?:commits|textio)\.py$", "writing files"),
     (r"broots/(?:case|privacy|feedback|inquiry|together)\.py$", "what is kept from others, or leaves with a consent"),
-    (r"README\.md$|docs/(?:INSTALL|QUICKSTART)\.md$|docs/index\.html$", "what people give to their agent, or open in a browser"),
+    (r"README\.md$|docs/(?:INSTALL|QUICKSTART)\.md$|docs/.*\.html$", "what people give to their agent, or open in a browser"),
     (r"SECURITY\.md$|docs/(?:THREAT_MODEL|SECURITY_ARCHITECTURE|INCIDENT_RESPONSE|MAINTAINING)\.md$|LICENSE$|NOTICE$", "the rules"),
 ]
 LOW = r"docs/|examples/|tests/|evals/[^/]+\.md$|[A-Z_]+\.md$|\.gitignore$|\.gitattributes$"
@@ -70,7 +70,7 @@ def judged(files):
             tell(1, name, "an existing test says something else now")
         if any(re.search(r"\bskip(?:If|Unless|Test)?\b|expectedFailure", line) for line in added) and name.startswith("tests/"):
             tell(2, name, "a test is skipped")
-        if name.startswith("tests/") and any(re.match(r"\s*(?:return|sys\.exit\(.*\)|os\._exit\(.*\))\s*$", line) for line in added):
+        if name.startswith("tests/") and any(re.match(r"\s*(?:return|sys\.exit\(.*\)|os\._exit\(.*\))\s*(?:#.*)?$", line) for line in added):
             tell(2, name, "a test may end before it has looked")
         if name.endswith((".py", ".sh")):
             for pattern, reason in ADDED:

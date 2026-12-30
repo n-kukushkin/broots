@@ -168,17 +168,33 @@ class HostileTest(unittest.TestCase):
             backup.make(self.folder, self.folder.parent / "copy.zip")
         self.assertFalse((self.folder.parent / "copy.zip").exists())
 
-    @unittest.skipIf(os.name == "nt", "an open file cannot be moved away there")
     def test_a_file_of_somebody_else_is_never_deleted(self):
         (self.folder / "family.md").write_text(FAMILY, encoding="utf-8")
-        copy = self.folder.parent / "copy.zip"
+        copy, real = self.folder.parent / "copy.zip", backup.check
+        for fails in (False, True):
+            for link in (os.link, mock.Mock(side_effect=PermissionError)):
+                def meanwhile(path):
+                    copy.write_text("theirs", encoding="utf-8")
+                    if fails:
+                        raise ValueError("damaged")
+                    return real(path)
+                with self.subTest(fails=fails, link=link), mock.patch.object(backup, "check", meanwhile), mock.patch.object(os, "link", link), self.assertRaises((OSError, ValueError)):
+                    backup.make(self.folder, copy)
+                self.assertEqual("theirs", copy.read_text(encoding="utf-8"))
+                copy.unlink()
+                self.assertEqual([], [one for one in self.folder.parent.iterdir() if one.name.endswith(".part")])
 
-        def moved(path):
-            os.rename(copy, copy.with_name("away.zip"))
-            copy.write_text("theirs", encoding="utf-8")
-        with mock.patch.object(backup, "check", moved), self.assertRaises(ValueError):
-            backup.make(self.folder, copy)
-        self.assertEqual("theirs", copy.read_text(encoding="utf-8"))
+    @unittest.skipIf(os.name == "nt", "links need a right of their own there")
+    def test_an_unfinished_change_behind_a_link_is_not_touched(self):
+        (self.folder / "family.md").write_text(FAMILY, encoding="utf-8")
+        other = self.folder.parent / "other"
+        (other / ".before").mkdir(parents=True)
+        (other / "people.csv").write_text("theirs", encoding="utf-8")
+        (other / ".before" / "whole").write_text('{"files": {"people.csv": ""}}', encoding="utf-8")
+        (self.folder / "tree").symlink_to(other)
+        with self.assertRaisesRegex(ValueError, "nothing was touched"):
+            backup.make(self.folder, self.folder.parent / "copy.zip")
+        self.assertEqual("theirs", (other / "people.csv").read_text(encoding="utf-8"))
 
     def test_the_output_shows_signs_and_keeps_them_for_programs(self):
         out = io.StringIO()
@@ -193,7 +209,7 @@ class HostileTest(unittest.TestCase):
 
     def test_a_forged_copy_is_refused_before_anything_is_written(self):
         mark = backup.hashlib.sha256(b"x").hexdigest()
-        for name, digest, words in (("./a.txt", mark, "lead out"), ("a//b.txt", mark, "lead out"), ("NUL.txt", mark, "lead out"), ("run.py", mark, "instruct"), ("notes/AGENTS.md", mark, "instruct"), ("../out.txt", mark, "lead out"), ("/out.txt", mark, "lead out"), ("C:out.txt", mark, "lead out"), (".git/hooks/x", mark, "lead out"), ("a.txt", "0", "damaged")):
+        for name, digest, words in (("./a.txt", mark, "lead out"), ("a//b.txt", mark, "lead out"), ("NUL.txt", mark, "lead out"), ("run.py", mark, "instruct"), ("notes/AGENTS.md", mark, "instruct"), ("AGENTS.override.md", mark, "instruct"), ("../out.txt", mark, "lead out"), ("/out.txt", mark, "lead out"), ("C:out.txt", mark, "lead out"), (".git/hooks/x", mark, "lead out"), ("a.txt", "0", "damaged")):
             copy = self.folder.parent / "forged.zip"
             with zipfile.ZipFile(copy, "w") as package:
                 package.writestr(name, "x")

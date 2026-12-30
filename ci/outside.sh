@@ -16,6 +16,7 @@ fi
 TOOLS=$(dirname "$(xcrun --find git 2>/dev/null || command -v git)")
 # A file or folder of the change with the name of a part of Python would be taken for it.
 python3 -I -c 'import os, sys
+if sys.version_info < (3, 10): sys.exit("needs Python 3.10 or newer as python3")
 odd = [name for name in os.listdir(sys.argv[1]) if name.split(".")[0] in sys.stdlib_module_names or name.endswith(".py") and name != "run.py" or name in ("ci", "tests") and os.path.islink(os.path.join(sys.argv[1], name))]
 sys.exit("refused, read these first: " + ", ".join(odd) if odd else 0)' "$WORK/change"
 prepare() {  # a fresh place of its own for each run; what one run leaves the other never sees

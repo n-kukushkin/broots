@@ -42,6 +42,13 @@ class FeedbackTest(unittest.TestCase):
                 self.assertEqual((code, out), (2, ""))
                 self.assertIn("must go", err)
 
+    def test_a_full_name_in_small_letters_does_not_get_through(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "family.md").write_text("# Family\n\n## People\n\n### P-1 Ada Oak\n- living: unknown\n", encoding="utf-8")
+            self.assertIn("a name from the family record: Ada Oak", feedback.looked_through("it lost ada oak twice", Path(tmp))[0])
+            must, look = feedback.looked_through("an oak table", Path(tmp))
+            self.assertEqual(([], 1), (must, len(look)))
+
     def test_a_place_is_shown_to_the_person(self):
         code, out, _ = self.run_main("check", self.draft(), text=DRAFT.replace("A book.", "A guide for Tabriz."))
         self.assertEqual((code, "look at this: a place from the family record: Tabriz" in out), (0, True))

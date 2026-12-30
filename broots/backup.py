@@ -25,13 +25,15 @@ from . import __version__, commits, start
 LIST = "broots-backup.json"
 DOCUMENTS = {".jpg", ".jpeg", ".png", ".gif", ".tif", ".tiff", ".webp", ".heic", ".pdf", ".mp3", ".m4a", ".wav", ".mp4", ".mov", ".doc", ".docx", ".djvu"}
 DEVICE = re.compile(r"(?:con|prn|aux|nul|(?:com|lpt)[\d\u00b9\u00b2\u00b3])(?:\.|$)", re.I)
-ORDERS = re.compile(r"(?:^|/)(?:AGENTS|CLAUDE)\.md$", re.I)
+ORDERS = re.compile(r"(?:^|/)(?:AGENTS|CLAUDE|GEMINI|SKILL)(?:\.(?:override|local))?\.md$", re.I)
 MOST_FILES, MOST_BYTES = 100_000, 20_000_000_000
 
 
 def ours(folder):
     """The instructions as broots wrote them. They need no copy, `broots start` writes them again."""
     try:
+        if (folder / start.INSTALLED).is_symlink() or (folder / start.OWN).is_symlink():
+            return set()
         written = json.loads((folder / start.INSTALLED).read_text(encoding="utf-8"))["files"]
         return {name for name in ("AGENTS.md", "CLAUDE.md") if (folder / name).is_file() and not (folder / name).is_symlink() and start.digest((folder / name).read_text(encoding="utf-8")) == written.get(name)}
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
@@ -74,46 +76,49 @@ def files(folder, documents=False):
 def make(folder, out, documents=False):
     folder, out = Path(folder).resolve(), Path(out).expanduser()
     out = out.parent.resolve() / out.name
-    try:
-        handle = os.fdopen(os.open(out, os.O_CREAT | os.O_EXCL | os.O_RDWR | getattr(os, "O_BINARY", 0), 0o600), "w+b")
-    except FileExistsError:
+    if out.exists() or out.is_symlink():
         raise ValueError(f"{out} exists already; choose another name")
-    made = os.fstat(handle.fileno())
-
-    def still_ours():
-        return out.exists() and os.path.samestat(os.stat(out), made)
+    number, draft = tempfile.mkstemp(prefix=f".{out.name}.", suffix=".part", dir=out.parent)  # readable by its owner only
+    draft = Path(draft)
 
     def write():
         found, left = files(folder, documents)
-        found.pop(out.relative_to(folder).as_posix(), None) if folder in out.parents else None
+        left[:] = [one for one in left if one[0].rpartition("/")[2] != draft.name]
         if not found:
             raise ValueError(f"{folder}: nothing to copy here")
         digests = {}
-        handle.seek(0)
-        handle.truncate()
-        with zipfile.ZipFile(handle, "w", zipfile.ZIP_DEFLATED) as package:
-            for name, path in found.items():
-                mark = hashlib.sha256()
-                with open(path, "rb") as source, package.open(name, "w", force_zip64=True) as target:
-                    while part := source.read(1 << 20):
-                        mark.update(part)
-                        target.write(part)
-                digests[name] = mark.hexdigest()
-            package.writestr(LIST, json.dumps({"broots": __version__, "files": digests}, indent=1))
-        handle.flush()
-        os.fsync(handle.fileno())
-        check(out)
+        with open(draft, "wb") as handle:
+            with zipfile.ZipFile(handle, "w", zipfile.ZIP_DEFLATED) as package:
+                for name, path in found.items():
+                    mark = hashlib.sha256()
+                    with open(path, "rb") as source, package.open(name, "w", force_zip64=True) as target:
+                        while part := source.read(1 << 20):
+                            mark.update(part)
+                            target.write(part)
+                    digests[name] = mark.hexdigest()
+                package.writestr(LIST, json.dumps({"broots": __version__, "files": digests}, indent=1))
+            handle.flush()
+            os.fsync(handle.fileno())
+        check(draft)
         return digests, left
     try:
-        with handle:
-            done = commits.steady(folder, write)
-        if not still_ours():
-            raise ValueError(f"{out} was replaced by another program meanwhile")
+        os.close(number)
+        done = commits.steady(folder, write)
+        publish(draft, out)
         return done
-    except BaseException:
-        if still_ours():
-            out.unlink()
-        raise
+    finally:
+        draft.unlink(missing_ok=True)
+
+
+def publish(draft, out):
+    """The finished copy gets its name in one step, and only if nothing has this name."""
+    try:
+        os.link(draft, out)
+    except FileExistsError:
+        raise ValueError(f"{out} was made by another program meanwhile; it was not touched, and there is no copy")
+    except OSError:  # a disk that knows no second name for a file, such as many USB sticks
+        os.close(os.open(out, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
+        os.replace(draft, out)
 
 
 def safe(name):

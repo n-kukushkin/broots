@@ -6,10 +6,11 @@
 
 New for you:
 
-- **`broots backup`: a copy of everything that was written about the family,** in one file, with your scans and photographs if you ask for them. `--check` says whether the copy is whole. `--restore` brings it back, only into a new or empty folder, so nothing you have now is replaced. **The copy is not encrypted:** keep it where you would keep the papers.
-- **Hidden signs are shown.** Text from strangers can contain letters that nobody sees, or that turn the direction of the writing. broots now shows them instead of passing them on.
-- **Limits for the size** of family tree files and pictures: one enormous file cannot stop the work.
-- **A withdrawn version says so.** If we ever have to take a version back, `broots about --online` begins with STOP and names the newest one.
+- **`broots backup`: a copy of the record, the tree, stories, letters and logs in one file.** Scans, photographs, recordings, PDF and Word files come along with `--with-documents`. Earlier versions of files are not in it. `--check` finds damage. `--restore` brings it back, only into a new or empty folder, so nothing you have now is replaced. If it was interrupted, delete the folder that ends in `.part`. **The copy is not encrypted:** keep it where you would keep the papers.
+- **Hidden signs are shown.** Text from strangers can contain letters that nobody sees, or that turn the direction of the writing. When broots reads such a text, it now shows them. It cannot do so for a page or file that the agent opens by itself.
+- **Limits for the size:** a family tree file over 300 MB or a picture over 60 MB is refused with a message.
+- **A withdrawn version says so,** from this version on. If we ever have to take one back, `broots about --online` begins with STOP and names the newest one.
+- **Feedback** is refused also when it has a full name of your family in small letters.
 - **A README for beginners,** a [start page](https://n-kukushkin.github.io/broots/), a new film, [six conversations](docs/SCENARIOS.md), and one page that says [what is tested and what is not](docs/TESTED.md).
 
 How broots is made:
@@ -18,7 +19,7 @@ How broots is made:
 - A change that could do harm needs an independent review of exactly that commit. `ci/risk.py` decides which ones, without asking a model.
 - Numbers in the documents are filled in by `ci/facts.py`; with `--touched` it lists the documents and pictures that a change concerns.
 
-Tried: an invented family's papers with orders to the agent hidden in them. It obeyed none and told the person. These were two runs with one model, so it is no promise: do not let an agent work without questions on papers of strangers.
+Tried: an invented family's papers with orders to the agent hidden in them. It obeyed none and told the person. These were two runs with one model (Claude Sonnet 5.6), before the release, so it is no promise: do not let an agent work without questions on papers of strangers.
 
 ## 0.12.0, December 2026
 

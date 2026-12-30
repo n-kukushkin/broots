@@ -16,7 +16,7 @@ def change(name, patch="+x", **more):
 
 class RiskTest(unittest.TestCase):
     def test_levels(self):
-        for wanted, one in (("low", change("docs/BOOK.md")), ("high", change("README.md")), ("medium", change("evals/cases/new.json")), ("high", change("tests/test_a.py", "+        return")), ("low", change("tests/test_new.py", "+    def test_a(self):\n+        self.assertTrue(1)")), ("medium", change("broots/kin.py")), ("medium", change("broots/modules/italy/sources.json")),
+        for wanted, one in (("low", change("docs/BOOK.md")), ("high", change("README.md")), ("medium", change("evals/cases/new.json")), ("high", change("tests/test_a.py", "+        return  # done")), ("high", change("docs/demo/index.html")), ("low", change("tests/test_new.py", "+    def test_a(self):\n+        self.assertTrue(1)")), ("medium", change("broots/kin.py")), ("medium", change("broots/modules/italy/sources.json")),
                             ("high", change("SKILL.md")), ("high", change("broots/guides/start.md")), ("high", change(".github/workflows/tests.yml")), ("high", change("ci/check.py")), ("high", change("docs/AGENTS.md")),
                             ("high", change("broots/kin.py", "+import urllib.request")), ("high", change("broots/kin.py", "+    subprocess.run(x)")), ("high", change("broots/kin.py", "+    eval(x)")),
                             ("high", change("broots/kin.py", None, changes=9000)), ("high", change("tests/test_a.py", "-        self.assertEqual(1, x)\n+        pass")), ("high", change("tests/test_a.py", "+" + "@" + "unittest.skip('later')")),

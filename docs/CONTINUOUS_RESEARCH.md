@@ -112,14 +112,14 @@ Order of work: what could overturn the picture, then what the person asked for, 
 
 | Duty | Sees | Does not see |
 |---|---|---|
-| Coordinator | the state on one page, the tasks | scans, whole texts |
+| Coordinator: the main agent itself | the state on one page, the tasks | scans, whole texts |
 | Researcher | one question with its evidence | other branches |
 | Archivist | what is asked, sources and offices of the place | the family record |
 | Reader of documents | the page | what is expected to stand there |
-| Auditor | the evidence and the claim | who made it and why |
+| Auditor | the evidence, and the claim as a question | its status, who made it and why |
 | Editor | proven facts and the words of relatives | drafts of conclusions |
 
-A duty is a short file, not a session. One agent may do several one after another; the reader and the auditor always begin with a clean page. How many work at once follows from the budget: usually one.
+A duty is a short file, not a session. One agent may do several one after another; the reader and the auditor begin with a clean page and a closed set of papers where the platform has helpers; otherwise it is a self-check, and [the mark](ARCHITECTURE.md#one-conversation-one-main-agent) says how independent that was. How many work at once follows from the budget: usually one.
 
 ### Budget and computer
 
@@ -208,9 +208,12 @@ Each is a pull request of its own and useful alone.
 | 1 | Tasks with question, origin, gain, chance, cost, end; made from events, with a place for the second origin, the review of step 4a; no doubles | records of 0.14 | 0.14 |
 | 2 | Proposals beside the record: accepted or rejected with a reason, undone as one | – | 0.14 |
 | 3 | Every change names its run; every search the day to look again | – | 0.14 |
+| 3a | The form of a task for a helper and of its result; who may do what: a helper proposes and cannot raise a status | 1, 2 | 0.14 |
 | 4 | Settings, and how firm each one is | – | 0.15 |
 | 4a | Research Planner, first part: gaps, unused sources, searches worth repeating, by a program | 1, 3 | 0.15 |
-| 5 | One step: gate, taking a task for a time, brief, result, stop | 1, 2, 3, 4 | 0.15 |
+| 4b | Duties of the reader and the auditor: the closed set, the closed answer, the mark | 3a | 0.15 |
+| 5 | One step: gate, taking a task for a time, brief, result, stop; checked by 4b where a link is concerned | 1, 2, 3, 4, 4b | 0.15 |
+| 5a | Duties of the researcher, the archivist and a simple editor | 3a, 5 | 0.15 |
 | 6 | Ledger: measured and estimated | 5 | 0.15 |
 | 6a | Research Planner, second part: hypotheses, four judgements, rest until the next review | 4a, 5, 6 | 0.15 |
 | 7 | The words for the schedules of the Claude and Codex apps, tried in both | 5 | 0.15 |
@@ -218,10 +221,10 @@ Each is a pull request of its own and useful alone.
 | 9 | Load of the computer; pause and go on ([#18](https://github.com/n-kukushkin/broots/issues/18)) | – | 0.16 |
 | 10 | Reading of scans as a heavy step, Overnight | 5, 9 | 0.16 |
 | 11 | Reader of the web and reader of the family kept apart | 5 | 0.17 |
-| 12 | Auditor with a clean page; sources looked at again; dates of letters | 11 | 0.17 |
-| 13 | Balanced, Intensive, Custom; helpers; choice of the model | 6, 9 | 0.18 |
+| 12 | Audit of whole lines; sources looked at again; dates of letters | 4b, 11 | 0.17 |
+| 13 | Balanced, Intensive, Custom; several helpers at the same time; choice of the model | 5a, 6, 9 | 0.18 |
 | 14 | Schedules of Mac, Windows and Linux; calling the person's own agent | 5, a review of security | 0.18 |
 | 15 | The offer at the right moment | trials of 13 | 0.18 |
 | 16 | Stories and questions for relatives prepared in the background | 5 | 0.19 |
 
-**What 0.14.0 must already respect:** steps 1 to 3, numbers that never change, one door for writing, and nothing that is known only to a running conversation.
+**What 0.14.0 must already respect:** steps 1 to 3a, numbers that never change, one door for writing, and nothing that is known only to a running conversation.

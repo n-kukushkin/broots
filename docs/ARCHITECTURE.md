@@ -179,13 +179,40 @@ Decided on 30 December 2026, not built: [Continuous Research](CONTINUOUS_RESEARC
 - **Whoever reads strangers' pages does not see the family folder**, and the other way round.
 - **The gate needs no model.** Consent, budget and computer are checked by a program.
 
+## One conversation, one main agent
+
+The person has one conversation with one agent. They never open a second session for the research, hand out work or carry messages between agents. When a piece of work needs it, the main agent calls a helper itself and closes it afterwards.
+
+| A helper | Why |
+|---|---|
+| has a duty of its own, written down | the same work comes out the same way |
+| gets only what this piece needs | cost, and nobody is led by an earlier opinion |
+| gives back a proposal with its sources, never a change of the record | one writer; only the main agent brings a proposal into the record |
+| that reads or judges a second time is not told what the first one found | otherwise it is no check. Independence belongs to the piece of work, not to a session |
+
+**Six duties.** The main agent is the coordinator: it chooses the work, calls the others, checks what they bring and keeps the state of the research in files. The five it calls are the researcher, the archivist, the reader of documents, the auditor and the editor.
+
+**What a reader or an auditor gets** is a set of its own, put together by a program outside the family folder: the pages or papers and the question. A reader is not told what is expected to stand there. An auditor has to know what is to be judged, so the claim is put as a question ("Is A the father of B?"), without its status, without who made it and without the reasons. The set and the answer are closed with a digest before anybody compares.
+
+**How independent a check was is written beside its result**, and nobody may write more than was the case:
+
+| Mark | When |
+|---|---|
+| independent | a clean context, only the closed set, and a barrier that was tried: a test file in the family folder could not be opened |
+| separate, not isolated | a clean context and the closed set, but the helper could have opened the family folder |
+| self-check | everything else: the agent that knew the answer looked again, the helper was told it or got no closed set, or the platform has no helpers. What was missing is written beside it |
+
+Two readers of one model may make the same mistake, so the mark also names the model. Neither Claude Code nor Codex describes a limit of folders for a single helper (pages read on 30 December 2026). Until a barrier has been tried on a platform, "separate, not isolated" is the most that may be written there.
+
+**What is here today:** the main agent may call a helper for a second look or a long book, by its instructions, and `commits` keeps several writers from overwriting each other. **Not here yet:** the written duties, the closed set, the marks, a program that refuses a helper that writes a conclusion into the record, and a trial with real helpers. **Two guides still say something else** and change together with a trial: `start.md` calls the look of any helper with a clean context an "independent check", which by these marks is a self-check until the closed set is here; `larger-family-case.md` speaks of several sessions for many lines at once. See the [roadmap](ROADMAP.md).
+
 ## Three separate places
 
 1. **Private archive.** Scans, letters, registers and conclusions about real people. Never in this repository.
 2. **broots.** Agent instructions, programs, an invented family and documentation. An independent product, not a fork.
 3. **Upstream projects.** Unmodified kinship and DeepHoard, each pinned to a commit in `broots/upstream.lock.json` and stored in a cache folder.
 
-Dependencies point one way: the archive uses broots, and broots may use upstream projects. The interface to kinship is its CSV registers and script options, listed in `broots/contracts/kinship.json`.
+Dependencies point one way: the archive uses broots, and broots may use upstream projects. A function that other families could use is made here and not in an archive. An archive keeps its data, papers, settings and special connections. The interface to kinship is its CSV registers and script options, listed in `broots/contracts/kinship.json`.
 
 ## Knowledge of a place comes from modules
 
@@ -199,7 +226,7 @@ A chapter (`broots/chapters.py`) is a file with a head and stands beside people 
 
 ## Three modes, one set of records
 
-Simple, Research and Advanced differ in how many agents work, not in what a fact or a source is. Simple keeps one text file. Research moves it into kinship registers. Advanced adds a work queue and one owner per file over the same registers. No program here may require a second session. See [modes](MODES.md).
+Simple, Research and Advanced differ in how many agents work, not in what a fact or a source is. Simple keeps one text file. Research moves it into kinship registers. Advanced, which is planned, adds a queue of work and several helpers over the same registers. No mode asks the person for a second session. See [modes](MODES.md).
 
 ## kinship is optional
 

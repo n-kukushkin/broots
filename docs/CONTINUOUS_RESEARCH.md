@@ -48,14 +48,15 @@ There is no program that runs all the time. There is **one step**, and many ways
 flowchart LR
   start([A start: conversation, schedule of an app, schedule of the system]) --> gate{May I?}
   gate -- no --> note[one line: why not]
-  gate -- yes --> pick[the most useful task]
+  gate -- yes --> due{Is a review due?}
+  due -- no --> pick[the most useful task]
+  due -- yes --> planner[Research Planner] --> pick
   pick --> work[one agent, a short brief]
   work --> check[checked by rules, and by a second look where a link is concerned]
   check --> box[proposals and log]
   box --> person([The person: report, questions])
   box --> events[what is new makes new tasks]
   events --> pick
-  day([The day of a review]) --> planner[Research Planner] --> pick
   planner -- nothing worth it --> rest([rest until the next review])
 ```
 
@@ -73,7 +74,7 @@ A task has a question, the people, where it came from, the expected gain, the ch
 
 ### The Research Planner
 
-A good genealogist does not only answer the post. From time to time they lay everything out and ask what has been overlooked. The planner does that on a set day, in two parts.
+A good genealogist does not only answer the post. From time to time they lay everything out and ask what has been overlooked. The planner does that on a set day, in two parts. A review goes through the same gate as every step, and its second part counts against the budget like any other.
 
 **First a program looks, without a model and at no cost for the plan:**
 
@@ -84,8 +85,10 @@ A good genealogist does not only answer the post. From time to time they lay eve
 | Sources that fit a place and time and were never used | modules, search log |
 | Papers in the folder that nobody has read or that rest on no person | inventory |
 | Searches that found nothing and may find something now: another spelling, a corrected year or place, a collection that has grown, a page that was not read then | search log, corrections |
-| New collections of an archive or a site | sources looked at again |
+| New collections of an archive or a site, from 0.17 on | sources looked at again |
 | Conclusions with one source, and links on which many ancestors rest | evidence, `impact` |
+
+A gap in the life of somebody who may still be living is a question for the family, never a search outside.
 
 **Then the agent looks at the short list only,** at most twenty lines. It joins what belongs together, may add at most three hypotheses of its own, and judges each line. A hypothesis says what it rests on, what else could be true, how to test it, and what would refute it. It is written as a guess, never enters the tree and never becomes a source for the next one.
 
@@ -201,7 +204,7 @@ Each is a pull request of its own and useful alone.
 
 | # | What | Needs | Version |
 |---|---|---|---|
-| 1 | Tasks with question, origin, gain, cost, end; made from events and reviews; no doubles | records of 0.14 | 0.14 |
+| 1 | Tasks with question, origin, gain, cost, end; made from events, with a place for the second origin, the review of step 4a; no doubles | records of 0.14 | 0.14 |
 | 2 | Proposals beside the record: accepted or rejected with a reason, undone as one | – | 0.14 |
 | 3 | Every change names its run; every search the day to look again | – | 0.14 |
 | 4 | Settings, and how firm each one is | – | 0.15 |

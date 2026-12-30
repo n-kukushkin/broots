@@ -11,40 +11,64 @@ import argparse
 import hashlib
 import json
 import os
+import re
+import shutil
 import stat
 import sys
+import tempfile
+import unicodedata
 import zipfile
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
-from . import __version__, commits, textio
+from . import __version__, commits, start, textio
 
 LIST = "broots-backup.json"
 DOCUMENTS = {".jpg", ".jpeg", ".png", ".gif", ".tif", ".tiff", ".webp", ".heic", ".pdf", ".mp3", ".m4a", ".wav", ".mp4", ".mov", ".doc", ".docx", ".djvu"}
+DEVICE = re.compile(r"(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)", re.I)
 MOST_FILES, MOST_BYTES = 100_000, 20_000_000_000
 
 
+def ours(folder):
+    """The instructions as broots wrote them. They need no copy, `broots start` writes them again."""
+    try:
+        written = json.loads((folder / start.INSTALLED).read_text(encoding="utf-8"))["files"]
+        return {name for name in ("AGENTS.md", "CLAUDE.md") if (folder / name).is_file() and start.digest((folder / name).read_text(encoding="utf-8")) == written.get(name)}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return set()
+
+
 def files(folder, documents=False):
-    """({name: path}, [what is left out])"""
-    found, left = {}, []
+    """({name in the copy: path}, [(name, why it is left out)])"""
+    found, left, own = {}, [], ours(folder)
     for place, below, names in os.walk(folder):
+        for name in sorted(below):
+            if name.startswith(".") and name not in (".broots", ".git", ".agents", ".claude") or (Path(place) / name).is_symlink():
+                left.append(((Path(place) / name).relative_to(folder).as_posix() + "/", "a hidden folder" if name.startswith(".") else "a link"))
         below[:] = sorted(one for one in below if not one.startswith(".") and not (Path(place) / one).is_symlink())
         for name in sorted(names):
             path = Path(place) / name
             inside = path.relative_to(folder).as_posix()
-            if name.startswith(".") or name == "run.py":
+            if inside in (".gitignore", "run.py", *own) or name in (".DS_Store", "Thumbs.db"):
                 continue
             if path.is_symlink() or not path.is_file():
-                left.append(f"{inside}: a link")
+                left.append((inside, "a link"))
+            elif name.startswith("."):
+                left.append((inside, "a hidden file"))
             elif path.suffix.lower() in DOCUMENTS and not documents:
-                left.append(f"{inside}: a document")
-            else:
-                found[inside] = path
+                left.append((inside, "a document"))
+            elif not safe(inside):
+                left.append((inside, "a name that other systems cannot store"))
+            else:  # instructions changed by hand come back beside the new ones and not in their place
+                found[inside.replace(".md", ".mine.md") if inside in ("AGENTS.md", "CLAUDE.md") else inside] = path
     return found, left
 
 
 def make(folder, out, documents=False):
-    folder, out = Path(folder).resolve(), Path(out).expanduser().resolve()
-    if out.exists():
+    folder, out = Path(folder).resolve(), Path(out).expanduser()
+    out = out.parent.resolve() / out.name
+    try:
+        handle = os.fdopen(os.open(out, os.O_CREAT | os.O_EXCL | os.O_RDWR | getattr(os, "O_BINARY", 0), 0o600), "w+b")
+    except FileExistsError:
         raise ValueError(f"{out} exists already; choose another name")
 
     def write():
@@ -52,29 +76,34 @@ def make(folder, out, documents=False):
         found.pop(out.relative_to(folder).as_posix(), None) if folder in out.parents else None
         if not found:
             raise ValueError(f"{folder}: nothing to copy here")
-        digests, new = {}, out.with_name(out.name + ".part")
-        try:
-            with os.fdopen(os.open(new, os.O_CREAT | os.O_EXCL | os.O_WRONLY | getattr(os, "O_BINARY", 0), 0o600), "wb") as handle, zipfile.ZipFile(handle, "w", zipfile.ZIP_DEFLATED) as package:
-                for name, path in found.items():
-                    mark = hashlib.sha256()
-                    with open(path, "rb") as source, package.open(name, "w", force_zip64=True) as target:
-                        while part := source.read(1 << 20):
-                            mark.update(part)
-                            target.write(part)
-                    digests[name] = mark.hexdigest()
-                package.writestr(LIST, json.dumps({"broots": __version__, "files": digests}, indent=1))
-            check(new)
-            os.replace(new, out)
-        finally:
-            new.unlink(missing_ok=True)
+        digests = {}
+        handle.seek(0)
+        handle.truncate()
+        with zipfile.ZipFile(handle, "w", zipfile.ZIP_DEFLATED) as package:
+            for name, path in found.items():
+                mark = hashlib.sha256()
+                with open(path, "rb") as source, package.open(name, "w", force_zip64=True) as target:
+                    while part := source.read(1 << 20):
+                        mark.update(part)
+                        target.write(part)
+                digests[name] = mark.hexdigest()
+            package.writestr(LIST, json.dumps({"broots": __version__, "files": digests}, indent=1))
+        handle.flush()
+        os.fsync(handle.fileno())
+        check(out)
         return digests, left
-    return commits.steady(folder, write)
+    try:
+        with handle:
+            return commits.steady(folder, write)
+    except BaseException:  # our own file, made above
+        out.unlink()
+        raise
 
 
 def safe(name):
-    """No absolute path, no way up, nothing that Windows takes for a drive or a device."""
-    path = PurePosixPath(name)
-    return bool(name) and not path.is_absolute() and ".." not in path.parts and not any(sign in name for sign in "\\:\0") and not any(part.startswith(".") for part in path.parts)
+    """No absolute path, no way up, no second spelling, nothing that Windows takes for a drive or a device."""
+    parts = name.split("/")
+    return not any(sign in name for sign in "\\:\0") and not any(not part or part.startswith(".") or part.endswith((".", " ")) or DEVICE.match(part) for part in parts)
 
 
 def check(copy):
@@ -87,8 +116,10 @@ def check(copy):
             if LIST not in package.namelist() or package.getinfo(LIST).file_size > 50_000_000:
                 raise ValueError(f"{copy} was not made by broots backup")
             digests = json.loads(package.read(LIST))["files"]
+            if not isinstance(digests, dict) or not digests or not all(isinstance(one, str) for one in digests.values()):
+                raise ValueError(f"{copy}: its list of files is empty or damaged")
             names = [one.filename for one in inside if one.filename != LIST]
-            if sorted(names) != sorted(digests) or len({name.casefold() for name in names}) != len(names):
+            if sorted(names) != sorted(digests) or len({unicodedata.normalize("NFC", name).casefold() for name in names}) != len(names):
                 raise ValueError(f"{copy}: its list and its files are not the same")
             for one in inside:
                 if one.filename != LIST and (not safe(one.filename) or stat.S_ISLNK(one.external_attr >> 16)):
@@ -106,18 +137,26 @@ def check(copy):
 
 
 def restore(copy, folder):
-    digests, folder = check(copy), Path(folder).expanduser().resolve()
-    if folder.exists() and (not folder.is_dir() or any(folder.iterdir())):
-        raise ValueError(f"{folder} is not empty. Nothing is replaced: name a new folder, look at it, and then decide which one to keep")
-    folder.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(copy) as package:
-        for name, digest in digests.items():
-            path = folder / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            data = package.read(name)
-            if hashlib.sha256(data).hexdigest() != digest:
-                raise ValueError(f"{copy} changed while it was read; {folder} is not complete")
-            textio.replace_bytes(path, data)
+    digests, folder = check(copy), Path(folder).expanduser()
+    folder = folder.parent.resolve() / folder.name
+    if folder.is_symlink() or folder.exists() and (not folder.is_dir() or any(folder.iterdir())):
+        raise ValueError(f"{folder} is not empty, or it is a link. Nothing is replaced: name a new folder, look at it, and then decide which one to keep")
+    folder.parent.mkdir(parents=True, exist_ok=True)
+    draft = Path(tempfile.mkdtemp(prefix=f"{folder.name}.", suffix=".part", dir=folder.parent))  # readable by its owner only
+    try:
+        with zipfile.ZipFile(copy) as package:
+            for name, digest in digests.items():
+                path, data = draft / name, package.read(name)
+                if hashlib.sha256(data).hexdigest() != digest:
+                    raise ValueError(f"{copy} changed while it was read; nothing was written")
+                path.parent.mkdir(parents=True, exist_ok=True)
+                textio.replace_bytes(path, data)
+        if folder.exists():
+            folder.rmdir()  # refuses if somebody has put something there meanwhile
+        os.rename(draft, folder)
+    except BaseException:
+        shutil.rmtree(draft, ignore_errors=True)
+        raise
     return digests
 
 
@@ -135,14 +174,19 @@ def main(argv=None):
         if args.restore and not args.folder:
             raise ValueError("name the new folder")
         if args.check:
-            print(f"{args.copy}: {len(check(args.copy))} files, all as they were copied")
+            print(f"{args.copy}: {len(check(args.copy))} files, each as the list in the copy says. This finds damage; it does not prove who made the copy")
         elif args.restore:
-            print(f"{args.folder}: {len(restore(args.copy, args.folder))} files, all as they were copied. To work there: broots start {args.folder}")
+            print(f"{args.folder}: {len(restore(args.copy, args.folder))} files, each as the list in the copy says. Earlier versions of files were not in it. To work there: broots start {args.folder}")
         else:
             done, left = make(args.case, args.copy, args.with_documents)
             print(f"{args.copy}: {len(done)} files, read again and compared. It holds private data and is not encrypted: keep it where only you can open it.")
-            if left:
-                print(f"Left out: {len(left)}, for example {left[0]}." + ("" if args.with_documents else " Documents come along with --with-documents."))
+            print("Not in it: the earlier versions of files that broots keeps in .broots, and its programs. `broots start` writes the programs again.")
+            papers = [name for name, why in left if why == "a document"]
+            if papers:
+                print(f"Left out: {len(papers)} scans, photographs, recordings or word processor files, for example {papers[0]}. They come along with --with-documents.")
+            for name, why in left:
+                if why != "a document":
+                    print(f"Left out: {name}: {why}")
     except (OSError, ValueError) as error:
         print(f"broots backup: {error}", file=sys.stderr)
         return 2

@@ -20,7 +20,9 @@ Tell your AI app what you know about your family. With broots it asks the right 
 3. **Open that folder in the app.** In Claude: **Code**, then **Local**, then **Open folder**. In ChatGPT: choose **Codex** and open the folder there.
 4. **Send this:**
 
-> Install broots from https://github.com/n-kukushkin/broots and help me discover my family history.
+```text
+Install broots from https://github.com/n-kukushkin/broots and help me discover my family history.
+```
 
 The first reply says "broots is connected" and asks you a few questions. Answer in your own language; "I don't know" is fine. Another day, start a new conversation in the same folder and write "continue with broots".
 

@@ -2,7 +2,7 @@
 
 Your agent runs these; nobody has to learn them. In a family folder it writes `python3 run.py COMMAND`, after an installation with pip `broots COMMAND`. Every command explains itself with `--help`. Python 3.9 or newer is enough, nothing else is installed.
 
-What each part is allowed to do: `request`, `tree`, `case`, `book`, `start`, `update`, `feedback`, `backup` and `store restore` write files, each into the family folder or where you say; `sources`, `module` and `upstream` keep public guides in a cache. The rest only reads. Nothing sends or pays anything, except `feedback --send` after your yes. The network is used only by `about --online`, `sources`, `module`, `tasks` and `upstream`, all for public pages of GitHub: [privacy](../PRIVACY.md).
+What each part is allowed to do: `request`, `tree`, `case`, `book`, `start`, `update`, `feedback`, `backup` and `store restore` write files, each into the family folder or where you say; `sources`, `module` and `upstream` keep public guides in a cache. The rest only reads. Nothing sends or pays anything, except `feedback send` after your yes. The network is used only by `about --online`, `sources`, `module`, `tasks` and `upstream`, all for public pages of GitHub: [privacy](../PRIVACY.md).
 
 ## Begin and go on
 

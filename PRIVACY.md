@@ -8,7 +8,7 @@
 
 **What stays on your computer:** the family folder, when you work with Claude Code or Codex. In Claude Cowork the conversation and its files are kept in your Claude account. `broots start` adds a `.gitignore` that keeps all of it out of git.
 
-Some files there are easy to forget: `requests.jsonl` and `requests/` hold your letters and consents, `tree/` every change of an imported tree, and `.broots/index.sqlite` a searchable copy of all texts with some earlier versions, so a sentence you deleted may still be in it. Delete `.broots` and it is made anew without them. `broots backup` puts everything written into one file **that is not encrypted**. Nothing broots writes is encrypted: use the encryption of your computer.
+Some files there are easy to forget: `requests.jsonl` and `requests/` hold your letters and consents, `tree/` every change of an imported tree, and `.broots/index.sqlite` a searchable copy of all texts with some earlier versions, so a sentence you deleted may still be in it. Delete `.broots` and it is made anew without them. `broots backup` puts what is written, without earlier versions and without hidden files, into one file **that is not encrypted**. Nothing broots writes is encrypted: use the encryption of your computer.
 
 ## Living people
 

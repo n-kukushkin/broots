@@ -5,9 +5,9 @@
 
 high    it can act on the computers of users, on the checks themselves or on the release: a second pair of eyes has to have looked at exactly this commit
 medium  other programs, and data that agents read
-low     texts for people, invented examples, added tests
+low     texts for people, invented examples, added tests that start no program
 
-A review counts when an owner or member wrote it on this commit, beginning with "Independent review", with lines "reviewer:", "written by:" (another one) and
+A review counts when the owner wrote it on this commit, beginning with "Independent review", with lines "reviewer:", "written by:" (another one) and
 "result: accept". Any new commit needs a new one. GitHub cannot know whether two agents of one account are two: that is a promise, kept in public.
 """
 import argparse
@@ -25,7 +25,7 @@ HIGH = [
     (r"broots/(?:case|privacy|feedback|inquiry|together)\.py$", "what is kept from others, or leaves with a consent"),
     (r"SECURITY\.md$|docs/(?:THREAT_MODEL|SECURITY_ARCHITECTURE|INCIDENT_RESPONSE|MAINTAINING)\.md$|LICENSE$|NOTICE$", "the rules"),
 ]
-LOW = r"docs/|examples/|tests/|evals/|[A-Z_]+\.md$|\.gitignore$|\.gitattributes$"
+LOW = r"docs/|examples/|tests/|evals/.+\.(?:json|md)$|[A-Z_]+\.md$|\.gitignore$|\.gitattributes$"
 ADDED = [
     (r"\b(?:urllib|http\.client|socket|ftplib|smtplib|ssl|webbrowser|requests|httpx|aiohttp)\b", "opens the network"),
     (r"\b(?:subprocess|os\.(?:system|popen|exec\w*|spawn\w*)|pty|ctypes|multiprocessing)\b", "starts another program"),
@@ -54,6 +54,9 @@ def judged(files):
                 tell(1, path, "a program, or data that agents read")
         if one.get("status") == "removed" and name.startswith("tests/"):
             tell(2, name, "a test is taken away")
+        before = one.get("previous_filename")
+        if before and before.startswith("tests/") and not re.match(r"tests/test_\w+\.py$", name):
+            tell(2, name, "a test that is not found any more under this name")
         if patch is None:
             if one.get("changes", 1):
                 tell(2, name, "GitHub does not show this change, it is too large or no text")
@@ -66,10 +69,10 @@ def judged(files):
             tell(1, name, "an existing test says something else now")
         if any(re.search(r"\bskip(?:If|Unless|Test)?\b|expectedFailure", line) for line in added) and name.startswith("tests/"):
             tell(2, name, "a test is skipped")
-        if name.endswith((".py", ".sh")) and not name.startswith("tests/"):
+        if name.endswith((".py", ".sh")):
             for pattern, reason in ADDED:
                 if any(re.search(pattern, line) for line in added):
-                    tell(2, name, reason)
+                    tell(1 if name.startswith("tests/") else 2, name, reason)
     if len(files) >= 300:
         tell(2, "the whole", "more files than anybody reads")
     return ("low", "medium", "high")[level], [reason for how, reason in sorted(dict.fromkeys(why), key=lambda one: -one[0]) if how == level]
@@ -89,7 +92,11 @@ def accepted(reviews, head):
     said = "no independent review yet"
     for one in reviews:
         body = one.get("body") or ""
-        if one.get("author_association") not in ("OWNER", "MEMBER", "COLLABORATOR") or not body.startswith("Independent review"):
+        if one.get("author_association") != "OWNER":
+            continue
+        if one.get("state") == "CHANGES_REQUESTED":
+            said = "the owner has asked for changes"
+        if one.get("state") not in ("COMMENTED", "APPROVED", "DISMISSED") or not body.startswith("Independent review"):
             continue
         if one.get("commit_id") != head or one.get("state") == "DISMISSED":
             said = "the review was of an earlier commit"
@@ -132,7 +139,7 @@ def main():
         return 0
     lacking = documented(files, read(args.body) if args.body else "")
     print(f"\nDocuments: {lacking or 'looked after'}")
-    if level == "low" or level == "medium" and args.author in ("OWNER", "MEMBER"):
+    if level == "low" or level == "medium" and args.author == "OWNER":
         return int(bool(lacking))
     missing = accepted([one for page in read(args.reviews) for one in page], args.head)
     print(f"\nIndependent review: {missing or 'accepted for this commit'}. How: docs/MAINTAINING.md")

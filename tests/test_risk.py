@@ -20,7 +20,8 @@ class RiskTest(unittest.TestCase):
                             ("high", change("SKILL.md")), ("high", change("broots/guides/start.md")), ("high", change(".github/workflows/tests.yml")), ("high", change("ci/check.py")), ("high", change("docs/AGENTS.md")),
                             ("high", change("broots/kin.py", "+import urllib.request")), ("high", change("broots/kin.py", "+    subprocess.run(x)")), ("high", change("broots/kin.py", "+    eval(x)")),
                             ("high", change("broots/kin.py", None, changes=9000)), ("high", change("tests/test_a.py", "-        self.assertEqual(1, x)\n+        pass")), ("high", change("tests/test_a.py", "+" + "@" + "unittest.skip('later')")),
-                            ("high", change("tests/test_a.py", status="removed")), ("medium", change("tests/test_a.py", "-        self.assertEqual(1, x)\n+        self.assertEqual(2, x)")), ("high", change("docs/x.md", previous_filename="SECURITY.md"))):
+                            ("high", change("tests/test_a.py", status="removed")), ("medium", change("tests/test_a.py", "-        self.assertEqual(1, x)\n+        self.assertEqual(2, x)")), ("high", change("docs/x.md", previous_filename="SECURITY.md")), ("high", change("tests/old.py", None, changes=0, previous_filename="tests/test_old.py")),
+                            ("medium", change("tests/test_b.py", "+import subprocess")), ("medium", change("evals/score.py", "+    return True"))):
             with self.subTest(one):
                 self.assertEqual(wanted, risk.judged([one])[0])
 
@@ -36,7 +37,7 @@ class RiskTest(unittest.TestCase):
     def test_a_yes_is_for_one_commit_from_somebody_else_with_the_right(self):
         review = lambda **more: {"body": YES, "author_association": "OWNER", "commit_id": "abc", "state": "COMMENTED", **more}
         self.assertEqual("", risk.accepted([review()], "abc"))
-        for words, reviews in (("no independent", []), ("no independent", [review(author_association="NONE")]), ("earlier commit", [review(commit_id="old")]), ("two different", [review(body=YES.replace("Claude", "codex, clean context"))]),
+        for words, reviews in (("no independent", []), ("no independent", [review(author_association="NONE")]), ("no independent", [review(author_association="COLLABORATOR")]), ("asked for changes", [review(), review(state="CHANGES_REQUESTED")]), ("earlier commit", [review(commit_id="old")]), ("two different", [review(body=YES.replace("Claude", "codex, clean context"))]),
                                ("does not accept", [review(), review(body=YES.replace("accept", "refuse"))]), ("earlier commit", [review(state="DISMISSED")])):
             with self.subTest(words):
                 self.assertIn(words, risk.accepted(reviews, "abc"))

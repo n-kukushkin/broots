@@ -6,7 +6,9 @@ All ways lead to the same single skill, `broots-family-history`. It opens its ot
 
 Open a new, empty folder in Claude Code or Codex ([where to get them, step by step](../README.md#start)) and send:
 
-> Install broots from https://github.com/n-kukushkin/broots and help me discover my family history.
+```text
+Install broots from https://github.com/n-kukushkin/broots and help me discover my family history.
+```
 
 The agent asks for permission to download, puts the skill into its skills folder and goes on with your question in the same conversation.
 

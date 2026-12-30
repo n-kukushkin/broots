@@ -5,7 +5,9 @@ You need a computer and an AI app: Claude Code, inside [the Claude app](https://
 1. **Make an empty folder** for your family, for example "Family", and open it in the agent. In the desktop apps you choose the folder when you start a conversation.
 2. **Send one sentence:**
 
-   > Install broots from https://github.com/n-kukushkin/broots and help me discover my family history.
+   ```text
+   Install broots from https://github.com/n-kukushkin/broots and help me discover my family history.
+   ```
 
    If you like, add what you know: "My great-grandfather was called Stepan, and I have one photograph and a few stories from my grandmother."
 3. **Allow what the agent asks for:** to download broots, to put it into its skills folder and to write into your folder. If you say no, it goes on without broots.

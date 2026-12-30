@@ -43,7 +43,7 @@ Ruff, Bandit, Gitleaks, pip-audit, actionlint and Scorecard were considered. bro
 ## Check a release
 
 ```sh
-gh release download v<!--version-->0.13.0<!--/--> --repo n-kukushkin/broots --pattern broots-plugin.zip
+gh release download v0.13.0 --repo n-kukushkin/broots --pattern broots-plugin.zip
 gh attestation verify broots-plugin.zip --repo n-kukushkin/broots
 ```
 

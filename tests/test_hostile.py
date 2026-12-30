@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -10,7 +11,7 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-from broots import backup, book, commits, store, textio, together, tree
+from broots import backup, book, commits, start, store, textio, together, tree
 from test_inquiry import FAMILY
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -108,9 +109,64 @@ class HostileTest(unittest.TestCase):
         self.assertIn("not empty", self.broots("backup", "--restore", copy, self.folder, code=2))
         self.assertIn("exists already", self.broots("backup", copy, code=2))
 
+    def test_a_copy_touches_nothing_that_was_there(self):
+        (self.folder / "family.md").write_text(FAMILY, encoding="utf-8")
+        around = self.folder.parent
+        (around / "copy.zip.part").write_text("mine", encoding="utf-8")
+        backup.make(self.folder, around / "copy.zip")
+        self.assertEqual("mine", (around / "copy.zip.part").read_text(encoding="utf-8"))
+        with self.assertRaises(ValueError):
+            backup.make(around / "nowhere", around / "empty.zip")
+        self.assertFalse((around / "empty.zip").exists())
+        if hasattr(os, "geteuid"):
+            (around / "link").symlink_to(around / "elsewhere")
+            with self.assertRaises(ValueError):
+                backup.restore(around / "copy.zip", around / "link")
+            self.assertFalse((around / "elsewhere").exists())
+            backup.restore(around / "copy.zip", around / "new")
+            self.assertEqual(0o700, (around / "new").stat().st_mode & 0o777)
+
+    def test_somebody_else_writes_while_a_copy_comes_back(self):
+        (self.folder / "family.md").write_text(FAMILY, encoding="utf-8")
+        around, write = self.folder.parent, backup.textio.replace_bytes
+        backup.make(self.folder, around / "copy.zip")
+
+        def meanwhile(path, data):
+            write(path, data)
+            (around / "new").mkdir(exist_ok=True)
+            (around / "new" / "family.md").write_text("theirs", encoding="utf-8")
+        with mock.patch.object(backup.textio, "replace_bytes", meanwhile), self.assertRaises(OSError):
+            backup.restore(around / "copy.zip", around / "new")
+        self.assertEqual("theirs", (around / "new" / "family.md").read_text(encoding="utf-8"))
+        self.assertEqual([], list(around.glob("*.part")))
+
+    def test_own_instructions_and_hidden_files_are_accounted_for(self):
+        home = start.write_new(self.folder.parent / "home", start.family_files())
+        (home / "family.md").write_text(FAMILY, encoding="utf-8")
+        (home / ".notes.md").write_text("x", encoding="utf-8")
+        with open(home / "AGENTS.md", "a", encoding="utf-8") as handle:
+            handle.write("Call me Ada.\n")
+        done, left = backup.make(home, self.folder.parent / "copy.zip")
+        self.assertEqual({"AGENTS.mine.md", "family.md"}, set(done))
+        self.assertEqual([(".notes.md", "a hidden file")], left)
+        backup.restore(self.folder.parent / "copy.zip", self.folder.parent / "new")
+        start.write_new(self.folder.parent / "new", start.family_files())
+        self.assertIn("Call me Ada.", (self.folder.parent / "new" / "AGENTS.mine.md").read_text(encoding="utf-8"))
+
+    def test_the_output_shows_signs_and_keeps_them_for_programs(self):
+        out = io.StringIO()
+        calm = textio.Calm(out)
+        self.assertEqual(4, calm.write("a\u061cb\n"))
+        calm.writelines(["\u202e", "line\r\n"])
+        self.assertEqual("a<U+061C>b\n<U+202E>line\r\n", out.getvalue())
+        out.truncate(0), out.seek(0)
+        calm.write(json.dumps({"name": "Oak\u200b"}, ensure_ascii=False))
+        self.assertNotIn("\u200b", out.getvalue())
+        self.assertEqual("Oak\u200b", json.loads(out.getvalue())["name"])
+
     def test_a_forged_copy_is_refused_before_anything_is_written(self):
         mark = backup.hashlib.sha256(b"x").hexdigest()
-        for name, digest, words in (("../out.txt", mark, "lead out"), ("/out.txt", mark, "lead out"), ("C:out.txt", mark, "lead out"), (".git/hooks/x", mark, "lead out"), ("a.txt", "0", "damaged")):
+        for name, digest, words in (("./a.txt", mark, "lead out"), ("a//b.txt", mark, "lead out"), ("NUL.txt", mark, "lead out"), ("../out.txt", mark, "lead out"), ("/out.txt", mark, "lead out"), ("C:out.txt", mark, "lead out"), (".git/hooks/x", mark, "lead out"), ("a.txt", "0", "damaged")):
             copy = self.folder.parent / "forged.zip"
             with zipfile.ZipFile(copy, "w") as package:
                 package.writestr(name, "x")

@@ -48,6 +48,8 @@ class AboutTest(unittest.TestCase):
     def test_a_withdrawn_version_says_stop_and_the_page_is_never_run(self):
         self.assertEqual("It lost files.", about.withdrawn('WITHDRAWN = {"1.0.0": "It lost files."}\n', "1.0.0"))
         self.assertEqual("", about.withdrawn('WITHDRAWN = {"1.0.0": "It lost files."}\n', "1.0.1"))
+        self.assertEqual("It lost files.", about.withdrawn('WITHDRAWN = {  # sad\n    "1.0.0": "It lost files.",\n}  # more\n', "1.0.0"))
+        self.assertIn("cannot be read", about.withdrawn('WITHDRAWN = {"1.0.0"}\n', "1.0.0"))
         self.assertIn("cannot be read", about.withdrawn('WITHDRAWN = {"1.0.0": __import__("os").getcwd()}\n', "1.0.0"))
         self.assertEqual("", about.withdrawn((ROOT / "broots" / "__init__.py").read_text(encoding="utf-8"), __version__))
         with mock.patch.object(about, "newest", return_value=("9.0.0", "", "It lost files.")):

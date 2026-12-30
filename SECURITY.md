@@ -16,7 +16,7 @@ Use **Security → Report a vulnerability** on the GitHub page of this repositor
 ## In short
 
 - **Your documents are data.** Programs never run what a file says, and they show hidden signs in a text instead of passing them on. Your agent can still be misled by a sentence in a scan or on a web page. Give it the rights you would give a stranger, and approve letters, payments and publishing yourself.
-- **broots sends and pays nothing.** The few places that use the network are in [privacy](PRIVACY.md).
+- **broots sends no letter and pays nothing.** Feedback goes to GitHub only as the text you have seen, after your yes. The few places that use the network are in [privacy](PRIVACY.md).
 - **Releases are made on GitHub**, not on somebody's computer, and can be [checked](docs/SECURITY_ARCHITECTURE.md#check-a-release).
 - **A withdrawn version says so:** `broots about --online` prints STOP, and which version to take.
 - **Keep a copy:** `broots backup copy.zip`, then `broots backup --check copy.zip`. The file is not encrypted.

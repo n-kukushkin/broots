@@ -22,7 +22,7 @@ For the maintainer and the maintaining agent. An agent prepares; **the owner dec
 
 ## Bring a family back
 
-`broots backup --check copy.zip`, then `broots backup --restore copy.zip NEW-FOLDER`. It never writes into a folder that has something in it. Compare, then decide which one to keep. Single files: `broots store history`, `broots store restore`.
+`broots backup --check copy.zip`, then `broots backup --restore copy.zip NEW-FOLDER`. It never writes into a folder that has something in it. Compare, then decide which one to keep. Then `broots start NEW-FOLDER` for the programs and the protection from git. Earlier versions of files are not in a copy. As long as the old folder lives: `broots store versions`, `broots store restore`.
 
 ## Afterwards
 

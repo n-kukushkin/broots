@@ -54,12 +54,11 @@ def can_write(folder):
 
 def withdrawn(text, version):
     """Why this version should not be used any more, as the page on GitHub says. The page is data: it is read as a table and never run."""
-    found = re.search(r"^WITHDRAWN = (\{.*\})$", text, re.M)
     try:
-        known = ast.literal_eval(found[1]) if found else {}
-    except (ValueError, SyntaxError, MemoryError, RecursionError):
+        known = next((ast.literal_eval(line.value) for line in ast.parse(text).body if isinstance(line, ast.Assign) and getattr(line.targets[0], "id", "") == "WITHDRAWN"), {})
+        return str(known.get(version, ""))[:300]
+    except (ValueError, SyntaxError, MemoryError, RecursionError, AttributeError, TypeError):
         return "the list of withdrawn versions cannot be read; look at the releases on GitHub"
-    return str(known.get(version, ""))[:300]
 
 
 def newest():

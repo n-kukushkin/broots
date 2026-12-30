@@ -1,5 +1,9 @@
 # Changes
 
+## Not released yet
+
+- Corrected: `brief` lost open questions, decisions and corrections when their section stood twice in `family.md`. Now all parts are kept in order, and of several "Next step" sections the last one that is not empty is shown. Written by OpenAI Codex.
+
 ## 0.13.1, December 2026
 
 **Family trees from MyHeritage are read in the inventory, and a search for a call number takes seconds and not minutes.** Both faults were found on a copy of a large real archive. Nothing to do when you come from 0.13.0: write "update broots".

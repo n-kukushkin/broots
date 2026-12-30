@@ -302,7 +302,7 @@ def approve(folder, number, what, words, amount="", by="", letter=""):
         if not amount or amount != now.get("amount"):
             raise ValueError(f"the consent has to name the amount the archive asked for: {now.get('amount') or 'nothing was quoted yet'}")
         return add(folder, number, "approved", len(now["events"]), what=what, words=words, amount=amount, by=by)
-    if not letter or Path(letter).name != Path(now["letter"]).name:
+    if letter not in (now["letter"], Path(now["letter"]).name) and (not letter or Path(letter).resolve() != (Path(folder) / now["letter"]).resolve()):
         raise ValueError(f"the yes is for {letter or 'which letter? Give --letter'}; the draft is now {now['letter']}. Show the person this one, with its papers and address, and ask again")
     text = letter_of(folder, now)
     if text is None:

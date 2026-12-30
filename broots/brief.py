@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-from . import inquiry, together
+from . import commits, inquiry, together
 from .coverage import Coverage, rows_of
 from .nextstep import Next
 from .research import open_case
@@ -28,7 +28,10 @@ def sections(folder):
 
 
 def brief(folder):
-    folder = Path(folder)
+    return commits.steady(folder, lambda: gathered(Path(folder)))
+
+
+def gathered(folder):
     case, seen = open_case(folder), together.view(folder)
     words, corrections = sections(folder)
     first = next(iter(case.people), None)

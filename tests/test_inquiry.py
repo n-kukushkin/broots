@@ -319,6 +319,7 @@ class InquiryTest(unittest.TestCase):
         seen = inquiry.requests(self.folder)["Q-1"]["letter"]
         self.do("draft", "Q-1", *self.letter(ITALIAN.replace("1888", "1899")))  # another agent, while the person thinks
         self.assertIn("ask again", self.do("approve", "Q-1", "sending", "--letter", seen, "--words", "yes", code=2))
+        self.assertIn("ask again", self.do("approve", "Q-1", "sending", "--letter", "/another/family/" + inquiry.requests(self.folder)["Q-1"]["letter"], "--words", "yes", code=2))
         self.assertIn("which letter", self.do("approve", "Q-1", "sending", "--letter", "", "--words", "yes", code=2))
         self.do("approve", "Q-1", "sending", "--words", "yes")
 

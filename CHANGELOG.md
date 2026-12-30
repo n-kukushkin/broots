@@ -18,7 +18,7 @@ New:
 - **`broots store`: an index in SQLite,** made from the files and never ahead of them. Search in all words, one card with everything that hangs on it, ancestors, SQL that can only ask, earlier versions of files, and one safe way to change several files together. No installation: it is in Python.
 - `broots where` knows Penza and Vologda in Russia: ten rows.
 
-An independent review of these new parts before the release found 22 faults, a second one 24 and a third one six, most of them in what happens when a program stops half way, when two write at once, or when an address, a price or a letter changes after the consent. All but one are corrected, with tests. The one: rows deleted by hand inside the index are not noticed; `store rebuild` makes it anew.
+An independent review of these new parts before the release found 22 faults, a second one 24 and two more eight, most of them in what happens when a program stops half way, when two write at once, or when an address, a price or a letter changes after the consent. All but one are corrected, with tests. The one: rows deleted by hand inside the index are not noticed; `store rebuild` makes it anew.
 
 Since the second review there is one way only to change files, `broots/commits.py`, for the tree and for everything else. A tree that 0.11.0 has written, or was writing when the computer stopped, is taken over as it is.
 

@@ -4,8 +4,9 @@ import io
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from broots import brief, inquiry
+from broots import brief, inquiry, together
 from test_inquiry import FAMILY
 
 EXAMPLE = Path(__file__).resolve().parent.parent / "examples" / "ancona-rosario"
@@ -33,6 +34,23 @@ class BriefTest(unittest.TestCase):
             (folder / "family.md").write_text(FAMILY.replace("[S-1]", "[S-9]"), encoding="utf-8")
             with contextlib.redirect_stderr(out):
                 self.assertEqual(2, brief.main(["--case", place]))
+
+    def test_everything_on_the_page_is_of_one_moment(self):
+        with tempfile.TemporaryDirectory() as place:
+            path, real, once = Path(place) / "family.md", together.view, []
+            path.write_text(FAMILY, encoding="utf-8")
+
+            def view(folder):
+                seen = real(folder)
+                if not once:
+                    once.append(1)
+                    path.write_text(FAMILY.replace("Stepan", "Matvey"), encoding="utf-8")
+                return seen
+            with mock.patch.object(together, "view", view):
+                data = brief.brief(place)
+        self.assertIn("Matvey", data["words"]["Question"])
+        self.assertEqual(2, data["people"])
+        self.assertNotIn("Stepan", str(data))
 
 
 if __name__ == "__main__":

@@ -144,7 +144,7 @@ def route(place, date="", event="", religion="", found=None):
 
 
 def shown_row(row, time, why):
-    return {**{key: row[key] for key in ("id", "module", "country", "place", "from", "to", "held_by", "events", "religion", "keeper", "where_now", "sources", "not_known", "basis", "checked")}, "time": time, "why": why}
+    return {"institutions": row.get("institutions", []), **{key: row[key] for key in ("id", "module", "country", "place", "from", "to", "held_by", "events", "religion", "keeper", "where_now", "sources", "not_known", "basis", "checked")}, "time": time, "why": why}
 
 
 def catalogue(folder=MODULES):

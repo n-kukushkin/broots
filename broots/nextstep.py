@@ -40,6 +40,7 @@ class Step:
     where: tuple = ()  # what "broots where" says, or why it cannot
     careful: tuple = ()
     rests_on: tuple = ()  # numbers of links, searches or events
+    ask: dict = None  # the record an institution could be asked for, see inquiry.py
 
 
 class Next:
@@ -130,14 +131,15 @@ class Next:
             self.add("place", (child,), f"Find {missing} of the birth of {name}: look in the marriage, the death, the army papers, the census and the births of the children.", behind=behind, careful=careful, rests_on=on)
         else:
             who = "It should name " + (" or " if any(link["status"] == "hypothesis" for link in links.values()) else " and ").join(self.case.name(parent) for parent in links) + "; if it names others, this line changes." if links else "See whom it names: a source speaks against " + " and ".join(map(self.case.name, sorted(argued))) + "." if argued else f"It may name the other parent; {self.case.name(min(proven))} is known." if proven else "It names the parents."
-            self.add("image" if links else "parents", (child, *links), f"Find the birth or baptism of {name}, {when}, {place}, and read the image of the entry itself. {who}", behind=behind, where=self.archive(place, when), careful=careful, rests_on=on)
+            self.add("image" if links else "parents", (child, *links), f"Find the birth or baptism of {name}, {when}, {place}, and read the image of the entry itself. {who}", behind=behind, careful=careful, rests_on=on, **self.archive(place, when))
 
     def archive(self, place, date):
         data = routing.route(place, date, "birth")
         rows = data["fits"] + data["maybe"]
         if not rows:
-            return (f"No row of broots says who recorded births in {place} then. Look it up as any-country.md describes; do not name an archive from memory.",)
-        return tuple(f"{one['place']}: {one['keeper'] or 'the keeper then is not known'}; now: {one['where_now'] or 'not known'}" + (f" (possible: {one['why']})" if one["why"] else "") for one in rows[:3])
+            return {"where": (f"No row of broots says who recorded births in {place} then. Look it up as any-country.md describes; do not name an archive from memory.",)}
+        letters = list(dict.fromkeys(ref for one in rows[:3] for ref in one["institutions"]))
+        return {"ask": {"event": "birth", "place": place, "date": date, "institutions": letters, "sources": list(dict.fromkeys(ref for one in rows[:3] for ref in one["sources"]))}, "where": (*(f"{one['place']}: {one['keeper'] or 'the keeper then is not known'}; now: {one['where_now'] or 'not known'}" + (f" (possible: {one['why']})" if one["why"] else "") for one in rows[:3]), *(["If it is not online, one can write to them: request ideas"] if letters else []))}
 
     def tried(self, person):
         out = [f"Already read with nothing found, do not repeat: {one['source']}, {one['years'] or 'no years stated'} [{', '.join(one['searches'])}]" for one in self.log.negative if one["reliable"] and person in one["people"]]

@@ -58,10 +58,16 @@ def table(path):
 
 def replace(path, text):
     """Write a file completely or not at all."""
+    replace_bytes(path, text.encode("utf-8"))
+
+
+def replace_bytes(path, data):
     path = Path(path)
     draft = path.with_name(f"{path.name}.{os.getpid()}.part")
     with open(draft, "xb") as handle:  # never a file that somebody else left here
-        handle.write(text.encode("utf-8"))
+        handle.write(data)
+        handle.flush()
+        os.fsync(handle.fileno())
     os.replace(draft, path)
 
 

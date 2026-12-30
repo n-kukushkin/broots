@@ -49,6 +49,17 @@ Improvements to these guides belong to kinship itself: send them there.
 | `caution` | The row is a warning, for example not to look in the archives of the other side of a border |
 | `basis` | The pages that say so, and what they say. A row without one is refused |
 
+`offices.json` says whom one can write to: `institutions`, their `channels`, `procedures` and `forms`. `broots office COUNTRY` shows them, `broots request` uses them.
+
+| Rule | Why |
+|---|---|
+| `verified` only if you opened the official page and it says so for this channel and this kind of request | A page that answers proves nothing about a mail address on it |
+| What nobody knows is `{"value": "unknown", "basis": ""}`, never left out and never guessed | The letter then asks for it |
+| `checked` and `review_by` for every entry | After that day the address has to be opened again before a letter goes out |
+| A new edition of a form is a new entry with `supersedes`; the old one stays. The file itself is not copied here, only its address and digest | An old draft must not go out on an old form. `broots office form ID --file DOWNLOADED` compares |
+| `languages` are those the institution itself names; `language` is that of the country | Letters go out in the language of the archive |
+| `holders.json` names institutions by their id in `institutions` | So a place and a year lead to an address |
+
 Examples are of public people long dead or of common surnames, never of a family that is being researched.
 
 ## Write a module

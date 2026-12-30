@@ -44,7 +44,8 @@ def files(folder):
 def revision(folder):
     """A short digest of everything the family is written in. The same words, the same revision, on any computer."""
     mark = hashlib.sha256()
-    for name, paths in files(folder).items():
+    stories = sorted((Path(folder) / "stories").glob("*.md"))
+    for name, paths in {**files(folder), "stories": stories}.items():
         for path in paths:
             data = path.read_bytes()
             mark.update(f"{name} {path.name} {len(data)}\n".encode() + data)

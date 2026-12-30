@@ -5,6 +5,7 @@ nowhere, or when a picture has changed since somebody looked at it. Letters of o
 A foreign language in plain Latin letters is found by its common words, so a short phrase can slip through.
 """
 import hashlib
+import json
 import re
 import subprocess
 import sys
@@ -143,7 +144,21 @@ def private(history=True):
     lines = done.stdout.splitlines()
     if not lines or not lines[-1].startswith("checked "):
         return ["broots privacy did not finish: " + done.stderr.strip()[-300:]]
-    return [line for line in lines[:-1] if not line.endswith("binary file, review by hand") and not theirs(line)]
+    return [line for line in lines[:-1] if not line.endswith("binary file, review by hand") and not theirs(line) and not official(line)]
+
+
+def official(line):
+    """The public address of an institution, in the one place made for it."""
+    found = re.match(r"(?:history, blob (\w+)|(broots/modules/[\w-]+/offices\.json)):(\d+): (?:email address|phone number)$", line)
+    if not found:
+        return False
+    text = git("cat-file", "blob", found[1]) if found[1] else (ROOT / found[2]).read_text(encoding="utf-8")
+    try:
+        known = {one["address"] for one in json.loads(text)["channels"] if one["basis"].startswith("https://")}
+    except (ValueError, KeyError, TypeError):
+        return False
+    given = re.fullmatch(r'\s*"address": "([^"]+)",?', text.split("\n")[int(found[3]) - 1])
+    return bool(given) and given[1] in known
 
 
 def theirs(line):

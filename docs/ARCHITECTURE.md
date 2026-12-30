@@ -108,7 +108,59 @@ Decided for the tree of 0.6.0:
 - **A revision** is a digest of everything the family is written in. A book carries the revision it was built from, and `check` says when the family has gone on since.
 - **Nobody overwrites anybody.** Tables are read and written under a lock that the system releases when a program dies. Whoever saves must have read the state that lies there now; otherwise nothing is written and the answer is "read it again". Helpers read and propose, one writer saves.
 
+**Changes to several files at once** go through `store.commit`: all of them or none, only on the revision the writer has read, with a line in `changes.jsonl` that says who and why. The same key twice is one change.
+
 A service (MCP, an API) calls the same functions. It adds who may do what, a key that makes a repeated request harmless, and one folder per family; it never gets a shell or a path of its own choice.
+
+## The index: one SQLite file, made from the files
+
+`broots/store.py` puts everything the folder says into `.broots/index.sqlite`, with the `sqlite3` that comes with Python. **It is not a second truth.** `family.md`, the tree, the registers, `requests.jsonl` and the stories are what counts; the index is made from them, says from which revision, and may be deleted at any time. Nobody writes into it.
+
+```mermaid
+flowchart LR
+  files[(family.md, tree, registers, requests.jsonl, stories)] -- read again when changed --> index[(index.sqlite)]
+  directory[(modules: holders, sources, offices)] --> index
+  index --> ask[search, person, ancestors, SQL]
+  ask --> agents[agents, later MCP and API]
+  agents -- store.commit, tree set, request note --> files
+```
+
+| Question | Answer |
+|---|---|
+| What is in it | People and their names, links, dated events, statements with sources for and against, sources, searches, the facts and records of a GEDCOM tree, the journal of changes, requests to archives, the public directories, and the search in all words. Every row says from which place it came: `family.md`, `the tree`, `the registers` |
+| Two places disagree | Both rows are there. The view `people` shows the leading place; what contradicts is the business of `together.view`, not of the index |
+| When is it read again | Before every question the size and times of the files are compared, then their digests. Only the place that changed is read again, texts one by one |
+| Many programs at once | Readers see the last complete state while one builds. Writers do not write here but into the files, one at a time |
+| It is damaged | It is put aside and built anew. A database of another program under this name is never touched |
+| A mistake in `family.md` | The index stays as it was and the question is refused with the line of the mistake |
+| Bringing something back | The index keeps up to 50 earlier versions of every file (3 of large ones). `store restore` writes one into a new file. These copies are lost when the index is deleted: they are a help and no backup |
+| SQL | `store sql` only asks: writing, other files and endless questions are refused |
+| Privacy | The file holds living people like the rest of the folder: readable by its owner only, kept out of git |
+| No full-text search in this SQLite | Then plain comparison, slower, with the same words |
+
+Measured on 29 December 2026 on one Mac, Python 3.14, invented families (`python3 -B ci/bench.py 1000 10000 100000`). The last column was measured while the computer was held back to half its speed, so it is too slow rather than too fast:
+
+| | 1,000 people | 10,000 | 100,000 (held back) |
+|---|---|---|---|
+| Read all files, as every command does | 0.06 s | 0.5 s | 39 s |
+| Build the index, once | 0.15 s | 1.6 s | 228 s |
+| Has anything changed? | 0.4 ms | 0.4 ms | 1.5 ms |
+| People by name | 0.04 ms | 0.03 ms | 0.4 ms |
+| Everybody above one person | 0.3 ms | 0.1 ms | 0.4 ms |
+| All words, the 20 best | 0.2 ms | 0.3 ms | 1.2 ms |
+| A new program: open, compare, one question | 1.4 ms | 1.5 ms | 6 ms |
+
+Every run compares both ways for the names and the ancestors, and stops if the answers differ. **What this does not mean:** `kin`, `next`, `check` and `book` still read the files themselves. For a family of a thousand people that is fast enough; they move to the index one by one, when a measurement says that it helps and the answers are the same.
+
+## Asking archives
+
+`offices.py` is the public directory (whom one can write to, how, what they ask for, their forms); `inquiry.py` keeps the private requests of one family. They never mix: the directory holds only what an official page says, with that page and the day; the log holds what the person decided and what happened.
+
+- **The log only grows.** `requests.jsonl` gets lines, the state is worked out from them. So a closed window loses nothing, and a letter that was only prepared can never look like one that was sent.
+- **Three consents**: sending, papers, payment. Each is bound to the exact text, address, papers and amount; a change of any of them ends it.
+- **Unclear is a state of its own.** If nobody knows whether a letter went out, it is not sent again before somebody has looked.
+- **The program has no way to send or to pay.** That is done by the person, or by the agent with a mail connection the person gave it.
+- **The language is that of the archive's country**, with a translation for the person. This repository holds only the English skeleton; the agent writes the letter.
 
 ## Three separate places
 

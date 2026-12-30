@@ -1,0 +1,338 @@
+{
+ "institutions": [
+  {
+   "id": "ru-penza-state-archive",
+   "country": "Russia",
+   "language": "ru",
+   "kind": "state archive",
+   "name": "State Archive of Penza Oblast",
+   "name_source": "https://arhivpnz.ru/upload/documents/259/l3i46cqibxt88rc2ythjqvfwvms3xwa3/%D0%9F%D1%80%D0%B8%D0%BA%D0%B0%D0%B7%20%D0%BF%D0%B5%D1%80%D0%B5%D1%87%D0%B5%D0%BD%D1%8C%201.pdf",
+   "jurisdiction": [
+    "Penza governorate",
+    "Penza Oblast"
+   ],
+   "branch": "",
+   "records": [
+    {
+     "series": "metric books and civil registry books",
+     "events": [
+      "birth",
+      "marriage",
+      "death"
+     ],
+     "religion": "not stated",
+     "from": "",
+     "to": "",
+     "basis": "https://arhivpnz.ru/upload/iblock/033/axvm2ghbhzjblwe3jmjhsddw8jhlev4v/%D0%A0%D0%B0%D1%81%D1%86%D0%B5%D0%BD%D0%BA%D0%B811042025%20(2).pdf"
+    }
+   ],
+   "succeeds": "",
+   "transfers_to": "",
+   "url": "https://arhivpnz.ru/",
+   "not_known": "Year ranges of parish registers and civil books; which territories and years are held; branches."
+  },
+  {
+   "id": "ru-vologda-state-archive",
+   "country": "Russia",
+   "language": "ru",
+   "kind": "state archive",
+   "name": "State Archive of Vologda Oblast",
+   "name_source": "https://archive-vologda.ru/paid-services/preyskurant",
+   "jurisdiction": [
+    "Vologda governorate (including north-eastern uyezds of Novgorod governorate for genealogy)",
+    "Vologda Oblast"
+   ],
+   "branch": "",
+   "records": [
+    {
+     "series": "parish metric books",
+     "events": [
+      "baptism",
+      "marriage",
+      "burial"
+     ],
+     "religion": "not stated",
+     "from": "",
+     "to": "1919",
+     "basis": "https://archive-vologda.ru/requests/genealogy"
+    },
+    {
+     "series": "civil registration books",
+     "events": [
+      "birth",
+      "marriage",
+      "death"
+     ],
+     "religion": "",
+     "from": "",
+     "to": "1924",
+     "basis": "https://archive-vologda.ru/requests/genealogy"
+    }
+   ],
+   "succeeds": "",
+   "transfers_to": "",
+   "url": "https://archive-vologda.ru/",
+   "not_known": "Earliest year of parish registers (the page says genealogical search usually reaches the 1720s-1730s); gaps by parish. From 1925 records are at civil registry offices (ZAGS)."
+  }
+ ],
+ "channels": [
+  {
+   "id": "ru-penza-email",
+   "institution": "ru-penza-state-archive",
+   "purpose": [
+    "general requests"
+   ],
+   "type": "email",
+   "address": "penzarhiv@mail.ru",
+   "languages": [
+    "ru"
+   ],
+   "from_abroad": "unknown",
+   "login": "none",
+   "basis": "https://arhivpnz.ru/contacts/",
+   "says": "Official contacts page gives this address. The reference desk page says e-mail requests without full name and postal address are not registered or answered.",
+   "checked": "2026-12-29",
+   "review_by": "2027-06-29",
+   "status": "provisional"
+  },
+  {
+   "id": "ru-penza-phone-genealogy",
+   "institution": "ru-penza-state-archive",
+   "purpose": [
+    "genealogy consultation"
+   ],
+   "type": "appointment",
+   "address": "+7 8412 94-10-44",
+   "languages": [
+    "ru"
+   ],
+   "from_abroad": "unknown",
+   "login": "none",
+   "basis": "https://arhivpnz.ru/services/genealogiya/informatsiya-o-sostavlenii-rodoslovnykh-/",
+   "says": "For paid compilation of family histories the page gives this telephone number.",
+   "checked": "2026-12-29",
+   "review_by": "2027-06-29",
+   "status": "verified"
+  },
+  {
+   "id": "ru-penza-ais",
+   "institution": "ru-penza-state-archive",
+   "purpose": [
+    "remote access to archive information system"
+   ],
+   "type": "portal",
+   "address": "https://ais.arhivpnz.ru/Default.aspx",
+   "languages": [
+    "ru"
+   ],
+   "from_abroad": "unknown",
+   "login": "account required",
+   "basis": "https://arhivpnz.ru/upload/documents/259/l3i46cqibxt88rc2ythjqvfwvms3xwa3/%D0%9F%D1%80%D0%B8%D0%BA%D0%B0%D0%B7%20%D0%BF%D0%B5%D1%80%D0%B5%D1%87%D0%B5%D0%BD%D1%8C%201.pdf",
+   "says": "The list of paid services includes remote access to archive documents through an automated information system; the login page offers registration and paid-service details.",
+   "checked": "2026-12-29",
+   "review_by": "2027-06-29",
+   "status": "provisional"
+  },
+  {
+   "id": "ru-vologda-email",
+   "institution": "ru-vologda-state-archive",
+   "purpose": [
+    "record search",
+    "genealogy"
+   ],
+   "type": "email",
+   "address": "gavo@gov35.ru",
+   "languages": [
+    "ru"
+   ],
+   "from_abroad": "unknown",
+   "login": "none",
+   "basis": "https://archive-vologda.ru/requests/genealogy",
+   "says": "Genealogical requests may be sent by e-mail; the archive answers in writing whether the request is accepted and, if not, why.",
+   "checked": "2026-12-29",
+   "review_by": "2027-06-29",
+   "status": "verified"
+  },
+  {
+   "id": "ru-vologda-post",
+   "institution": "ru-vologda-state-archive",
+   "purpose": [
+    "record search",
+    "genealogy"
+   ],
+   "type": "post",
+   "address": "17 Maltseva St., Vologda (postal code not checked)",
+   "languages": [
+    "ru"
+   ],
+   "from_abroad": "unknown",
+   "login": "none",
+   "basis": "https://archive-vologda.ru/requests/genealogy",
+   "says": "Requests may be sent by Russian Post or handed in in person.",
+   "checked": "2026-12-29",
+   "review_by": "2027-06-29",
+   "status": "provisional"
+  },
+  {
+   "id": "ru-vologda-portal",
+   "institution": "ru-vologda-state-archive",
+   "purpose": [
+    "requests"
+   ],
+   "type": "portal",
+   "address": "https://gosarchive.gov35.ru/",
+   "languages": [
+    "ru"
+   ],
+   "from_abroad": "unknown",
+   "login": "account required",
+   "basis": "https://archive-vologda.ru/requests",
+   "says": "The requests page links the regional Archive Service Portal for filing; the portal itself was not opened.",
+   "checked": "2026-12-29",
+   "review_by": "2027-06-29",
+   "status": "provisional"
+  }
+ ],
+ "procedures": [
+  {
+   "id": "ru-penza-genealogy-paid",
+   "institution": "ru-penza-state-archive",
+   "channel": [
+    "ru-penza-phone-genealogy",
+    "ru-penza-email"
+   ],
+   "type": "paid research",
+   "requires": {
+    "eligibility": {
+     "value": "unknown",
+     "basis": ""
+    },
+    "kinship_proof": {
+     "value": "unknown",
+     "basis": ""
+    },
+    "consent": {
+     "value": "unknown",
+     "basis": ""
+    },
+    "identification": {
+     "value": "unknown",
+     "basis": ""
+    },
+    "attachments": {
+     "value": "unknown",
+     "basis": ""
+    },
+    "signature": {
+     "value": "unknown",
+     "basis": ""
+    },
+    "translation": {
+     "value": "unknown",
+     "basis": ""
+    },
+    "fee": {
+     "value": "Price list approved 2024-10-28 (order 94), amended 2025-04-11 (order 18): one-person search in metric or civil books, one event, one year with exact data 1034 RUB; three years 1378 RUB; urgent (10 working days) x2; genealogical reference 3308 RUB per A4 sheet; family tree chart 2068 RUB; scan A4 300-600 dpi 60 RUB per image",
+     "basis": "https://arhivpnz.ru/upload/iblock/033/axvm2ghbhzjblwe3jmjhsddw8jhlev4v/%D0%A0%D0%B0%D1%81%D1%86%D0%B5%D0%BD%D0%BA%D0%B811042025%20(2).pdf"
+    },
+    "payment_from_abroad": {
+     "value": "unknown",
+     "basis": ""
+    },
+    "response_time": {
+     "value": "unknown",
+     "basis": ""
+    }
+   },
+   "form": "",
+   "checked": "2026-12-29",
+   "review_by": "2027-06-29",
+   "status": "provisional"
+  },
+  {
+   "id": "ru-vologda-genealogy",
+   "institution": "ru-vologda-state-archive",
+   "channel": [
+    "ru-vologda-email",
+    "ru-vologda-post"
+   ],
+   "type": "paid research",
+   "requires": {
+    "eligibility": {
+     "value": "Person asked about should be born before 1924; the archive does not search families who lived in other regions",
+     "basis": "https://archive-vologda.ru/requests/genealogy"
+    },
+    "kinship_proof": {
+     "value": "unknown",
+     "basis": ""
+    },
+    "consent": {
+     "value": "unknown",
+     "basis": ""
+    },
+    "identification": {
+     "value": "The request form marks passport or SNILS data as a mandatory field",
+     "basis": "https://archive-vologda.ru/storage/documents/requests-blank-genealogiya-2026.docx"
+    },
+    "attachments": {
+     "value": "unknown",
+     "basis": ""
+    },
+    "signature": {
+     "value": "The form has a signature line and a payment guarantee",
+     "basis": "https://archive-vologda.ru/storage/documents/requests-blank-genealogiya-2026.docx"
+    },
+    "translation": {
+     "value": "unknown",
+     "basis": ""
+    },
+    "fee": {
+     "value": "Genealogical request 6034 RUB per typed page; single birth, marriage or death fact 1742 RUB; generation chart 629 RUB (order 28 of 2026-03-30, in force from 2026-04-01). After acceptance a contract in 2 copies and an advance invoice of 1000 RUB are sent; the reference is issued after payment",
+     "basis": "https://archive-vologda.ru/requests/genealogy"
+    },
+    "payment_from_abroad": {
+     "value": "unknown",
+     "basis": ""
+    },
+    "response_time": {
+     "value": "Usually 18 months from payment of the advance; exact term set in the contract",
+     "basis": "https://archive-vologda.ru/requests/genealogy"
+    }
+   },
+   "form": "ru-vologda-genealogy-request",
+   "checked": "2026-12-29",
+   "review_by": "2027-06-29",
+   "status": "verified"
+  }
+ ],
+ "forms": [
+  {
+   "id": "ru-vologda-genealogy-request",
+   "revision": "observed-2026-12-29",
+   "institution": "ru-vologda-state-archive",
+   "jurisdiction": "Vologda Oblast",
+   "purpose": "genealogical reference request",
+   "language": "ru",
+   "page": "https://archive-vologda.ru/requests/genealogy",
+   "file": "https://archive-vologda.ru/storage/documents/requests-blank-genealogiya-2026.docx",
+   "official_version": "",
+   "effective_from": "",
+   "observed": "2026-12-29",
+   "sha256": "25994e8baf9942a1525807bbe5a6e7aa1fb9e4a176569eb21540d0c872896660",
+   "supersedes": "",
+   "status": "provisional",
+   "fields": {
+    "applicant name and kinship": "first row",
+    "applicant birth date": "required",
+    "identity (passport, SNILS)": "required",
+    "address, phone, e-mail": "required",
+    "reply address": "delivery choice",
+    "person searched": "name and birth date, required",
+    "birth place and church": "village, volost, uyezd or district; church",
+    "parents": "father and mother, required",
+    "signature": "with date and payment guarantee"
+   },
+   "note": "The form header calls the archive a budget institution (BAU VO) while the site and the 2026 price order call it a state-funded institution (KAU VO): the form may predate the change."
+  }
+ ]
+}

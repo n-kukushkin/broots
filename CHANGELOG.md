@@ -1,5 +1,22 @@
 # Changes
 
+## 0.12.0, December 2026
+
+**Four faults of 0.11.0, found by an independent review of the architecture.** All were reproduced, corrected and got tests.
+
+- A book was built although `family.md` and the tree contradicted each other about a father. Now `book` builds nothing until that is settled; `--draft` builds it with a red line on top.
+- Of three places (registers, tree, `family.md`) one was passed over in silence. Now every place that exists is compared, and what is missing or cannot be read is said.
+- The same family name with another given name under one number was not noticed.
+- Two agents that saved the tree at once: the second one overwrote the first. Now whoever has read an older state is refused.
+- A book says from which state of the family it was built, and `check` says when it is out of date.
+
+New:
+
+- **`broots request`: asking an archive.** The agent offers it by itself when a record that probably exists is not online. A draft in the language of the archive with a translation, consents to sending, papers and payment apart from each other and bound to the exact text, a log that survives the window, no second letter for the same question, and what an empty answer does and does not prove. Nothing is sent or paid by the program. Tried on two invented conversations; no real letter has gone out through it.
+- **`broots office`: a directory of institutions, channels, rules and forms,** each with its official page and the day it was seen. Begun with the state archives of Penza and Vologda.
+- **`broots store`: an index in SQLite,** made from the files and never ahead of them. Search in all words, one card with everything that hangs on it, ancestors, SQL that can only ask, earlier versions of files, and one safe way to change several files together. No installation: it is in Python.
+- `broots where` knows Penza and Vologda in Russia: ten rows.
+
 ## 0.11.0, December 2026
 
 An independent review of 0.10.2 found four faults. All were reproduced, corrected and got tests. The same reviewer then tried this version before its release and found fifteen more, and eight in the corrections of those. They are corrected here too.

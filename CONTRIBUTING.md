@@ -29,7 +29,7 @@ A source is accepted when a second person can find it again: the official name, 
 
 ## A country
 
-Copy [the template](broots/guides/countries/TEMPLATE.md) to `broots/guides/countries/NAME.md`, or fill in the form. Carry out one search with it from start to finish, with an invented person or somebody long dead and publicly known, and tell how far it led. For the former Russian Empire and USSR [kinship](https://github.com/DenisSergeevitch/ex-ussr-kinship-research) has detailed guides already: please improve them there.
+A country lives in `broots/modules/COUNTRY/`: guides (begin with [the template](broots/guides/countries/TEMPLATE.md)), `sources.json` (where to look), `holders.json` (who recorded what, and who has it now) and `offices.json` (whom one can write to, how, on which form). Any one of them is a good start; [the fields](docs/MODULES.md#countries-that-come-with-broots). Or fill in the form. Carry out one search with it from start to finish, with an invented person or somebody long dead and publicly known, and tell how far it led. For the former Russian Empire and USSR [kinship](https://github.com/DenisSergeevitch/ex-ussr-kinship-research) has detailed guides already: please improve them there.
 
 ## English only
 

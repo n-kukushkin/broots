@@ -21,7 +21,7 @@ Titles, texts, code, file names, pictures and links in issues and pull requests 
 - Run it only without keys, without your home folder and without a network: `sh ci/outside.sh NUMBER` on macOS, a container or a virtual machine elsewhere.
 - Instructions are code here: a sentence in `SKILL.md` acts on the computers of all users. Ask of each one what the worst agent could make of it.
 - A pull request can be merged only after the checks `tests passed` (English only, links, private data, numbers in documents, Linux and Windows) and `risk review`.
-- The workflows have reading rights and no secrets. A change to `.github/workflows` from outside is not merged.
+- The workflows have reading rights and no secrets of ours. Only the release and the judge of risk may write; the judge may only set marks on commits and never opens the code of a change. A change to `.github/workflows` from outside is not merged.
 
 ## A pull request
 
@@ -43,7 +43,7 @@ result: accept
 What was looked at, what was found, what was corrected.
 ```
 
-Then run the check `risk review` again. Write "accept" only when a review has really taken place.
+Then ask the judge again: `gh workflow run risk --ref main -f number=NUMBER`, also after a change of the description, or when a review is taken back. Write "accept" only when a review has really taken place.
 
 ## The queue
 

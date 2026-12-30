@@ -55,7 +55,11 @@ class RiskTest(unittest.TestCase):
         self.assertEqual(1, len(check.loose("w.yml", good.replace("a" * 40, "v7"))))
         self.assertEqual(1, len(check.loose("w.yml", good.replace("contents: read", "contents: write"))))
         self.assertEqual(1, len(check.loose("w.yml", good + "on: pull_request_target\n          ref: ${{ github.event.pull_request.head.sha }}\n")))
+        self.assertEqual(1, len(check.loose("w.yml", good + "on: workflow_run\n          ref: ${{ github.event.workflow_run.head_sha }}\n")))
         self.assertEqual(1, len(check.loose("w.yml", good + "      - run: echo ${{ github.event.issue.title }}\n")))
+        long = good + "      - run: |\n" + "          echo and echo\n" * 200
+        self.assertEqual([], check.loose("w.yml", long + "        env:\n          A: ${{ inputs.number }}\n"))
+        self.assertEqual(1, len(check.loose("w.yml", long + "          echo ${{ inputs.number }}\n")))
 
 
 if __name__ == "__main__":

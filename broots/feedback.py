@@ -46,6 +46,9 @@ def words(text):
     return re.findall(r"[^\W\d_]{3,}", text)
 
 
+FULL_DATE = re.compile(r"\b\d{1,2}(?:st|nd|rd|th)?[ .]+(?:of )?[^\W\d_]{3,}\.?,? \d{4}\b|\b[^\W\d_]{3,}\.? \d{1,2}(?:st|nd|rd|th)?,? \d{4}\b|\b\d{4}[-/.]\d{1,2}[-/.]\d{1,2}\b|\b\d{1,2}[-/.]\d{1,2}[-/.]\d{4}\b", re.I)
+
+
 def family_words(folder):
     """(names, places, dates) that the record, the tables and the tree of this family hold."""
     names, places, dates = [], [], set()
@@ -92,6 +95,8 @@ def looked_through(text, folder):
     small = " ".join(parts(text))
     must += [f"a name from the family record: {name}" for name in dict.fromkeys(one.strip() for some in names for one in re.split(r"[;|]", some)) if len(parts(name)) > 1 and f" {' '.join(parts(name))} " in f" {small} "]
     must += [f"a date from the family record: {date}" for date in sorted(dates) if date in text]
+    old = [found[0] for found in FULL_DATE.finditer(text) if int(re.search(r"\d{4}", found[0])[0]) < datetime.date.today().year - 1 and found[0] not in dates]
+    must += [f"a full date: {one}. Feedback about a program needs none" for one in dict.fromkeys(old)]
     if re.search(r"[^\x00-\u024f\u2010-\u2027\u20ac]", text):
         must.append("letters that are not English; the project is in English, describe a foreign word instead")
     look = [f"a place from the family record: {word}" for word in dict.fromkeys(capital) if stem(word) in near and stem(word) not in own]

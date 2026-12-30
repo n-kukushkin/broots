@@ -3,6 +3,7 @@ import io
 import tempfile
 import unittest
 import urllib.parse
+from datetime import date
 from pathlib import Path
 from unittest import mock
 
@@ -51,6 +52,12 @@ class FeedbackTest(unittest.TestCase):
             self.assertEqual(["a name from the family record: Al Oak"], feedback.looked_through("about al oak", Path(tmp))[0])
             must, look = feedback.looked_through("an oak table", Path(tmp))
             self.assertEqual(([], 1), (must, len(look)))
+
+    def test_an_old_date_does_not_get_through_however_it_is_written(self):
+        for written in ("May 3, 1890", "3 may 1890", "3rd of May 1890", "1890-05-03", "3.5.1890", "03/05/1890"):
+            with self.subTest(written):
+                self.assertIn("a full date", " ".join(feedback.looked_through(f"it stopped at {written} twice", self.folder)[0]))
+        self.assertEqual([], feedback.looked_through(f"tried on 3 May {date.today().year}, 1890 pages", self.folder)[0])
 
     def test_a_place_is_shown_to_the_person(self):
         code, out, _ = self.run_main("check", self.draft(), text=DRAFT.replace("A book.", "A guide for Tabriz."))

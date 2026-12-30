@@ -22,7 +22,7 @@ Some files there are easy to forget: `requests.jsonl` and `requests/` hold your 
 
 ## When you say what broots was like
 
-Your agent may ask you once how it went. What you answer stays in a file on your computer. If you want to pass it on, you see the complete text first, and `broots feedback` refuses a text with names or full dates from your record; a single name in small letters it only points out, because it may be an ordinary word. It then prints a link to a filled form, and you press the button yourself; or your agent sends it with your GitHub account if you tell it to. There is no other way in which feedback leaves your computer.
+Your agent may ask you once how it went. What you answer stays in a file on your computer. If you want to pass it on, you see the complete text first, and `broots feedback` refuses a text with names from your record, or with any full date before last year; a single name in small letters it only points out, because it may be an ordinary word. It then prints a link to a filled form, and you press the button yourself; or your agent sends it with your GitHub account if you tell it to. There is no other way in which feedback leaves your computer.
 
 ## When you contribute
 

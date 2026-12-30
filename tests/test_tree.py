@@ -206,6 +206,19 @@ class TreeTest(unittest.TestCase):
         self.ok("take", later, "--change", "1-2,5", "--why", "new addresses")
         self.assertEqual([one["change"] for one in json.loads(self.ok("compare", later, "--json"))], ["changed"] * 2)
 
+    def test_what_many_pictures_share_does_not_tell_which_one_it_is(self):
+        def changed(place, below, name):
+            self.folder = Path(tempfile.mkdtemp(dir=self.folder))
+            photo = lambda address: OAK.replace("1 FAMC @F1@\n", f"1 OBJE\n2 FILE https://example.org/{address}\n{below}1 FAMC @F1@\n", 1)
+            self.ok("import", self.file("a.ged", photo("x/a.jpg")))
+            return [one.get("address_only", False) for one in json.loads(self.ok("compare", self.file("b.ged", photo(f"{place}/{name}.jpg")), "--json"))]
+
+        for below in ("", "3 FORM jpg\n4 TYPE photo\n", "2 FORM jpg\n2 _PRIM Y\n2 _POSITION 1 2 30 40\n", "3 FORM jpg\n4 MEDI photo\n"):
+            with self.subTest(below):
+                self.assertEqual(changed("x", below, "b"), [False])
+                self.assertEqual(changed("y", below, "a"), [True])
+        self.assertEqual(changed("x", "2 TITL At the gate\n", "b"), [True])
+
     def test_another_tree_is_not_compared(self):
         other = OAK.replace("@I1@", "@X1@").replace("@I2@", "@X2@").replace("@I3@", "@X3@")
         self.assertIn("another tree", self.run_tree("compare", self.file("two.ged", other))[2])

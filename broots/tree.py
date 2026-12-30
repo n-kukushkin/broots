@@ -43,6 +43,7 @@ POINTERS = {"HUSB": "INDI", "WIFE": "INDI", "CHIL": "INDI", "FAMC": "FAM", "FAMS
 # When the outside program last touched a record says nothing about the family.
 NOISE = {"_UPD", "CHAN", "RIN"}
 WEB = re.compile(r"https?://", re.I)
+NO_NAME = {"FORM", "TYPE", "MEDI", "_POSITION"}  # said of a picture, but many pictures share it
 WORDS = {"BIRT": "born", "DEAT": "died", "NAME": "name", "MARR": "married", "DIV": "divorced", "BURI": "buried", "CHR": "christened", "BAPM": "baptised",
          "RESI": "lived", "OCCU": "work", "NOTE": "note", "SEX": "sex", "OBJE": "picture", "SOUR": "source", "EVEN": "event",
          "CHIL": "child", "HUSB": "husband", "WIFE": "wife", "FAMC": "child in family", "FAMS": "partner in family"}
@@ -362,7 +363,7 @@ def without_address(what):
         if node.tag == "FILE" and WEB.match(node.value):
             names.append(re.split(r"[?#]", node.value)[0].rstrip("/").rpartition("/")[2])
             node.value = ""
-        elif node.value and node.tag != "FORM":
+        elif len(node.value.strip()) > 2 and node.tag not in NO_NAME:  # nor do marks such as "Y" tell which picture it is
             rest.append(node.value)
         for kid in node.kids:
             clear(kid)

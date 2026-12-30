@@ -31,8 +31,14 @@ TOOLS=$(dirname "$(xcrun --find git 2>/dev/null || command -v git)")
 cd "$WORK/change"
 # The checks themselves come from here, the change cannot weaken them.
 test ! -L ci || { echo "the change makes ci a link: refused" >&2; exit 2; }
-rm -rf ci/check.py
-cp "$REPO/ci/check.py" ci/check.py
-for step in "ci/check.py" "-m unittest discover -s tests"; do
-  env -i PATH="$TOOLS:$PATH" HOME="$WORK/home" TMPDIR="$WORK/tmp" LANG=en_US.UTF-8 sandbox-exec -f "$WORK/profile" python3 -B $step
-done
+for one in check facts risk; do rm -rf "ci/$one.py"; cp "$REPO/ci/$one.py" "ci/$one.py"; done
+run() {
+  env -i PATH="$TOOLS:$PATH" HOME="$WORK/home" TMPDIR="$WORK/tmp" LANG=en_US.UTF-8 sandbox-exec -f "$WORK/profile" python3 -B "$@"
+}
+run ci/check.py
+run -m unittest discover -s tests
+# Once more with our own tests. One that fails here was changed by the change: read why.
+test ! -L tests || { echo "the change makes tests a link: refused" >&2; exit 2; }
+rm -rf tests; cp -R "$REPO/tests" tests
+echo "Now with the tests from here:"
+run -m unittest discover -s tests

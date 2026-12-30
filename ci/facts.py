@@ -1,10 +1,12 @@
-"""Numbers and names that the documents take from the program: python3 ci/facts.py [--write]
+"""Numbers and names that the documents take from the program: python3 ci/facts.py [--write] [--touched REVISION]
 
 In a Markdown file <!--tests-->450<!--/--> is filled in from here, so nobody counts by hand and nobody copies. ci/check.py refuses a file that is not up to
 date. It also looks whether every command that a document names exists, and whether all manifests name the same version.
+--touched v0.12.0 lists what has changed since then and which documents and pictures speak of it. Nothing listed: no editor is needed.
 """
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -61,7 +63,35 @@ def problems():
     return found
 
 
+# What a program draws or prints that stands in a picture, and who makes the picture.
+SHOWN = {"ci/demo.py, the book and its pictures": r"broots/(?:book|chapters|charts|look|prose|names|kin)\.py|broots/land\.json|examples/ancona-rosario/",
+         "ci/pictures.py, letter.png": r"broots/(?:inquiry|offices)\.py", "ci/pictures.py, continue.png": r"broots/(?:brief|nextstep)\.py|examples/ancona-rosario/"}
+
+
+def touched(since, names=None):
+    """{changed program: [documents that name it]}, [pictures to look at again]"""
+    if names is None:
+        names = subprocess.run(["git", "diff", "--name-only", f"{since}...HEAD"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=True).stdout.split()
+    documents = {path.relative_to(ROOT).as_posix(): path.read_text(encoding="utf-8") for path in texts() if path.name != "CHANGELOG.md"}
+    modules = {}
+    for command, module in COMMANDS.items():
+        modules.setdefault(module.__module__.rpartition(".")[2], []).append(command)
+    found = {}
+    for name in names:
+        if not re.match(r"broots/.+\.(?:py|json|md)$|SKILL\.md$|run\.py$", name):
+            continue
+        stem = Path(name).stem
+        words = [re.escape(name), re.escape(Path(name).name), *(rf"(?:broots|run\.py) {one}\b" for one in modules.get(stem, []))]
+        found[name] = sorted(one for one, text in documents.items() if one != name and re.search("|".join(words), text))
+    return found, [picture for picture, pattern in SHOWN.items() if any(re.match(pattern, name) for name in names)]
+
+
 if __name__ == "__main__":
+    if "--touched" in sys.argv:
+        programs, pictures = touched(sys.argv[sys.argv.index("--touched") + 1])
+        print("\n".join(f"{name}: {', '.join(where) or 'no document names it'}" for name, where in programs.items()) or "nothing that users or documents see has changed")
+        print("Look again: " + "; ".join(pictures) if pictures else "No picture shows it.")
+        sys.exit()
     if "--write" in sys.argv:
         for one in texts():
             before = one.read_text(encoding="utf-8")

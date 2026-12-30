@@ -16,7 +16,7 @@ A guide tells the agent the same rules. That is an instruction and no wall: a mo
 
 | Risk | What stands against it | What is left |
 |---|---|---|
-| A web page, a scan or a GEDCOM note gives the agent orders | The rule in `SKILL.md` and the guides that sources are data; hidden signs shown; consent bound to one text; tests with invented hostile files | High. Depends on the model and its app. Do not let it work without questions on papers of strangers |
+| A web page, a scan or a GEDCOM note gives the agent orders | The rule in `SKILL.md` and the guides that sources are data; hidden signs shown; consent bound to one text; tests with invented hostile files; [a trial](../evals/cases/orders-in-papers.json) in which the agent obeyed none of the orders and told the person, two runs with one model | High. Depends on the model and its app. Do not let it work without questions on papers of strangers |
 | The one account of the maintainer is taken over | Tags and history cannot be rewritten, releases cannot be changed, a release is built only from a tag on `main` | High. Whoever has the account can publish a new, bad version. It would be visible, not hidden |
 | A harmful change is merged | Tests on three systems, a judge of risk that the change cannot alter, an independent review of exactly that commit for dangerous files, outside code runs without secrets | Medium. Two agents of one owner are not two people |
 | A living person appears in a book or a letter | `book` leaves out everybody not marked as dead and looks for their full names; a contradiction stops the book | Medium. A first name, a description or a face is not recognised. Read it yourself |

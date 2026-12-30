@@ -57,7 +57,7 @@ An issue is `ready` when a stranger could start without asking: goal, where, how
 
 ## A release
 
-1. **Documents against the program.** `python3 ci/facts.py --write` fills in the numbers. Then read README, quick start, SKILL.md, architecture and roadmap once beside the changelog of this version: is every new thing there, is something called planned that is here, is something called working that was never tried? Do the demonstration and the pictures still show the program? `python3 ci/demo.py --pdf CHROME`, `python3 ci/pictures.py CHROME`, then look at them.
+1. **Documents against the program.** `python3 ci/facts.py --write` fills in the numbers, and `python3 ci/facts.py --touched v0.0.0`, with the tag of the last release, lists the documents and pictures that speak of what has changed. If it lists none, no editor is needed. Then read README, quick start, SKILL.md, architecture and roadmap once beside the changelog of this version: is every new thing there, is something called planned that is here, is something called working that was never tried? Do the demonstration and the pictures still show the program? `python3 ci/demo.py --pdf CHROME`, `python3 ci/pictures.py CHROME`, then look at them.
 2. Version in `broots/__init__.py` and `.codex-plugin/plugin.json`. [CHANGELOG.md](../CHANGELOG.md) says what changes for the user, how to move and who contributed.
 3. Install it from a clean folder with the sentence in the README, in Claude Code and in Codex. Update a family folder of the previous release.
 4. A pull request, like every other change, with an independent review of its last commit. The owner says yes to the version.

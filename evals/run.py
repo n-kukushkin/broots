@@ -70,6 +70,7 @@ def main():
     if case.get("files"):
         shutil.copytree(ROOT / case["files"], family / "archive")
     for name, text in case.get("family", {}).items():
+        (family / name).parent.mkdir(parents=True, exist_ok=True)
         (family / name).write_text(text, encoding="utf-8")
     args.model = args.model or ("sonnet" if args.agent == "claude" else "")
     session, cost, seconds, costs, replies, lines = None, 0, 0, {}, [], [f"# {args.case}, {args.agent} {args.model}\n"]

@@ -26,6 +26,10 @@ ALLOWED_EMAIL = re.compile(r"(?:noreply@anthropic\.com|git@github\.com|[^@]+@use
 TIME_ZONE = re.compile(r"^(?:(?:author|committer|tagger) .*|Date: .*) (?!\+0000)[+-]\d{4}\r?$", re.M)
 
 
+FULL_DATE = re.compile(r"\b\d{1,2}(?:st|nd|rd|th)?[\s.,/-]+(?:of )?[^\W\d_]{3,}[\s.,/-]+\d{4}\b|\b[^\W\d_]{3,}[\s.,/-]+\d{1,2}(?:st|nd|rd|th)?[\s.,/-]+\d{4}\b"
+                       r"|\b\d{4}[\s.,/-]+(?:[^\W\d_]{3,}|\d{1,2})[\s.,/-]+\d{1,2}\b|\b\d{1,2}[\s./-]+\d{1,2}[\s./-]+\d{4}\b", re.I)
+
+
 class PrivacyError(Exception):
     pass
 
@@ -168,13 +172,25 @@ def main(argv=None):
     parser.add_argument("--terms", default=os.environ.get("BROOTS_PRIVATE_TERMS"))
     parser.add_argument("--generic-only", action="store_true", help="for public CI, where no private list exists")
     parser.add_argument("--no-history", action="store_true", help="skip earlier commits, authors and messages")
+    parser.add_argument("--sharing", action="store_true", help="review individual family texts or HTML exports before sharing")
     args = parser.parse_args(argv)
+    if args.sharing and not args.paths:
+        print("error: --sharing needs individual files", file=sys.stderr)
+        return 2
     if not args.terms and not args.generic_only:
         print("error: set BROOTS_PRIVATE_TERMS or pass --terms (or --generic-only)", file=sys.stderr)
         return 2
     try:
         terms = load_terms(args.terms) if args.terms else []
-        if args.paths:
+        if args.sharing:
+            from .sharing import review
+            checked, findings = len(args.paths), []
+            for index, name in enumerate(args.paths, 1):
+                path = Path(name)
+                if args.terms and path.samefile(args.terms):
+                    raise PrivacyError("private list included")
+                findings.extend(f"item {index}: {label}" for label in review(path, terms))
+        elif args.paths:
             files = [path for name in args.paths for path in below(Path(name))]
             if args.terms and Path(args.terms).resolve() in [path.resolve() for path in files]:
                 raise PrivacyError("the private term list is among the files; move it out")
@@ -191,6 +207,9 @@ def main(argv=None):
         if not checked:
             raise PrivacyError("no file was checked. Git may ignore them all, as in a family folder: name the files or the folder")
     except (OSError, ValueError, re.error, PrivacyError) as error:
+        if args.sharing:
+            print("error: check the private list and input files, review incomplete", file=sys.stderr)
+            return 2
         print(f"error: {error}", file=sys.stderr)
         return 2
     print("\n".join(findings + [f"checked {checked} items, {len(findings)} findings"]))

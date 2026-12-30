@@ -65,3 +65,18 @@ What each part is allowed to do: `request`, `tree`, `case`, `book`, `start`, `up
 |---|---|
 | `broots tasks` | Lists open tasks of this project for people and agents who want to help |
 | `broots upstream` | Pins other projects to a tested version, checks a new one before an update and rolls back |
+
+## Review a family export before sharing
+
+Run `broots privacy --sharing --terms ~/private-words.txt story.txt book.html`.
+Keep the private list outside the files you share, with one name or word stem per line.
+Use `--generic-only` if you have no list. Supply individual files in the order you want to check them.
+The report uses item numbers in that order and never quotes an input line.
+Exit 0 means no pattern matched, 1 means inspect the findings, and 2 means the check failed.
+
+This extra check looks for date-like text within the last 110 years, English birth labels with a year,
+and a few street address patterns. Dates can refer to deceased people or archive events.
+For HTML with an .html or .htm extension it also checks decoded entities and joins inline text.
+The reported line can be the start of the enclosing block. A finding may appear at both locations.
+Use UTF-8 text. Review PDFs, photos, metadata, names, consent and other languages yourself.
+A clean report cannot establish that a file is safe to share. The default Git check is unchanged.

@@ -1,0 +1,68 @@
+import contextlib
+import io
+import tempfile
+import unittest
+from pathlib import Path
+
+from broots import privacy, sharing
+
+
+class SharingTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.folder = Path(temporary.name)
+        self.terms = self.folder / "terms"
+        self.terms.write_text("Sampleton", encoding="utf-8")
+
+    def run_check(self, *files):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+            code = privacy.main(["--sharing", "--terms", str(self.terms), *map(str, files)])
+        report = output.getvalue()
+        for private in ("Sampleton", "Imaginary", "2015", "0187", str(self.folder)):
+            self.assertNotIn(private, report)
+        return code, report
+
+    def test_text_and_filename(self):
+        path = self.folder / "Sampleton.txt"
+        path.write_text("2015-02-03\n42 Imaginary Road\n+1 202 555 0187", encoding="utf-8")
+        code, report = self.run_check(path)
+        self.assertEqual(code, 1)
+        for label in ("check the file name", "line 1: possible recent full date",
+                      "line 2: possible street address", "line 3: phone number"):
+            self.assertIn(label, report)
+
+    def test_html_including_attributes(self):
+        path = self.folder / "book.html"
+        path.write_text('<p>Sam<b>ple</b>ton born\n<i>2015</i></p>\n'
+                        '<img alt="42 Imaginary R&#111;ad">', encoding="utf-8")
+        code, report = self.run_check(path)
+        self.assertEqual(code, 1)
+        self.assertIn("line 1: private term", report)
+        self.assertIn("line 1: possible recent birth", report)
+        self.assertIn("line 3: possible street address", report)
+
+    def test_dates(self):
+        for value in ("2 March 1916", "03/02/2015", "DOB: 2026", "born in 2000"):
+            self.assertTrue(list(sharing.signals(value, [], 2026)), value)
+        for value in ("2 March 1915", "born 1850", "2027-01-01", "Box 2015"):
+            self.assertFalse(list(sharing.signals(value, [], 2026)), value)
+
+    def test_no_repository_fallback_or_path_leak(self):
+        for args in ([], [self.terms], [self.folder / "Sampleton"]):
+            self.assertEqual(self.run_check(*args)[0], 2)
+
+    def test_files_are_numbered_in_argument_order(self):
+        first = self.folder / "story.txt"
+        first.write_text("Born in 1850", encoding="utf-8")
+        self.assertEqual(self.run_check(first)[0], 0)
+        second = self.folder / "book.pdf"
+        second.write_bytes(b"%PDF-1.7")
+        code, report = self.run_check(first, second)
+        self.assertEqual(code, 1)
+        self.assertIn("item 2: empty or unsupported file", report)
+        self.assertEqual(self.run_check(self.folder)[0], 1)
+
+    def test_repository_rules_unchanged(self):
+        self.assertFalse(list(privacy.scan_text("2015-02-03, 42 Imaginary Road", [])))

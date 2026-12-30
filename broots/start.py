@@ -149,8 +149,13 @@ def update(argv=None):
     parser = argparse.ArgumentParser(prog="broots update", description="Bring a family folder to this version of broots. "
                                      "Your record, stories, documents and every instruction you changed stay as they are; the programs in .broots are replaced.")
     parser.add_argument("folder")
+    parser.add_argument("--plan", action="store_true", help="compare program manifests locally, print JSON and change nothing")
     args = parser.parse_args(argv)
     try:
+        if args.plan:
+            from .update_plan import plan
+            print(json.dumps(plan(args.folder), sort_keys=True))
+            return 0
         folder, kept = bring_up_to_date(args.folder)
     except (OSError, ValueError, KeyError) as error:
         return failed("update", error)

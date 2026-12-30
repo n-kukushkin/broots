@@ -14,3 +14,36 @@ New files that an older version does not know: `requests.jsonl`, `changes.jsonl`
 **Back to 0.11.0:** install that version again. It reads `family.md`, the registers and the tree that 0.12.0 has written. It does not know the letters in `requests.jsonl`, and does not notice when two programs write at once.
 
 **Before a change of a format** the change needs: a reader for the old form, a trial with a folder written by the last released version, the way back, and a line in this table. A copy of the family folder before the update is always right; it holds everything.
+
+## A read-only check before updating
+
+From a separate, trusted candidate checkout run
+`python3 run.py update --plan FOLDER`. This prints JSON and neither downloads
+nor installs a release. It checks the installed manifest against the candidate
+package and checks local files at candidate paths. It never opens a path just
+because an old manifest names it. Removed paths are counted, not inspected.
+It does not inspect stories, scans or family records. It does not authenticate
+a checkout, prove that an update is safe or verify a backup.
+
+## Proposed automatic checks for a long-running case
+
+1. At the start of a session, at most weekly, check release metadata if enabled.
+   Select an explicitly allowed channel. Include pre-releases only by opt-in.
+   Pin the approved tag and full commit outside the family archive. Never run
+   the product development branch against a live family by default.
+2. Stage a trusted candidate separately. Check its revision against the pin
+   and run the plan above. A version string alone cannot identify the program.
+   A different build under the same version, a downgrade, missing files, local
+   edits, removed paths or an unreadable manifest require review. An unmanaged
+   archive needs a separate pilot. Do not initialize it automatically.
+3. With a verified backup, run the candidate on invented records first. Only
+   the family operator may repeat on an approved minimal copy. Compare counts,
+   stable IDs, evidence links, privacy filtering and known answers. Share only
+   aggregate results and fictional reproductions with product maintainers.
+4. After explicit approval and with writers stopped, switch only the tested
+   component. Keep the previous pin and a restorable snapshot. Check again
+   before resuming writes. On failure revert the program and verify the old
+   data. Never overwrite work added since a snapshot.
+
+Only the local plan is implemented here. Scheduling, release verification,
+switching and restoration are operator responsibilities.

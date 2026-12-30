@@ -43,7 +43,11 @@ def stem(word):
 
 
 def words(text):
-    return re.findall(r"[^\W\d_]{3,}", text)
+    return re.findall(r"[^\W\d_]{2,}", text)  # Li and Ng are whole names
+
+
+FULL_DATE = re.compile(r"\b\d{1,2}(?:st|nd|rd|th)?[\s.,/-]+(?:of )?[^\W\d_]{3,}[\s.,/-]+\d{4}\b|\b[^\W\d_]{3,}[\s.,/-]+\d{1,2}(?:st|nd|rd|th)?[\s.,/-]+\d{4}\b"
+                       r"|\b\d{4}[\s.,/-]+(?:[^\W\d_]{3,}|\d{1,2})[\s.,/-]+\d{1,2}\b|\b\d{1,2}[\s./-]+\d{1,2}[\s./-]+\d{4}\b", re.I)
 
 
 def family_words(folder):
@@ -88,10 +92,16 @@ def looked_through(text, folder):
     capital = [word for word in words(text) if word[0].isupper()]
     must = [f"line {number}: {label}" for number, label in scan_text(text, [])]
     must += [f"a name from the family record: {word}" for word in dict.fromkeys(capital) if stem(word) in own]
+    parts = lambda some: [stem(word) for word in re.findall(r"[^\W\d_]+", some)]  # also "Li"
+    small = " ".join(parts(text))
+    must += [f"a name from the family record: {name}" for name in dict.fromkeys(one.strip() for some in names for one in re.split(r"[;|]", some)) if len(parts(name)) > 1 and f" {' '.join(parts(name))} " in f" {small} "]
     must += [f"a date from the family record: {date}" for date in sorted(dates) if date in text]
+    old = [found[0] for found in FULL_DATE.finditer(text) if int(re.search(r"\d{4}", found[0])[0]) < datetime.date.today().year - 1 and found[0] not in dates]
+    must += [f"a full date: {one}. Feedback about a program needs none" for one in dict.fromkeys(old)]
     if re.search(r"[^\x00-\u024f\u2010-\u2027\u20ac]", text):
         must.append("letters that are not English; the project is in English, describe a foreign word instead")
     look = [f"a place from the family record: {word}" for word in dict.fromkeys(capital) if stem(word) in near and stem(word) not in own]
+    look += [f"a small word that is also a name in the family record: {word}" for word in dict.fromkeys(words(text)) if word[0].islower() and stem(word) in own]
     return must, look
 
 

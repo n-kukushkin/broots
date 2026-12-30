@@ -7,6 +7,7 @@ import urllib.parse
 from html.parser import HTMLParser
 from pathlib import Path
 
+from .textio import bounded
 from .chapters import Chapter, is_person_file, number
 from .evidence import SAFE_ID, clean, read_rows, relations, split_ids, standing
 from .names import FIELD, RENAMED, fold, mentions, mentions_anywhere, name_pairs, name_words, run_together, spelled_out
@@ -296,7 +297,11 @@ class Case:
                 self.notes.append(f"documents/{path.name}: left out, "
                                   + ("one picture for a document is enough" if path.stem in pictures else "no such document is shown"))
                 continue
-            data = path.read_bytes()
+            try:
+                data = bounded(path, 60_000_000)
+            except ValueError as error:
+                self.notes.append(f"documents/{path.name}: left out, {error}")
+                continue
             text = ""
             if kind == "svg+xml":
                 try:

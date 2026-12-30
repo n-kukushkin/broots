@@ -38,12 +38,24 @@ class AboutTest(unittest.TestCase):
 
     def test_only_a_newer_version_is_an_update(self):
         def told(newest):
-            with mock.patch.object(about, "newest", return_value=(newest, "")):
+            with mock.patch.object(about, "newest", return_value=(newest, "", "")):
                 return about.shown(about.look(online=True))
         self.assertIn("nothing to update", told(__version__))
         self.assertIn("nothing to update", told("0.0.9"))
         self.assertIn("update by", told("99.10.0"))
         self.assertGreater(about.number("0.10.0"), about.number("0.9.1"))
+
+    def test_a_withdrawn_version_says_stop_and_the_page_is_never_run(self):
+        self.assertEqual("It lost files.", about.withdrawn('WITHDRAWN = {"1.0.0": "It lost files."}\n', "1.0.0"))
+        self.assertEqual("", about.withdrawn('WITHDRAWN = {"1.0.0": "It lost files."}\n', "1.0.1"))
+        self.assertEqual("It lost files.", about.withdrawn('WITHDRAWN = {  # sad\n    "1.0.0": "It lost files.",\n}  # more\n', "1.0.0"))
+        self.assertEqual("It lost files.", about.withdrawn('WITHDRAWN: dict = {"1.0.0": "It lost files."}\n', "1.0.0"))
+        for bad in ('WITHDRAWN = {"1.0.0"}\n', 'WITHDRAWN = {"1.0.0": __import__("os").getcwd()}\n', "", "WITHDRAWN = ("):
+            with self.subTest(bad), self.assertRaises((ValueError, SyntaxError, AttributeError)):
+                about.withdrawn(bad, "1.0.0")
+        self.assertEqual("", about.withdrawn((ROOT / "broots" / "__init__.py").read_text(encoding="utf-8"), __version__))
+        with mock.patch.object(about, "newest", return_value=("9.0.0", "", "It lost files.")):
+            self.assertTrue(about.shown(about.look(online=True)).startswith(f"STOP: broots {__version__} was withdrawn"))
 
     def test_notes_that_do_not_exist_are_not_promised(self):
         with tempfile.TemporaryDirectory() as tmp:

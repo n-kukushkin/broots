@@ -1,0 +1,36 @@
+# How dangerous is this change, and has somebody independent looked at exactly this commit?
+# pull_request_target takes this file and ci/risk.py from main, so a change cannot loosen its own judge. For the same reason
+# nothing of the change is ever checked out here: its files and reviews come as data from the interface of GitHub.
+name: risk
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited]
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: risk-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  risk:
+    name: risk review
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PULL: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          AUTHOR: ${{ github.event.pull_request.author_association }}
+        run: |
+          set -eu
+          gh api --paginate --slurp "$PULL/files?per_page=100" > "$RUNNER_TEMP/files.json"
+          gh api --paginate --slurp "$PULL/reviews?per_page=100" > "$RUNNER_TEMP/reviews.json"
+          gh api "$PULL" --jq '.body | tojson' > "$RUNNER_TEMP/body.json"
+          test "$(gh api "$PULL" --jq .head.sha)" = "$HEAD" || { echo "a newer commit has arrived"; exit 1; }
+          python3 -I -B ci/risk.py --files "$RUNNER_TEMP/files.json" --reviews "$RUNNER_TEMP/reviews.json" --body "$RUNNER_TEMP/body.json" --head "$HEAD" --author "$AUTHOR" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash

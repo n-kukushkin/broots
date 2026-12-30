@@ -1,2 +1,47 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>broots</title><meta http-equiv="refresh" content="0; url=demo/"></head><body><a href="demo/">The demonstration book of broots</a></body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>broots: find out who your ancestors were</title>
+<meta name="description" content="Start with a name. An AI agent with broots asks, searches, keeps proof apart from stories, and makes a book of your family. Free and open source.">
+<meta property="og:title" content="broots: find out who your ancestors were"><meta property="og:description" content="Start with anything. Even just a name.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://n-kukushkin.github.io/broots/"><meta property="og:image" content="https://n-kukushkin.github.io/broots/images/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}body{margin:0;font:1.15rem/1.6 Georgia,serif;color:#23262c;background:#fffdf8}a{color:#1f5a6b}img{display:block;max-width:100%;height:auto}
+header{background:#1f3a44;color:#fbf3e2;padding:3.5rem 1.25rem}main>section,header>div,footer{max-width:62rem;margin:auto}
+h1{font-weight:400;font-size:clamp(2rem,6vw,3.4rem);line-height:1.1;margin:0 0 1rem}h2{font-weight:400;font-size:1.8rem;line-height:1.2;margin:0 0 .6rem}
+header p{max-width:38rem;margin:0 0 1.5rem}.go a{display:inline-block;padding:.7rem 1.2rem;border-radius:.6rem;margin:0 .6rem .6rem 0;text-decoration:none;background:#e8b04a;color:#23262c}
+.go a+a{background:none;color:#fbf3e2;border:1px solid #7f979f}main>section{padding:2.8rem 1.25rem;border-bottom:1px solid #e9dfc8}main img{border-radius:.8rem;margin:1.2rem 0;border:1px solid #e9dfc8}
+.send{background:#e9dfc8;border-radius:.8rem;padding:1rem 1.2rem;margin:1rem 0;overflow-wrap:anywhere}.copy{font:600 .95rem system-ui,sans-serif;background:#1f3a44;color:#fbf3e2;border:0;border-radius:.5rem;padding:.45rem .9rem;margin-left:.4rem;cursor:pointer}.copy:focus-visible{outline:3px solid #e8b04a;outline-offset:3px}.soft{color:#5d6670;font:.95rem/1.5 system-ui,sans-serif}li{margin:.35rem 0}
+footer{padding:2rem 1.25rem}a:focus-visible{outline:3px solid #e8b04a;outline-offset:3px}
+</style></head><body>
+<header><div><h1>Find out who your ancestors were</h1>
+<p>Start with anything, even just a name. An AI app with broots asks, searches, keeps proof apart from family stories, and makes a book of what it finds. Free and open source.</p>
+<p class="go"><a href="#start">Start</a><a href="demo/">See a finished book</a></p></div></header>
+<main>
+<section><h2>Open the book first</h2>
+<p>This is what you get in the end: stories, with the tree, the map and the documents behind them. Click a phrase, and its source opens.</p>
+<a href="demo/#c-the-ship-called-katarin"><img src="images/story.png" alt="A page of the story The Ship Called Katarin" width="900" loading="lazy"></a>
+<ul><li><a href="demo/#c-the-ship-called-katarin">The Ship Called Katarin</a>: a ship that nobody could find</li>
+<li><a href="demo/#c-the-ship-nobody-could-find">The same story for children</a></li><li><a href="demo/#c-with-a-son-luigi">With a Son Luigi</a>: an investigation that ends with a question</li>
+<li><a href="demo/family-book.pdf">The whole book as a PDF</a></li></ul>
+<p class="soft">The family is invented, the papers are drawn, the portraits are illustrations.</p></section>
+<section><h2>When a record is not online</h2>
+<p>One can simply write to an archive. The agent offers it, writes in the language of the archive, and gives you a translation. broots itself sends nothing.</p>
+<img src="images/letter.png" alt="A letter to a town hall beside its four steps: offered, written but not sent, you said yes, sent by you" width="1280" loading="lazy">
+<p class="soft">New. No real letter has gone through it yet.</p></section>
+<section><h2>When you come back after a year</h2>
+<p>The research lives in your folder, not in the memory of a chat.</p>
+<img src="images/continue.png" alt="After the word Continue the agent names the question, what is known, what is open and the next step" width="1280" loading="lazy">
+<p><a href="https://github.com/n-kukushkin/broots/blob/main/docs/SCENARIOS.md">Six conversations</a>: with only a name, with an untidy archive, with a grandmother who remembers.</p></section>
+<section id="start"><h2>Start</h2>
+<ol><li><b>Get the app.</b> With a paid Claude plan: <a href="https://claude.com/download">the Claude app</a>. With ChatGPT: <a href="https://chatgpt.com/download/">the ChatGPT app</a>, Codex is inside.</li>
+<li><b>Make a new, empty folder,</b> for example &ldquo;Family&rdquo;.</li>
+<li><b>Open that folder in the app.</b> In Claude: Code, then Local, then Open folder. In ChatGPT: choose Codex and open the folder there.</li>
+<li><b>Send this:</b></li></ol>
+<p class="send"><span>Install broots from https://github.com/n-kukushkin/broots and help me discover my family history.</span> <button type="button" class="copy" aria-live="polite">Copy</button></p>
+<p>The app may ask before it downloads broots and saves files. Your record stays in your folder; the company that runs the AI receives what the agent reads. <a href="https://github.com/n-kukushkin/broots/blob/main/PRIVACY.md">Privacy</a>, <a href="https://github.com/n-kukushkin/broots/blob/main/docs/INSTALL.md">help and other ways to install</a>.</p>
+<p class="soft">Early Access. We tried it on a Mac, with Claude Code and Codex in the terminal, not yet in the desktop apps or on Windows. An ancestor may not be found: many records are not online. <a href="https://github.com/n-kukushkin/broots/blob/main/docs/TESTED.md">What exactly was tested</a>.</p></section>
+</main><footer class="soft"><a href="https://github.com/n-kukushkin/broots">broots on GitHub</a>, for developers and agents, too. Apache License 2.0.</footer><script>for(const button of document.querySelectorAll(".copy"))button.onclick=async()=>{const line=button.previousElementSibling;let done=true;
+try{await navigator.clipboard.writeText(line.textContent)}catch(error){getSelection().selectAllChildren(line);done=document.execCommand("copy")}
+button.textContent=done?"Copied":"Select and copy";setTimeout(()=>button.textContent="Copy",2500)}</script>
+</body></html>

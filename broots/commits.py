@@ -93,6 +93,10 @@ def finished(before, place):
 
 def recover(folder):
     for place in (Path(folder), Path(folder) / "tree"):
+        if place.name == "tree" and place.is_symlink():
+            if (place / ".before" / "whole").exists():
+                raise ValueError(f"{place} is a link to another folder in which a change was not finished; nothing was touched there. Open that folder itself")
+            continue  # what lies there belongs to another folder
         before, old = inside(place, ".before"), {}
         if (before / "whole").exists():
             try:

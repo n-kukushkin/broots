@@ -3,6 +3,7 @@ import io
 import tempfile
 import unittest
 import urllib.parse
+from datetime import date
 from pathlib import Path
 from unittest import mock
 
@@ -41,6 +42,33 @@ class FeedbackTest(unittest.TestCase):
                 code, out, err = self.run_main("check", self.draft(), text=DRAFT.replace("A book.", f"A book {words}."))
                 self.assertEqual((code, out), (2, ""))
                 self.assertIn("must go", err)
+
+    def test_a_full_name_in_small_letters_does_not_get_through(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "family.md").write_text("# Family\n\n## People\n\n### P-1 Ada Oak\n- living: unknown\n", encoding="utf-8")
+            self.assertIn("a name from the family record: Ada Oak", feedback.looked_through("it lost ada oak twice", Path(tmp))[0])
+            Path(tmp, "people.csv").write_text("id,name,names_as_written\n1,Jo Li,Ada Elm;Al Oak\n", encoding="utf-8")
+            self.assertEqual(["a name from the family record: Jo Li"], feedback.looked_through("about jo li", Path(tmp))[0])
+            self.assertEqual(["a name from the family record: Al Oak"], feedback.looked_through("about al oak", Path(tmp))[0])
+            must, look = feedback.looked_through("an oak table", Path(tmp))
+            self.assertEqual(([], 1), (must, len(look)))
+
+    def test_a_short_name_is_a_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "family.md").write_text("# Family\n\n## People\n\n### P-1 Li\n- living: unknown\n", encoding="utf-8")
+            self.assertEqual(["a name from the family record: Li"], feedback.looked_through("Li", Path(tmp))[0])
+            self.assertEqual(1, len(feedback.looked_through("li", Path(tmp))[1]))
+            for name in ("Natalie", "Gavrilova", "Andreyev", "Marie-Louise", "M\u00fcller", "Ng"):
+                Path(tmp, "family.md").write_text(f"# Family\n\n## People\n\n### P-1 {name}\n- living: unknown\n", encoding="utf-8")
+                with self.subTest(name):
+                    self.assertTrue(feedback.looked_through(name, Path(tmp))[0])
+                    self.assertTrue(any(feedback.looked_through(name.casefold(), Path(tmp))))
+
+    def test_an_old_date_does_not_get_through_however_it_is_written(self):
+        for written in ("May 3, 1890", "3 may 1890", "3rd of May 1890", "1890-05-03", "3.5.1890", "03/05/1890", "03-May-1890", "May 3,1890", "1890 May 3", "3 May  1890"):
+            with self.subTest(written):
+                self.assertIn("a full date", " ".join(feedback.looked_through(f"it stopped at {written} twice", self.folder)[0]))
+        self.assertEqual([], feedback.looked_through(f"tried on 3 May {date.today().year}, 1890 pages", self.folder)[0])
 
     def test_a_place_is_shown_to_the_person(self):
         code, out, _ = self.run_main("check", self.draft(), text=DRAFT.replace("A book.", "A guide for Tabriz."))

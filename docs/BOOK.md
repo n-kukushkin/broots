@@ -1,13 +1,6 @@
 # The family book
 
-`broots book` turns `family.md` with the folder `stories/`, or the registers of a larger case, into one HTML file. It opens in any browser, works without a network and loads nothing from outside.
-
-```sh
-python3 -m broots book --family examples/ancona-rosario/family.md --out book.html
-python3 -m broots book --case-dir examples/gavrilov --out book.html
-python3 -m broots book --case-dir examples/gavrilov --out book.html --title "The Gavrilovs" --subtitle "Three generations"
-python3 -m broots book --family examples/ancona-rosario/family.md --out for-a-grandchild.html --for P-17 --as grandchild
-```
+Tell your agent: **"Make a book for my daughter."** You get one file, `book.html`, in your family folder. Double-click it: it opens in your browser, even without the internet. For a PDF choose Print, then Save as PDF. Cannot find it? Ask: "Where is my book?"
 
 **See one first:** [the demonstration](https://n-kukushkin.github.io/broots/demo/) and [the same book as a PDF](demo/family-book.pdf). The family is invented.
 
@@ -39,25 +32,6 @@ The figures are counted from the record: a life counts only with two exact years
 
 The headings are in English. Your own title and texts stay in the language you wrote them in.
 
-## What it reads
-
-From `family.md` the program makes the tables below by itself, in a temporary folder. A `picture:` line of a source brings its image; a photograph also stands on the page of the person. A web address in a `link:` line is printed beside the source, and so is the whole `kept:` line: write "at home" there, not the address or telephone of a relative.
-
-| File | Needed | Becomes |
-|---|---|---|
-| `person-register.csv` | yes | A page for each person |
-| `relationship-register.csv` | no | Parents, children, spouses and the path from the reader. It uses `parent-of` and `spouse-of` |
-| `claims-register.csv` | no | "What we know" and "Still open", with the strength of each statement |
-| `artifact-register.csv` | no | Documents. A source whose type contains memory, oral, interview, recollection or memoir goes to "Family memories" |
-| `place-register.csv` | no | Places with latitude and longitude, for the map |
-| `event-register.csv` | no | `born`, `lived` or `died`, with a date and a place of that list |
-| `documents/ID.svg`, `.jpg`, `.png` | no | The picture of that document, stored inside the book file. One for each document |
-| `stories/opening.md` | no | The first page |
-| `stories/NAME.md` | no | A chapter, if it has a title, a line `- kind:` and a line `---` |
-| `stories/ID.md` | no | The short text on that person's page. Headings, paragraphs, lists, *emphasis* and Markdown links whose address is a person or document number, such as `P-0001` |
-
-The columns are listed in `broots/contracts/kinship.json`, those of the place and event registers in `broots/registers`. The program never changes these files.
-
 ## What a reader can do
 
 - Pick someone they know in the book and say who they are to that person. Each page then shows the path from them, and the tree and the fan turn to their line. `--for` and `--as` set this in advance, for a copy that is a gift. The words are neutral, such as "your grandparent", because the registers have no column for sex.
@@ -84,15 +58,6 @@ A deceased person may share a name with a living one. The program cannot tell th
 
 `--include-living` makes a private copy with everybody. It carries a warning at the top.
 
-## kinship tools
-
-We read two programs of kinship v1.88.0 and did not run them for this version.
-
-| Program | Decision |
-|---|---|
-| `kinship_charts.py` draws pedigrees, fans and descendants as SVG | Not called. The book must work without kinship and pass our filter for living people, so it has its own drawings, written from nothing |
-| `build_pdf.py` prints a report to PDF through Chrome | Not called. The print dialog of any browser is enough for a first version |
-
 ## Not here yet
 
 Several pictures of one document, a chosen branch, a page for each place, a voice that can be heard inside a chapter, and marked pages for readers' own memories are planned. The book does not check whether a story agrees with the record: a wrong age or a word that is not in the source passes. `check` finds only links that lead nowhere and mistakes already listed under Corrections.
@@ -100,3 +65,42 @@ Several pictures of one document, a chosen branch, a page for each place, a voic
 ## Tested
 
 Built from the invented families with Python 3.9 and 3.14. Viewed in Chrome at 390 and 1280 pixels and as a PDF of 80 pages. An invented family of 399 people is laid out by the tests; how it looks was not judged. The coast is rough: a map of villages in one district shows their places, but hardly any land. Not tested on a real phone, in other browsers or with a screen reader.
+
+## For developers
+
+`broots book` turns `family.md` with the folder `stories/`, or the registers of a larger case, into one HTML file. It opens in any browser, works without a network and loads nothing from outside.
+
+```sh
+python3 -m broots book --family examples/ancona-rosario/family.md --out book.html
+python3 -m broots book --case-dir examples/gavrilov --out book.html
+python3 -m broots book --case-dir examples/gavrilov --out book.html --title "The Gavrilovs" --subtitle "Three generations"
+python3 -m broots book --family examples/ancona-rosario/family.md --out for-a-grandchild.html --for P-17 --as grandchild
+```
+
+### What it reads
+
+From `family.md` the program makes the tables below by itself, in a temporary folder. A `picture:` line of a source brings its image; a photograph also stands on the page of the person. A web address in a `link:` line is printed beside the source, and so is the whole `kept:` line: write "at home" there, not the address or telephone of a relative.
+
+| File | Needed | Becomes |
+|---|---|---|
+| `person-register.csv` | yes | A page for each person |
+| `relationship-register.csv` | no | Parents, children, spouses and the path from the reader. It uses `parent-of` and `spouse-of` |
+| `claims-register.csv` | no | "What we know" and "Still open", with the strength of each statement |
+| `artifact-register.csv` | no | Documents. A source whose type contains memory, oral, interview, recollection or memoir goes to "Family memories" |
+| `place-register.csv` | no | Places with latitude and longitude, for the map |
+| `event-register.csv` | no | `born`, `lived` or `died`, with a date and a place of that list |
+| `documents/ID.svg`, `.jpg`, `.png` | no | The picture of that document, stored inside the book file. One for each document |
+| `stories/opening.md` | no | The first page |
+| `stories/NAME.md` | no | A chapter, if it has a title, a line `- kind:` and a line `---` |
+| `stories/ID.md` | no | The short text on that person's page. Headings, paragraphs, lists, *emphasis* and Markdown links whose address is a person or document number, such as `P-0001` |
+
+The columns are listed in `broots/contracts/kinship.json`, those of the place and event registers in `broots/registers`. The program never changes these files.
+
+### Why the drawings are our own
+
+We read two programs of kinship v1.88.0, before the book was written, and did not run them.
+
+| Program | Decision |
+|---|---|
+| `kinship_charts.py` draws pedigrees, fans and descendants as SVG | Not called. The book must work without kinship and pass our filter for living people, so it has its own drawings, written from nothing |
+| `build_pdf.py` prints a report to PDF through Chrome | Not called. The print dialog of any browser is enough for a first version |

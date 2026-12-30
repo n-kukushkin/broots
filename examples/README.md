@@ -4,12 +4,12 @@ Everything here is invented, including the documents.
 
 | Folder | What it shows |
 |---|---|
-| [gavrilov](gavrilov/README.md) | A small finished case: tables, documents, a story. Build a book from it |
 | [ancona-rosario](ancona-rosario/family.md) | "Three Harbours": five generations from Italy, Ireland and Sweden to Argentina and Boston. Drawn papers and portraits, memories, a tree that named the wrong town, a tale that no paper confirms, one possible ancestor, one living person who stays out. [The book made from it](https://n-kukushkin.github.io/broots/demo/) |
+| [gavrilov](gavrilov/README.md) | A small finished case: tables, documents, a story. Build a book from it |
 | [tabriz](tabriz/family.md) | An Iranian family, Solar and Lunar Hijri dates, a man before he had a surname |
 | [old-archive](old-archive) | The same family as many people really keep it: a tree without sources, a scan saved twice, a letter, unfinished notes. One wrong ancestor hides in the tree |
 
-Try the second one without spoiling it for yourself:
+Try the last one without spoiling it for yourself:
 
 ```sh
 python3 -m broots inventory examples/old-archive

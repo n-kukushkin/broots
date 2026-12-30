@@ -4,20 +4,21 @@ broots is an Early Access version. Only the latest release and `main` are suppor
 
 ## Reporting
 
-Use **Security → Report a vulnerability** on the GitHub page of this repository. If that button is missing, open an issue that says only "security contact needed", without details. Never attach real family data. We aim to answer within a week, and we name you in the release notes if you like.
+Use **Security → Report a vulnerability** on the GitHub page of this repository. If that button is missing, open an issue that says only "security contact needed", without details. Never attach real family data. We hope to answer within a week; one person maintains broots, so this is no promise. We name you in the release notes if you like. What happens then: [incidents](docs/INCIDENT_RESPONSE.md).
 
 ## What counts
 
 - A program that shows, copies or sends data it promises to protect: a hidden person in a book, a write outside the chosen folder, a changed archive.
-- A family file that makes `book`, `inventory` or `impact` run code or read other files.
+- A family file that makes a program run code, read other files or stop for ever.
 - An instruction in `SKILL.md` or a guide that could make an agent harm its user, or that a document could abuse.
-- An `upstream` command that installs something other than the pinned files.
+- A way to change a release, its files, or what `upstream` installs.
 
-## What broots does not protect against
+## In short
 
-- **Instructions hidden in documents.** An AI agent can be misled by text in a scan or a web page. Run it with the permissions you would give a stranger, and approve letters, payments and publishing yourself.
-- **Code of other projects.** `upstream` checks that files match the pinned version. It does not make them safe. `check --run` executes them with your rights.
+- **Your documents are data.** Programs never run what a file says, and they show hidden signs in a text instead of passing them on. Your agent can still be misled by a sentence in a scan or on a web page. Give it the rights you would give a stranger, and approve letters, payments and publishing yourself.
+- **broots sends no letter and pays nothing.** Feedback goes to GitHub only as the text you have seen, after your yes. The few places that use the network are in [privacy](PRIVACY.md).
+- **Releases are made on GitHub**, not on somebody's computer, and can be [checked](docs/SECURITY_ARCHITECTURE.md#check-a-release).
+- **A withdrawn version says so:** `broots about --online` prints STOP, and which version to take.
+- **Keep a copy:** `broots backup copy.zip`, then `broots backup --check copy.zip`. The file is not encrypted.
 
-## Changes from outside
-
-A skill is a text that acts on your computer. Every change is read before it is merged, and checks of outside changes run without secrets and without the right to write. Install from this repository, not from copies you do not know.
+More: [what can go wrong, and who prevents it](docs/THREAT_MODEL.md) · [how broots is protected](docs/SECURITY_ARCHITECTURE.md).

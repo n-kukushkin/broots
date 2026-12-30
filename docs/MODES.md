@@ -6,9 +6,9 @@ Start with one message about your great-grandfather. Everything else is optional
 |---|---|---|---|
 | For | First steps, one person or question | One or several lines, parish books, disputed links | Many lines at once, thousands of files, months of work |
 | Agents | One | One main agent, helpers only for separate jobs | Several sessions with separate areas |
-| You install | Nothing | [kinship](https://github.com/DenisSergeevitch/ex-ussr-kinship-research) and, when links multiply, broots | The same, plus a work queue |
-| Records | One file, `family.md` | kinship case registers | The same registers, one owner per file |
-| State | [Instructions](../broots/guides/start.md) ready. Tried in short conversations | [Instructions](../broots/guides/larger-family-case.md) written, not tried as a whole | Runs only in our private project. Not in this repository |
+| You install | broots | The same. For the former Russian Empire and USSR also [kinship](https://github.com/DenisSergeevitch/ex-ussr-kinship-research), if you like | The same, plus a work queue |
+| Records | One file, `family.md` | Tables, one for people, one for links and so on, or a tree from a GEDCOM file | The same registers, one owner per file |
+| State | [Instructions](../broots/guides/start.md) ready. Tried in conversations of up to twelve messages, not over months | [Instructions](../broots/guides/larger-family-case.md) written, not tried as a whole | Runs only in our private project. Not in this repository |
 
 **Several permanent sessions are never required.** Take the smallest mode that does the job.
 

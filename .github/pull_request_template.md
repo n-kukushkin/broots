@@ -4,6 +4,12 @@
 ## How it was tested, and what was not
 
 
+## Documents
+
+Which ones change with it, or why none has to (README, guides, SKILL.md, architecture, roadmap, changelog, demonstrations, catalogues). One line is enough:
+
+Documentation:
+
 ## Who made it
 
 Agent and model, or "by hand":

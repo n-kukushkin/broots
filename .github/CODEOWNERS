@@ -5,3 +5,8 @@
 /.github/ @n-kukushkin
 /ci/ @n-kukushkin
 /.githooks/ @n-kukushkin
+/SECURITY.md @n-kukushkin
+/broots/upstream.lock.json @n-kukushkin
+/broots/commits.py @n-kukushkin
+/broots/inquiry.py @n-kukushkin
+/broots/privacy.py @n-kukushkin

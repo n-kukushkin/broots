@@ -18,8 +18,12 @@ TITLE, SUBTITLE = "Three Harbours", "The Bellandi, Ferreyra, Halloran and Lindqv
 ABOUT = "A family book made by an AI agent with broots: tree, fan of ancestors, map, timeline, documents. The family is invented."
 SITE, REPOSITORY = "https://n-kukushkin.github.io/broots/", "https://github.com/n-kukushkin/broots"
 LINE = (f'<div class="demo screen"><b>Demonstration.</b> This family is invented; the book is what <a href="{REPOSITORY}">broots</a> makes. '
-        '<a href="family-book.pdf">Download the PDF</a> <a href="https://github.com/n-kukushkin/broots#start">Make your own</a></div>')
-STYLE = "<style>.demo{background:#e8b04a;color:#23262c;padding:.5rem 1rem;text-align:center;font-size:.92rem}.demo a{color:inherit;margin:0 .35rem}@media print{.demo{display:none}}</style>"
+        '<a href="family-book.pdf">Download the PDF</a> <a href="https://github.com/n-kukushkin/broots#start">Make your own</a>: open an empty folder in Claude Code or Codex and send '
+        '<span class="say"><span>Install broots from https://github.com/n-kukushkin/broots and help me discover my family history.</span> <button type="button" class="copy" aria-live="polite">Copy</button></span></div>')
+COPY = """<script>for(const button of document.querySelectorAll(".copy"))button.onclick=async()=>{const line=button.previousElementSibling;let done=true;
+try{await navigator.clipboard.writeText(line.textContent)}catch(error){getSelection().selectAllChildren(line);done=document.execCommand("copy")}
+button.textContent=done?"Copied":"Select and copy";setTimeout(()=>button.textContent="Copy",2500)}</script>"""
+STYLE = "<style>.demo{background:#e8b04a;color:#23262c;padding:.5rem 1rem;text-align:center;font-size:.92rem}.demo a{color:inherit;margin:0 .35rem}.say{display:inline-block;background:#fffdf8;border-radius:.4rem;padding:.2rem .3rem .2rem .7rem;margin:.3rem}.copy{font:600 .85rem system-ui,sans-serif;background:#1f3a44;color:#fbf3e2;border:0;border-radius:.4rem;padding:.35rem .8rem;margin-left:.4rem;cursor:pointer}@media print{.demo{display:none}}</style>"
 HEAD = (f'<meta name="description" content="{ABOUT}"><meta property="og:title" content="{TITLE}: a family book made with broots">'
         f'<meta property="og:description" content="{ABOUT}"><meta property="og:type" content="website"><meta property="og:url" content="{SITE}demo/">'
         f'<meta property="og:image" content="{SITE}images/social.png"><meta name="twitter:card" content="summary_large_image">')
@@ -34,7 +38,7 @@ def plain():
 
 def page():
     text = plain().replace('<meta name="robots" content="noindex">', HEAD, 1)
-    return text.replace("</head><body>", STYLE + "</head><body>" + LINE, 1)
+    return text.replace("</head><body>", STYLE + "</head><body>" + LINE, 1).replace("</body>", COPY + "</body>", 1)
 
 
 def main():

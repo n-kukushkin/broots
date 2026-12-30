@@ -173,13 +173,19 @@ def _busy(cpu):
     total, idle = cpu()
     time.sleep(0.1)
     end, rest = cpu()
+    # macOS can repeat a cached sample. Keep the first reading as the baseline.
+    for _ in range(28):  # at most 1.5 seconds of sleep including the first 100 ms
+        if (end, rest) != (total, idle):
+            break
+        time.sleep(0.05)
+        end, rest = cpu()
     if end > total and 0 <= rest - idle <= end - total:
         return 100 * (end - total - rest + idle) / (end - total)
     return None
 
 
 def now(folder="."):
-    """System bytes and busy CPU percent over 100 ms. Unavailable readings are None.
+    """System bytes and busy CPU percent over 100 ms, retrying stale counters for up to 1.5 s total. Unavailable readings are None.
 
     Linux: /proc/meminfo, /proc/stat and hottest reported sysfs thermal zone.
     Mac: Mach VM and CPU statistics, hw.memsize, vm.swapusage.

@@ -18,7 +18,7 @@ For you, the agent. The person does not know what is possible and should not hav
 | Folders with scans, letters and notes | "Put this in order, but do not change my files" | `existing-family-archive.md` |
 | Two sources disagree, or a date looks impossible | "What does not fit together in our family?" | `python3 run.py consistency` |
 | Many searches | "What have we checked, and what is left?" | `python3 run.py coverage` |
-| An archive has to be asked | "Write a letter to the archive" (they read it and send it themselves) | `any-country.md` |
+| An archive has to be asked | "Write a letter to the archive" (nothing goes out without their yes) | `archive-requests.md` |
 | Two or three facts about one ancestor | "Tell her story" | `family-book.md` |
 | Several people with facts, photographs or places | "Make a book for my daughter" | `family-book.md` |
 | A new conversation | "Continue" | `start.md` |

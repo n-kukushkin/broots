@@ -58,6 +58,11 @@ class FeedbackTest(unittest.TestCase):
             Path(tmp, "family.md").write_text("# Family\n\n## People\n\n### P-1 Li\n- living: unknown\n", encoding="utf-8")
             self.assertEqual(["a name from the family record: Li"], feedback.looked_through("Li", Path(tmp))[0])
             self.assertEqual(1, len(feedback.looked_through("li", Path(tmp))[1]))
+            for name in ("Natalie", "Gavrilova", "Andreyev", "Marie-Louise", "M\u00fcller", "Ng"):
+                Path(tmp, "family.md").write_text(f"# Family\n\n## People\n\n### P-1 {name}\n- living: unknown\n", encoding="utf-8")
+                with self.subTest(name):
+                    self.assertTrue(feedback.looked_through(name, Path(tmp))[0])
+                    self.assertTrue(any(feedback.looked_through(name.casefold(), Path(tmp))))
 
     def test_an_old_date_does_not_get_through_however_it_is_written(self):
         for written in ("May 3, 1890", "3 may 1890", "3rd of May 1890", "1890-05-03", "3.5.1890", "03/05/1890", "03-May-1890", "May 3,1890", "1890 May 3", "3 May  1890"):

@@ -48,4 +48,5 @@ An issue is `ready` when a stranger could start without asking: goal, where, how
 2. Version in `broots/__init__.py` and `.codex-plugin/plugin.json`. [CHANGELOG.md](../CHANGELOG.md) says what changes for the user, how to move and who contributed.
 3. Install it from a clean folder with the sentence in the README, in Claude Code and in Codex. Update a family folder of the previous release.
 4. The owner says yes. Tag `vX.Y.Z`, release with the text of the changelog.
-5. If it breaks something: release the previous state under a new number. Never move a tag.
+5. `python3 ci/pack.py FOLDER` makes the installed form for all catalogues: `skills/broots-family-history/` with the manifests of Claude, Codex, Cursor and Gemini beside it. It goes as one commit to the branch `plugin`. Nothing there is written by hand, so another catalogue costs one more manifest in `ci/pack.py`, not another product.
+6. If it breaks something: release the previous state under a new number. Never move a tag.

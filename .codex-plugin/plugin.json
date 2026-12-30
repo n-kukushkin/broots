@@ -1,12 +1,12 @@
 {
   "name": "broots",
   "version": "0.12.0",
-  "description": "Research your own family history with an AI agent, from one sentence to a family book",
+  "description": "Genealogy with an AI agent: research your own family history, from one sentence to a family book",
   "author": {"name": "n-kukushkin", "url": "https://github.com/n-kukushkin"},
   "license": "Apache-2.0",
   "homepage": "https://github.com/n-kukushkin/broots",
   "repository": "https://github.com/n-kukushkin/broots",
-  "keywords": ["genealogy", "family history", "ancestors", "family tree"],
+  "keywords": ["genealogy", "family history", "ancestry", "ancestors", "family tree", "gedcom"],
   "skills": "./.codex-plugin/skills/",
   "interface": {
     "displayName": "broots: family history",

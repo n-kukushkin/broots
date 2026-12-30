@@ -232,7 +232,7 @@ Reading the record from other programs (MCP), a search that waits for an archive
 - [Three ways to work](docs/MODES.md)
 - [The family book](docs/BOOK.md)
 - [Modules of knowledge: add your country](docs/MODULES.md)
-- [Architecture](docs/ARCHITECTURE.md) and [data model](docs/DATA_MODEL.md)
+- [Architecture](docs/ARCHITECTURE.md) and [data model](docs/DATA_MODEL.md), [performance and cost](docs/PERFORMANCE.md), [technical debt](docs/TECHNICAL_DEBT.md), [moving to a new version](docs/MIGRATION.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Changes](CHANGELOG.md)
 - [Trials of the instructions](evals/README.md)

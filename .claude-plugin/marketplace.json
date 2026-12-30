@@ -13,7 +13,7 @@
       "skills": [
         "./"
       ],
-      "description": "Research your own family history with an AI agent, from one sentence to a family book",
+      "description": "Genealogy with an AI agent: research your own family history, from one sentence to a family book",
       "author": {
         "name": "n-kukushkin"
       },
@@ -23,7 +23,9 @@
         "genealogy",
         "family history",
         "ancestors",
-        "family tree"
+        "family tree",
+        "ancestry",
+        "gedcom"
       ]
     }
   ]

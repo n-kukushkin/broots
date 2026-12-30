@@ -167,10 +167,10 @@ class Check:
                 self.tell("born-after-death", "conflict" if sure and not late and (sex == "F" or days > 365) else "unusual", (parent, child),
                           f"{names}: born at least {days} days after the parent died", (end, b), "A second wife or husband, a namesake, or one of the two dates is wrong.", link)
 
-    def children(self, mother):
+    def children(self, mother, born_to):
         """Two children of one mother too close to each other."""
         born = []
-        for child in {b for (kind, a, b), link in self.case.links.items() if kind == "parent-of" and a == mother and biological(link)}:
+        for child in born_to:
             event = self.first(child, "birth")
             if event and event.date.day:
                 born.append((event.date.first, child, event))
@@ -184,15 +184,16 @@ class Check:
         case = self.case
         for person in case.people:
             self.person(person)
-        mothers, parents = set(), defaultdict(set)
+        mothers, parents, born_to = set(), defaultdict(set), defaultdict(set)
         for (kind, a, b), link in case.links.items():
             if kind == "parent-of":
                 self.link(a, b, link)
                 if biological(link):
                     parents[b].add(a)
+                    born_to[a].add(b)
                     mothers |= {a} if a in case.people and case.people[a].sex == "F" else set()
         for mother in sorted(mothers):
-            self.children(mother)
+            self.children(mother, born_to[mother])
         for child, above in parents.items():
             links = case.parents[child]
             solid = [one for one in above if links[one]["status"] != "hypothesis"]

@@ -13,7 +13,7 @@ from datetime import date
 
 from . import routing
 from .consistency import Check
-from .coverage import Coverage, rows_of
+from .coverage import Coverage, searches_of
 from .kin import Kin
 from .names import unnamed
 from .research import biological
@@ -47,7 +47,7 @@ class Next:
     def __init__(self, case, person):
         self.case, self.root, self.steps, self.held = case, person, [], []
         self.kin = Kin(case, person)
-        self.log = Coverage(case, rows_of(case))
+        self.log = Coverage(case, searches_of(case))
         self.climb()
         self.disagreements()
         self.searches()

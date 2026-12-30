@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 from . import commits, inquiry, together
-from .coverage import Coverage, rows_of
+from .coverage import Coverage, searches_of
 from .nextstep import Next
 from .research import open_case
 
@@ -87,7 +87,7 @@ def gathered(folder):
     words, corrections = sections(folder)
     first = next(iter(case.people), None)
     steps = Next(case, first) if first else None
-    log = steps.log if steps else Coverage(case, rows_of(case))
+    log = steps.log if steps else Coverage(case, searches_of(case))
     links = [link["standing"] for key, link in case.links.items() if key[0] == "parent-of"]
     line, now, known = [], [first] if first else [], set()
     while now and len(line) < 12:  # upwards from the first person, one generation in a line

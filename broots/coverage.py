@@ -18,7 +18,7 @@ from pathlib import Path
 
 from .family import Record
 from .names import PATRONYMIC, fold, name_words
-from .research import open_case
+from .research import open_case, searches
 
 UNITS = {"page": "pages?|pp?\\.", "frame": "frames?|images?|scans?", "folio": "folios?|leaves|leaf|sheets?", "entry": "entries|entry|records?|nos?\\."}
 ONE = r"\d+(?:\s*[-\u2013\u2014]\s*\d+)?"
@@ -211,15 +211,14 @@ def name_index(case):
     return family, given
 
 
-def visit(row, case, index):
-    get = lambda name: " ".join((row.get(name) or "").split())
-    source, result, blocker, goal = get("source_or_domain"), get("result_status"), get("blocker"), get("research_goal")
-    what = "; ".join(filter(None, (get("query"), get("filters"))))
+def visit(search, case, index):
+    source, result, blocker, goal = search.source, search.result, search.blocker, search.goal
+    what = "; ".join(filter(None, (search.query, search.filters)))
     said = "; ".join(filter(None, (what, result, blocker)))
-    scope, wrong, said = stated_scope("; ".join(filter(None, (said, get("scope") and f"scope: {get('scope')}"))))
+    scope, wrong, said = stated_scope("; ".join(filter(None, (said, search.scope and f"scope: {search.scope}"))))
     read, bad, total, rest = pages(said)
     every, (surnames, given_names) = "; ".join((source, goal, said)), index
-    one = Visit(get("search_id"), (DAY.match(get("timestamp")) or [""])[0], source, what, result, get("next_step"), outcome(result, blocker))
+    one = Visit(search.id, (DAY.match(search.when) or [""])[0], source, what, result, search.next, outcome(result, blocker))
     one.read, one.total, one.bad = {unit: numbers for unit, numbers in read.items() if numbers}, total, {unit: dict(why) for unit, why in bad.items()}
     whole = WHOLE.search(said)
     numbered = whole and any(found.start() < whole.end() <= found.end() for found in LISTED.finditer(said))  # "all pages 10-90" are these pages, not the book
@@ -256,7 +255,7 @@ def visit(row, case, index):
         one.whole, one.unclear = False, (f"\"scope:\" cannot be read, {wrong}",)
     elif one.whole or one.read:
         one.unclear = ("what was read is told in free words",)
-    named = [pid for pid in re.split(r"[;,\s]+", row.get("target_person_ids") or "") + re.findall(r"\bP-\d+\b", every) if pid in case.people]
+    named = [pid for pid in [*search.people, *re.findall(r"\bP-\d+\b", every)] if pid in case.people]
     if not named:
         text = fold(every)
         by_name = list(dict.fromkeys(pid for tried in one.names for name in close_to(tried, surnames) for pid in surnames[name]))
@@ -353,18 +352,18 @@ def dated(case, person, kind):
 
 
 class Coverage:
-    def __init__(self, case, rows):
+    def __init__(self, case, searches):
         self.case = case
         index = name_index(case)
-        self.visits = [visit(row, case, index) for row in rows]
+        self.visits = [visit(one, case, index) for one in searches]
         by_source = defaultdict(list)
         for one in self.visits:
             by_source[" ".join(re.findall(r"\w+", fold(one.source))) or one.id].append(one)
         self.sources = [joined(visits) for visits in by_source.values()]
         self.found_on = {}  # a source of the record -> the day a search line first found it
-        for row, one in zip(rows, self.visits):
+        for search, one in zip(searches, self.visits):
             if one.outcome in ("found", "partial") and one.date:
-                for ref in re.findall(r"\b[SA]-\d+\b", f"{one.result}; {row.get('artifact_ids') or ''}"):
+                for ref in re.findall(r"\b[SA]-\d+\b", " ".join((one.result, *search.found))):
                     self.found_on[ref] = min(one.date, self.found_on.get(ref, one.date))
         self.negative, self.recheck, self.left, self.unchecked = [], [], [], []
         for state, visits in zip(self.sources, by_source.values()):
@@ -541,13 +540,13 @@ class Coverage:
         return self
 
 
-def rows_of(case):
+def searches_of(case):
     """A tree keeps no searches: they stay in the family.md beside it."""
     place = Path(case.place)
     if not case.searches and place.is_dir() and (place / "people.csv").is_file():
         for path in (place / "family.md", place.parent / "family.md"):
             if path.is_file():
-                return Record(path).search_rows()
+                return searches(Record(path).search_rows())
     return case.searches
 
 
@@ -593,7 +592,7 @@ def main(argv=None):
         case = open_case(args.place)
         if args.person and args.person not in case.people:
             raise ValueError(f"no person {args.person}")
-        found = Coverage(case, rows_of(case))
+        found = Coverage(case, searches_of(case))
         if args.person:
             found.only(args.person)
     except (OSError, ValueError) as error:

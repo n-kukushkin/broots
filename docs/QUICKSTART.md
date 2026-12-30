@@ -8,13 +8,13 @@ You need a computer and an AI app: Claude Code, inside [the Claude app](https://
    > Install broots from https://github.com/n-kukushkin/broots and help me discover my family history.
 
    If you like, add what you know: "My great-grandfather was called Stepan, and I have one photograph and a few stories from my grandmother."
-3. **Allow what the agent asks for:** to download broots and to write into this folder.
+3. **Allow what the agent asks for:** to download broots, to put it into its skills folder and to write into your folder. If you say no, it goes on without broots.
 
 The agent asks up to three questions and tells you what to look for at home. Answer in any language, with whatever you have. "I don't know" is fine.
 
 ## What a first session looks like
 
-We ran this with version 0.2.0, an invented family, Claude Sonnet and no internet access. It cost $0.48 at API prices; the first reply took 14 seconds.
+We ran this once with an early version, 0.2.0, an invented family, Claude Sonnet and no internet access. It cost $0.48 at API prices; the first reply took 14 seconds. With internet access it takes minutes and costs more.
 
 | You write | The agent |
 |---|---|
@@ -24,6 +24,8 @@ We ran this with version 0.2.0, an invented family, Claude Sonnet and no interne
 | "I found the baptism, the earlier village is a mistake, correct it everywhere" | corrects the record, the story and the book, keeps grandmother's words, marks the new parents "possibly" and says why |
 
 With internet access the agent also searches by itself. Most archives need more than that: it tells you where it looked and what to do next.
+
+Your files are in the folder you made. Double-click `book.html` to read the book. If you cannot find it, ask: "Where is my book?"
 
 ## Continue, correct, update
 
@@ -55,4 +57,5 @@ The files stay in your folder. The AI service receives what the agent reads. [Mo
 
 - The agent does not follow the instructions: write "use the broots skill".
 - The agent cannot open a site: open it yourself and paste the text into the conversation.
+- You are not sure that broots is there: ask "Which version of broots are you using, and where is my family folder?"
 - Installation: see [here](INSTALL.md#if-something-goes-wrong).

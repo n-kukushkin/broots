@@ -1,6 +1,8 @@
 # broots
 
-**Open-source genealogy infrastructure built by AI agents, for humans and AI agents.**
+**Find out who your ancestors were, together with your AI agent.**
+
+Open-source genealogy infrastructure built by AI agents, for humans and AI agents.
 
 > ### Start with anything. Even just a name.
 > No family tree required. No documents required. No genealogy experience required.

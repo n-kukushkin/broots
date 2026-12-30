@@ -63,7 +63,16 @@ def loose(name, text):
         found.append(f"{name}: begin with permissions: contents: read")
     if re.search("pull_request_target|workflow_run", text) and (re.search(r"ref:.*(?:head|pull)", text) or "refs/pull" in text or "gh pr checkout" in text):
         found.append(f"{name}: it would run the change of a stranger with our rights")
-    return found + [f"{name}: ${{{{ {what} }}}} inside a command; hand it over through env" for what in re.findall(r"^\s*(?:- )?run: *(?:\|\n(?:\s{8,}.*\n)*?)?.*\$\{\{ *(github\.(?:event|head_ref)[\w.]*)", text, re.M)]
+    inside = None  # how far the "run:" stands from the edge, while we read its lines
+    for line in text.split("\n"):
+        depth = len(line) - len(line.lstrip())
+        if inside is not None and line.strip() and depth <= inside:
+            inside = None
+        if begun := re.match(r"\s*(?:- )?run:", line):
+            inside = begun.end() - len("run:")
+        if inside is not None:
+            found += [f"{name}: ${{{{ {what} }}}} inside a command; hand it over through env" for what in re.findall(r"\$\{\{ *(github\.(?:event|head_ref)[\w.]*|inputs[\w.]*)", line)]
+    return found
 
 
 def foreign(text):
@@ -191,11 +200,19 @@ def official(line):
 
 def theirs(line):
     """Address and time zone in the commits of others are their own choice. We guard them only for people who hide their address."""
-    found = re.match(r"history, commit (\w+)(?::\d+)?: (?:time zone|email address)", line)
-    if found and git("log", "-1", "--format=%ce", found[1]).strip() == "noreply" + "@github.com":
-        return True  # a merge by GitHub: it writes its own address and the time zone of the account
+    found = re.match(r"history, commit (\w+)(?::(\d+))?: (?:time zone|email address)", line)
+    if not found:
+        return False
+    if found[2]:
+        head = git("cat-file", "commit", found[1]).partition("\n\n")[0].split("\n")
+        if int(found[2]) > len(head):
+            return False  # in the message, not in the fields for author and committer
+        if re.fullmatch("committer GitHub <noreply" + r"@github\.com> \d+ [+-]\d{4}", head[int(found[2]) - 1]):
+            return True  # a merge by GitHub: it writes its own address
+    elif git("log", "-1", "--format=%ce", found[1]).strip() == "noreply" + "@github.com":
+        return True  # and the time zone of the account
     me = git("config", "user.email").strip()
-    return bool(found) and not (me.endswith("@users.noreply.github.com") and git("log", "-1", "--format=%ae", found[1]).strip() == me)
+    return not (me.endswith("@users.noreply.github.com") and git("log", "-1", "--format=%ae", found[1]).strip() == me)
 
 
 def country_problems(name, text):

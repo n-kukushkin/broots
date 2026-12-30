@@ -42,8 +42,18 @@ class EnglishOnlyTest(unittest.TestCase):
     def test_commits_of_others_keep_their_address(self):
         line = "history, commit 0a930f500f84:3: email address"
         for me, expected in (("somebody@example.org", True), ("1+x@users.noreply.github.com", False)):
-            with mock.patch.object(check, "git", return_value=me + "\n"):
+            mail = "1+x@users.noreply.github.com"
+            raw = f"tree 1\nparent 2\nauthor X <{mail}> 1 +0000\ncommitter X <{mail}> 1 +0000\n\nWrite to somebody"
+            with mock.patch.object(check, "git", side_effect=lambda *args: raw if args[0] == "cat-file" else me + "\n" if args[0] == "config" else mail + "\n"):
                 self.assertEqual(check.theirs(line), expected)
+                self.assertFalse(check.theirs(line.replace(":3:", ":6:")), "an address in the message is never excused")
+
+    def test_only_the_fields_of_github_in_a_merge_are_excused(self):
+        mail, github = "1+x@users.noreply.github.com", "noreply" + "@github.com"
+        raw = f"tree 1\nparent 2\nauthor X <{mail}> 1 -0300\ncommitter GitHub <{github}> 1 -0300\n\nWrite to somebody"
+        with mock.patch.object(check, "git", side_effect=lambda *args: raw if args[0] == "cat-file" else (github if args[2:3] == ("--format=%ce",) else mail) + "\n"):
+            for place, expected in ((":3: email address", False), (":4: email address", True), (":6: email address", False), (": time zone other than +0000", True)):
+                self.assertEqual(expected, check.theirs("history, commit 0a930f500f84" + place), place)
         self.assertFalse(check.theirs("README.md:3: email address"))
 
     def test_keys_are_found(self):

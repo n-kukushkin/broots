@@ -137,7 +137,7 @@ def main():
     files = [one for page in pages for one in page]
     level, why = judged(files)
     print(f"Risk: {level}")
-    print("\n".join(f"- {reason}" for reason in why[:40]))
+    print("\n".join("- " + "".join(sign if sign.isprintable() else "?" for sign in reason) for reason in why[:40]))
     if not args.files:
         return 0
     lacking = documented(files, read(args.body) if args.body else "")

@@ -1,6 +1,6 @@
 # How dangerous is this change, and has somebody independent looked at exactly this commit?
-# It starts after the tests, and by hand once a review was written. Both ways GitHub takes this file and ci/risk.py from main, so a change cannot
-# loosen its own judge. Nothing of the change is ever checked out here: its files and reviews come as data. The answer is a mark on the commit.
+# It starts after the tests; then GitHub takes this file from main, so a change cannot loosen its own judge. By hand, once a review was written:
+# from main too, which only people with the right to write can do. Nothing of the change is ever checked out here: its files and reviews come as data. The answer is a mark on the commit.
 name: risk
 on:
   workflow_run:
@@ -15,7 +15,7 @@ permissions:
   contents: read
 jobs:
   risk:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'pull_request'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'pull_request')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -34,20 +34,34 @@ jobs:
           PAGE: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -eu
-          cd "$RUNNER_TEMP"
           API="repos/$GITHUB_REPOSITORY"
+          BASE=$(git rev-parse HEAD)
+          cd "$RUNNER_TEMP"
+          gh api --paginate --slurp "$API/pulls?state=open&per_page=100" > open.json
           if [ -z "$NUMBER" ]; then
-            NUMBER=$(gh api --paginate "$API/pulls?state=open&per_page=100" | jq -rs --arg sha "$TESTED" '[.[][] | select(.head.sha == $sha) | .number][0] // empty')
+            NUMBER=$(jq -r --arg sha "$TESTED" '[.[][] | select(.head.sha == $sha) | .number][0] // empty' open.json)
           fi
           case "$NUMBER" in ''|*[!0-9]*) echo "no open pull request has this commit"; exit 0;; esac
-          gh api "$API/pulls/$NUMBER" > pull.json
-          HEAD=$(jq -r .head.sha pull.json)
-          gh api --paginate --slurp "$API/pulls/$NUMBER/files?per_page=100" > files.json
-          gh api --paginate --slurp "$API/pulls/$NUMBER/reviews?per_page=100" > reviews.json
-          jq '.body' pull.json > body.json
+          facts() {
+            mkdir "$1"
+            gh api "$API/pulls/$NUMBER" | jq '{head: .head.sha, base: .base.ref, state, body, author: .author_association}' > "$1/pull.json"
+            gh api --paginate --slurp "$API/pulls/$NUMBER/reviews?per_page=100" > "$1/reviews.json"
+          }
+          facts before
+          HEAD=$(jq -r .head before/pull.json)
+          test "${TESTED:-$HEAD}" = "$HEAD" || { echo "a newer commit has arrived"; exit 1; }
+          mark() { gh api "$API/statuses/$HEAD" -f state="$1" -f context="risk review" -f description="$2" -f target_url="$PAGE" > sent.json; }
+          mark pending "being looked at"
+          # A mark belongs to a commit, not to a pull request: it must be clear which one is meant, and what is compared must not move.
+          if [ "$(jq -r '.state + " " + .base' before/pull.json)" != "open main" ] || [ "$(jq --arg sha "$HEAD" '[.[][] | select(.head.sha == $sha)] | length' open.json)" != 1 ]; then
+            mark failure "not one open pull request to main with this commit"; exit 1
+          fi
+          gh api "$API/compare/$BASE...$HEAD" | jq '[.files]' > files.json
+          jq .body before/pull.json > body.json
           STATE=failure
-          if python3 -I -B "$GITHUB_WORKSPACE/ci/risk.py" --files files.json --reviews reviews.json --body body.json --head "$HEAD" --author "$(jq -r .author_association pull.json)" > said.txt; then STATE=success; fi
-          cat said.txt | tee -a "$GITHUB_STEP_SUMMARY"
-          test "$(gh api "$API/pulls/$NUMBER" --jq .head.sha)" = "$HEAD" || { echo "a newer commit has arrived"; exit 1; }
-          gh api "$API/statuses/$HEAD" -f state="$STATE" -f context="risk review" -f description="$(head -1 said.txt | cut -c1-100)" -f target_url="$PAGE" > sent.json
+          if python3 -I -B "$GITHUB_WORKSPACE/ci/risk.py" --files files.json --reviews before/reviews.json --body body.json --head "$HEAD" --author "$(jq -r .author before/pull.json)" > said.txt; then STATE=success; fi
+          tee -a "$GITHUB_STEP_SUMMARY" < said.txt
+          facts after
+          diff -r before after > /dev/null || { mark failure "it changed meanwhile, ask again"; exit 1; }
+          mark "$STATE" "$(head -1 said.txt | cut -c1-100)"
         shell: bash

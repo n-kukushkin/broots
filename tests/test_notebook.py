@@ -1,4 +1,5 @@
 import csv
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -59,3 +60,23 @@ class NotebookTest(unittest.TestCase):
         self.assertEqual(csv_adapter.decode(csv_adapter.encode(book)), book)
         with self.assertRaisesRegex(ValueError, "Unknown starting"):
             list(notebook.affected(book, "document", "D3"))
+
+    def test_decisions_and_exact_answers_survive_without_becoming_permissions(self):
+        book = csv_adapter.decode({"person-register.csv": "person_id\nP1\n"})
+        words = "  Not sure.\nKeep both spellings.  "
+        book["records"].extend([
+            dict(kind="answer", id="A", fields=dict(question="Q", verbatim=words)),
+            dict(kind="question", id="Q", fields=dict(text="Which spelling?", state="open")),
+            dict(kind="decision", id="D", fields=dict(outcome="rejected", reason="Different witnesses"))])
+        book["dependencies"] = [[["answer", "A"], ["decision", "D"]]]
+        restored = notebook.loads(json.dumps(book))
+        self.assertEqual(restored, book)
+        self.assertEqual(restored["records"][1]["fields"]["verbatim"], words)
+        with self.assertRaisesRegex(ValueError, "cannot represent"):
+            csv_adapter.encode(restored)
+        restored["records"][-1]["fields"]["reason"] = " "
+        with self.assertRaisesRegex(ValueError, "reason"):
+            notebook.validate(restored)
+        book["records"][1]["fields"]["question"] = "missing"
+        with self.assertRaisesRegex(ValueError, "existing question"):
+            notebook.validate(book)

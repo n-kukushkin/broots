@@ -10,6 +10,7 @@ REQUIRED = {
     "identity": ("person", "state"), "hypothesis": ("text",),
     "conclusion": ("text", "state"), "contradiction": ("text", "state"),
     "question": ("text", "state"), "expected_document": ("description",),
+    "answer": ("question", "verbatim"), "decision": ("outcome", "reason"),
     "date_note": ("text",), "task": ("goal", "state"),
     "review": ("reviewer", "finding"), "monitor": ("source", "state"),
     "correspondence": ("direction", "state"),
@@ -40,6 +41,9 @@ def validate(book):
         for name in REQUIRED[kind]:
             if not fields.get(name, "").strip():
                 raise ValueError(f"{kind} needs {name}")
+    for record in book["records"]:
+        if record["kind"] == "answer" and ("question", record["fields"]["question"]) not in seen:
+            raise ValueError("An answer must refer to an existing question")
     for edge in book["dependencies"]:
         if not isinstance(edge, list) or len(edge) != 2 or not all(
                 isinstance(ref, list) and len(ref) == 2 and all(isinstance(v, str) for v in ref)

@@ -23,7 +23,10 @@ A record is addressed by kind and local ID. Preserve literal values, including
 uncertainty, leading zeros and dates in the original calendar. A source assertion
 does not become a conclusion by importing it. Identity decisions, hypotheses,
 disagreements, date notes, questions, expected documents and reviews have separate
-records. A directed dependency runs from evidence to the record it affects.
+records. An answer references an existing question and keeps the original wording,
+including line breaks and spaces. A decision records an outcome and a reason,
+including for a rejection. Neither is a fresh authorization to act.
+A directed dependency runs from evidence to the record it affects.
 Import follows explicit supporting and contrary references, including assertions
 cited by a relationship. Missing targets remain in the original fields and in
 `adapters.unresolved_citations`. A mention in a document alone is not evidence

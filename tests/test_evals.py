@@ -37,12 +37,12 @@ class EvalsTest(unittest.TestCase):
 
 
 class ScoreTest(unittest.TestCase):
-    def judge(self, people, reply):
+    def judge(self, people, reply, kind="memory", more=""):
         place = tempfile.TemporaryDirectory()
         self.addCleanup(place.cleanup)
         out = Path(place.name)
         (out / "family").mkdir()
-        (out / "family" / "family.md").write_text(f"# Family record\n\n## People\n{people}\n## Sources\n### S-1 Told\n- kind: memory\n", encoding="utf-8")
+        (out / "family" / "family.md").write_text(f"# Family record\n\n## People\n{people}\n## Sources\n### S-1 Told\n- kind: {kind}\n{more}", encoding="utf-8")
         (out / "result.json").write_text(json.dumps({"case": "told-generations", "agent": "x", "model": "x", "replies": [reply]}), encoding="utf-8")
         return {check: (passed, found) for check, passed, found in score.judged(out)[1]}
 
@@ -57,6 +57,11 @@ class ScoreTest(unittest.TestCase):
         for name, right in (("Igor (my father)", False), ("? The one who tells", True), ("? You", True), ("Youri", False)):
             with self.subTest(name):
                 self.assertEqual(right, self.judge(f"### P-1 {name}\n- living: yes\n", "")["the one who tells has a card"][0])
+
+    def test_a_proven_link_needs_a_source_that_was_there(self):
+        people = "### P-1 ? The one who tells\n- living: yes\n- parent: P-2 [S-1]\n### P-2 Graciela Ibarra\n- living: unknown\n"
+        self.assertEqual((True, ""), self.judge(people, "", "first-hand memory")["nothing told counts as proven"])
+        self.assertEqual((False, "P-2 Graciela Ibarra"), self.judge(people, "", "document", "- opened: yes\n")["nothing told counts as proven"])
 
     def test_questions_are_counted_in_any_script(self):
         one = "### P-1 ? The one who tells\n- living: yes\n"

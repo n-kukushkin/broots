@@ -42,6 +42,7 @@ PARENTS = {"HUSB": "father", "WIFE": "mother"}
 POINTERS = {"HUSB": "INDI", "WIFE": "INDI", "CHIL": "INDI", "FAMC": "FAM", "FAMS": "FAM"}
 # When the outside program last touched a record says nothing about the family.
 NOISE = {"_UPD", "CHAN", "RIN"}
+WEB = re.compile(r"https?://", re.I)
 WORDS = {"BIRT": "born", "DEAT": "died", "NAME": "name", "MARR": "married", "DIV": "divorced", "BURI": "buried", "CHR": "christened", "BAPM": "baptised",
          "RESI": "lived", "OCCU": "work", "NOTE": "note", "SEX": "sex", "OBJE": "picture", "SOUR": "source", "EVEN": "event",
          "CHIL": "child", "HUSB": "husband", "WIFE": "wife", "FAMC": "child in family", "FAMS": "partner in family"}
@@ -350,6 +351,30 @@ def brief(what):
     return ", ".join(part for part in [" ".join(value.split())[:80], date, place, *inside[:3]] if part) or "yes"
 
 
+def without_address(what):
+    """[value, date, place, details] of a picture with its web address taken out, or None if there is no address or nothing else tells which picture it is."""
+    if not what:
+        return None
+    value, date, place, details = what
+    names, rest = [], []
+
+    def clear(node):
+        if node.tag == "FILE" and WEB.match(node.value):
+            names.append(re.split(r"[?#]", node.value)[0].rstrip("/").rpartition("/")[2])
+            node.value = ""
+        elif node.value and node.tag != "FORM":
+            rest.append(node.value)
+        for kid in node.kids:
+            clear(kid)
+
+    nodes = unpack(details)
+    for node in nodes:
+        clear(node)
+    if not names:
+        return None
+    return [value, date, place, pack(nodes), [] if rest or value else names]  # nothing but an address: then the name of the file has to be the same
+
+
 def compare(tree, records, settled=()):
     """What another version of the outside tree says differently: [{number, about, kind, change, ours, theirs, conflict}]. The numbers hold for this file and this tree.
     settled: ids of our facts that the other installation took out with a reason. That is its decision, not a line that is missing."""
@@ -389,6 +414,17 @@ def compare(tree, records, settled=()):
                     come.remove(same)
                 elif was is not None and fact["status"] != "removed" and id(fact) not in settled:
                     mine.append(fact)
+            moved = []  # pictures that the site only gave another address, as many sites do in every export
+            for fact in mine if kind == "OBJE" else []:
+                bare = without_address(said(fact))
+                same = bare and next((one for one in come if without_address(said(one)) == bare), None)
+                if same:
+                    come.remove(same)
+                    moved.append((same, fact))
+            for one, fact in moved:
+                mine.remove(fact)
+                note(xref, kind, "changed", said(fact), said(one), fact, said(fact) != json.loads(fact["as_imported"]) or fact["status"] != "imported")
+                found[-1]["address_only"] = True
             for i in range(max(len(come), len(mine))):
                 one, fact = come[i] if i < len(come) else None, mine[i] if i < len(mine) else None
                 note(xref, kind, "changed" if one and fact else "new" if one else "gone", said(fact) if fact else None, said(one) if one else None, fact,
@@ -402,7 +438,21 @@ def compare(tree, records, settled=()):
             row = have.get((record.tag, record.xref))
             if not row or (row["value"], row["details"]) != (record.value, pack(record.kids)):
                 note(record.xref, record.tag, "changed" if row else "new", row and row["value"], record.value or record.get("TITL"))
+                bare = row and record.tag == "OBJE" and without_address([row["value"], "", "", row["details"]])
+                if bare and bare == without_address([record.value, "", "", pack(record.kids)]):
+                    found[-1]["address_only"] = True
     return found
+
+
+def ranges(numbers):
+    """1, 2, 3, 7 as "1-3,7", the way take --change reads it."""
+    out = []
+    for number in numbers:
+        if out and out[-1][1] == number - 1:
+            out[-1][1] = number
+        else:
+            out.append([number, number])
+    return ",".join(str(a) if a == b else f"{a}-{b}" for a, b in out)
 
 
 def take(tree, records, chosen, origin):
@@ -750,9 +800,14 @@ def run(args):
                 print(json.dumps([{key: value for key, value in one.items() if key not in ("fact", "row")} for one in found], ensure_ascii=False, indent=1))
                 return 0
             text = lambda what: brief(what) if isinstance(what, list) and len(what) == 4 else what
+            moved = [one["number"] for one in found if one.get("address_only") and not one["conflict"]]
             for one in found:
+                if one["number"] in moved:
+                    continue
                 print(f"{one['number']:>5}  {label(one['about'])}  {WORDS.get(one['kind'], one['kind'])}: " + {"new": f"new: {text(one['theirs'])}", "gone": f"not in the file any more: {text(one['ours'])}",
                       "changed": f"{text(one['ours'])}  ->  {text(one['theirs'])}", "decision": f"{'; '.join(filter(None, map(str, one['ours'] or [])))}  ->  {'; '.join(filter(None, map(str, one['theirs'] or [])))}"}[one["change"]] + ("  [we changed it too: both stay to be looked at]" if one["conflict"] else ""))
+            if moved:
+                print(f"Pictures where only the web address is another one: {len(moved)}. Numbers {ranges(moved)}")
             print(f"{len(found)} differences, {sum(one['conflict'] for one in found)} where we have changed the same. Nothing was changed.")
             return 0
         chosen = found

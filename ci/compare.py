@@ -24,8 +24,10 @@ sys.path.insert(0, str(Path(sys.argv[0]).parent))
 start = time.process_time()
 try:
     runpy.run_path(sys.argv[0], run_name="__main__")
-finally:
+except SystemExit:
     timer.write_text(str(time.process_time() - start), encoding="ascii")
+    raise
+timer.write_text(str(time.process_time() - start), encoding="ascii")
 """
 
 
@@ -82,10 +84,12 @@ def answer(version, folder, args):
     result = subprocess.run([sys.executable, "-B", "-c", RUN, str(timer), str(version / "run.py"), *args],
                             cwd=folder, capture_output=True, timeout=60,
                             env=dict(os.environ, PYTHONHASHSEED="0", PYTHONUTF8="1", PYTHONPATH="", PYTHONNOUSERSITE="1"))
-    if result.returncode:
+    # A validation finding is an answer. A crash (no timer) never is.
+    finding = args[0] == "check" and result.returncode == 1 and timer.is_file()
+    if result.returncode and not finding:
         raise ValueError(f"{version.name} {folder.name} {args[0]} exited {result.returncode}: "
                          + (result.stderr or result.stdout).decode("utf-8", "replace")[:1000])
-    return (result.stdout, result.stderr), float(timer.read_text(encoding="ascii"))
+    return (result.stdout, result.stderr, result.returncode), float(timer.read_text(encoding="ascii"))
 
 
 def compare(work, expected):
@@ -106,8 +110,13 @@ def compare(work, expected):
             status = "expected" if name in expected else "changed"
             failed |= name not in expected
         print(f"{folder.name + ' / ' + name:32} {first:.4f} -> {second:.4f}  {status}", flush=True)
+        if left[2] != right[2]:
+            print(f"exit status: {left[2]} -> {right[2]}")
         for stream, a, b in zip(("stdout", "stderr"), left, right):
             if a != b:
+                if a.replace(b"\r\n", b"\n") == b.replace(b"\r\n", b"\n"):
+                    print(f"{stream}: only line endings differ (CRLF/LF)")
+                    continue
                 lines = difflib.unified_diff(a.decode().splitlines(True), b.decode().splitlines(True),
                                              "before/" + stream, "after/" + stream)
                 for line in lines:
@@ -132,5 +141,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(errors="backslashreplace")
+    sys.stdout.reconfigure(errors="backslashreplace", newline="")
     sys.exit(main())

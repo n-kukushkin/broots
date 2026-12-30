@@ -56,3 +56,25 @@ class CompareTest(unittest.TestCase):
         result = self.compare("HEAD", "--expect", "brief")
         self.assertEqual(2, result.returncode)
         self.assertIn("exited 7", result.stderr)
+
+    def test_check_finding_is_an_answer_even_when_only_the_exit_status_changes(self):
+        self.revision("print('same'); sys.exit(1 if sys.argv[1] == 'check' else 0)")
+        result = self.compare("HEAD~1")
+        self.assertEqual(1, result.returncode, result.stderr)
+        self.assertIn("exit status: 0 -> 1", result.stdout)
+        allowed = self.compare("HEAD~1", "--expect", "check")
+        self.assertEqual(0, allowed.returncode, allowed.stderr)
+        self.assertIn("expected", allowed.stdout)
+
+    def test_check_crash_cannot_be_expected(self):
+        self.revision("if sys.argv[1] == 'check': raise ValueError('broken')\nprint('same')")
+        result = self.compare("HEAD~1", "--expect", "check")
+        self.assertEqual(2, result.returncode)
+        self.assertIn("broken", result.stderr)
+
+    def test_different_line_endings_count_as_a_change(self):
+        self.revision(r"sys.stdout.buffer.write(b'same\n')")
+        self.revision(r"sys.stdout.buffer.write(b'same\r\n')")
+        result = self.compare("HEAD~1")
+        self.assertEqual(1, result.returncode, result.stderr)
+        self.assertIn("only line endings differ", result.stdout)

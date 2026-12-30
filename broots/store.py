@@ -13,11 +13,13 @@ import contextlib
 import datetime
 import functools
 import hashlib
+import itertools
 import json
 import os
 import re
 import sqlite3
 import sys
+import unicodedata
 import zlib
 from collections import defaultdict
 from contextlib import contextmanager
@@ -116,30 +118,77 @@ def whole(word):
 def excerpts(bodies, tokens):
     """For each text the place that holds most of the words, with the words in brackets.
 
-    SQLite finds it, so that words end where they end in the search itself; but in short pieces, because snippet() of a long table with many numbers takes minutes.
+    SQLite finds and marks them, so that words end where they end in the search itself; but in short pieces, because a long table with many numbers takes minutes.
     """
     ways = [f'"{one}"' + ("" if whole(one) else "*") for one in tokens]
     longest = max([8, *(len(re.findall(r"[^\W_]+", one)) for one in tokens)])
     with contextlib.closing(sqlite3.connect(":memory:")) as db:
         db.execute(f"CREATE VIRTUAL TABLE piece USING fts5(body, {TOKENS})")
         for body in bodies:
+            body = body.replace("\x02", " ").replace("\x03", " ")  # our marks
             db.execute("DELETE FROM piece")
             db.executemany("INSERT INTO piece(rowid, body) VALUES (?, ?)", pieces(body, words=longest))
             for query in (" AND ".join(ways), " OR ".join(ways)):
-                found = db.execute("SELECT rowid, snippet(piece, 0, '[', ']', ' ... ', ?) FROM piece WHERE piece MATCH ? ORDER BY rank, rowid LIMIT 1", (min(64, max(16, longest)), query)).fetchone()
+                found = db.execute("SELECT rowid FROM piece WHERE piece MATCH ? ORDER BY rank, rowid LIMIT 1", (query,)).fetchone()
                 if found:
+                    marked = db.execute("SELECT highlight(piece, 0, char(2), char(3)) FROM piece WHERE piece MATCH ? AND rowid = ?", (query, found[0])).fetchone()[0]
+                    yield passage(marked, tokens, found[0] > 1)
                     break
-            words = " ".join((found[1] if found else body[:160]).split())
-            yield ("... " if found and found[0] > 1 and not words.startswith("...") else "") + words
+            else:
+                yield " ".join(body[:160].split())
+
+
+def passage(marked, tokens, later, room=16):
+    """About sixteen words around the best place of a marked piece. snippet() of SQLite would do, but it cuts a phrase at its edge."""
+    parts, hits, size = [], [], 0
+    for part in marked.split("\x02"):
+        inside, end, rest = part.partition("\x03")
+        if end:
+            hits.append((size, size + len(inside)))
+        parts.append(inside + rest)
+        size += len(parts[-1])
+    text, wanted = "".join(parts), [plain(one) for one in tokens]
+    signs = "".join("x" if sign.isalnum() or unicodedata.category(sign)[0] == "M" else " " for sign in text)
+    starts = [found.start() for found in re.finditer("x+", signs)] or [0]
+    best, most = hits[:1], 0
+    for number, (begin, _) in enumerate(hits):
+        at = max(0, bisect.bisect_right(starts, begin) - 1) + room
+        near = [hits[number], *itertools.takewhile(lambda hit: at >= len(starts) or hit[1] <= starts[at], hits[number + 1:number + room])]
+        kinds = len({one for one in wanted for begin, end in near if one in plain(text[begin:end])})
+        if kinds > most:
+            best, most = near, kinds
+        if most == len(wanted):
+            break
+    first, last = max(0, bisect.bisect_right(starts, best[0][0]) - 1), bisect.bisect_left(starts, best[-1][1])
+    spare = max(0, room - (last - first))
+    first, last = max(0, first - spare // 2), last + spare - spare // 2
+    begin, end = starts[first] if first else 0, starts[last] if last < len(starts) else len(text)
+    shown, at = [], begin
+    for one, two in hits:
+        if begin <= one and two <= end:
+            shown += [text[at:one], "[", text[one:two], "]"]
+            at = two
+    return ("... " if later or begin else "") + " ".join("".join([*shown, text[at:end]]).split()) + (" ..." if end < len(text) else "")
+
+
+def plain(text):
+    """Letters and digits without marks, with a space before each word."""
+    bare = "".join(sign for sign in unicodedata.normalize("NFKD", text.casefold()) if unicodedata.category(sign)[0] != "M")
+    return "".join(" " + word for word in re.findall(r"[^\W_]+", bare))
+
+
+def beginnings(text):
+    """Where a word begins for certain: after a space or a plain sign. A dash in an empty column is no word."""
+    return [found.start() for found in re.finditer(r"[^\s\x00-\x2f\x3a-\x40\x5b-\x60\x7b-\x7f]+", text) if any(map(str.isalnum, found.group()))]
 
 
 def pieces(body, size=600, over=200, words=8):
     """(number, piece): each repeats the end of the one before, at least so many words of it, so that words near each other stand together in one.
 
-    It is cut only where a word begins after a space or a plain sign. Without one the piece grows: half a word would be a find that is none. Words are counted
-    and not only signs, because the columns of a list can be empty and wide; a dash is no word.
+    It is cut only where a word begins for certain. Without such a place the piece grows: half a word would be a find that is none. Words are counted and not
+    only signs, because the columns of a list can be empty and wide.
     """
-    starts = [found.start() for found in re.finditer(r"[^\s\x00-\x2f\x3a-\x40\x5b-\x60\x7b-\x7f]+", body) if any(map(str.isalnum, found.group()))]
+    starts = beginnings(body)
     number, first, begin = 1, 0, 0
     while True:
         last = max(first + 2 * words, bisect.bisect_left(starts, begin + size))

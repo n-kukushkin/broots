@@ -113,9 +113,13 @@ class StoreTest(unittest.TestCase):
         rows = "".join(f"{n:04} " + ("Reed" if n == 3 else "Hill") + " " + "\u2014".ljust(20) * 12 + ("1902" if n == 3 else "1899") + "\n" for n in range(12))
         self.assertIn("[Reed", passage(rows, "reed 1902"))
         self.assertIn("[" + "oak " * 24 + "gate]", passage("pad " * 400 + "oak " * 24 + "gate " + "pad " * 400, "oak " * 24 + "gate"))
+        self.assertLess(len(passage("\u7530\u4e2d\u3001" * 900 + "\u6797\u3002" + "\u7530\u4e2d\u3001" * 900, "\u6797")), 90)
+        self.assertIn("d'[Or | Reed]", passage("| Hill | 1902 " * 9 + "| d'Or | Reed " + "| Hill | 1902 " * 9, "or reed"))
         names = "Ana Maria Ruiz Diaz Jose Luis Ruiz Soto Rosa Diaz"
         rows = "".join("".join(word.ljust(25) for word in [str(n), *(names if n == 5 else "Juan \u2014 Perez Gil Jose Luis Perez Sol Ana Gil").split(), "1902"]) + "\n" for n in range(15))
-        self.assertIn("5 [Ana", passage(rows, names.lower()))
+        self.assertIn(f"5 [{names}] 1902", passage(rows, names.lower()))
+        near = "Juan Perez Gil Jose Luis Perez Sol Ana Gil 1902\n"
+        self.assertIn(f"[{names}]", passage(near + names + " 1902\n" + near, names.lower()))
         self.assertEqual("[Anna] Reed,,,,,1902", passage("Anna Reed,,,,,1902", "anna"))  # an empty column stays one
         text = "word, " * 50 + "x" * 3000 + " " + "word-word " * 500
         cut = list(store.pieces(text))

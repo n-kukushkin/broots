@@ -78,12 +78,12 @@ def make(folder, out, documents=False):
     out = out.parent.resolve() / out.name
     if out.exists() or out.is_symlink():
         raise ValueError(f"{out} exists already; choose another name")
-    number, draft = tempfile.mkstemp(prefix=f".{out.name}.", suffix=".part", dir=out.parent)  # readable by its owner only
-    draft = Path(draft)
+    room = Path(tempfile.mkdtemp(prefix=f".{out.name}.", suffix=".part", dir=out.parent))  # its owner's only; nobody else has business there
+    draft = room / "copy.zip"
 
     def write():
         found, left = files(folder, documents)
-        left[:] = [one for one in left if one[0].rpartition("/")[2] != draft.name]
+        left[:] = [one for one in left if room.name not in one[0]]
         if not found:
             raise ValueError(f"{folder}: nothing to copy here")
         digests = {}
@@ -102,12 +102,11 @@ def make(folder, out, documents=False):
         check(draft)
         return digests, left
     try:
-        os.close(number)
         done = commits.steady(folder, write)
         publish(draft, out)
         return done
     finally:
-        draft.unlink(missing_ok=True)
+        shutil.rmtree(room, ignore_errors=True)
 
 
 def publish(draft, out):
@@ -117,8 +116,14 @@ def publish(draft, out):
     except FileExistsError:
         raise ValueError(f"{out} was made by another program meanwhile; it was not touched, and there is no copy")
     except OSError:  # a disk that knows no second name for a file, such as many USB sticks
-        os.close(os.open(out, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
-        os.replace(draft, out)
+        with open(draft, "rb") as source, os.fdopen(os.open(out, os.O_CREAT | os.O_EXCL | os.O_WRONLY | getattr(os, "O_BINARY", 0), 0o600), "wb") as target:
+            shutil.copyfileobj(source, target)
+            target.flush()
+            os.fsync(target.fileno())
+        try:
+            check(out)
+        except (OSError, ValueError) as error:
+            raise ValueError(f"{out} is not a good copy, perhaps another program wrote there too. Look at it and delete it yourself ({error})")
 
 
 def safe(name):

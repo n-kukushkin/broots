@@ -88,8 +88,9 @@ def looked_through(text, folder):
     capital = [word for word in words(text) if word[0].isupper()]
     must = [f"line {number}: {label}" for number, label in scan_text(text, [])]
     must += [f"a name from the family record: {word}" for word in dict.fromkeys(capital) if stem(word) in own]
-    small = " ".join(stem(word) for word in words(text))
-    must += [f"a name from the family record: {name}" for name in dict.fromkeys(names) if len(words(name)) > 1 and f" {' '.join(stem(word) for word in words(name))} " in f" {small} " and not set(words(name)) & set(capital)]
+    parts = lambda some: [stem(word) for word in re.findall(r"[^\W\d_]+", some)]  # also "Li"
+    small = " ".join(parts(text))
+    must += [f"a name from the family record: {name}" for name in dict.fromkeys(names) if len(parts(name)) > 1 and f" {' '.join(parts(name))} " in f" {small} "]
     must += [f"a date from the family record: {date}" for date in sorted(dates) if date in text]
     if re.search(r"[^\x00-\u024f\u2010-\u2027\u20ac]", text):
         must.append("letters that are not English; the project is in English, describe a foreign word instead")

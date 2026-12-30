@@ -173,7 +173,7 @@ class HostileTest(unittest.TestCase):
         copy, real = self.folder.parent / "copy.zip", backup.check
         for fails in (False, True):
             for link in (os.link, mock.Mock(side_effect=PermissionError)):
-                def meanwhile(path):
+                def meanwhile(path, copy=copy):
                     copy.write_text("theirs", encoding="utf-8")
                     if fails:
                         raise ValueError("damaged")
@@ -183,6 +183,12 @@ class HostileTest(unittest.TestCase):
                 self.assertEqual("theirs", copy.read_text(encoding="utf-8"))
                 copy.unlink()
                 self.assertEqual([], [one for one in self.folder.parent.iterdir() if one.name.endswith(".part")])
+
+    def test_a_disk_without_second_names_gets_a_whole_copy(self):
+        (self.folder / "family.md").write_text(FAMILY, encoding="utf-8")
+        with mock.patch.object(os, "link", side_effect=PermissionError), mock.patch.object(os, "replace", side_effect=AssertionError("nothing is replaced")):
+            backup.make(self.folder, self.folder.parent / "copy.zip")
+        self.assertEqual({"family.md"}, set(backup.check(self.folder.parent / "copy.zip")))
 
     @unittest.skipIf(os.name == "nt", "links need a right of their own there")
     def test_an_unfinished_change_behind_a_link_is_not_touched(self):
@@ -194,6 +200,13 @@ class HostileTest(unittest.TestCase):
         (self.folder / "tree").symlink_to(other)
         with self.assertRaisesRegex(ValueError, "nothing was touched"):
             backup.make(self.folder, self.folder.parent / "copy.zip")
+        (other / ".before" / "whole").unlink()
+        (other / ".before" / "people.csv").write_text("theirs", encoding="utf-8")
+        (self.folder / ".before").mkdir()
+        (self.folder / ".before" / "0").write_text(FAMILY, encoding="utf-8")
+        (self.folder / ".before" / "whole").write_text('{"files": {"family.md": "0"}}', encoding="utf-8")
+        backup.make(self.folder, self.folder.parent / "copy.zip")
+        self.assertTrue((other / ".before" / "people.csv").exists())
         self.assertEqual("theirs", (other / "people.csv").read_text(encoding="utf-8"))
 
     def test_the_output_shows_signs_and_keeps_them_for_programs(self):

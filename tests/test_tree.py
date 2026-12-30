@@ -184,6 +184,41 @@ class TreeTest(unittest.TestCase):
         self.ok("take", back, "--all")
         self.assertEqual(packed(self.exported("again.ged")), packed(OAK.encode()))
 
+    def test_a_picture_with_only_another_address_is_set_apart(self):
+        def photo(address, title="At the gate"):
+            return f"1 OBJE\n2 FORM jpg\n2 FILE https://pictures.example.org/{address}\n" + (f"2 TITL {title}\n" if title else "")
+
+        def with_photos(*photos, record="e/AAA/9.jpg"):
+            return OAK.replace("1 FAMC @F1@\n", "1 FAMC @F1@\n" + "".join(photos), 1).replace("0 TRLR", f"0 @M1@ OBJE\n1 FILE https://pictures.example.org/{record}\n1 TITL House\n0 TRLR")
+
+        self.folder = self.folder / "photos"
+        self.folder.mkdir()
+        self.ok("import", self.file("p1.ged", with_photos(photo("e/AAA/1.jpg"), photo("e/AAA/2.jpg", ""), photo("e/AAA/3.jpg", ""), photo("e/AAA/4.jpg", "Boat"))))
+        # the order is another one, one picture without words was replaced, one title was changed
+        later = self.file("p2.ged", with_photos(photo("e/BBB/7.jpg", ""), photo("e/BBB/2.jpg?x=1", ""), photo("e/BBB/8.jpg"), photo("e/BBB/4.jpg", "Ship"), record="e/BBB/5.jpg"))
+        found = json.loads(self.ok("compare", later, "--json"))
+        self.assertEqual([(one["kind"], one["change"], one.get("address_only", False)) for one in found],
+                         [("OBJE", "changed", True)] * 2 + [("OBJE", "changed", False)] * 2 + [("OBJE", "changed", True)])
+        text = self.ok("compare", later)
+        self.assertIn("only the web address is another one: 3. Numbers 1-2,5", text)
+        self.assertIn("5 differences", text)
+        self.assertEqual(text.count("picture:"), 2)
+        self.ok("take", later, "--change", "1-2,5", "--why", "new addresses")
+        self.assertEqual([one["change"] for one in json.loads(self.ok("compare", later, "--json"))], ["changed"] * 2)
+
+    def test_what_many_pictures_share_does_not_tell_which_one_it_is(self):
+        def changed(place, below, name):
+            self.folder = Path(tempfile.mkdtemp(dir=self.folder))
+            photo = lambda address: OAK.replace("1 FAMC @F1@\n", f"1 OBJE\n2 FILE https://example.org/{address}\n{below}1 FAMC @F1@\n", 1)
+            self.ok("import", self.file("a.ged", photo("x/a.jpg")))
+            return [one.get("address_only", False) for one in json.loads(self.ok("compare", self.file("b.ged", photo(f"{place}/{name}.jpg")), "--json"))]
+
+        for below in ("", "3 FORM jpg\n4 TYPE photo\n", "2 FORM jpg\n2 _PRIM Y\n2 _POSITION 1 2 30 40\n", "3 FORM jpg\n4 MEDI photo\n"):
+            with self.subTest(below):
+                self.assertEqual(changed("x", below, "b"), [False])
+                self.assertEqual(changed("y", below, "a"), [True])
+        self.assertEqual(changed("x", "2 TITL At the gate\n", "b"), [True])
+
     def test_another_tree_is_not_compared(self):
         other = OAK.replace("@I1@", "@X1@").replace("@I2@", "@X2@").replace("@I3@", "@X3@")
         self.assertIn("another tree", self.run_tree("compare", self.file("two.ged", other))[2])

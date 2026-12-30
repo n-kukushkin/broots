@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .textio import bounded
 from .chapters import Chapter, is_person_file, number
-from .evidence import SAFE_ID, clean, read_rows, relations, split_ids, standing
+from .evidence import SAFE_ID, clean, read_rows, relations, split_ids, standing, ties
 from .names import FIELD, RENAMED, fold, mentions, mentions_anywhere, name_pairs, name_words, run_together, spelled_out
 from .prose import markdown
 
@@ -232,7 +232,7 @@ class Case:
                 rows.append(row)
             else:
                 self.notes.append(f"{clean(row, 'relationship_id')}: left out, it concerns someone who is not shown")
-        links, notes = relations(rows)
+        links, notes = relations(ties(rows))
         self.notes += notes
         for link in links.values():
             link["open"] = link["standing"] != "proven"

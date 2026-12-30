@@ -137,6 +137,16 @@ class ConsistencyTest(unittest.TestCase):
         self.assertRegex(" ".join(found.because), r"1900 \[T-\d+.*1880 \[T-\d+.*is open")
         self.assertIn("not proven", found.look)
 
+    def test_spaces_that_a_hand_left_around_an_id_change_nothing(self):
+        said = [(1, None, [2], "")]
+        people = {1: ("M", "1900", ""), 2: ("M", "1880", "")}
+        expected = self.tree(people, said).found
+        links = next(self.folder.rglob("links.csv"))
+        links.write_bytes(links.read_bytes().replace(b"P-1", b" P-1").replace(b"P-2", b"P-2 "))
+        case = open_case(self.folder)
+        self.assertEqual([link["ids"] for link in case.links.values()], [["P-1 P-2"]])
+        self.assertEqual(consistency.Check(case).run().found, expected)
+
     def test_silence_is_explained(self):
         check = self.tree({1: ("M", "", ""), 2: ("M", "in a cold winter 1880", "")}, [(1, None, [2], "")])
         text = consistency.report(check)

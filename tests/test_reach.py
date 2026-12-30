@@ -1,0 +1,70 @@
+"""Offline checks on the actual example, including the print palette."""
+import os
+from pathlib import Path
+import re
+import unittest
+
+from broots.look import CSS
+from ci.demo import plain
+
+
+def luminance(color):
+    def channel(value):
+        v = int(value, 16) / 255
+        return v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4
+
+    return sum(channel(pair) * weight for pair, weight in
+               zip(re.findall(r"..", color), (.2126, .7152, .0722)))
+
+
+class ReachTest(unittest.TestCase):
+    def test_reading_surfaces(self):
+        colors = dict(re.findall(r"--([a-z]+):#([0-9a-f]{6})", CSS))
+        for surface in ("paper", "card", "memory", "ffffff"):
+            for ink in ("ink", "warm", "soft", "accent"):
+                ratio = (luminance(colors.get(surface, surface)) + .05) / (luminance(colors[ink]) + .05)
+                self.assertGreaterEqual(ratio, 4.5, (ink, surface))
+        for ink in ("d9cfbb", "f6efe2", "ffffff"):
+            self.assertGreaterEqual((luminance(ink) + .05) / (luminance(colors["deep"]) + .05), 4.5)
+
+    def test_generated_book(self):
+        page = plain()
+        self.assertEqual(page.count("<h1>"), 1)
+        for part in ('<html lang="en"', '<main>', '<nav>', 'Picture without a description',
+                     'target.focus(', ':focus-visible{outline:', 'font:1.125rem/',
+                     'nav .in{display:flex', 'minmax(min(100%,16rem),1fr)'):
+            self.assertIn(part, page, part)
+        self.assertRegex(CSS, r'nav [.]in[{][^}]*flex-wrap:wrap')
+        self.assertNotRegex(page, r'tabindex="[1-9]')
+
+    @unittest.skipUnless(os.environ.get("BROOTS_BROWSER_TEST"), "optional local browser check")
+    def test_browser(self):
+        from playwright.sync_api import sync_playwright
+
+        with sync_playwright() as runner:
+            browser = runner.chromium.launch()
+            page = browser.new_page(viewport={"width": 1150, "height": 800})
+            page.set_content(plain())
+            print("Chromium", browser.version)
+            if os.environ.get("BROOTS_SCREENSHOT"):
+                path = Path(os.environ["BROOTS_SCREENSHOT"])
+                with path.open("xb") as output:
+                    output.write(page.screenshot())
+            page.keyboard.press("Tab")
+            self.assertEqual(page.locator(":focus").get_attribute("href"), "#contents")
+            page.locator("a.cover[data-bg]").first.press("Enter")
+            page.wait_for_selector("section.chapter.on")
+            self.assertEqual(page.locator("section.on:focus").count(), 1)
+            page.locator('section.on a[href^="#d-"]').first.press("Enter")
+            page.wait_for_selector("dialog[open]")
+            page.keyboard.press("Escape")
+            self.assertEqual(page.locator("dialog[open]").count(), 0)
+            page.set_viewport_size({"width": 320, "height": 740})
+            page.add_style_tag(content="html{font-size:200%}")
+            for theme in ("light", "dark"):
+                page.emulate_media(color_scheme=theme)
+                for key in page.locator("section").evaluate_all("nodes => nodes.map(n=>n.id)"):
+                    page.evaluate("id => { location.hash=id }", key)
+                    page.wait_for_function("id => document.getElementById(id).matches('.on')", arg=key)
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 320, key)
+            browser.close()

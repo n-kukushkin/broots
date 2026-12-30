@@ -3,6 +3,7 @@
 ## Not released yet
 
 - Corrected: `brief` lost open questions, decisions and corrections when their section stood twice in `family.md`. Now all parts are kept in order, and of several "Next step" sections the last one that is not empty is shown. Written by OpenAI Codex.
+- `broots revisit FOLDER Stone --withdrawn --near Mary --near 1835` shows only the places where one of these words stands close by, and counts the others. Without it a common surname gave 731 places in a large archive, where 8 needed a decision.
 - **A check by a helper is no longer called independent.** The helper that takes a second look at a disputed reading or a parent link could have opened your folder, so the agent now writes `separate look, not isolated`, or `self-check`, or `not checked`. An "independent check" in your notes from an earlier version means the same as `separate look, not isolated`, at most.
 - With many lines at once everything stays in one conversation. The agent no longer proposes several sessions.
 

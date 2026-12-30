@@ -2,7 +2,8 @@
 
 A new surname or place: run it with every spelling you know, and read the old
 notes and tables that mention it. A value that turned out wrong: add --withdrawn
-to list every place that still repeats it.
+to list every place that still repeats it. A common name: --near shows only the
+places where one of these words stands close by, and counts the others.
 """
 import argparse
 import csv
@@ -25,6 +26,7 @@ TABLES = {".csv": ",", ".tsv": "\t"}
 TREES = {".ged", ".gedcom"}
 MARKUP = {".html", ".htm", ".svg", ".xml"}
 LIMIT = 20 * 1024 * 1024
+AROUND = 3  # so many lines before and after a match are near, within one paragraph
 # Russian yo and letters dropped in 1918, then a soft hyphen and stress marks.
 OLD_LETTERS = str.maketrans({"\u0451": "\u0435", "\u0463": "\u0435", "\u0456": "\u0438", "\u0473": "\u0444", "\u0475": "\u0438", "\u00ad": None,
                              "\u0300": None, "\u0301": None})
@@ -121,8 +123,28 @@ def read(path, extension):
     return lines_of(untag(text) if extension in MARKUP else text)
 
 
+def surroundings(rows, index, extension):
+    """What stands near a line: in a table the whole row, in a tree the whole record, elsewhere its paragraph, a few lines each way."""
+    _, place, line, context = rows[index]
+    if extension in TABLES:
+        return plain(context)
+    low = high = index
+    if extension in TREES:
+        while low and rows[low - 1][1] == place:
+            low -= 1
+        while high + 1 < len(rows) and rows[high + 1][1] == place:
+            high += 1
+    elif line.strip():
+        while low and index - low < AROUND and rows[low - 1][2].strip():
+            low -= 1
+        while high + 1 < len(rows) and high - index < AROUND and rows[high + 1][2].strip():
+            high += 1
+    text = plain("\n".join(row[2] for row in rows[low:high + 1]))
+    return text + "\n" + re.sub(r"(?<=[^\W\d_])-\s*\n\s*(?=[^\W\d_])", "", text)  # also a word carried over to the next line
+
+
 def matches(rows, patterns):
-    """Rows where a pattern starts, including a word or phrase carried over to the next line."""
+    """(index of the row, number, place, text, context) of rows where a pattern starts, including a word or phrase carried over to the next line."""
     for index, (number, place, line, context) in enumerate(rows):
         here = plain(line).strip()
         after = rows[index + 1] if index + 1 < len(rows) else None
@@ -143,17 +165,18 @@ def matches(rows, patterns):
                 if len(text) > 160:
                     start = max(0, found.start() - 60)
                     text = ("..." if start else "") + text[start:start + 154] + ("..." if start + 154 < len(text) else "")
-                yield number, place, text, context
+                yield index, number, place, text, context
                 break
 
 
-def revisit(folder, words, withdrawn=False):
+def revisit(folder, words, withdrawn=False, near=()):
     root = os.path.abspath(os.path.expanduser(folder))
     if not os.path.isdir(root):
         raise ValueError(f"not a folder: {folder}")
     patterns = [pattern(word, withdrawn) for word in words]
+    beside = [pattern(word, False) for word in near]
     problems, skipped, unsearched = [], Counter(), []
-    hits, marked, searched = [], [], 0
+    hits, marked, alone, searched = [], [], [], 0
     for path, info in sorted(walk(root, problems, skipped)):
         name = os.path.relpath(path, root)
         if any(part.startswith(".") for part in name.split(os.sep)):
@@ -173,12 +196,17 @@ def revisit(folder, words, withdrawn=False):
                 unsearched.append((name, str(error)))
                 continue
             searched += 1
-            for number, place, text, context in matches(rows, patterns):
+            for index, number, place, text, context in matches(rows, patterns):
                 hit = {"file": name, "line": number, "place": place, "text": text}
+                if beside:
+                    around = surroundings(rows, index, extension)
+                    if not any(one.search(around) for one in beside):
+                        alone.append(hit)
+                        continue
                 (marked if withdrawn and MARKED.search(plain(context)) else hits).append(hit)
     unsearched += [(os.path.relpath(path, root), why) for path, why in problems]
-    return {"folder": root, "words": list(words), "withdrawn": withdrawn, "texts_searched": searched,
-            "found": hits, "already_marked": marked,
+    return {"folder": root, "words": list(words), "near": list(near), "withdrawn": withdrawn, "texts_searched": searched,
+            "found": hits, "already_marked": marked, "none_near": alone,
             "skipped": dict(skipped), "not_searched": [{"file": name, "why": why} for name, why in sorted(unsearched)]}
 
 
@@ -195,6 +223,9 @@ def render(report, examples=10):
     if report["already_marked"]:
         lines += ["", f"Lines that already say it was withdrawn: {len(report['already_marked'])}"]
         lines += [show(hit) for hit in report["already_marked"]]
+    if report["none_near"]:
+        lines += ["", f"Left out, because none of these stands near: {', '.join(report['near'])}: {len(report['none_near'])} "
+                      f"in {len({hit['file'] for hit in report['none_near']})} texts (--json lists them)"]
     missed = report["not_searched"]
     if missed:
         lines += ["", f"Not searched: {len(missed)}"]
@@ -215,10 +246,13 @@ def main(argv=None):
                         help="a surname or place stem, one argument for each spelling; quote a phrase")
     parser.add_argument("--withdrawn", action="store_true",
                         help="the word is a value that proved wrong: match it whole and set marked lines apart")
+    parser.add_argument("--near", action="append", default=[], metavar="WORD",
+                        help="only where this word, beginning of a word or year stands close by: in the same paragraph, table row or record of a tree. "
+                             "Repeat it for each word; one of them is enough")
     parser.add_argument("--json", action="store_true", help="full lists for a program or an agent")
     args = parser.parse_args(argv)
     try:
-        report = revisit(args.folder, args.words, args.withdrawn)
+        report = revisit(args.folder, args.words, args.withdrawn, args.near)
     except (OSError, ValueError) as error:
         print(f"broots revisit: {error}", file=sys.stderr)
         return 2

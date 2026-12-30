@@ -268,7 +268,7 @@ class Record:
             wrong = correction(text)
             if wrong and len(revisit.plain(wrong[0]).strip()) > 1:
                 pattern = [withdrawn(wrong[0])]
-                found += [(name, number, shown, wrong[0]) for name, rows in texts for number, _, shown, _ in revisit.matches(rows, pattern) if wrong[0].casefold() not in told.get(name, ())]
+                found += [(name, number, shown, wrong[0]) for name, rows in texts for _, number, _, shown, _ in revisit.matches(rows, pattern) if wrong[0].casefold() not in told.get(name, ())]
         return found
 
     def chapter_problems(self):

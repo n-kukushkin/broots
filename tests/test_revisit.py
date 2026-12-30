@@ -88,6 +88,18 @@ class RevisitTest(unittest.TestCase):
         self.assertEqual([(h["file"], h["line"]) for h in report["found"]], [("notes.txt", 1)])
         self.assertEqual(len(report["already_marked"]), 2)
 
+    def test_only_near_other_words_and_the_rest_is_counted(self):
+        self.put("notes.txt", "Mary Stone, a widow\n\na stone house\n\nStone\nof the mill,\nborn 1835\n\nStone\n1\n2\n3\nMary\n\nStone\n\nMary\n\nStone and Ma-\nry\n\nStone 18351\n")
+        self.put("people.csv", "id,name,note\nP-1,Stone,Mary\nP-2,Stone,Ann\nP-3,Mary,\n")
+        self.put("one.csv", "name\nStone\nMary\n")
+        self.put("tree.ged", "0 HEAD\n0 @I1@ INDI\n1 NAME Ann /Stone/\n1 BIRT\n2 DATE 1835\n0 @I2@ INDI\n1 NAME Eve /Stone/\n0 @I3@ INDI\n1 NAME Mary /Reed/\n0 TRLR\n")
+        report = revisit.revisit(str(self.root), ["Stone"], withdrawn=True, near=["Mary", "1835"])
+        self.assertEqual([(hit["file"], hit["line"]) for hit in report["found"]], [("notes.txt", 1), ("notes.txt", 5), ("notes.txt", 19), ("people.csv", 2), ("tree.ged", 3)])
+        self.assertEqual([(hit["file"], hit["line"]) for hit in report["none_near"]],
+                         [("notes.txt", 3), ("notes.txt", 9), ("notes.txt", 15), ("notes.txt", 22), ("one.csv", 2), ("people.csv", 3), ("tree.ged", 7)])
+        self.assertIn("none of these stands near: Mary, 1835: 7 in 4 texts", revisit.render(report))
+        self.assertEqual(revisit.revisit(str(self.root), ["Stone"], withdrawn=True)["none_near"], [])
+
     def test_what_was_not_read_is_reported_and_nothing_changes(self):
         self.put("scan.jpg", "Lipki")
         self.put("broken.docx", "not a zip")

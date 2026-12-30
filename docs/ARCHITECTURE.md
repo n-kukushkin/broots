@@ -190,9 +190,21 @@ The person has one conversation with one agent. They never open a second session
 | gives back a proposal with its sources, never a change of the record | one writer; only the main agent brings a proposal into the record |
 | that reads or judges a second time does not get the first answer | otherwise it is no check. Independence belongs to the piece of work, not to a session |
 
-Where a platform has no helpers, the same duties are done one after another, and the result says "self-check" and not "independent".
+**Six duties.** The main agent is the coordinator: it chooses the work, calls the others, checks what they bring and keeps the state of the research in files. The five it calls are the researcher, the archivist, the reader of documents, the auditor and the editor.
 
-**What is here today:** the main agent may call a helper for a second look or a long book, by its instructions, and `commits` keeps several writers from overwriting each other. **Not here yet:** the written duties, a program that prepares such a piece without our conclusion, and a trial with real helpers. See the [roadmap](ROADMAP.md).
+**What a reader or an auditor gets** is a set of its own, put together by a program outside the family folder: the pages or papers, the question, and nothing of what we think. The set and the answer are closed with a digest before anybody compares.
+
+**How independent a check was is written beside its result**, and nobody may write more than was the case:
+
+| Mark | When |
+|---|---|
+| independent | a clean context, only the closed set, and a barrier that was tried: a test file in the family folder could not be opened |
+| separate, not isolated | a clean context and the closed set, but the helper could have opened the family folder |
+| self-check | the agent that knew the answer looked again, or the platform has no helpers |
+
+Two readers of one model may make the same mistake, so the mark also names the model. Neither Claude Code nor Codex describes a limit of folders for a single helper (pages read on 30 December 2026). Until a barrier has been tried on a platform, "separate, not isolated" is the most that may be written there.
+
+**What is here today:** the main agent may call a helper for a second look or a long book, by its instructions, and `commits` keeps several writers from overwriting each other. **Not here yet:** the written duties, the closed set, the marks, a program that refuses a helper that writes a conclusion into the record, and a trial with real helpers. See the [roadmap](ROADMAP.md).
 
 ## Three separate places
 

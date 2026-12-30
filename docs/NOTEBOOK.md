@@ -35,3 +35,21 @@ record types have mappings, compare IDs, fields and dependencies in both
 directions, and test restoration. Keep the existing readers and release until
 that succeeds. A notebook containing new research that does not fit the old
 tables must stay a notebook. Export refuses to drop it.
+
+## Remaining dependencies
+
+An inventory of references to the five legacy filenames in the Python package
+before this change found eleven modules. A filename in help is not a reader.
+
+| Boundary | Modules | Next acceptance check |
+|---|---|---|
+| Generate rows | family, tree | Use the same native IDs and values for notes and GEDCOM. Compare both exports. |
+| Read and index | research, store, commits | The shared adapter now loads tables. Move remaining dictionary projections behind it. Compare search, revision and undo. |
+| Interpret evidence | evidence, impact | Preserve contrary evidence and alternatives on each path. |
+| Publication and privacy | case, feedback | Compare hidden people, document filtering and redaction before switching readers. |
+| Help and descriptions | book, coverage | Keep compatibility examples while legacy folders exist. |
+
+This is separate from optional regional guides and scripts. Removing that
+module loses routes for the former Russian Empire and USSR. It should not
+change a book or the evidence already recorded. No network access is needed
+for the rehearsal.

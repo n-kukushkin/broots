@@ -167,3 +167,10 @@ def encode(book):
     if decode(tables) != book:
         raise ValueError("The original tables cannot represent every record, field or dependency")
     return tables
+
+
+def read_tables(folder):
+    """The existing operational view requires people and checks each row identifier."""
+    from .evidence import read_rows
+    return {name: read_rows(folder / name, key, LAYOUT[name][0] == "person")
+            for name, key in identifiers().items()}

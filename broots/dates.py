@@ -5,7 +5,7 @@ book lies twelve days away from the same words in a German one. Whatever cannot 
 """
 import re
 from calendar import monthrange
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from functools import lru_cache
 
@@ -37,6 +37,7 @@ class Span:
     calendar: str = ""        # empty: the record does not say
     text: str = ""
     unread: bool = False      # there is a date, and this program does not understand it
+    margin: bool = field(default=False, compare=False)  # ABOUT years were added on each side
 
     def __bool__(self):
         return bool(self.first or self.last)
@@ -44,6 +45,10 @@ class Span:
     @property
     def day(self):
         return self.first is not None and self.first == self.last
+
+    def written(self):
+        """The date as it was written, without the years that "about" adds on each side. Only good for a question, never for a conflict."""
+        return replace(self, first=self.first + ABOUT * 365 * DAY, last=self.last - ABOUT * 365 * DAY, margin=False) if self.margin else self
 
     def loose(self):
         """The same date if its calendar was the other one. Only a date that names no calendar needs it."""
@@ -170,7 +175,7 @@ def read(text):
     if not one:
         return lost
     if near or about:
-        return Span(max(one[0], date(ABOUT + 1, 1, 1)) - ABOUT * 365 * DAY, one[1] + ABOUT * 365 * DAY, True, calendar)
+        return Span(max(one[0], date(ABOUT + 1, 1, 1)) - ABOUT * 365 * DAY, one[1] + ABOUT * 365 * DAY, True, calendar, margin=True)
     return Span(*one, False, calendar)
 
 

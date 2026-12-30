@@ -282,6 +282,14 @@ class Record:
             lines += [f"stories/{name}.md: {problem}" for problem in one.problems(self.people, self.sources, found)]
         return lines
 
+    def unread_dates(self):
+        """[(person, line)] of the cards: lines with a year whose first word the program does not know, so that no other command sees them."""
+        out = []
+        for pid, one in self.people.items():
+            lines = [f"{key}: {value}" for key, value, _ in one["fields"] if key not in PERSON] + one.get("unread", [])
+            out += [(pid, " ".join(line.split())) for line in lines if re.search(r"(?<!\d)[12]\d{3}(?!\d)", line)]
+        return out
+
     def tables(self, born="Born", died="Died", lived="Lived"):
         """Rows for the registers, by file name."""
         people, sources, claims, links, events, latest = [], [], [], [], [], {}

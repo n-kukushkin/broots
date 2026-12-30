@@ -3,6 +3,8 @@
 ## Not released yet
 
 - Corrected: `brief` lost open questions, decisions and corrections when their section stood twice in `family.md`. Now all parts are kept in order, and of several "Next step" sections the last one that is not empty is shown. Written by OpenAI Codex.
+- **Corrected: `broots consistency` said "nothing was left out" when it had passed over lines of a card.** A line such as `- census: 1857, ...` begins with a word broots does not know. Only `check` said so. Now `consistency` counts these lines and says how to write them.
+- `broots consistency` finds more: a fact that begins with its date (`- fact: 1857, census, ...`) after the death or before the birth of the person; a child born after a parent's death when only an "about" keeps the two dates together, as a question; and a parent younger than 10 with exact dates is now a conflict, before it was "unusual".
 - **A check by a helper is no longer called independent.** The helper that takes a second look at a disputed reading or a parent link could have opened your folder, so the agent now writes `separate look, not isolated`, or `self-check`, or `not checked`. An "independent check" in your notes from an earlier version means the same as `separate look, not isolated`, at most.
 - With many lines at once everything stays in one conversation. The agent no longer proposes several sessions.
 

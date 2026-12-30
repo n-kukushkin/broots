@@ -122,8 +122,6 @@ def excerpts(bodies, tokens):
     with contextlib.closing(sqlite3.connect(":memory:")) as db:
         db.execute(f"CREATE VIRTUAL TABLE piece USING fts5(body, {TOKENS})")
         for body in bodies:
-            # An empty column or a row of dots is no distance between two words of a list.
-            body = re.sub(r"([!-/:-@\[-`{-~\u00b7\u2013\u2014\u2026])\1{3,}", r"\1\1\1", " ".join(body.split()))
             db.execute("DELETE FROM piece")
             db.executemany("INSERT INTO piece(rowid, body) VALUES (?, ?)", pieces(body))
             for query in (" AND ".join(ways), " OR ".join(ways)):
@@ -134,22 +132,21 @@ def excerpts(bodies, tokens):
             yield ("... " if found and found[0] > 1 and not words.startswith("...") else "") + words
 
 
-def pieces(body, size=600, over=200):
-    """(number, piece): each repeats the end of the one before, so that words near each other stand together in one.
+def pieces(body, size=600, over=200, words=8):
+    """(number, piece): each repeats the end of the one before, at least eight words of it, so that words near each other stand together in one.
 
-    It is cut only where a word ends for certain, at a space or a plain sign, and only where there is something to repeat. Otherwise the piece grows: half a
-    word would be a find that is none, and a phrase cut in two would not be found.
+    It is cut only where a word begins after a space or a plain sign. Without one the piece grows: half a word would be a find that is none. Words are counted
+    and not only signs, because the columns of a list can be empty and wide.
     """
-    cuts = [found.start() for found in re.finditer(r"[\s\x00-\x2f\x3a-\x40\x5b-\x60\x7b-\x7f]", body)]
-    number, begin = 1, 0
-    while begin + size < len(body):
-        at = max(1, bisect.bisect_right(cuts, begin + size) - 1)
-        while at < len(cuts) and (cuts[at] <= begin + over or cuts[at] - cuts[max(0, bisect.bisect_left(cuts, cuts[at] - over))] < over // 2):
-            at += 1
-        if at >= len(cuts):
+    starts = [found.start() for found in re.finditer(r"[^\s\x00-\x2f\x3a-\x40\x5b-\x60\x7b-\x7f]+", body)]
+    number, first, begin = 1, 0, 0
+    while True:
+        last = max(first + 2 * words, bisect.bisect_left(starts, begin + size))
+        if last >= len(starts):
             break
-        yield number, body[begin:cuts[at]]
-        number, begin = number + 1, max(begin + 1, cuts[bisect.bisect_left(cuts, cuts[at] - over)])
+        yield number, body[begin:starts[last]]
+        first = max(first + 1, min(last - words, bisect.bisect_right(starts, starts[last] - over) - 1))
+        number, begin = number + 1, starts[first]
     yield number, body[begin:]
 
 

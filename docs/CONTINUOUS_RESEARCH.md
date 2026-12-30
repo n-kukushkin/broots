@@ -116,10 +116,10 @@ Order of work: what could overturn the picture, then what the person asked for, 
 | Researcher | one question with its evidence | other branches |
 | Archivist | what is asked, sources and offices of the place | the family record |
 | Reader of documents | the page | what is expected to stand there |
-| Auditor | the evidence and the claim | who made it and why |
+| Auditor | the evidence, and the claim as a question | its status, who made it and why |
 | Editor | proven facts and the words of relatives | drafts of conclusions |
 
-A duty is a short file, not a session. One agent may do several one after another; the reader and the auditor always begin with a clean page and a closed set of papers, and [the mark](ARCHITECTURE.md#one-conversation-one-main-agent) says how independent that was. How many work at once follows from the budget: usually one.
+A duty is a short file, not a session. One agent may do several one after another; the reader and the auditor begin with a clean page and a closed set of papers where the platform has helpers; otherwise it is a self-check, and [the mark](ARCHITECTURE.md#one-conversation-one-main-agent) says how independent that was. How many work at once follows from the budget: usually one.
 
 ### Budget and computer
 

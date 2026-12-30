@@ -28,6 +28,6 @@ The main agent keeps the case and the conclusions. It calls a helper for one bou
 |---|---|---|---|
 | Simple | Beginner's story, two messages, two runs. It kept a document and a memory apart and did not accept a namesake. The plain model and kinship did so too. Only Simple left a written record without being asked | About $0.10 a conversation at API prices, against $0.07 for the plain model and $0.13 for kinship. About 30 seconds of agent time | Real searches: the trial had no internet access. Weeks of work. Real beginners |
 | Research | With kinship alone, small cases came out as well as with the plain model, not better | On two larger sets of files 48% dearer than the plain model | kinship and broots together, large archives, helpers |
-| Advanced | Not compared yet. A trial is planned for January 2027 | In our own project 21–27% of the running work went to rules, assignments, acceptance and records instead of research, before we cut it. Building the system is counted separately | Whether several sessions give better results at all |
+| Advanced | Not compared yet. A trial is planned for January 2027 | In our own project 21–27% of the running work went to rules, assignments, acceptance and records instead of research, before we cut it. Building the system is counted separately | Whether several helpers, or several sessions, give better results at all |
 
 We wrote and read these trials ourselves. So far nothing proves that more instructions or more agents make the conclusions better. That is why Simple is the default.

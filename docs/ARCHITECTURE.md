@@ -188,11 +188,11 @@ The person has one conversation with one agent. They never open a second session
 | has a duty of its own, written down | the same work comes out the same way |
 | gets only what this piece needs | cost, and nobody is led by an earlier opinion |
 | gives back a proposal with its sources, never a change of the record | one writer; only the main agent brings a proposal into the record |
-| that reads or judges a second time does not get the first answer | otherwise it is no check. Independence belongs to the piece of work, not to a session |
+| that reads or judges a second time is not told what the first one found | otherwise it is no check. Independence belongs to the piece of work, not to a session |
 
 **Six duties.** The main agent is the coordinator: it chooses the work, calls the others, checks what they bring and keeps the state of the research in files. The five it calls are the researcher, the archivist, the reader of documents, the auditor and the editor.
 
-**What a reader or an auditor gets** is a set of its own, put together by a program outside the family folder: the pages or papers, the question, and nothing of what we think. The set and the answer are closed with a digest before anybody compares.
+**What a reader or an auditor gets** is a set of its own, put together by a program outside the family folder: the pages or papers and the question. A reader is not told what is expected to stand there. An auditor has to know what is to be judged, so the claim is put as a question ("Is A the father of B?"), without its status, without who made it and without the reasons. The set and the answer are closed with a digest before anybody compares.
 
 **How independent a check was is written beside its result**, and nobody may write more than was the case:
 
@@ -200,11 +200,11 @@ The person has one conversation with one agent. They never open a second session
 |---|---|
 | independent | a clean context, only the closed set, and a barrier that was tried: a test file in the family folder could not be opened |
 | separate, not isolated | a clean context and the closed set, but the helper could have opened the family folder |
-| self-check | the agent that knew the answer looked again, or the platform has no helpers |
+| self-check | everything else: the agent that knew the answer looked again, the helper was told it or got no closed set, or the platform has no helpers. What was missing is written beside it |
 
 Two readers of one model may make the same mistake, so the mark also names the model. Neither Claude Code nor Codex describes a limit of folders for a single helper (pages read on 30 December 2026). Until a barrier has been tried on a platform, "separate, not isolated" is the most that may be written there.
 
-**What is here today:** the main agent may call a helper for a second look or a long book, by its instructions, and `commits` keeps several writers from overwriting each other. **Not here yet:** the written duties, the closed set, the marks, a program that refuses a helper that writes a conclusion into the record, and a trial with real helpers. See the [roadmap](ROADMAP.md).
+**What is here today:** the main agent may call a helper for a second look or a long book, by its instructions, and `commits` keeps several writers from overwriting each other. **Not here yet:** the written duties, the closed set, the marks, a program that refuses a helper that writes a conclusion into the record, and a trial with real helpers. **Two guides still say something else** and change together with a trial: `start.md` calls the look of any helper with a clean context an "independent check", which by these marks is a self-check until the closed set is here; `larger-family-case.md` speaks of several sessions for many lines at once. See the [roadmap](ROADMAP.md).
 
 ## Three separate places
 

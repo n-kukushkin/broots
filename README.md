@@ -78,7 +78,7 @@ Open [The Ship Called Katarin](https://n-kukushkin.github.io/broots/demo/#c-the-
 
 ## How far each part is
 
-**Early Access, version <!--version-->0.12.0<!--/-->.** We tried it on a Mac, with Claude Code and Codex in the terminal, not yet in the desktop apps or on Windows. [What exactly was tested](docs/TESTED.md).
+**Early Access, version <!--version-->0.13.0<!--/-->.** We tried it on a Mac, with Claude Code and Codex in the terminal, not yet in the desktop apps or on Windows. [What exactly was tested](docs/TESTED.md).
 
 | Works today | Early: it is here, little tried | Planned |
 |---|---|---|

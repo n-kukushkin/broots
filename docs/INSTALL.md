@@ -86,7 +86,7 @@ Send this to your agent, translated if you like. It works with and without broot
 
 > Check whether broots is really connected here. Do not answer from memory: look among your skills and plugins and in the current folder, not in the rest of the computer, and run its "about" command. Tell me in plain words: is it installed, which version, is there a newer one, are you following its instructions in this conversation, in which folder are my family notes and will they stay after it, and what works in this program. If you cannot find it in those places, say "broots is not connected".
 
-A real answer names a version, like <!--version-->0.12.0<!--/-->, and a folder. An answer without them means that the agent guesses. "Installed" and "followed in this conversation" are two things: a skill can lie in its folder and not be opened.
+A real answer names a version, like <!--version-->0.13.0<!--/-->, and a folder. An answer without them means that the agent guesses. "Installed" and "followed in this conversation" are two things: a skill can lie in its folder and not be opened.
 
 ## Where things are
 

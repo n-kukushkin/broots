@@ -60,6 +60,34 @@ Who was the witness?
             (Path(place) / "family.md").write_text(text, encoding="utf-8")
             self.assertEqual(rows[1:], brief.brief(place)["last_corrections"])
 
+    def test_single_hash_and_fenced_headings_stay_in_questions(self):
+        with tempfile.TemporaryDirectory() as place:
+            body = """- Who was the witness?
+# 5 in the list of 1897
+- Which parish?
+```text
+# note
+## Next step
+```
+~~~~
+~~~
+## Corrections
+- Example
+~~~~
+- Which year?"""
+            text = f"## Open questions\n{body}\n  ## Other notes\nOutside"
+            (Path(place) / "family.md").write_text(text, encoding="utf-8")
+            self.assertEqual(({"Open questions": body}, []), brief.sections(place))
+
+    def test_repeated_words_keep_history_and_last_nonempty_next_step(self):
+        with tempfile.TemporaryDirectory() as place:
+            text = "".join(f"## {name}\nFirst\n## {name}\nSecond\n## {name}\n" for name in brief.SECTIONS)
+            (Path(place) / "family.md").write_text(text, encoding="utf-8")
+            words, _ = brief.sections(place)
+            for name in ("Question", "Open questions", "Decisions of the person"):
+                self.assertEqual("First\n\nSecond", words[name])
+            self.assertEqual("Second", words["Next step"])
+
     def test_indented_heading_ends_corrections(self):
         with tempfile.TemporaryDirectory() as place:
             text = "## Corrections\n  * Old -> New   \n-    \n  ## Other notes\n- skip\n"

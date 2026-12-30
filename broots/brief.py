@@ -23,23 +23,36 @@ def sections(folder):
     """The parts of family.md that are plain words of the person or the agent."""
     path = Path(folder) / "family.md"
     text = path.read_text(encoding="utf-8-sig") if path.is_file() else ""
-    blocks = re.split(r"^[ \t]*##?[ \t]+(.*)$", text, flags=re.M)
-    found, corrections, questions = {}, [], []
     names = {name.casefold(): name for name in SECTIONS}
-    for heading, body in zip(blocks[1::2], blocks[2::2]):
-        name = heading.strip().casefold()
-        if name == "corrections":
-            for line in body.splitlines():
-                item = line.strip()
-                if re.match(r"[-*]\s", item):
-                    corrections.append(item[1:].strip())
-        elif name == "open questions":
-            if body.strip():
-                questions.append(body.strip())
-        elif name in names:
-            found[names[name]] = body.strip()
-    found["Open questions"] = "\n\n".join(questions)
-    return {name: found[name] for name in SECTIONS if found.get(name)}, corrections
+    parts = {name: [] for name in SECTIONS}
+    corrections = []
+    section, fence = "", ""
+    for line in text.splitlines():
+        item = line.strip()
+        if fence:
+            if item.startswith(fence) and not item.strip(fence[0]):
+                fence = ""
+        elif marker := re.match(r"`{3,}|~{3,}", item):
+            fence = marker[0]
+        else:
+            # In plain notes '# 5' can be a list reference. Only '##' ends them.
+            title = re.match(r"(##?)\s+(.+)", item)
+            if title and (title[1] == "##" or section not in names):
+                section = title[2].casefold()
+                if section in names:
+                    parts[names[section]].append([])
+                continue
+            if section == "corrections" and re.match(r"[-*]\s", item):
+                corrections.append(item[1:].strip())
+        if section in names:
+            parts[names[section]][-1].append(line)
+
+    words = {}
+    for name, blocks in parts.items():
+        values = [value for block in blocks if (value := "\n".join(block).strip())]
+        if values:
+            words[name] = values[-1] if name == "Next step" else "\n\n".join(values)
+    return words, corrections
 
 
 def brief(folder):

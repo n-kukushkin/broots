@@ -94,6 +94,12 @@ class StoreTest(unittest.TestCase):
         self.assertEqual(["long"], [Path(row["id"]).stem for row in found])
         self.assertIn("[158]-[3]-[2757]", found[0]["words"])
         self.assertEqual("[Andr\u00e9] of the [Harbour]", store.excerpt("Andr\u00e9 of the Harbour", ["andre", "harb"]))
+        self.assertIn("north_[gate]", store.excerpt("pad " * 80 + "north_gate", ["gate"]))
+        self.assertIn("[cafe\u0301teria]", store.excerpt("pad " * 80 + "cafe\u0301teria", ["cafeteria"]))
+        self.assertNotIn("[3]", store.excerpt("oak" + " " * 171 + "3000 3", ["oak", "3"]))
+        self.assertEqual("[oak wood]", store.excerpt("oak wood", ["oak wood", "wood"]))
+        (self.folder / "texts" / "pine.md").write_text("red pine 3000", encoding="utf-8")
+        self.assertEqual([], one.search('"pine 3"', kinds=["text"]))
 
     def test_the_index_follows_the_files_and_reads_only_what_changed(self):
         self.grow()

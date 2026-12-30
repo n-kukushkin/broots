@@ -116,29 +116,47 @@ class Plain(dict):
 PLAIN = Plain()
 
 
+def whole(word):
+    """The beginning of a short number is in half of all rows: "3" stands for 3 and not for 3000, which is also what a call number means."""
+    last = word.split()[-1]
+    return last.isdigit() and len(last) < 3
+
+
 def excerpt(body, tokens, around=70):
-    """The place where most of the words stand near each other, with the words in brackets."""
-    ways = [re.compile(r"(?<!\w)" + r"\W+".join(map(re.escape, one.translate(PLAIN).split())) + (r"(?!\w)" if one.isdigit() and len(one) < 3 else r"\w*")) for one in tokens]
-    plain = body.translate(PLAIN)
-    places = sorted((found.start(), number) for number, way in enumerate(ways) for found in way.finditer(plain))
-    best, first = (0, 0), 0
-    seen = Counter()
-    for last, (start, number) in enumerate(places):
+    """The place where most of the words stand near each other, with the words in brackets. Words end where SQLite ends them: at everything but letters, digits and marks."""
+    plain, back = body.translate(PLAIN), None
+    if any(map(unicodedata.combining, set(plain))):
+        back = [place for place, letter in enumerate(plain) if not unicodedata.combining(letter)]
+        plain = "".join(plain[place] for place in back)
+    places = []
+    for number, one in enumerate(tokens):
+        words = "".join(letter for letter in one.translate(PLAIN) if not unicodedata.combining(letter)).split()
+        for found in re.finditer(r"(?<![^\W_])" + r"[\W_]+".join(map(re.escape, words)) + (r"(?![^\W_])" if whole(one) else r"[^\W_]*"), plain):
+            start, stop = found.span()
+            places.append((back[start], back[stop - 1] + 1, number) if back else (start, stop, number))
+    places.sort()
+    best, first, seen = (0, 0), 0, Counter()
+    for start, _, number in places:
         seen[number] += 1
         while start - places[first][0] > 2 * around:
-            seen[places[first][1]] -= 1
+            seen[places[first][2]] -= 1
             first += 1
         together = sum(times > 0 for times in seen.values())
         if together > best[0]:
             best = (together, places[first][0])
     begin, end = max(0, best[1] - around // 2), best[1] + 2 * around + around // 2
-    part = body[begin:end]
-    marks = sorted({found.span() for way in ways for found in way.finditer(plain[begin:end])}, reverse=True)
-    before = len(part) + 1
+    marks = []
+    for start, stop, _ in places:
+        if start >= begin and stop <= end:
+            if marks and start < marks[-1][1]:
+                marks[-1][1] = max(stop, marks[-1][1])
+            else:
+                marks.append([start, stop])
+    parts, at = [], begin
     for start, stop in marks:
-        if stop <= before:
-            part, before = part[:start] + "[" + part[start:stop] + "]" + part[stop:], start
-    return ("... " if begin else "") + " ".join(part.split()) + (" ..." if end < len(body) else "")
+        parts += [body[at:start], "[", body[start:stop], "]"]
+        at = stop
+    return ("... " if begin else "") + " ".join("".join([*parts, body[at:end]]).split()) + (" ..." if end < len(body) else "")
 
 
 class Store:
@@ -548,8 +566,7 @@ class Store:
             table = text_table(place)
             only = f" AND kind IN ({', '.join('?' * len(kinds))})" if kinds else ""
             if self.meta("words"):
-                # The beginning of a short number is in half of all rows: "3" stands for 3 and not for 3000, which is also what a call number means
-                query = " AND ".join(f'"{one}"' + ("" if one.isdigit() and len(one) < 3 else "*") for one in tokens)
+                query = " AND ".join(f'"{one}"' + ("" if whole(one) else "*") for one in tokens)
                 rows = self.rows(f"SELECT rowid, kind, id, title, rank FROM {table} WHERE {table} MATCH ? AND rank MATCH 'bm25(0, 0, 5, 1)'{only} ORDER BY rank LIMIT ?", query, *kinds, most)
             else:
                 where = " AND ".join("instr(title || ' ' || body, ?) > 0" for _ in tokens)

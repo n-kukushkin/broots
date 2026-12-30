@@ -68,6 +68,12 @@ class Files(Folder):
             self.assertIn(name, textio.decode(data))
             self.assertEqual(inventory.read_gedcom(path)["people"], 0)
 
+    def test_a_sign_for_a_lost_letter_is_a_letter(self):
+        for text in ("\u00e9\ufffd\ufffd", "\ufffd"):
+            path = self.folder / "note.txt"
+            path.write_bytes(text.encode())
+            self.assertEqual(("utf-8", text), (textio.encoding_of(path), textio.decode(text.encode())))
+
     def test_open_quote_does_not_hide_people(self):
         path = self.folder / "person-register.csv"
         path.write_text('person_id,preferred_label,living_status\nP-1,"Ada Bell,deceased\nP-2,Ben Bell,living\nP-3,Cy Bell,deceased\n', encoding="utf-8")

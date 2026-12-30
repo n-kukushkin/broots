@@ -66,6 +66,9 @@ def main():
     args = parser.parse_args()
     case = json.loads((ROOT / "evals" / "cases" / f"{args.case}.json").read_text(encoding="utf-8"))
     out = Path(args.out).resolve()
+    outside = [name for name in case.get("family", {}) if out not in (out / "family" / name).resolve().parents]
+    if outside or case.get("files") and ROOT not in (ROOT / case["files"]).resolve().parents:
+        raise SystemExit(f"{args.case}: the case names files outside its folder")
     family = start.write_new(out / "family", start.family_files())
     if case.get("files"):
         shutil.copytree(ROOT / case["files"], family / "archive")

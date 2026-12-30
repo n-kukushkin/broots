@@ -77,7 +77,7 @@ Open [The Ship Called Katarin](https://n-kukushkin.github.io/broots/demo/#c-the-
 
 - **It opens from its reader.** Say who it is for, and every page tells who this person is to them.
 - **Proven and possible look different.** A dashed line is a link that is not proven.
-- **Living people stay out.** The program refuses to write a book that still names one of them. It cannot recognise nicknames, descriptions or faces: read it before you share it.
+- **Living people stay out.** Unless you ask for a private copy with them, the program refuses to write a book that still names one. It cannot recognise nicknames, descriptions or faces: read it before you share it.
 - **One file.** It opens in a browser without the internet and prints as a PDF: [an example](docs/demo/family-book.pdf). [More about the book](docs/BOOK.md).
 
 ## How far each part is

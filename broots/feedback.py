@@ -92,6 +92,7 @@ def looked_through(text, folder):
     if re.search(r"[^\x00-\u024f\u2010-\u2027\u20ac]", text):
         must.append("letters that are not English; the project is in English, describe a foreign word instead")
     look = [f"a place from the family record: {word}" for word in dict.fromkeys(capital) if stem(word) in near and stem(word) not in own]
+    look += [f"a small word that is also a name in the family record: {word}" for word in dict.fromkeys(words(text)) if word[0].islower() and stem(word) in {stem(name.casefold()) for name in own}]
     return must, look
 
 

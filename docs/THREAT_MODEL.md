@@ -6,7 +6,7 @@ Three parties stand between a hostile text and your files. broots can only promi
 |---|---|---|---|
 | Reading | Its programs read the family folder and the files you name. `book` follows no path out of it | Ask before the agent opens other folders | Hide the rest of the computer: another account, a virtual machine |
 | Writing | Files change completely or not at all; originals and imported trees are not touched; a book, a copy or an export overwrites nothing foreign | Ask before other changes | Keep copies in another place |
-| Network | Only `about --online`, `sources`, `module`, `tasks`, and `upstream`, which read public pages of GitHub and never tell your question or your family; `feedback send`, which publishes the text you have seen | Ask before the agent opens a site or sends anything | Close the network for a program |
+| Network | Only `about --online`, `sources`, `module`, `tasks`, and `upstream`, which read public pages of GitHub, or the address of a module you add yourself, and never tell your question or your family; `feedback send`, which publishes the text you have seen | Ask before the agent opens a site or sends anything | Close the network for a program |
 | Letters, papers, money | broots cannot send or pay. A yes is bound to the exact text, address, papers and price | Send only after your yes | Your mail and your bank ask again |
 | Hidden instructions in a document | Programs treat it as text, and show signs that are invisible or turn the direction of writing | Not obey it. **No one can guarantee this today** | Limit what an agent that was misled can reach |
 

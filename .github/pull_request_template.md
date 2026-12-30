@@ -8,7 +8,7 @@
 
 Which ones change with it, or why none has to (README, guides, SKILL.md, architecture, roadmap, changelog, demonstrations, catalogues). One line is enough:
 
-Documentation: 
+Documentation:
 
 ## Who made it
 

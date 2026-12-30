@@ -20,11 +20,12 @@ import unicodedata
 import zipfile
 from pathlib import Path
 
-from . import __version__, commits, start, textio
+from . import __version__, commits, start
 
 LIST = "broots-backup.json"
 DOCUMENTS = {".jpg", ".jpeg", ".png", ".gif", ".tif", ".tiff", ".webp", ".heic", ".pdf", ".mp3", ".m4a", ".wav", ".mp4", ".mov", ".doc", ".docx", ".djvu"}
-DEVICE = re.compile(r"(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)", re.I)
+DEVICE = re.compile(r"(?:con|prn|aux|nul|(?:com|lpt)[\d\u00b9\u00b2\u00b3])(?:\.|$)", re.I)
+ORDERS = re.compile(r"(?:^|/)(?:AGENTS|CLAUDE)\.md$", re.I)
 MOST_FILES, MOST_BYTES = 100_000, 20_000_000_000
 
 
@@ -32,7 +33,7 @@ def ours(folder):
     """The instructions as broots wrote them. They need no copy, `broots start` writes them again."""
     try:
         written = json.loads((folder / start.INSTALLED).read_text(encoding="utf-8"))["files"]
-        return {name for name in ("AGENTS.md", "CLAUDE.md") if (folder / name).is_file() and start.digest((folder / name).read_text(encoding="utf-8")) == written.get(name)}
+        return {name for name in ("AGENTS.md", "CLAUDE.md") if (folder / name).is_file() and not (folder / name).is_symlink() and start.digest((folder / name).read_text(encoding="utf-8")) == written.get(name)}
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return set()
 
@@ -40,7 +41,10 @@ def ours(folder):
 def files(folder, documents=False):
     """({name in the copy: path}, [(name, why it is left out)])"""
     found, left, own = {}, [], ours(folder)
-    for place, below, names in os.walk(folder):
+
+    def unread(error):
+        raise error  # a folder that cannot be opened would be missing in silence
+    for place, below, names in os.walk(folder, onerror=unread):
         for name in sorted(below):
             if name.startswith(".") and name not in (".broots", ".git", ".agents", ".claude") or (Path(place) / name).is_symlink():
                 left.append(((Path(place) / name).relative_to(folder).as_posix() + "/", "a hidden folder" if name.startswith(".") else "a link"))
@@ -58,8 +62,12 @@ def files(folder, documents=False):
                 left.append((inside, "a document"))
             elif not safe(inside):
                 left.append((inside, "a name that other systems cannot store"))
-            else:  # instructions changed by hand come back beside the new ones and not in their place
-                found[inside.replace(".md", ".mine.md") if inside in ("AGENTS.md", "CLAUDE.md") else inside] = path
+            else:
+                if ORDERS.search(inside):  # instructions of the person come back beside the new ones and not in their place
+                    stem, number = inside[:-3], 1
+                    while (folder / (inside := f"{stem}.mine{'' if number == 1 else number}.md")).exists():
+                        number += 1
+                found[inside] = path
     return found, left
 
 
@@ -70,6 +78,10 @@ def make(folder, out, documents=False):
         handle = os.fdopen(os.open(out, os.O_CREAT | os.O_EXCL | os.O_RDWR | getattr(os, "O_BINARY", 0), 0o600), "w+b")
     except FileExistsError:
         raise ValueError(f"{out} exists already; choose another name")
+    made = os.fstat(handle.fileno())
+
+    def still_ours():
+        return out.exists() and os.path.samestat(os.stat(out), made)
 
     def write():
         found, left = files(folder, documents)
@@ -94,9 +106,13 @@ def make(folder, out, documents=False):
         return digests, left
     try:
         with handle:
-            return commits.steady(folder, write)
-    except BaseException:  # our own file, made above
-        out.unlink()
+            done = commits.steady(folder, write)
+        if not still_ours():
+            raise ValueError(f"{out} was replaced by another program meanwhile")
+        return done
+    except BaseException:
+        if still_ours():
+            out.unlink()
         raise
 
 
@@ -124,6 +140,8 @@ def check(copy):
             for one in inside:
                 if one.filename != LIST and (not safe(one.filename) or stat.S_ISLNK(one.external_attr >> 16)):
                     raise ValueError(f"{copy}: {one.filename!a} would lead out of the folder")
+                if one.filename.casefold() == "run.py" or ORDERS.search(one.filename):
+                    raise ValueError(f"{copy}: {one.filename} would run or instruct an agent; broots never puts it into a copy")
             for name in names:
                 mark = hashlib.sha256()
                 with package.open(name) as source:
@@ -136,6 +154,19 @@ def check(copy):
         raise ValueError(f"{copy}: this is no copy made by broots, or it is damaged ({error})")
 
 
+def put(source, path):
+    """The digest of what was written. In parts: a recording may be larger than the memory."""
+    mark = hashlib.sha256()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "xb") as target:
+        while part := source.read(1 << 20):
+            mark.update(part)
+            target.write(part)
+        target.flush()
+        os.fsync(target.fileno())
+    return mark.hexdigest()
+
+
 def restore(copy, folder):
     digests, folder = check(copy), Path(folder).expanduser()
     folder = folder.parent.resolve() / folder.name
@@ -146,14 +177,18 @@ def restore(copy, folder):
     try:
         with zipfile.ZipFile(copy) as package:
             for name, digest in digests.items():
-                path, data = draft / name, package.read(name)
-                if hashlib.sha256(data).hexdigest() != digest:
-                    raise ValueError(f"{copy} changed while it was read; nothing was written")
-                path.parent.mkdir(parents=True, exist_ok=True)
-                textio.replace_bytes(path, data)
-        if folder.exists():
-            folder.rmdir()  # refuses if somebody has put something there meanwhile
-        os.rename(draft, folder)
+                with package.open(name) as source:
+                    if put(source, draft / name) != digest:
+                        raise ValueError(f"{copy} changed while it was read; nothing was written")
+        empty = folder.exists()
+        if empty and os.name == "nt":
+            folder.rmdir()  # elsewhere the new folder takes the place of an empty one, and of no other
+        try:
+            os.rename(draft, folder)
+        except OSError:
+            if empty:
+                folder.mkdir(exist_ok=True)
+            raise
     except BaseException:
         shutil.rmtree(draft, ignore_errors=True)
         raise
@@ -176,10 +211,10 @@ def main(argv=None):
         if args.check:
             print(f"{args.copy}: {len(check(args.copy))} files, each as the list in the copy says. This finds damage; it does not prove who made the copy")
         elif args.restore:
-            print(f"{args.folder}: {len(restore(args.copy, args.folder))} files, each as the list in the copy says. Earlier versions of files were not in it. To work there: broots start {args.folder}")
+            print(f"{args.folder}: {len(restore(args.copy, args.folder))} files, each as the list in the copy says. Earlier versions of files were not in it. Next: broots start {args.folder}. It adds the programs, and the file that keeps the family out of git.")
         else:
             done, left = make(args.case, args.copy, args.with_documents)
-            print(f"{args.copy}: {len(done)} files, read again and compared. It holds private data and is not encrypted: keep it where only you can open it.")
+            print(f"{args.copy}: {len(done)} files, read again and compared. It holds private data and is not encrypted: keep it where only you can open it. A book or an older copy in the folder is in it too, with its pictures.")
             print("Not in it: the earlier versions of files that broots keeps in .broots, and its programs. `broots start` writes the programs again.")
             papers = [name for name, why in left if why == "a document"]
             if papers:

@@ -19,7 +19,7 @@ csv.field_size_limit(2 ** 31 - 1)  # a cemetery register may name thousands of p
 
 
 # Characters that nobody sees but a terminal or an agent obeys: escape sequences, a changed direction of writing, "tags" that spell hidden words.
-HIDDEN = re.compile("[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f-\\x9f\\u061c\\u180e\\u200b\\u200e\\u200f\\u202a-\\u202e\\u2060-\\u206f\\ufeff\\ufff9-\\ufffb\\U000e0000-\\U000e0fff]|\\r(?!\\n|$)")
+HIDDEN = re.compile("[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f-\\x9f\\u061c\\u180e\\u200b\\u200e\\u200f\\u202a-\\u202e\\u2060-\\u206f\\ufeff\\ufff9-\\ufffb\\U000e0000-\\U000e0fff]|\\r(?!\\n)")
 
 
 def calm(text):

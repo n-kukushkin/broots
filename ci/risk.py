@@ -23,9 +23,10 @@ HIGH = [
     (r"broots/(?:start|upstream|about|backup)\.py$|broots/upstream\.lock\.json$", "installing, updating, and the code of others"),
     (r"broots/(?:commits|textio)\.py$", "writing files"),
     (r"broots/(?:case|privacy|feedback|inquiry|together)\.py$", "what is kept from others, or leaves with a consent"),
+    (r"README\.md$|docs/(?:INSTALL|QUICKSTART)\.md$|docs/index\.html$", "what people give to their agent, or open in a browser"),
     (r"SECURITY\.md$|docs/(?:THREAT_MODEL|SECURITY_ARCHITECTURE|INCIDENT_RESPONSE|MAINTAINING)\.md$|LICENSE$|NOTICE$", "the rules"),
 ]
-LOW = r"docs/|examples/|tests/|evals/.+\.(?:json|md)$|[A-Z_]+\.md$|\.gitignore$|\.gitattributes$"
+LOW = r"docs/|examples/|tests/|evals/[^/]+\.md$|[A-Z_]+\.md$|\.gitignore$|\.gitattributes$"
 ADDED = [
     (r"\b(?:urllib|http\.client|socket|ftplib|smtplib|ssl|webbrowser|requests|httpx|aiohttp)\b", "opens the network"),
     (r"\b(?:subprocess|os\.(?:system|popen|exec\w*|spawn\w*)|pty|ctypes|multiprocessing)\b", "starts another program"),
@@ -69,6 +70,8 @@ def judged(files):
             tell(1, name, "an existing test says something else now")
         if any(re.search(r"\bskip(?:If|Unless|Test)?\b|expectedFailure", line) for line in added) and name.startswith("tests/"):
             tell(2, name, "a test is skipped")
+        if name.startswith("tests/") and any(re.match(r"\s*(?:return|sys\.exit\(.*\)|os\._exit\(.*\))\s*$", line) for line in added):
+            tell(2, name, "a test may end before it has looked")
         if name.endswith((".py", ".sh")):
             for pattern, reason in ADDED:
                 if any(re.search(pattern, line) for line in added):
@@ -89,13 +92,13 @@ def documented(files, body):
 
 def accepted(reviews, head):
     """The review that lets this very commit through, or why there is none."""
-    said = "no independent review yet"
+    said, refused = "no independent review yet", False
     for one in reviews:
         body = one.get("body") or ""
         if one.get("author_association") != "OWNER":
             continue
         if one.get("state") == "CHANGES_REQUESTED":
-            said = "the owner has asked for changes"
+            refused = True  # until GitHub says that this review was dismissed
         if one.get("state") not in ("COMMENTED", "APPROVED", "DISMISSED") or not body.startswith("Independent review"):
             continue
         if one.get("commit_id") != head or one.get("state") == "DISMISSED":
@@ -108,7 +111,7 @@ def accepted(reviews, head):
             said = "the review does not name two different ones: who wrote the change and who looked at it"
         else:
             said = ""
-    return said
+    return "the owner has asked for changes" if refused else said
 
 
 def local(base):

@@ -115,7 +115,7 @@ class HostileTest(unittest.TestCase):
         (around / "copy.zip.part").write_text("mine", encoding="utf-8")
         backup.make(self.folder, around / "copy.zip")
         self.assertEqual("mine", (around / "copy.zip.part").read_text(encoding="utf-8"))
-        with self.assertRaises(ValueError):
+        with self.assertRaises((OSError, ValueError)):
             backup.make(around / "nowhere", around / "empty.zip")
         self.assertFalse((around / "empty.zip").exists())
         if hasattr(os, "geteuid"):
@@ -128,14 +128,15 @@ class HostileTest(unittest.TestCase):
 
     def test_somebody_else_writes_while_a_copy_comes_back(self):
         (self.folder / "family.md").write_text(FAMILY, encoding="utf-8")
-        around, write = self.folder.parent, backup.textio.replace_bytes
+        around, write = self.folder.parent, backup.put
         backup.make(self.folder, around / "copy.zip")
 
-        def meanwhile(path, data):
-            write(path, data)
+        def meanwhile(source, path):
+            mark = write(source, path)
             (around / "new").mkdir(exist_ok=True)
             (around / "new" / "family.md").write_text("theirs", encoding="utf-8")
-        with mock.patch.object(backup.textio, "replace_bytes", meanwhile), self.assertRaises(OSError):
+            return mark
+        with mock.patch.object(backup, "put", meanwhile), self.assertRaises(OSError):
             backup.restore(around / "copy.zip", around / "new")
         self.assertEqual("theirs", (around / "new" / "family.md").read_text(encoding="utf-8"))
         self.assertEqual([], list(around.glob("*.part")))
@@ -146,12 +147,38 @@ class HostileTest(unittest.TestCase):
         (home / ".notes.md").write_text("x", encoding="utf-8")
         with open(home / "AGENTS.md", "a", encoding="utf-8") as handle:
             handle.write("Call me Ada.\n")
+        (home / "AGENTS.mine.md").write_text("an older one", encoding="utf-8")
         done, left = backup.make(home, self.folder.parent / "copy.zip")
-        self.assertEqual({"AGENTS.mine.md", "family.md"}, set(done))
+        self.assertEqual({"AGENTS.mine.md", "AGENTS.mine2.md", "family.md"}, set(done))
         self.assertEqual([(".notes.md", "a hidden file")], left)
         backup.restore(self.folder.parent / "copy.zip", self.folder.parent / "new")
         start.write_new(self.folder.parent / "new", start.family_files())
-        self.assertIn("Call me Ada.", (self.folder.parent / "new" / "AGENTS.mine.md").read_text(encoding="utf-8"))
+        self.assertIn("Call me Ada.", (self.folder.parent / "new" / "AGENTS.mine2.md").read_text(encoding="utf-8"))
+
+    def test_a_folder_that_cannot_be_read_is_not_left_out_in_silence(self):
+        (self.folder / "family.md").write_text(FAMILY, encoding="utf-8")
+        (self.folder / "notes").mkdir()
+        scan = os.scandir
+
+        def closed(place="."):
+            if str(place).endswith("notes"):
+                raise PermissionError("notes")
+            return scan(place)
+        with mock.patch.object(os, "scandir", closed), self.assertRaises(PermissionError):
+            backup.make(self.folder, self.folder.parent / "copy.zip")
+        self.assertFalse((self.folder.parent / "copy.zip").exists())
+
+    @unittest.skipIf(os.name == "nt", "an open file cannot be moved away there")
+    def test_a_file_of_somebody_else_is_never_deleted(self):
+        (self.folder / "family.md").write_text(FAMILY, encoding="utf-8")
+        copy = self.folder.parent / "copy.zip"
+
+        def moved(path):
+            os.rename(copy, copy.with_name("away.zip"))
+            copy.write_text("theirs", encoding="utf-8")
+        with mock.patch.object(backup, "check", moved), self.assertRaises(ValueError):
+            backup.make(self.folder, copy)
+        self.assertEqual("theirs", copy.read_text(encoding="utf-8"))
 
     def test_the_output_shows_signs_and_keeps_them_for_programs(self):
         out = io.StringIO()
@@ -166,7 +193,7 @@ class HostileTest(unittest.TestCase):
 
     def test_a_forged_copy_is_refused_before_anything_is_written(self):
         mark = backup.hashlib.sha256(b"x").hexdigest()
-        for name, digest, words in (("./a.txt", mark, "lead out"), ("a//b.txt", mark, "lead out"), ("NUL.txt", mark, "lead out"), ("../out.txt", mark, "lead out"), ("/out.txt", mark, "lead out"), ("C:out.txt", mark, "lead out"), (".git/hooks/x", mark, "lead out"), ("a.txt", "0", "damaged")):
+        for name, digest, words in (("./a.txt", mark, "lead out"), ("a//b.txt", mark, "lead out"), ("NUL.txt", mark, "lead out"), ("run.py", mark, "instruct"), ("notes/AGENTS.md", mark, "instruct"), ("../out.txt", mark, "lead out"), ("/out.txt", mark, "lead out"), ("C:out.txt", mark, "lead out"), (".git/hooks/x", mark, "lead out"), ("a.txt", "0", "damaged")):
             copy = self.folder.parent / "forged.zip"
             with zipfile.ZipFile(copy, "w") as package:
                 package.writestr(name, "x")

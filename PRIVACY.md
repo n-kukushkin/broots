@@ -1,6 +1,6 @@
 # Privacy
 
-**What broots sends:** nothing about your family. It has no accounts, no statistics and no server. `broots upstream` contacts GitHub to download other projects or list their releases, only when you run it. `broots sources` and `broots module add` download public guides from there, and never send your question. `broots about --online` asks which version is the newest and whether yours was withdrawn. And `broots tasks` reads the public list of tasks there (with your `GITHUB_TOKEN`, if you set one). With the skill your agent may do the same once a week.
+**What broots sends:** nothing about your family, except feedback you have read and allowed. It has no accounts, no statistics and no server. `broots upstream` contacts GitHub to download other projects or list their releases, only when you run it. `broots sources` and `broots module add` download public guides from there, or from the address of a module you add yourself, and never send your question. `broots about --online` asks which version is the newest and whether yours was withdrawn. And `broots tasks` reads the public list of tasks there (with your `GITHUB_TOKEN`, if you set one). With the skill your agent may do the same once a week.
 
 **Letters to archives:** `broots request` prepares them, keeps your consent and what happened. It cannot send. You send the letter, or your agent does with your mail if you connected it and agreed to this very text. The archive then has your name, your address and what you wrote.
 

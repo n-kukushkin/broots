@@ -110,6 +110,8 @@ class StoreTest(unittest.TestCase):
             rows = "".join((f"{n:04}   " + ("Reed" if n == 1 else "Hill").ljust(224) + ("Anna" if n == 1 else "John")).ljust(383) + "\n" for n in range(10))
             self.assertIn("Reed", passage(rows.replace(" ", empty), "reed anna"), empty)
             self.assertIn("Anna]", passage(rows.replace(" ", empty), "reed anna"), empty)
+        rows = "".join(f"{n:04} " + ("Reed" if n == 3 else "Hill") + " " + "\u2014".ljust(20) * 12 + ("1902" if n == 3 else "1899") + "\n" for n in range(12))
+        self.assertIn("[Reed", passage(rows, "reed 1902"))
         self.assertEqual("[Anna] Reed,,,,,1902", passage("Anna Reed,,,,,1902", "anna"))  # an empty column stays one
         text = "word, " * 50 + "x" * 3000 + " " + "word-word " * 500
         cut = list(store.pieces(text))

@@ -136,9 +136,9 @@ def pieces(body, size=600, over=200, words=8):
     """(number, piece): each repeats the end of the one before, at least eight words of it, so that words near each other stand together in one.
 
     It is cut only where a word begins after a space or a plain sign. Without one the piece grows: half a word would be a find that is none. Words are counted
-    and not only signs, because the columns of a list can be empty and wide.
+    and not only signs, because the columns of a list can be empty and wide; a dash is no word.
     """
-    starts = [found.start() for found in re.finditer(r"[^\s\x00-\x2f\x3a-\x40\x5b-\x60\x7b-\x7f]+", body)]
+    starts = [found.start() for found in re.finditer(r"[^\s\x00-\x2f\x3a-\x40\x5b-\x60\x7b-\x7f]+", body) if any(map(str.isalnum, found.group()))]
     number, first, begin = 1, 0, 0
     while True:
         last = max(first + 2 * words, bisect.bisect_left(starts, begin + size))

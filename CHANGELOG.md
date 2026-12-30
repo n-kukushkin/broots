@@ -1,5 +1,9 @@
 # Changes
 
+## Not released yet
+
+- Corrected: the notes to 0.13.0 below say that `ci/risk.py` decides which changes need a review. On GitHub it had not run even once then, because GitHub refuses the way it was started. That release was reviewed all the same. Since 30 December 2026 it runs. Nothing changes for users of broots.
+
 ## 0.13.0, December 2026
 
 **Your research can be copied into one file and brought back, and broots shows what strangers' files try to hide.** Coming from 0.12 there is nothing to do: write "update broots".

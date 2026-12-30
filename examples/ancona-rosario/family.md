@@ -470,13 +470,13 @@ Where did the three who crossed the ocean come from? The reader is a grandchild 
 - says: A cooper makes wooden, staved vessels, held together with wooden or metal hoops: casks, barrels, buckets, tubs
 
 ## Searches
-- 2026-12-20 | Marriages of San Telmo Martir, Rosario | 1915-1921, Bellandi and Belandi, all pages | found S-2 | births in Montevago Alto
-- 2026-12-21 | Births of Montevago Alto | 1887-1891, all pages | found S-3; no other Domenico Bellandi | marriage of Luigi and Assunta
-- 2026-12-22 | Baptisms of Ballinveagh | 1882-1886, all pages | found S-6 | Patrick's years in Liverpool
+- 2026-12-20 | Marriages of San Telmo Martir, Rosario | 1915-1921, Bellandi and Belandi, scope: whole book, page by page | found S-2 | births in Montevago Alto
+- 2026-12-21 | Births of Montevago Alto | 1887-1891, scope: whole book, page by page | found S-3; no other Domenico Bellandi | marriage of Luigi and Assunta
+- 2026-12-22 | Baptisms of Ballinveagh | 1882-1886, scope: whole book, page by page | found S-6 | Patrick's years in Liverpool
 - 2026-12-23 | Crew lists of Liverpool | 1906-1908, Halloran and Holleran, index only | nothing | the lists themselves
 - 2026-12-24 | Trades of Montevago Alto | 1850-1880 | found S-15 | marriage of Luigi, 1880-1888
 - 2026-12-25 | Baptisms of the parish of Montevago Alto | 1855-1865 | nothing: the volume for 1858-1863 is marked missing in the inventory | a second copy
-- 2026-12-26 | Births in the town hall of Montevago Alto | 1861-1866, all pages | no Luigi Bellandi | marriage of Luigi, 1880-1888
+- 2026-12-26 | Births in the town hall of Montevago Alto | 1861-1866, scope: whole book, page by page | no Luigi Bellandi | marriage of Luigi, 1880-1888
 
 ## Corrections
 - Ancona -> Montevago Alto | the tree named a provincial capital; the marriage names the town [S-2]

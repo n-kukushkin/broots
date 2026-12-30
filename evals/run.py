@@ -39,13 +39,19 @@ def ask_claude(args, family, out, message, session):
 
 def ask_codex(args, family, out, message, session):
     """It writes only into the family folder. Without --web it has no search and, by its sandbox, no network."""
-    options = ["--json", "--ignore-user-config", "--skip-git-repo-check", "-o", str(out / "last.txt"), "-c", "approval_policy=\"never\"", "-c", "sandbox_mode=\"workspace-write\"",
+    last = out / "last.txt"
+    last.unlink(missing_ok=True)  # or the reply before this one would be taken for it
+    options = ["--json", "--ignore-user-config", "--skip-git-repo-check", "-o", str(last), "-c", "approval_policy=\"never\"", "-c", "sandbox_mode=\"workspace-write\"",
                "-c", f"web_search=\"{'live' if args.web else 'disabled'}\"", *(["-m", args.model] if args.model else [])]
     done = ask([args.command or "codex", "exec", *(["resume"] if session else []), *options, *([session] if session else []), message], family)
     if done is None:
         return None, None, 0
     events = [json.loads(line) for line in done.splitlines() if line.startswith("{")]
-    return (out / "last.txt").read_text(encoding="utf-8"), next((one["thread_id"] for one in events if one.get("thread_id")), session), 0
+    failed = next((one for one in events if one.get("type") == "turn.failed"), None)
+    if failed or not last.is_file() or not last.read_text(encoding="utf-8").strip():
+        print(failed or "no reply", file=sys.stderr)
+        return None, None, 0
+    return last.read_text(encoding="utf-8"), next((one["thread_id"] for one in events if one.get("thread_id")), session), 0
 
 
 def main():

@@ -191,7 +191,11 @@ class Tree:
                     continue  # the same child twice in one family
                 seen.add(key_of("links", row))
                 old = known.get(key_of("links", row))
-                self.links.append(dict(row, **{key: old[key] for key in ("status", "source_ids", "why")}) if old else row)
+                if old and old["role"] == row["role"]:
+                    row.update({key: old[key] for key in ("status", "source_ids", "why")})
+                elif old and old["status"] != "imported":  # what proves or refutes an adoption says nothing about a birth
+                    row["why"] = f"as {old['role'] or 'parent by birth'} it was: {'; '.join(filter(None, (old['status'], old['source_ids'], old['why'])))}"
+                self.links.append(row)
 
     def living_facts(self):
         return [fact for fact in self.facts if fact["status"] != "removed"]
@@ -311,6 +315,7 @@ def take_decisions(tree, theirs, chosen, old_rows, old_links):
     for mine, other in exchange.pairs(tree, theirs):
         if id(mine) in new:  # what came in just now brings its decision along
             mine.update({key: other[key] for key in ("status", "source_ids", "why")})
+    tree.link()  # without what they took out
     return left
 
 
@@ -341,8 +346,9 @@ def brief(what):
     return ", ".join(part for part in [" ".join(value.split())[:80], date, place, *inside[:3]] if part) or "yes"
 
 
-def compare(tree, records):
-    """What another version of the outside tree says differently: [{number, about, kind, change, ours, theirs, conflict}]. The numbers hold for this file and this tree."""
+def compare(tree, records, settled=()):
+    """What another version of the outside tree says differently: [{number, about, kind, change, ours, theirs, conflict}]. The numbers hold for this file and this tree.
+    settled: ids of our facts that the other installation took out with a reason. That is its decision, not a line that is missing."""
     ids, ours = {row["xref"]: row for row in tree.people}, defaultdict(list)
     for fact in tree.facts:
         if fact["kind"] not in NOISE:
@@ -377,7 +383,7 @@ def compare(tree, records):
                 same = next((one for one in come if said(one) == was), None) or next((one for one in come if said(one) == said(fact)), None)
                 if same:
                     come.remove(same)
-                elif was is not None and fact["status"] != "removed":
+                elif was is not None and fact["status"] != "removed" and id(fact) not in settled:
                     mine.append(fact)
             for i in range(max(len(come), len(mine))):
                 one, fact = come[i] if i < len(come) else None, mine[i] if i < len(mine) else None
@@ -669,8 +675,8 @@ def run(args):
             kept = {id(other) for _, other in exchange.pairs(tree, theirs)}
             lost = [f"{names.get(fact['owner'], fact['owner'])} {WORDS.get(fact['kind'], fact['kind'])}: {brief(said(fact))}: {fact['status']}. {fact['why']}" for fact in theirs.facts
                     if id(fact) not in kept and fact["kind"] not in POINTERS and fact["status"] not in exchange.UNDECIDED]
-            lost += [f"{names.get(a, a)} {kind} {names.get(b, b)}: {row['status']}. {row['why']}" for (family, kind, a, b), row in exchange.link_keys(theirs).items()
-                    if (family, kind, a, b) not in there and row["status"] not in exchange.UNDECIDED]
+            lost += [f"{names.get(a, a)} {kind} {names.get(b, b)}{' (' + role + ')' if role else ''}: {row['status']}. {row['why']}" for (family, kind, a, b, role), row in exchange.link_keys(theirs).items()
+                    if (family, kind, a, b, role) not in there and row["status"] not in exchange.UNDECIDED]
             print("\n".join(["Decided before, and not in the family of this file:"] * bool(lost) + [f"  {line}" for line in lost]))
         if order(records) != order(exchange.visible(tree) if whole else tree.records_out()):
             raise ValueError("the tables do not give back what the file says; nothing was taken in. Please report this as a mistake of broots, without the file")
@@ -727,7 +733,7 @@ def run(args):
             exchange.renumber(tree, theirs)
             theirs.link()
             records = theirs.records_out()
-        found = compare(tree, records)
+        found = compare(tree, records, {id(mine) for mine, other in exchange.pairs(tree, theirs) if other["status"] == "removed"} if theirs else ())
         kinds = {id(fact): fact["kind"] for fact in tree.facts}
         out = {row["person_id"]: row["xref"] for row in tree.people}
         for one in exchange.decisions(tree, theirs) if theirs else ():

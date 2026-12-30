@@ -57,6 +57,9 @@ def differences(first, a, second, b):
                 elif mirror and (link["standing"] == "proven") != (mirror["standing"] == "proven"):
                     sure, open_ = (first, second) if link["standing"] == "proven" else (second, first)
                     soft.append(f"{a.name(parent)} as a parent of {a.name(person)} is proven in {sure}, not in {open_}")
+        if person in b.parents:
+            soft += [f"{b.name(parent)} is a parent of {b.name(person)} in {second}, not in {first}" for parent in b.parents[person]
+                     if parent in a.people and parent not in a.parents.get(person, {}) and (parent, person) not in rejected(first, a)]
     for (one, other, case), (name, theirs) in zip(((first, second, a), (second, first, b)), ((second, b), (first, a))):
         for parent, child in sorted(rejected(name, theirs)):
             if parent in case.parents.get(child, {}):

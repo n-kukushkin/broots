@@ -14,6 +14,7 @@ from .research import open_case
 from .together import warning
 
 STEP = {"parent": 1, "child": -1, "partner": 0}
+WAYS = 64
 
 
 class Kin:
@@ -61,30 +62,33 @@ class Kin:
         return paths
 
     def above(self, person):
-        """{ancestor by blood: {(how far up, the child we came from): whether a way of only proven links leads there}}."""
+        """{ancestor by blood: [(the people on the way, the person included, whether every link of it is proven)]}, shorter and proven ways first.
+
+        Where cousins married again and again the ways double with every generation, so of one ancestor only the first WAYS are kept."""
         if person not in self.lines:
-            found, level, up = {person: {(0, ""): True}}, {person: True}, 0
-            while level and up < len(self.case.people):
-                up, following = up + 1, {}
-                for child, sure in level.items():
+            found, level = {person: [(frozenset(), True)]}, {person: [(frozenset(), True)]}
+            while level:
+                following = {}
+                for child, ways in level.items():
                     for parent, link in self.case.parents.get(child, {}).items():
-                        if link.get("role"):
-                            continue
-                        good = sure and link.get("standing") == "proven"
-                        found.setdefault(parent, {})[(up, child)] = good
-                        following[parent] = following.get(parent, False) or good
-                level = following
+                        if not link.get("role"):
+                            following.setdefault(parent, []).extend((way | {child}, sure and link.get("standing") == "proven") for way, sure in ways if parent not in way and parent != child)
+                level = {parent: sorted(ways, key=lambda one: not one[1])[:max(0, WAYS - len(found.get(parent, ())))] for parent, ways in following.items()}
+                level = {parent: ways for parent, ways in level.items() if ways}
+                for parent, ways in level.items():
+                    found.setdefault(parent, []).extend(ways)
             self.lines[person] = found
         return self.lines[person]
 
     def connections(self, person):
-        """Every independent tie by blood: [{"through", "up", "down", "certain"}], the nearest first. Two shared parents are two ties, and each stands on its own proof."""
+        """Every independent tie by blood: [{"through", "up", "down", "certain"}], the nearest first. Two shared parents are two ties, and each stands on its own proof.
+        An ancestor to whom both come only over somebody they share already is no tie of its own."""
         mine, theirs, found = self.above(self.root), self.above(person), {}
         for shared in set(mine) & set(theirs):
-            for (up, one), first in mine[shared].items():
-                for (down, other), second in theirs[shared].items():
-                    if one != other or not up or not down:  # over the same child it is not a tie of its own
-                        key = (up, down, shared)
+            for one, first in mine[shared]:
+                for other, second in theirs[shared]:
+                    if not one & other:
+                        key = (len(one), len(other), shared)
                         found[key] = found.get(key, False) or first and second
         return [{"through": shared, "up": up, "down": down, "certain": sure} for (up, down, shared), sure in
                 sorted(found.items(), key=lambda one: (one[0][0] + one[0][1], not one[1], one[0][0], self.case.people[one[0][2]].name, one[0][2]))]
@@ -109,7 +113,9 @@ class Kin:
         """Proven through one common ancestor, not through the other: "proven through Ben; through Ada it is not"."""
         ties = self.ties(person)
         sure, open_ = ([self.case.name(one["through"]) for one in ties if one["certain"] == wanted] for wanted in (True, False))
-        return f"proven through {' and '.join(sure)}; not proven through {' and '.join(open_)}" if sure and open_ and ties[0]["up"] and ties[0]["down"] else ""
+        if sure and open_ and ties[0]["up"] and ties[0]["down"]:
+            return f"proven through {' and '.join(sure)}; not proven through {' and '.join(open_)}"
+        return "through one parent only as far as is known; that the other parents are different people is not proven" if sure and self.other_parents(person) == "said" else ""
 
     def word(self, person):
         """A plain English name of the relation, or nothing when only the way itself says it."""
@@ -127,13 +133,19 @@ class Kin:
         else:
             away = abs(up - down)
             word = f"cousin, degree {min(up, down) - 1}" + (f", {away} generation{'s' * (away > 1)} apart" if away else "")
-        return word + self.half(person, up)
+        other = self.other_parents(person)  # what is certain must not carry a word that is only said
+        return word + (", through one parent only" if other == "proven" or other == "said" and not self.certain(person) else "")
 
-    def half(self, person, up):
-        """Only one shared parent, when both have another one on record."""
-        way = [self.root, *(other for _, other, _ in self.paths[person])]
-        first, second = (self.case.parents.get(way[place], {}) for place in (up - 1, up + 1))
-        return ", through one parent only" if len(first) > 1 and len(second) > 1 and len(set(first) & set(second)) == 1 else ""
+    def other_parents(self, person):
+        """Only one shared parent, when both have another parent by birth on record: "proven", "said" by somebody, or "" when it cannot be told."""
+        way, up = [self.root, *(other for _, other, _ in self.paths[person])], sum(step == "parent" for step, _, _ in self.paths[person])
+        if not up or up == len(way) - 1:
+            return ""
+        first, second = ({parent: link for parent, link in self.case.parents.get(way[place], {}).items() if not link.get("role")} for place in (up - 1, up + 1))
+        if len(set(first) & set(second)) != 1:
+            return ""
+        known = [[link for parent, link in one.items() if parent not in other and not doubtful(link)] for one, other in ((first, second), (second, first))]
+        return "" if not all(known) else "proven" if all(any(link.get("standing") == "proven" for link in one) for one in known) else "said"
 
     def way(self, person):
         """child of Stepan, who is partner of Antonina, who is parent of Gennady."""

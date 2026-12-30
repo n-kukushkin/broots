@@ -87,7 +87,7 @@ class ReviewTest(Cases):
             self.assertEqual(certain, found["people"][0]["certain"], kind)
 
     def test_7_two_halves_of_a_search_are_not_one_whole(self):
-        path = self.write(record("## People\n### P-1 Lia Vale\n- living: no\n- born: 1900, Rome\n## Searches\n- 2026-01-01 | A | P-1 births 1900 pages 1-5 of 10 every name | nothing |\n- 2026-01-02 | A | P-1 births 1900 pages 6-10 of 10 spellings: Vale | nothing |\n"
+        path = self.write(record("## People\n### P-1 Lia Vale\n- living: no\n- born: 1900, Rome\n## Searches\n- 2026-01-01 | A | P-1 births 1900 scope: pages 1-5 of 10, page by page, every name | nothing |\n- 2026-01-02 | A | P-1 births 1900 scope: pages 6-10 of 10, page by page, spellings: Vale | nothing |\n"
                                  "- 2026-01-01 | B | P-1 births 1900 all pages every name index only | nothing |\n- 2026-01-02 | B | P-1 births 1900 pages 1-2 of 10 every name | partly read |\n"))
         case = open_case(path)
         self.assertEqual([False, False], [one["reliable"] for one in coverage.Coverage(case, coverage.rows_of(case)).negative])
@@ -169,7 +169,7 @@ class SecondReviewTest(Cases):
         self.assertEqual(["P-4"], found.waiting)
 
     def test_26_pages_without_a_spelling_count_for_none(self):
-        case = open_case(self.write(record("## People\n### P-1 Lia Vale\n- living: no\n- born: 1900, Rome\n## Searches\n- 2026-01-01 | A | P-1 births 1900 pages 1-5 of 10 | nothing |\n- 2026-01-02 | A | P-1 births 1900 pages 6-10 of 10 spellings: Vale, Vail | nothing |\n")))
+        case = open_case(self.write(record("## People\n### P-1 Lia Vale\n- living: no\n- born: 1900, Rome\n## Searches\n- 2026-01-01 | A | P-1 births 1900 pages 1-5 of 10 | nothing |\n- 2026-01-02 | A | P-1 births 1900 scope: pages 6-10 of 10, page by page, spellings: Vale, Vail | nothing |\n")))
         self.assertEqual([False], [one["reliable"] for one in coverage.Coverage(case, coverage.rows_of(case)).negative])
 
 

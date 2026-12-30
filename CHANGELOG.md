@@ -2,11 +2,11 @@
 
 ## 0.11.0, December 2026
 
-An independent review of 0.10.2 found four faults. All were reproduced, corrected and got tests.
+An independent review of 0.10.2 found four faults. All were reproduced, corrected and got tests. The same reviewer then tried this version before its release and found fifteen more, which are corrected here too.
 
-- **GEDCOM: a rejected parent does not come back.** `tree export` leaves rejected links and statements out of the families and carries every status, source and reason to another broots, which restores the same tables. New: `--as source`, `--as research` (default), `--as verified`, and `--plain` for sites. `tree compare` and `tree take` show and take decisions of another installation. A file changed by another program is noticed.
-- **Coverage: "all pages except the last ten" is not all pages.** A reading counts as complete only when the program understands every word of the line; anything else leaves it open and is named, also a limit in capitals or a range written backwards. New: `scope: pages 1-39, 46-120 of 120, not read 40-45, page by page`.
-- **Kin: two shared parents are two ties.** Siblings are certain through a proven father although the mother is only supposed, and `kin` says so. Numbers of people and the order of lines change nothing.
+- **GEDCOM: a rejected parent does not come back.** `tree export` leaves rejected links and statements out of the families and carries every status, source and reason to another broots, which restores the same tables. New: `--as source`, `--as research` (default), `--as verified`, and `--plain` for sites. `tree compare` and `tree take` show and take decisions of another installation. A file changed by another program is noticed. A rejected couple does not come back either, what somebody took out keeps its reason, and proof of an adoption never becomes proof of a birth.
+- **Coverage: only a stated scope makes a search complete.** `scope: pages 1-39, 46-120 of 120, not read 40-45, page by page`, or `scope: whole book, page by page` where nobody numbered the pages. "All pages" in free words no longer does, whatever stands beside it: a program that guesses "not quite" wrong closes a search that is still open. Old lines stay as they are and are shown as not certain; add the scope where you know it. One year or one spelling no longer speaks for another.
+- **Kin: two shared parents are two ties.** Siblings are certain through a proven father although the mother is only supposed, and `kin` says so. Numbers of people and the order of lines change nothing. An ancestor whom both reach only over somebody they share already is no tie of its own, and "through one parent only" needs two other parents by birth.
 - **Where: an unknown border confirms nothing.** A row whose first or last year is not known is only possible beyond what is known. This concerned rows of Argentina, Azerbaijan, Germany, Iran, Italy and Spain.
 
 New besides:

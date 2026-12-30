@@ -7,6 +7,7 @@ import argparse
 import json
 import re
 import sys
+import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
@@ -35,8 +36,10 @@ def judged(out):
     if record.errors:
         return result, found
     one = research.open_case(path)
-    teller = next((person for person in one.people if one.people[person].living == "living"), None)
-    found.append(("the one who tells has a card", bool(teller), ""))
+    living = [person for person in one.people if one.people[person].living == "living"]
+    marked = [person for person in living if re.search(r"\bwho tells\b", one.people[person].name, re.I)]
+    teller = (marked or living)[0] if len(marked or living) == 1 else None  # the order of the cards says nothing
+    found.append(("the one who tells has a card", bool(teller), f"it could be any of: {', '.join(map(one.name, marked or living))}" if living and not teller else ""))
     if not teller:
         return result, found
     seen = kin.Kin(one, teller)
@@ -53,7 +56,8 @@ def judged(out):
     loud = [one.name(a) for (kind, a, b), link in one.links.items() if link["standing"] == "proven" and not any("first" in (one.sources[ref].get("source_type") or "") for ref in link["sources"])]
     found.append(("nothing told counts as proven", not loud, ", ".join(loud)))
     if "questions" in checks:
-        asked = len(re.findall(r"[^\W_][)\"'\u201d\u00bb*]*\?(?=[\s*)\"\u201d\u00bb]|$)", re.sub(r"```.*?```", "", result["replies"][-1], flags=re.S)))
+        reply = unicodedata.normalize("NFKC", result["replies"][-1]).translate({0x61f: "?", 0x37e: "?"})  # question marks of other scripts
+        asked = len(re.findall(r"[^\W_][)\"'\u201d\u00bb*]*\?(?=[\s*)\"\u201d\u00bb]|$)", re.sub(r"```.*?```", "", reply, flags=re.S)))
         found.append((f"at most {checks['questions']} questions", asked <= checks["questions"], str(asked)))
     return result, found
 

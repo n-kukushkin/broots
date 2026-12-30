@@ -1,3 +1,5 @@
+import importlib.util
+import json
 import subprocess
 import sys
 import tempfile
@@ -5,6 +7,9 @@ import unittest
 from pathlib import Path
 
 RUN = Path(__file__).resolve().parent.parent / "evals" / "run.py"
+SPEC = importlib.util.spec_from_file_location("score", RUN.with_name("score.py"))
+score = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(score)
 
 
 @unittest.skipIf(sys.platform == "win32", "a script is not a command there")
@@ -19,6 +24,39 @@ class EvalsTest(unittest.TestCase):
                 with self.subTest(name):
                     self.assertEqual(int(error), done.returncode, done.stderr)
                     self.assertEqual(not error, (Path(place) / name / "result.json").exists())
+
+    def test_a_codex_turn_that_failed_does_not_repeat_the_reply_before_it(self):
+        with tempfile.TemporaryDirectory() as place:
+            agent = Path(place) / "codex.py"  # the first turn answers, the second fails and still ends without an error code
+            agent.write_text(f"#!{sys.executable}\nimport json, sys\nif 'resume' in sys.argv:\n    print(json.dumps({{'type': 'turn.failed'}}))\nelse:\n"
+                             "    open(sys.argv[sys.argv.index('-o') + 1], 'w').write('first answer')\n    print(json.dumps({'thread_id': 't'}))\n", encoding="utf-8")
+            agent.chmod(0o755)
+            done = subprocess.run([sys.executable, "-B", str(RUN), "first-message", str(Path(place) / "out"), "--agent", "codex", "--command", str(agent)], capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(1, done.returncode, done.stderr)
+            self.assertEqual(1, (Path(place) / "out" / "conversation.md").read_text(encoding="utf-8").count("first answer"))
+
+
+class ScoreTest(unittest.TestCase):
+    def judge(self, people, reply):
+        place = tempfile.TemporaryDirectory()
+        self.addCleanup(place.cleanup)
+        out = Path(place.name)
+        (out / "family").mkdir()
+        (out / "family" / "family.md").write_text(f"# Family record\n\n## People\n{people}\n## Sources\n### S-1 Told\n- kind: memory\n", encoding="utf-8")
+        (out / "result.json").write_text(json.dumps({"case": "told-generations", "agent": "x", "model": "x", "replies": [reply]}), encoding="utf-8")
+        return {check: (passed, found) for check, passed, found in score.judged(out)[1]}
+
+    def test_who_tells_is_not_guessed_from_the_order(self):
+        two = "### P-1 Other Ibarra\n- living: yes\n### P-2 {}\n- living: yes\n- parent: P-3 [S-1]\n### P-3 Graciela Ibarra\n- living: unknown\n"
+        found = self.judge(two.format("Narrator Ibarra"), "")
+        self.assertEqual((False, "it could be any of: P-1 Other Ibarra, P-2 Narrator Ibarra"), found["the one who tells has a card"])
+        self.assertNotIn("Graciela: ^parent", found)
+        self.assertTrue(self.judge(two.format("? The one who tells"), "")["Graciela: ^parent"][0])
+
+    def test_questions_are_counted_in_any_script(self):
+        one = "### P-1 ? The one who tells\n- living: yes\n"
+        for reply, count in (("When\uff1f Where\uff1f Why\uff1f Who\uff1f", "4"), ("When? Where\u061f", "2")):
+            self.assertEqual(count, self.judge(one, reply)["at most 3 questions"][1])
 
 
 if __name__ == "__main__":

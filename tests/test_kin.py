@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import tempfile
+import types
 import unittest
 from pathlib import Path
 
@@ -133,6 +134,34 @@ class KinTest(unittest.TestCase):
                     self.assertEqual(("sibling", True), (found.word("P-4"), found.certain("P-4")))
                     self.assertEqual([(proven, True), (supposed, False)], [(one["through"], one["certain"]) for one in found.connections("P-4")])
                     self.assertIn(f"proven through {proven} Ben Vale; not proven through {supposed} Ada Vale", kin.shown(found.as_data()))
+
+    def seen(self, links):
+        """"FA" F is a proven parent of A, "FA?" a supposed one, "FAa" an adoptive one. Seen from A."""
+        parents = {}
+        for link in links.split():
+            parents.setdefault(link[1], {})[link[0]] = {"standing": "open" if link[2:] == "?" else "proven", "status": "single-source", "role": "adoptive" if link[2:] == "a" else ""}
+        case = types.SimpleNamespace(parents=parents, partners={}, people={name: types.SimpleNamespace(name=name) for name in links if name.isupper()}, name=str)
+        found = kin.Kin(case, "A")
+        return found.word("B"), found.certain("B"), [(one["through"], one["up"], one["down"]) for one in found.connections("B")]
+
+    def test_half_only_where_both_other_parents_are_known_by_birth(self):
+        self.assertEqual(("sibling, through one parent only", True), self.seen("FA FB MA NB")[:2])
+        self.assertEqual(("sibling", True), self.seen("FA FB MAa NB")[:2])
+        self.assertEqual(("sibling", True), self.seen("FA FB MA? NB?")[:2])
+        self.assertEqual(("sibling, through one parent only", False), self.seen("FA? FB? MA? NB?")[:2])
+
+    def test_a_common_ancestor_above_a_common_ancestor_is_no_tie_of_its_own(self):
+        self.assertEqual([("C", 1, 1)], self.seen("CA CB DC EC FD FE")[2])
+        self.assertEqual([("F", 2, 2), ("M", 2, 2)], self.seen("CA DB FC MC FD MD GF")[2])
+        self.assertEqual([("C", 1, 1), ("F", 2, 3)], self.seen("CA CB DA EB FD GE FG")[2])
+
+    def test_many_marriages_between_cousins_do_not_hang(self):
+        parents, people = {}, {f"{side}{level}": types.SimpleNamespace(name=f"{side}{level}") for side in "ab" for level in range(40)}
+        for level in range(39):
+            for side in "ab":
+                parents[f"{side}{level}"] = {f"{one}{level + 1}": {"standing": "proven", "status": "", "role": ""} for one in "ab"}
+        found = kin.Kin(types.SimpleNamespace(parents=parents, partners={}, people=people, name=str), "a0")
+        self.assertEqual([("a1", 1, 1), ("b1", 1, 1)], [(one["through"], one["up"], one["down"]) for one in found.connections("b0")][:2])
 
     def test_command(self):
         out = io.StringIO()

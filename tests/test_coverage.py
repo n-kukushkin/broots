@@ -46,22 +46,22 @@ class CoverageTest(unittest.TestCase):
         return " / ".join(why for one in self.run_on(*lines).negative for why in one["reasons"])
 
     def test_a_complete_search_holds_within_its_scope(self):
-        found = self.run_on("2026-01-01 | Births of Elmford | 1884, all pages, spellings: Oak, Oake | nothing |")
+        found = self.run_on("2026-01-01 | Births of Elmford | 1884, scope: whole book, page by page, spellings: Oak, Oake | nothing |")
         self.assertEqual([(one["reliable"], one["reasons"]) for one in found.negative], [(True, [])])
         self.assertIn("not proof that there was nothing", coverage.report(found))
 
     def test_every_reason_not_to_rely_on_an_empty_result(self):
-        whole = "1884, all pages, spellings: Oak, Oake"
+        whole = "1884, scope: whole book, page by page, spellings: Oak, Oake"
         for line, why in [
                 ("1884, spellings: Oak, Oake", "it is not said that every page was read"),
                 ("1884, frames 1-40 of 60, spellings: Oak, Oake", "not every page was read: frame: gaps 41-60"),
-                (f"{whole}, frame 7 illegible", "illegible 7"),
+                (f"{whole}, frame 7 illegible", "another list of pages"),
                 (f"{whole}, some are faded", "something was illegible"),
                 (f"{whole}; then the site refused", "refused"),
-                ("1884, all pages, spelling: Oak", "only one spelling was tried: Oak"),
-                ("1884, all pages", "no spelling of the name is stated"),
+                ("1884, scope: whole book, page by page, spelling: Oak", "only one spelling was tried: Oak"),
+                ("1884, scope: whole book, page by page", "no spelling of the name is stated"),
                 (f"index only, {whole}", "an index or a machine search"),
-                ("1890-1900, all pages, spellings: Oak, Oake, births", "the years do not cover the birth of P-1 Ann Oak"),
+                ("1890-1900, scope: whole book, page by page, spellings: Oak, Oake, births", "the years do not cover the birth of P-1 Ann Oak"),
                 ("spellings: Oak, Oake", "no scope is stated"),
                 (f"{whole}, not opened", "only found, not opened"),
         ]:
@@ -81,31 +81,31 @@ class CoverageTest(unittest.TestCase):
         self.assertEqual((bad["frame"]["illegible"], bad["page"]["skipped"]), ({57}, {11, 12}))
         self.assertIn("1884", rest)
         state = self.run_on("2026-01-01 | Census | frames 12-140 of 200, frame 57 illegible | nothing |").sources[0]
-        self.assertEqual(state["units"]["frame"], {"read": "12-56, 58-140", "total": 200, "gaps": "1-11, 141-200", "complete": False, "illegible": "57"})
+        self.assertEqual(state["units"]["frame"], {"read": "12-56, 58-140", "total": 200, "gaps": "1-11, 141-200", "complete": False, "unsure": "12-56, 58-140", "illegible": "57"})
         self.assertTrue(state["in_part"])
 
     def test_visits_to_one_source_are_joined(self):
-        found = self.run_on("2026-01-01 | Births of Elmford | 1884, pages 1-30 of 60, spellings: Oak, Oake | nothing |",
-                            "2026-01-02 | births of Elmford. | 1884, pages 31-60 of 60, spellings: Oak, Oake | nothing |")
+        found = self.run_on("2026-01-01 | Births of Elmford | 1884, scope: pages 1-30 of 60, page by page, spellings: Oak, Oake | nothing |",
+                            "2026-01-02 | births of Elmford. | 1884, scope: pages 31-60 of 60, page by page, spellings: Oak, Oake | nothing |")
         self.assertEqual((len(found.sources), [one["searches"] for one in found.negative]), (1, [["L-1", "L-2"]]))
         self.assertTrue(found.sources[0]["complete"] and found.negative[0]["reliable"])
 
     def test_one_spelling_in_each_half_is_not_both_in_the_whole(self):
-        self.assertIn("not every page was read for the spelling", self.reasons("2026-01-01 | Births of Elmford | 1884, pages 1-30 of 60, spelling: Oak | nothing |",
-                                                                               "2026-01-02 | Births of Elmford | 1884, pages 31-60 of 60, spelling: Oake | nothing |"))
+        self.assertIn("not every page was read for the spelling", self.reasons("2026-01-01 | Births of Elmford | 1884, scope: pages 1-30 of 60, page by page, spelling: Oak | nothing |",
+                                                                               "2026-01-02 | Births of Elmford | 1884, scope: pages 31-60 of 60, page by page, spelling: Oake | nothing |"))
 
     def test_a_skipped_page_read_later(self):
-        state = self.run_on("2026-01-01 | Census | pages 1-10 of 10, page 4 skipped | nothing |", "2026-01-02 | Census | page 4 | nothing |").sources[0]
+        state = self.run_on("2026-01-01 | Census | scope: pages 1-3, 5-10 of 10, not read 4, page by page | nothing |", "2026-01-02 | Census | scope: pages 4 of 10, page by page | nothing |").sources[0]
         self.assertTrue(state["complete"])
 
     def test_pages_read_for_another_name_or_year_do_not_count(self):
         self.assertIn("it is not said that every page was read",
-                      self.reasons("2026-01-01 | Births of Elmford | 1884, spellings: Oak, Oake | nothing |", "2026-01-02 | Births of Elmford | 1884, all pages, spelling: Thornbury | nothing |"))
-        self.assertIn("no pages are stated for the years 1890", self.reasons("2026-01-01 | Deaths of Elmford | 1884, all pages, every name | nothing |",
+                      self.reasons("2026-01-01 | Births of Elmford | 1884, spellings: Oak, Oake | nothing |", "2026-01-02 | Births of Elmford | 1884, scope: whole book, page by page, spelling: Thornbury | nothing |"))
+        self.assertIn("no pages are stated for the years 1890", self.reasons("2026-01-01 | Deaths of Elmford | 1884, scope: whole book, page by page, every name | nothing |",
                                                                               "2026-01-02 | Deaths of Elmford | 1890, every name | nothing |"))
 
     def test_what_to_look_at_again(self):
-        found = self.run_on("2026-01-01 | Births of Elmford | 1884, all pages, spelling: Oak | nothing |")
+        found = self.run_on("2026-01-01 | Births of Elmford | 1884, scope: whole book, page by page, spelling: Oak | nothing |")
         self.assertIn(("spelling", "the spelling Oake is known and was not tried"), [(one["kind"], one["what"]) for one in found.recheck])
 
     def test_a_person_date_and_place_that_came_later(self):
@@ -117,7 +117,7 @@ class CoverageTest(unittest.TestCase):
 ### S-2 Census of Ashby
 - kind: document
 - people: P-3""")
-        found = self.run_on("2026-01-01 | Births of Elmford | 1884, all pages | no Oak | census", "2026-01-05 | Census of Ashby | all pages | found S-2 |", record=record)
+        found = self.run_on("2026-01-01 | Births of Elmford | 1884, scope: whole book, page by page | no Oak | census", "2026-01-05 | Census of Ashby | scope: whole book, page by page | found S-2 |", record=record)
         later = {one["kind"]: one for one in found.recheck if one["searches"] == ["L-1"] and one["found"]}
         self.assertEqual({kind: one["found"] for kind, one in later.items()}, dict.fromkeys(["date", "place", "person"], "2026-01-05"))
         self.assertIn("Ashby", later["place"]["what"])
@@ -135,11 +135,11 @@ class CoverageTest(unittest.TestCase):
         self.assertFalse([one for one in found.left if "P-2" in one["people"]])
 
     def test_only_the_person_named_in_the_line(self):
-        found = self.run_on("2026-01-01 | Births of Elmford | 1884, all pages, birth of Ann, spellings: Oak, Oake | nothing |")
+        found = self.run_on("2026-01-01 | Births of Elmford | 1884, scope: whole book, page by page, birth of Ann, spellings: Oak, Oake | nothing |")
         self.assertEqual((found.visits[0].about, found.negative[0]["reasons"]), (("P-1",), []))
 
     def test_other_scripts_and_unread_results(self):
-        found = self.run_on("2026-01-01 | Books | 1884, all pages, spellings: \u041e\u043a, \u041e\u043a\u043a | see notes |")
+        found = self.run_on("2026-01-01 | Books | 1884, scope: whole book, page by page, spellings: \u041e\u043a, \u041e\u043a\u043a | see notes |")
         self.assertEqual(sorted(found.visits[0].names.values()), ["\u041e\u043a", "\u041e\u043a\u043a"])
         self.assertIn("cannot read", found.unchecked[0])
 
@@ -159,40 +159,38 @@ class CoverageTest(unittest.TestCase):
         (self.folder / "a.ged").write_text("\n".join(lines), encoding="utf-8")
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(tree.main(["--tree", str(self.folder / "tree"), "import", str(self.folder / "a.ged")]), 0)
-        found = self.run_on("2026-01-01 | Births of Elmford | 1884, all pages, spelling: Oak | nothing |", record="## Searches\n")
+        found = self.run_on("2026-01-01 | Births of Elmford | 1884, scope: whole book, page by page, spelling: Oak | nothing |", record="## Searches\n")
         self.assertEqual(open_case(self.folder).place, str(self.folder / "tree"))
         found = coverage.Coverage(open_case(self.folder), coverage.rows_of(open_case(self.folder)))
         self.assertIn("the spelling Oake is known and was not tried", [one["what"] for one in found.recheck])
-    def test_words_that_may_limit_a_reading_leave_it_open(self):
-        for scope in ("all pages except the last ten", "all pages but the last two", "all pages, only the first half was checked", "all pages except for pages 40 to 45", "all pages bar three", "ALL PAGES SAVE TWO",
-                      "all pages. Half checked", "all pages from 10 to 90", "all pages 10-90", "all pages, 10 unread", "all pages, sampling", "all pages Except Annex", "pages 1-90 of 90, only the left column",
-                      "the whole book without the appendix", "cover to cover, half asleep", "all pages; except 7", "all pages in a hurry"):
-            with self.subTest(scope=scope):
-                self.assertFalse(self.run_on(f"2026-01-01 | Births of Elmford | 1884, {scope}, spellings: Oak, Oake | nothing |").negative[0]["reliable"])
-        self.assertIn("words that may limit what was read [L-1: only, first]", self.reasons("2026-01-01 | Births of Elmford | 1884, all pages, spellings: Oak, Oake only on the first page | nothing |"))
-        for scope in ("all pages", "every page", "all 90 pages", "the whole book", "volume 2, all pages", "pages 1-40, 41-90 of 90", "all pages read twice"):
-            with self.subTest(scope=scope):
-                self.assertTrue(self.run_on(f"2026-01-01 | Births of Elmford | 1884, {scope}, spellings: Oak, Oake | nothing |").negative[0]["reliable"])
+    def test_free_words_never_make_a_search_complete(self):
+        for said in ("all pages except the last ten", "all pages, only the first half was checked", "ALL PAGES SAVE TWO", "all pages 10-90", "the whole book without the appendix", "all pages OMITTING pages 40-45", "all pages with Omissions",
+                     "all pages Visually", "all pages, no page 10", "all pages or pages 1-2", "all pages, pages 1-5 of 10", "all 0 pages", "all pages", "every page", "the whole book", "pages 1-90 of 90"):
+            with self.subTest(said):
+                self.assertIn("it is not certain what was read", self.reasons(f"2026-01-01 | Births of Elmford | 1884, {said}, spellings: Oak, Oake | nothing |"))
 
-    def test_a_large_letter_does_not_hide_a_limit(self):
-        for said in ("all pages OMITTING pages 40-45", "all pages EXCL pages 40-45", "all pages Visually", "all pages SKIM ONLY", "pages 1-90 of 90 HASTILY", "pages 1-90 of 90, pages 45-40 skipped",
-                     "pages 1-50, 90-51 of 90", "all pages, no pages read", "scope: pages 1-50 of 50, not read 45-40, page by page", "scope: pages 50-1 of 50, page by page"):
+    def test_beside_a_scope_words_can_only_take_away(self):
+        for said in ("with Omissions", "EXCL. the annex", "but not the last", "no page 10", "pages 1-5 of 10", "skipped page 3", "spellings: Oak, Oake only on the first page"):
             with self.subTest(said):
-                self.assertEqual([False], [one["reliable"] for one in self.run_on(f"2026-01-01 | Births of Elmford | 1884, {said}, spellings: Oak, Oake | nothing |").negative])
-        self.assertIn("45-40 runs backwards", self.reasons("2026-01-01 | Births of Elmford | 1884, scope: pages 1-50 of 50, not read 45-40, page by page, spellings: Oak, Oake | nothing |"))
-        for said in ("all pages of Elmford", "the whole book of St Mary, Dublin", "all pages, Oak family", "pages 1-90 of 90 in Rome", "at GARO, all pages"):
+                self.assertIn('beside "scope:" stands', self.reasons(f"2026-01-01 | Births of Elmford | 1884, scope: pages 1-90 of 90, page by page, {said}, spellings: Oak, Oake | nothing |"))
+        for said in ("volume 2", "St Mary, Dublin", "checked by hand", "film at GARO"):
             with self.subTest(said):
-                self.assertEqual([True], [one["reliable"] for one in self.run_on(f"2026-01-01 | Births of Elmford | 1884, {said}, spellings: Oak, Oake | nothing |").negative])
+                self.assertEqual("", self.reasons(f"2026-01-01 | Births of Elmford | 1884, {said}, scope: pages 1-90 of 90, page by page, spellings: Oak, Oake | nothing found |"))
+
+    def test_one_year_does_not_speak_for_another(self):
+        line = "2026-01-01 | Births of Elmford | {}, scope: pages {}, page by page, spellings: Oak, Oake | nothing |"
+        self.assertIn("not every page was read for the years 1885", self.reasons(line.format(1884, "1-10 of 10"), line.format(1885, "1-5 of 10")))
+        self.assertIn("not every page was read for the years 1884-1885", self.reasons(line.format(1884, "1-5 of 10"), line.format(1885, "6-10 of 10")))
+        self.assertEqual("", self.reasons(line.format("1884-1885", "1-5 of 10"), line.format("1884-1885", "6-10 of 10")))
 
     def test_a_stated_scope_has_one_form(self):
         line = "2026-01-01 | Births of Elmford | 1884, scope: {}, spellings: Oak, Oake | nothing |"
         self.assertEqual([], self.run_on(line.format("pages 1-120 of 120, page by page")).negative[0]["reasons"])
         for scope, why in (("pages 1-39, 46-120 of 120, not read 40-45, page by page", "skipped 40-45"), ("pages 1-119 of 120, illegible 120, page by page", "illegible 120"), ("pages 1-90 of 120, page by page", "gaps 91-120"),
-                           ("pages 1-120 of 120, index", "an index or a machine search"), ("pages 1-120 of 120", "its form is another one"), ("pages 1-130 of 120, page by page", "outside 1-120"),
-                           ("pages 1-120 of 120, not read 4, page by page", "called read and not read"), ("pages 1-120 of 120, page by page, but not the last", "words that may limit")):
+                           ("pages 1-120 of 120, index", "an index or a machine search"), ("pages 1-50 of 50, not read 45-40, page by page", "45-40 runs backwards"), ("pages 50-1 of 50, page by page", "runs backwards"), ("pages 1-120 of 120", "its form is another one"), ("pages 1-130 of 120, page by page", "outside 1-120"),
+                           ("pages 1-120 of 120, not read 4, page by page", "called read and not read"), ("pages 1-120 of 120, page by page, but not the last", 'beside "scope:" stands but')):
             with self.subTest(scope=scope):
                 self.assertIn(why, self.reasons(line.format(scope)))
-
 
 
 if __name__ == "__main__":

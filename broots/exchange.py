@@ -7,8 +7,9 @@
 
 GEDCOM has no word for "rejected". So a rejected parent is taken out of the family of that child alone: the other parent and the other children stay
 together. A program that does not know "_BROOTS" may drop it: then the decisions are lost, but the rejected ancestor does not come back.
-Two people who are both parents of a child stay in one family even if you rejected that they were a couple: GEDCOM cannot say it otherwise.
-Then the wedding is left out, and a program without "_BROOTS" may still show them as partners.
+If you rejected a couple, their common child gets two families with one parent each, because everybody reads two parents in one family as partners.
+In "verified" a couple that is only not proven stays in one family with the child of both, without the wedding and with a note: for GEDCOM a family
+is the people around a child, not a marriage, and torn apart full brothers would look like half-brothers.
 """
 import hashlib
 import json
@@ -61,9 +62,12 @@ def without(tree, keep_link, keep_fact):
         parents = [(fact["kind"], fact["value"]) for fact in by[family] if fact["kind"] in ("HUSB", "WIFE") and fact["value"] in ids]
         kept = {(row["parent_or_partner"], row["person"]) for row in rows if row["type"] == "parent-of" and keep_link(row)}
         couple = len(parents) > 1 and all(keep_link(row) for row in rows if row["type"] == "spouse-of")
+        apart = any(row["status"] == "contradicted" for row in rows if row["type"] == "spouse-of")
         groups, whole = defaultdict(list), tuple(xref for _, xref in parents)
         for child in dict.fromkeys(fact["value"] for fact in by[family] if fact["kind"] == "CHIL" and fact["value"] in ids):
-            groups[tuple(xref for xref in whole if (ids[xref], ids[child]) in kept)].append(child)
+            group = tuple(xref for xref in whole if (ids[xref], ids[child]) in kept)
+            for part in [(xref,) for xref in group] if apart and len(group) > 1 else [group]:
+                groups[part].append(child)
         stays = whole if couple or groups.get(whole) else next(filter(None, groups), ())
         if not couple:
             drop(family, {fact["kind"] for fact in by[family]} - FAMILY)  # a wedding of two who were no couple
@@ -71,6 +75,8 @@ def without(tree, keep_link, keep_fact):
             if parent not in stays:
                 drop(family, ("HUSB", "WIFE"), parent)
                 drop(parent, ("FAMS",), family)
+        here = {fact["owner"]: fact for child in {child for children in groups.values() for child in children} for fact in by[child] if fact["kind"] == "FAMC" and fact["value"] == family}
+        left = {child for group, children in groups.items() if group != stays or not group for child in children} - set(groups.get(stays, ()) if stays else ())
         for group, children in groups.items():
             if group == stays and group:
                 continue
@@ -80,14 +86,14 @@ def without(tree, keep_link, keep_fact):
                     say(place, kind, parent)
                     say(parent, "FAMS", place)
             for child in children:
-                drop(family, ("CHIL",), child)
-                for fact in by[child]:
-                    if fact["kind"] == "FAMC" and fact["value"] == family:
-                        fact["value"] = place
-                        if not place:
-                            gone.add(id(fact))
+                if child in left:
+                    drop(family, ("CHIL",), child)
+                    drop(child, ("FAMC",), family)
                 if place:
                     say(place, "CHIL", child)
+                    say(child, "FAMC", place)
+                    if child in here:  # adopted here is adopted there
+                        by[child][-1]["details"] = here[child]["details"]
         if not stays:
             drop(family, {fact["kind"] for fact in by[family]})
     new.facts = [fact for fact in new.facts if id(fact) not in gone]
@@ -152,11 +158,15 @@ def verified(tree):
     facts = [fact for fact in facts if fact["kind"] not in ("FAMC", "FAMS") or fact["value"] in linked]
     wanted = {fact["owner"] for fact in facts if proven(fact) or fact["kind"] in FAMILY} | {fact["value"] for fact in facts if fact["kind"] in FAMILY}
     new.facts, new.people = [fact for fact in facts if fact["owner"] in wanted], [row for row in new.people if row["xref"] in wanted]
+    couples = {tuple(sorted((row["parent_or_partner"], row["person"]))) for row in new.links if row["type"] == "spouse-of" and proven(row)}
+    unsure = {row["family"] for row in new.links if row["type"] == "spouse-of" and tuple(sorted((row["parent_or_partner"], row["person"]))) not in couples}
     out, below = new.records_out(), {}
     for fact in new.facts:
         if proven(fact):
             below.setdefault((fact["owner"], fact["kind"], fact["value"], fact["date"], fact["place"]), fact)
     for record in out:
+        if record.xref in unsure:
+            record.kids = [*record.kids, Node("NOTE", "Both are proven parents of a child here. That they were a couple is not proven.")]
         for kid in record.kids:
             fact = below.get((record.xref, kid.tag, kid.value, kid.get("DATE"), kid.get("PLAC")))
             if fact:
@@ -199,9 +209,10 @@ def unmark(tree_type, columns, records):
 
 
 def link_keys(tree):
-    """Links by the numbers of the file, which are the same in both installations. Our own P-numbers may differ."""
+    """Links by the numbers of the file, which are the same in both installations. Our own P-numbers may differ.
+    The role belongs to the key: what proves an adoption proves no birth."""
     out = {row["person_id"]: row["xref"] for row in tree.people}
-    return {(row["family"], row["type"], out.get(row["parent_or_partner"]), out.get(row["person"])): row for row in tree.links}
+    return {(row["family"], row["type"], out.get(row["parent_or_partner"]), out.get(row["person"]), row["role"]): row for row in tree.links}
 
 
 def adopt_numbers(tree, theirs):
@@ -229,9 +240,20 @@ def pairs(ours, theirs):
     waiting = defaultdict(list)
     for fact in theirs.facts:
         waiting[said(fact)].append(fact)
+    late = []
     for fact in ours.facts:
         if waiting.get(said(fact)):
             yield fact, waiting[said(fact)].pop(0)
+        elif fact["as_imported"]:
+            late.append(fact)
+    out = defaultdict(list)  # corrected there before it was taken out: known by what the file said
+    for rest in waiting.values():
+        for fact in rest:
+            if fact["status"] == "removed" and fact["as_imported"]:
+                out[fact["owner"], fact["kind"], fact["as_imported"]].append(fact)
+    for fact in late:
+        if out.get((fact["owner"], fact["kind"], fact["as_imported"])):
+            yield fact, out[fact["owner"], fact["kind"], fact["as_imported"]].pop(0)
     mine, other = link_keys(ours), link_keys(theirs)
     for key in mine:
         if key in other:

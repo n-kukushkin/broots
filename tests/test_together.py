@@ -50,6 +50,12 @@ class TogetherTest(unittest.TestCase):
         self.assertEqual(([], 1), (hard, len(soft)))  # proven here, copied there
         self.assertIn("is proven in family.md, not in the tree", self.check()[1])
 
+    def test_a_parent_missing_in_either_place(self):
+        self.both()
+        path = self.folder / "family.md"
+        path.write_text(path.read_text(encoding="utf-8").replace("- parent: P-2 [S-1]\n", ""), encoding="utf-8")
+        self.assertEqual(["P-2 Ben Oak is a parent of P-1 Ada Oak in the tree, not in family.md"], together.look(self.folder)[1])
+
     def test_one_number_for_two_people(self):
         self.both("Zoe Reed")
         code, said = self.check()

@@ -161,6 +161,50 @@ class ExchangeTest(unittest.TestCase):
         self.assertIn(("P-5", "P-2"), self.ties("b"))
         self.assertIn(" 0 problems", self.ok("b", "check"))
 
+    def test_a_rejected_couple_does_not_come_back(self):
+        self.ok("a", "import", self.file(OAK.replace("1 FAMC @F1@", "1 FAMC @F1@\n2 PEDI ADOPTED")))
+        self.ok("a", "set", "P-2 P-3", "--status", "contradicted", "--why", "never lived together")
+        self.ok("b", "import", self.out("a", "--plain"))
+        links = tree.Tree.load(self.folder / "b").links
+        self.assertEqual([("P-2", "parent-of", "P-1", "adoptive"), ("P-3", "parent-of", "P-1", "adoptive")], sorted((row["parent_or_partner"], row["type"], row["person"], row["role"]) for row in links))
+        self.assertIn(" 0 problems", self.ok("b", "check"))
+        self.ok("c", "import", self.out("a"))
+        self.assertEqual(self.tables("a"), self.tables("c"))
+
+    def test_a_couple_that_is_not_proven_is_named_as_such(self):
+        self.ok("a", "import", self.file(OAK))
+        for pair in ("P-2 P-1", "P-3 P-1"):
+            self.ok("a", "set", pair, "--status", "single-source", "--source", "S-1", "--why", "x")
+        text = self.out("a", "--as", "verified").read_text(encoding="utf-8")
+        self.assertIn("That they were a couple is not proven", text)
+        self.assertNotIn("MARR", text)
+        self.ok("a", "set", "P-2 P-3", "--status", "single-source", "--source", "S-1", "--why", "x")
+        self.assertNotIn("a couple is not proven", self.out("a", "--as", "verified").read_text(encoding="utf-8"))
+
+    def test_what_they_took_out_stays_as_a_decision(self):
+        for name in ("a", "b"):
+            self.ok(name, "import", self.file(OAK))
+        self.ok("a", "set", "T-4", "--date", "1902", "--why", "misread")
+        self.ok("a", "set", "T-4", "--remove", "--why", "of a namesake")
+        file = self.out("a")
+        self.assertEqual(["decision"], [one["change"] for one in json.loads(self.ok("b", "compare", file, "--json"))])
+        self.ok("b", "take", file, "--all")
+        self.assertEqual([("removed", "of a namesake")], [(fact["status"], fact["why"]) for fact in tree.Tree.load(self.folder / "b").facts if fact["fact_id"] == "T-4"])
+        self.assertEqual([], json.loads(self.ok("b", "compare", file, "--json")))
+
+    def test_what_proves_an_adoption_proves_no_birth(self):
+        adopted = OAK.replace("1 FAMC @F1@", "1 FAMC @F1@\n2 PEDI ADOPTED")
+        self.ok("a", "import", self.file(adopted))
+        self.ok("a", "set", "P-3 P-1", "--status", "corroborated", "--source", "S-1;S-2", "--why", "the court paper")
+        text = self.out("a").read_text(encoding="utf-8")
+        said = self.ok("b", "import", self.file(text.replace("2 PEDI ADOPTED", "2 PEDI BIRTH", 1)))
+        self.assertIn("parent-of Ada Oak (adoptive): corroborated. the court paper", said)
+        self.assertEqual({("", "imported")}, {(row["role"], row["status"]) for row in tree.Tree.load(self.folder / "b").links if row["type"] == "parent-of"})
+        self.ok("a", "take", self.file(OAK), "--all")
+        now = next(row for row in tree.Tree.load(self.folder / "a").links if row["parent_or_partner"] == "P-3")
+        self.assertEqual(("", "imported", ""), (now["role"], now["status"], now["source_ids"]))
+        self.assertIn("as adoptive it was: corroborated", now["why"])
+
     def test_families_by_chance(self):
         for seed in range(60):
             chance = random.Random(seed)
@@ -170,6 +214,7 @@ class ExchangeTest(unittest.TestCase):
             for row in one.links:
                 row["status"], row["source_ids"] = chance.choice([("imported", ""), ("contradicted", ""), ("corroborated", "S-1;S-2")])
             wanted = {(row["parent_or_partner"], row["person"]) for row in one.links if row["type"] == "parent-of" and row["status"] != "contradicted"}
+            couples = {frozenset((row["parent_or_partner"], row["person"])) for row in one.links if row["type"] == "spouse-of" and row["status"] != "contradicted"}
             proven = {(one.people[int(row["parent_or_partner"][2:]) - 1]["name"], one.people[int(row["person"][2:]) - 1]["name"]) for row in one.links
                       if row["type"] == "parent-of" and row["status"] == "corroborated"}
             with self.subTest(seed=seed):
@@ -178,6 +223,7 @@ class ExchangeTest(unittest.TestCase):
                     path = self.file(gedcom.write(exchange.research(one, plain)))
                     self.ok(f"b{seed}{plain}", "import", path)
                     self.assertEqual(wanted, self.ties(f"b{seed}{plain}"))
+                    self.assertEqual(couples, {frozenset((row["parent_or_partner"], row["person"])) for row in tree.Tree.load(self.folder / f"b{seed}{plain}").links if row["type"] == "spouse-of" and row["status"] != "contradicted"})
                     self.assertIn(" 0 problems", self.ok(f"b{seed}{plain}", "check"))
                 self.assertEqual([row["status"] for row in one.links], [row["status"] for row in tree.Tree.load(self.folder / f"b{seed}False").links])
                 self.ok(f"v{seed}", "import", self.file(gedcom.write(exchange.verified(one))))

@@ -2,8 +2,8 @@
 
 It reads only what the search log says: "- date | where | what was searched | result | next step" in family.md, or search-log.csv. Pages,
 years and spellings are written inside that text; the words are described in broots/guides/start.md. What is not written counts as not done,
-and "all pages" counts only where this program understands every other word of the line. "scope: pages 1-39, 46-120 of 120, not read 40-45, page by
-page" says it without any doubt. "Nothing found" never means "did not exist".
+and only "scope: pages 1-39, 46-120 of 120, not read 40-45, page by page" (or "scope: whole book, page by page") can make a search complete. "All pages"
+in free words never does: there are too many ways to say "not quite", and a program that guesses them wrong closes a search that is open. "Nothing found" never means "did not exist".
 """
 import argparse
 import json
@@ -46,19 +46,12 @@ DAY = re.compile(r"\d{4}-\d\d-\d\d")
 LIST = rf"{ONE}(?:\s*(?:,|and|&)\s*{ONE})*"
 SCOPE = re.compile(rf"\bscope\s*:\s*(?:{'|'.join(f'(?P<{unit}>{words})' for unit, words in UNITS.items())})\s*(?P<read>{LIST}|none)\s+of\s+(?P<total>\d+)(?:\s*,\s*not read\s+(?P<skipped>{LIST}))?"
                    rf"(?:\s*,\s*illegible\s+(?P<illegible>{LIST}))?\s*,\s*(?P<method>page by page|index|machine search)(?![^\W_])", re.I)
+WHOLE_SCOPE = re.compile(r"\bscope\s*:\s*whole book\s*,\s*page by page(?![^\W_])", re.I)  # where nobody numbered the pages
 SCOPED = re.compile(r"\bscope\s*:[^;|]*", re.I)
 HOW = "\"scope: pages 1-39, 46-120 of 120, not read 40-45, page by page\""
-# Words that say nothing against a complete reading. Any other small word may be a limit that nobody foresaw, so it leaves the completeness open.
-HARMLESS = set("""a an the of in on at for from to by with and or as is are was were i we all every each whole entire complete completely full fully cover read reading checked looked
-search searched searching gone went through opened viewed online image images scan scans film page pages frame frames folio folios leaf leaves sheet sheets entry entries record records
-book books volume volumes register registers list lists file files column name names surname surnames family families given person people spelling spellings spelled variant variants
-birth births born baptism baptisms baptised baptized christening christenings marriage marriages married wedding weddings banns death deaths died burial burials buried
-year years parish parishes church town village city county province district civil archive son daughter child children father mother parents wife husband bride groom
-grandfather grandmother great-grandfather great-grandmother nothing none no found match matches result results negative empty twice""".split())
-LIMITS = set("""except excepting excluding but only just half third quarter part partly parts first last without minus save less bar apart until some few several most many nearly almost about
-one two three four five six seven eight nine ten dozen missing unread rest remaining not unless though however""".split())  # never names, also with a large letter
-A_NUMBER_OF = {"volume", "vol", "book", "register", "file", "film", "roll", "number", "no"}  # "volume 2" says which book it was
-NO_FIND = re.compile(rf"\b(?:found nothing|(?:{EMPTY}))\b|^\s*no\b", re.I)
+# Beside "scope:" free words cannot make a search larger, only smaller: any of these leaves it open.
+SMALLER = re.compile(rf"\b(?:except\w*|excl\w*|omi(?:t|ssion)\w*|skip\w*|skim\w*|sampl\w*|hast\w*|gaps?|partly|partial\w*|but|only|just|half|minus|apart from|less|without|until|un(?:read|checked|finished)|"
+                     rf"incomplete|remain\w*|not|nearly|almost|about|roughly|first|last|few|several|some|no (?:{ANY_UNIT}))\b", re.I)
 MOST = 100_000  # a longer range of pages is a number of something else
 LONG_AGO = 110  # years after which a person with no word about death is no longer taken as living
 
@@ -113,13 +106,15 @@ def numbers_in(text):
 
 def stated_scope(text):
     """(what "scope:" says, why it is refused, the text without it). One strict form, so that no word has to be guessed."""
-    said = SCOPE.search(text)
+    said = SCOPE.search(text) or WHOLE_SCOPE.search(text)
     found = said or SCOPED.search(text)
     if not found:
         return None, "", text
     rest = text[:found.start()] + " ; " + text[found.end():]
     if not said or SCOPED.search(rest):
         return None, "its form is another one" if not said else "it is there twice", rest
+    if said.re is WHOLE_SCOPE:
+        return {"unit": None, "read": set(), "bad": {}, "total": 0, "book": True}, "", rest
     wrong = backwards(said[0])
     if wrong:
         return None, f"{wrong} runs backwards", rest
@@ -132,24 +127,6 @@ def stated_scope(text):
         return None, f"{spans(read & skipped)} are called read and not read", rest
     return {"unit": unit, "read": read, "bad": {why: numbers for why, numbers in (("skipped", skipped), ("illegible", illegible)) if numbers}, "total": total,
             "book": said["method"].casefold() == "page by page"}, "", rest
-
-
-def not_understood(text, known):
-    """Words and numbers of a line that may limit what was read. known(word) tells a name of the record."""
-    text = WHOLE.sub(" \v ", STATED.sub(lambda one: " ; " + one[1], NO_FIND.sub(" ", EVERY_NAME.sub(" ", text))))
-    text = re.sub(r"\b[PSA]-\d+\b", " ", YEARS.sub(" ", text))
-    strange, begins, before = [], True, ""
-    for one in re.finditer(r"[^\W_]+(?:[-'\u2019][^\W_]+)*|[.;:|\v]|[^\s\w,\"'()&/-]", text):
-        word = one[0]
-        if word in ".;:|\v":  # \v: here stood "all pages" or a list of pages. A large word right after it is more often a limit than a name
-            begins = word != "." or before not in A_NUMBER_OF
-            continue
-        small = word.casefold()
-        a_name = word[0].isalpha() and not word.islower() and small not in LIMITS and (known(word) or not begins and not (word.isupper() and len(word) > 4))  # at the beginning of a sentence every word is large, and OMITTING is no name
-        if small not in HARMLESS and small not in A_NUMBER_OF and not a_name and not (word.isdigit() and before in A_NUMBER_OF):
-            strange.append(word)
-        begins, before = False, small
-    return tuple(dict.fromkeys(strange))
 
 
 def pages(text):
@@ -173,8 +150,7 @@ def pages(text):
             read[unit] |= numbers
         if one["total"]:
             total[unit] = max(total.get(unit, 0), int(one["total"]))
-        wrong = backwards(one["list"])
-        rest += text[done:one.start()] + f" \v {wrong} "
+        rest += text[done:one.start()] + " \v "
         done = cut or one.end() + (after.end() if after and not before else 0)
     return read, bad, total, rest + text[done:]
 
@@ -271,14 +247,15 @@ def visit(row, case, index):
         for word in re.findall(r"[^\W\d_]+", "; ".join((goal, rest))):
             if not word.islower() and close_to(form(word), surnames):
                 one.names[form(word)] = word
-    if scope:  # this alone says what was read; free words can only take something away
-        one.read, one.bad = {scope["unit"]: scope["read"]} if scope["read"] else {}, {scope["unit"]: scope["bad"]} if scope["bad"] else {}
-        one.total, one.whole, one.index = {scope["unit"]: scope["total"]}, False, one.index or not scope["book"]
+    if scope:  # this alone says what was read
+        one.whole, one.index, unit = not scope["unit"], one.index or not scope["book"], scope["unit"]
+        one.read, one.bad, one.total = ({unit: found} if unit and found else {} for found in (scope["read"], scope["bad"], scope["total"]))
+        smaller = dict.fromkeys([found[0] for found in SMALLER.finditer(re.sub(rf"\b(?:{EMPTY})\b", " ", rest))] + ["another list of pages"] * bool(read or bad))
+        one.unclear = (f"beside \"scope:\" stands {', '.join(smaller)}",) if smaller else ()
     elif wrong:
         one.whole, one.unclear = False, (f"\"scope:\" cannot be read, {wrong}",)
-    if (one.whole or one.read) and not wrong:
-        known = {*surnames, *given_names} | {form(word) for item in one.names.values() for word in item.split()}
-        one.unclear = not_understood(rest, lambda word: form(word) in known or bool(close_to(form(word), surnames)))
+    elif one.whole or one.read:
+        one.unclear = ("what was read is told in free words",)
     named = [pid for pid in re.split(r"[;,\s]+", row.get("target_person_ids") or "") + re.findall(r"\bP-\d+\b", every) if pid in case.people]
     if not named:
         text = fold(every)
@@ -411,7 +388,7 @@ class Coverage:
                 if left or not state["unclear"]:
                     reasons.append("not every page was read: " + "; ".join(left) if left else "it is not said that every page was read")
                 if state["unclear"]:
-                    reasons.append("words that may limit what was read [" + "; ".join(state["unclear"]) + f"]. Say it in the form {HOW}")
+                    reasons.append(f"it is not certain what was read [{'; '.join(state['unclear'])}]. If every page was read, say it in the form {HOW}")
             elif years and paged and not years <= paged:
                 reasons.append(f"no pages are stated for the years {spans(years - paged)}")
             if any(one.illegible for one in group) and not any(one.get("illegible") for one in state["units"].values()):
@@ -424,10 +401,8 @@ class Coverage:
                 for cluster in clusters(tried):
                     if len(cluster) == 1:
                         reasons.append(f"only one spelling was tried: {tried[min(cluster)]}")
-            if state["complete"] and not every_page:
-                partly = [word for key, word in tried.items() if not joined([one for one in same if key in one.names or one.every_name])["complete"]]
-                if partly:
-                    reasons.append(f"not every page was read for the spelling {', '.join(sorted(partly))}")
+            if state["complete"]:
+                reasons += self.halves(same, tried, years)
             missed = self.outside(tuple(dict.fromkeys(pid for one in group for pid in one.about or one.people)), {kind for one in group for kind in one.kinds}, years)
             reasons += [f"the years do not cover the {kind} of {self.case.name(pid)}: {event.shown()}" for pid, kind, event in missed]
             if not years and not state["units"] and not any(one.whole or one.every_name for one in group):
@@ -436,6 +411,19 @@ class Coverage:
             self.negative.append({"searches": ids, "source": state["source"], "people": list(people), "looked_for": sorted(names.values()),
                                   "years": spans(years), "reliable": not reasons, "reasons": reasons})
             self.again(group, people, tried, missed, {kind for one in group for kind in one.kinds}, years)
+
+    def halves(self, visits, tried, years):
+        """What the visits read only together: one spelling here and another there, one year here and another there."""
+        parts, short, late = defaultdict(set), set(), set()  # years that the same visits hold are one question
+        for year in sorted(years):
+            parts[tuple(at for at, one in enumerate(visits) if not one.years or any(first <= year <= last for first, last in one.years))].add(year)
+        for at, held in (parts or {tuple(range(len(visits))): set()}).items():
+            here = [visits[n] for n in at]
+            if not joined(here if tried else [one for one in here if one.every_name] or here)["complete"]:
+                late |= held
+            else:
+                short |= {word for key, word in tried.items() if not joined([one for one in here if key in one.names or one.every_name])["complete"]}
+        return [f"not every page was read for the years {spans(late)}"] * bool(late) + [f"not every page was read for the spelling {', '.join(sorted(short))}"] * bool(short)
 
     def outside(self, people, kinds, years):
         """Events whose possible years the searched years do not hold. With several people of one name, one covered event is enough."""

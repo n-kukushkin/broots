@@ -97,6 +97,38 @@ class ConsistencyTest(unittest.TestCase):
                 self.setUp()
                 self.assertEqual(self.codes(people, families), {(wanted, "unusual")})
 
+    def card(self, *lines):
+        (self.folder / "family.md").write_text("# Family record\n\n## People\n### P-1 Peter Stone\n- living: no\n- born: 1790 [S-1]\n- died: 1850 [S-1]\n" + "".join(f"{line}\n" for line in lines) + "\n## Sources\n### S-1 A book\n- kind: document\n", encoding="utf-8")
+        return consistency.Check(open_case(self.folder)).run()
+
+    def test_a_line_with_a_year_that_nobody_read_is_named(self):
+        check = self.card("- census: 1857, Lower Mill, head of the household [S-1]", "- trade: miller", "1861 moved away")
+        self.assertEqual(check.found, [])
+        text = consistency.report(check)
+        self.assertIn("2 lines with a year whose first word is not known", text)
+        self.assertIn("P-1 'census: 1857, Lower Mill", text)
+        self.assertNotIn("nothing was left out", text)
+        self.assertIn("nothing was left out", consistency.report(self.card("- trade: miller")))
+
+    def test_a_fact_that_begins_with_its_date_is_compared(self):
+        found = self.card("- fact: 1857, census, head of the household [S-1]", "- fact: 1801, school [S-1]", "- fact: a miller; his son said so in 1857 [S-1]", "- guess: 1858, perhaps in the city").found
+        self.assertEqual([(one.code, one.level) for one in found], [("after-death", "unusual")])
+        self.assertIn("1857, census", " ".join(found[0].because))
+        self.assertEqual(open_case(self.folder).events, [event for event in open_case(self.folder).events if "census" not in event.words])
+
+    def test_a_child_cannot_be_a_parent(self):
+        for born, wanted in (("1808", "conflict"), ("1810", "unusual"), ("ABT 1801", "unusual")):
+            with self.subTest(born):
+                self.setUp()
+                self.assertEqual(self.codes({1: ("F", "1800", ""), 2: ("M", born, "")}, [(None, 1, [2], "")]), {("young-parent", wanted)})
+
+    def test_a_death_about_a_year_before_the_birth_is_a_question(self):
+        for died, born, sex, wanted in (("ABT 1830", "1834", "F", True), ("ABT 1830", "1834", "M", True), ("ABT 1830", "1831", "M", False), ("ABT 1830", "1830", "F", False), ("1830", "ABT 1834", "F", True), ("ABT 1836", "1834", "F", False)):
+            with self.subTest((died, born, sex)):
+                self.setUp()
+                family = [(None, 1, [2], "")] if sex == "F" else [(1, None, [2], "")]
+                self.assertEqual(self.codes({1: (sex, "1800", died), 2: ("M", born, "")}, family), {("born-after-death", "unusual")} if wanted else set())
+
     def test_a_posthumous_child_is_in_order(self):
         self.assertEqual(self.codes({1: ("M", "1860", "1 JAN 1890"), 2: ("M", "1 AUG 1890", "")}, [(1, None, [2], "")]), set())
 

@@ -62,6 +62,8 @@ class Research:
     events: list = field(default_factory=list)
     sources: dict = field(default_factory=dict)  # id: Source
     searches: list = field(default_factory=list)
+    facts: list = field(default_factory=list)  # Event of kind "other" for a fact in free words that begins with its date. Not among the events: only consistency asks for them
+    unread: list = field(default_factory=list)  # (person, line) with a year in it that the program does not understand
     notes: list = field(default_factory=list)
     rejected: set = field(default_factory=set)  # (parent, child, role): links that somebody looked at and rejected, and nothing else supports. Role None: of any kind
 
@@ -113,6 +115,10 @@ def from_tables(tables, place):
             when = date_of(said)
             case.add(Event(clean(row, "claim_id"), kind, tuple(about), dates.of(when) if re.search(r"\d", when) else dates.NONE, said[len(when):].strip(" ,") if re.search(r"\d", when) else said,
                            tuple(split_ids(clean(row, "artifact_ids"))), standing(row), clean(row, "claim_text")))
+        elif not kind and clean(row, "claim_type").casefold() == "fact" and about and standing(row) != "refuted" and clean(row, "status").casefold() != "hypothesis":
+            when = dates.of(date_of(clean(row, "claim_text")))
+            if when and clean(row, "claim_text").startswith(when.text):
+                case.facts.append(Event(clean(row, "claim_id"), "other", tuple(about), when, "", tuple(split_ids(clean(row, "artifact_ids"))), standing(row), clean(row, "claim_text")))
     for row in tables.get("event-register.csv", []):
         where = clean(row, "place_name")
         case.add(Event(clean(row, "event_id"), KIND.get(clean(row, "event_type").casefold(), "other"), tuple(split_ids(clean(row, "person_id"))), dates.of(clean(row, "date")), where,
@@ -215,7 +221,9 @@ def read_case(path):
     record = Record(path)
     if record.errors:
         raise ValueError(f'{path.name} needs corrections first; run "check"\n  ' + "\n  ".join(record.errors[:5]))
-    return from_tables(record.tables(), path)
+    case = from_tables(record.tables(), path)
+    case.unread = record.unread_dates()
+    return case
 
 
 def biological(link):

@@ -18,7 +18,8 @@ from .research import biological, open_case
 
 @dataclass(frozen=True)
 class Limits:
-    """Where "unusual" begins. Full years. They decide what is shown, not what is true."""
+    """Where "unusual" begins, for child_parent where it ends. Full years. They decide what is shown, not what is true."""
+    child_parent: int = 10  # below it, with exact dates, a conflict: a mistake is far more likely than the thing itself
     young_parent: int = 14
     old_mother: int = 50
     old_father: int = 70
@@ -106,7 +107,8 @@ class Check:
             elif (dates.least(born.date, died.date) or 0) > self.limits.long_life:
                 self.tell("long-life", "unusual", (person,), f"{self.case.name(person)} lived at least {dates.least(born.date, died.date)} years", (born, died),
                           "Some people did. More often a namesake, such as a grandchild, was joined to the grandparent, or an age in the death record was rounded.")
-        for event in events:
+        facts = [event for event in self.case.facts if person in event.people]
+        for event in events + facts:
             if event.kind in ("birth", "death") or not event.date:
                 continue
             level = born and self.order(event.date, born.date)
@@ -154,7 +156,8 @@ class Check:
                 self.tell("child-first", level, (parent, child), f"{names}: the child was born before the parent, or in the first year of the parent's life", (a, b),
                           "Parent and child exchanged, a wrong year, or a namesake of another generation.", link)
             elif youngest is not None and youngest < limits.young_parent:
-                self.tell("young-parent", "unusual", (parent, child), f"{names}: the parent was at most {youngest}", (a, b),
+                sure = youngest < limits.child_parent and not a.date.about and not b.date.about
+                self.tell("young-parent", "conflict" if sure else "unusual", (parent, child), f"{names}: the parent was at most {youngest}", (a, b),
                           "An older brother or sister, a stepparent, or a wrong year of birth. Ages in lists were often rounded.", link)
             elif b.kind == "birth" and oldest is not None and oldest > (limits.old_mother if mother else limits.old_father):
                 self.tell("old-parent", "unusual", (parent, child), f"{names}: the {'mother' if mother else 'parent'} was at least {oldest}", (a, b),
@@ -166,6 +169,11 @@ class Check:
                 late = b.date.first.year > 1977  # since then a child can be conceived after the death of a parent
                 self.tell("born-after-death", "conflict" if sure and not late and (sex == "F" or days > 365) else "unusual", (parent, child),
                           f"{names}: born at least {days} days after the parent died", (end, b), "A second wife or husband, a namesake, or one of the two dates is wrong.", link)
+        elif end and b.kind == "birth" and (end.date.about or b.date.about) and dates.surely_before(end.date.written(), b.date.written()):  # only "about" keeps them together
+            days, sex = (b.date.written().first - end.date.written().last).days, case.people[parent].sex if parent in case.people else ""
+            if days > (0 if sex == "F" else limits.after_father):
+                self.tell("born-after-death", "unusual", (parent, child), f"{names}: born after the parent died, if the dates with \"about\" are taken as written", (end, b),
+                          "The parent may have died later than somebody guessed. Otherwise a second wife or husband, or a namesake.", link)
 
     def children(self, mother, born_to):
         """Two children of one mother too close to each other."""
@@ -182,6 +190,9 @@ class Check:
 
     def run(self, only=None):
         case = self.case
+        for person, line in case.unread:
+            if not only or person == only:
+                self.skip("lines with a year whose first word is not known (write them as \"- fact: 1857, ...\")", f"{person} {line[:60]!r}")
         for person in case.people:
             self.person(person)
         mothers, parents, born_to = set(), defaultdict(set), defaultdict(set)

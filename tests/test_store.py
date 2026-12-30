@@ -180,6 +180,25 @@ class StoreTest(unittest.TestCase):
         self.assertEqual(2, store.main(["--case", str(self.folder), "restore", "family.md", first, str(self.record)]))
         self.assertIn("Leonard", self.record.read_text(encoding="utf-8"))
 
+    def test_an_index_that_is_just_being_made_is_not_taken_for_a_strange_one(self):
+        path, real, once = self.folder / ".broots" / "index.sqlite", sqlite3.connect, []
+
+        class Slow(sqlite3.Connection):
+            def execute(self, text, *more):
+                if text == "PRAGMA user_version" and not once:
+                    once.append(1)
+                    with mock.patch.object(sqlite3, "connect", lambda *a, **k: real(*a, **{**k, "timeout": 0.2})):
+                        try:
+                            store.Store(folder).close()  # the other program, between two questions
+                        except (ValueError, sqlite3.OperationalError):
+                            pass  # it has to wait, and that is right
+                return super().execute(text, *more)
+        folder = self.folder
+        shutil.rmtree(path.parent, ignore_errors=True)
+        with mock.patch.object(sqlite3, "connect", lambda *a, **k: real(*a, **k) if once else real(*a, factory=Slow, **k)):
+            with store.Store(folder) as one:
+                self.assertEqual(1, len(one.find("Ada")))
+
     def test_many_ask_at_once(self):
         self.grow()
         self.crowd(ask, [(str(self.folder),)] * 4, [6] * 4)

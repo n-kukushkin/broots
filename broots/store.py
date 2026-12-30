@@ -142,8 +142,11 @@ class Store:
             os.close(os.open(self.path, os.O_CREAT | os.O_RDWR, 0o600))  # private from the first moment
         self.db = sqlite3.connect(str(self.path), timeout=60, isolation_level=None)
         self.db.row_factory = sqlite3.Row
+        self.db.execute("BEGIN")  # the three answers must be of one moment: another program may be making the tables just now
         mark, version = (self.db.execute(f"PRAGMA {name}").fetchone()[0] for name in ("application_id", "user_version"))
-        if mark not in (0, MARK) or mark == 0 and (version or self.db.execute("SELECT count(*) FROM sqlite_master").fetchone()[0]):
+        tables = self.db.execute("SELECT count(*) FROM sqlite_master").fetchone()[0]
+        self.db.execute("COMMIT")
+        if mark not in (0, MARK) or mark == 0 and (version or tables):
             self.close()
             raise ValueError(f"{self.path} is a database of another program; nothing was changed")
         try:

@@ -101,16 +101,18 @@ def bring_up_to_date(folder):
     from .update_plan import inspect_files, read_manifest
     check_place(folder, [INSTALLED], allow_git=True)
     manifest = folder / INSTALLED
-    known = read_manifest(manifest)["files"] if manifest.exists() else {}
-    incoming = json.loads(files[INSTALLED])["files"]
-    kept, pending, _, _ = inspect_files(folder, known, incoming)
+    installed = read_manifest(manifest) if manifest.exists() else {}
+    known = installed.get("files", {})
+    candidate = json.loads(files[INSTALLED])
+    kept, pending, _, _, writes = inspect_files(folder, known, candidate["files"])
     if any(name.startswith(OWN + "program/") and not name.endswith(".md") for name in kept):
         raise ValueError("A packaged file has local edits. Review update --plan first. Nothing was changed.")
     if pending:
         raise ValueError("Save edited copies from .broots/new first. Nothing was changed.")
-    for name, text in files.items():
-        path = folder / OWN / "new" / name if name in kept else folder / name
-        put(path, text)
+    for name, path in writes.items():
+        put(path, files[name])
+    if installed != candidate:
+        put(manifest, files[INSTALLED])
     for name in set(known) - set(files):
         # An old manifest is not evidence that a family file belongs to the program.
         parts = name.split("/")

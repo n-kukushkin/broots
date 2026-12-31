@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from broots import start, update_plan
 
@@ -18,6 +19,40 @@ class UpdatePlanTest(unittest.TestCase):
 
     def snapshot(self):
         return {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+
+    def test_update_only_writes_missing_or_changed_destinations(self):
+        with patch.object(start, "put", wraps=start.put) as put:
+            start.bring_up_to_date(self.root)
+            put.assert_not_called()
+            missing = self.root / "CLAUDE.md"
+            original = missing.read_bytes()
+            missing.unlink()
+            start.bring_up_to_date(self.root)
+            put.assert_called_once_with(missing, original.decode("utf-8"))
+            self.assertEqual(missing.read_bytes(), original)
+
+    def test_repeat_keeps_an_identical_incoming_guide_without_rewriting_it(self):
+        guide = self.root / "AGENTS.md"
+        original = guide.read_bytes()
+        guide.write_bytes(b"local instructions")
+        draft = self.root / ".broots/new/AGENTS.md"
+        with patch.object(start, "put", wraps=start.put) as put:
+            start.bring_up_to_date(self.root)
+            put.assert_called_once_with(draft, original.decode("utf-8"))
+            put.reset_mock()
+            self.assertEqual(start.bring_up_to_date(self.root)[1], ["AGENTS.md"])
+            put.assert_not_called()
+        self.assertEqual(draft.read_bytes(), original)
+        self.assertEqual(guide.read_bytes(), b"local instructions")
+
+    def test_version_only_update_still_records_the_release(self):
+        old = json.loads(self.manifest.read_text(encoding="utf-8"))
+        old["version"] = "older"
+        self.manifest.write_text(json.dumps(old), encoding="utf-8")
+        with patch.object(start, "put", wraps=start.put) as put:
+            start.bring_up_to_date(self.root)
+            put.assert_called_once_with(self.manifest, start.family_files()[start.INSTALLED])
+        self.assertEqual(update_plan.plan(self.root)["state"], "same")
 
     def test_same_version_different_build(self):
         self.assertEqual(update_plan.plan(self.root)["state"], "same")

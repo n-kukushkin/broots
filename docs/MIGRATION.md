@@ -57,6 +57,9 @@ Changed Markdown guides and the launcher still stay in place with an incoming
 copy under `.broots/new`. The updater only cleans up unchanged obsolete files
 in the packaged program and the former family-book skill. Other retired
 skills may need manual review. A manifest entry alone cannot remove family.md.
+Update skips files and incoming copies that already match the candidate.
+It still restores missing package files and records a version change even
+when the package contents are identical.
 This check does not provide a transaction. Keep writers stopped during updates.
 
 ## Did the family switch?

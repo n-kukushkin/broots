@@ -34,19 +34,23 @@ def inspect_files(folder, before, after):
     """Check only the destinations a candidate could write, including pending copies."""
     start.check_place(folder, after, allow_git=True)
     changed, pending = [], []
+    writes = {}
     missing = different = 0
     for name, incoming in after.items():
         item = folder / name
         if not item.exists():
+            writes[name] = item
             missing += int(name in before)
             different += 1
             continue
         if not item.is_file():
             raise ValueError("A program file is not a regular file")
         actual = hashlib.sha256(textio.bounded(item, 32 << 20)).hexdigest()
-        different += int(actual != incoming)
-        expected = (before.get(name), incoming)
-        if actual in expected:
+        if actual == incoming:
+            continue
+        different += 1
+        if actual == before.get(name):
+            writes[name] = item
             continue
         changed.append(name)
         if name.startswith(start.OWN + "program/") and not name.endswith(".md"):
@@ -54,10 +58,18 @@ def inspect_files(folder, before, after):
         copy = start.OWN + "new/" + name
         start.check_place(folder, [copy], allow_git=True)
         draft = folder / copy
-        if draft.exists() and (not draft.is_file() or
-                               hashlib.sha256(textio.bounded(draft, 32 << 20)).hexdigest() not in expected):
-            pending.append(name)
-    return changed, pending, missing, different
+        if draft.exists():
+            if not draft.is_file():
+                pending.append(name)
+                continue
+            saved = hashlib.sha256(textio.bounded(draft, 32 << 20)).hexdigest()
+            if saved == incoming:
+                continue
+            if saved != before.get(name):
+                pending.append(name)
+                continue
+        writes[name] = draft
+    return changed, pending, missing, different, writes
 
 
 def plan(folder):
@@ -72,7 +84,7 @@ def plan(folder):
     before = old["files"]
     candidate = json.loads(start.family_files()[start.INSTALLED])
     after = candidate["files"]
-    changed, pending, missing, different_on_disk = inspect_files(folder, before, after)
+    changed, pending, missing, different_on_disk, _ = inspect_files(folder, before, after)
     left, right = before.keys(), after.keys()
     state = "same" if before == after and old["version"] == candidate["version"] else "different"
     if old["version"] == candidate["version"] and state == "different":

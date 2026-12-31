@@ -18,7 +18,7 @@ Some files there are easy to forget: `requests.jsonl` and `requests/` hold your 
 
 ## Before sharing a family export
 
-For a local family folder, include `--family .` with `--sharing` to check names from local records, person tables and imported trees in memory. Each family keeps its own record. No central name list is needed. The check also flags Latin names with missing or added accents, which can produce extra matches. It leaves the original spelling untouched.
+For a local family folder, include `--family .` with `--sharing` to check names from local records, person tables and imported trees in memory. Each family keeps its own record. No central name list is needed. The check ignores Latin accents, common Arabic and Hebrew vowel marks, and Arabic letter stretching when comparing names. This can produce extra matches. It leaves the original spelling untouched.
 
 Try the [extra checks for family text and HTML](docs/COMMANDS.md#review-a-family-export-before-sharing) with `broots privacy --sharing`. They flag possible recent dates and street addresses for your review. They do not remove information or determine who is alive.
 

@@ -58,8 +58,18 @@ class FamilyNames:
             if not unicodedata.combining(base)
         )
 
+    # Optional Arabic and Hebrew marks must be removed before splitting words.
+    # Keep letters such as alef with hamza distinct.
+    optional_marks = re.compile(r"[\u0640\u064b-\u0652\u0670\u05b0-\u05bd\u05bf\u05c1\u05c2\u05c7]")
+
+    def keys(self, text):
+        folded = text.casefold()
+        if not folded.isascii():
+            folded = self.optional_marks.sub("", folded)
+        return (self.name_key(word[0]) for word in self.words.finditer(folded))
+
     def add(self, value):
-        self.names.update(self.name_key(w) for w in self.words.findall(normal(value).casefold()))
+        self.names.update(self.keys(normal(value)))
 
     @staticmethod
     def present(path):
@@ -139,7 +149,7 @@ class FamilyNames:
             raise ValueError("Cannot read name table") from error
 
     def search(self, text):
-        return any(self.name_key(word[0]) in self.names for word in self.words.finditer(text.casefold()))
+        return any(key in self.names for key in self.keys(text))
 
 
 class Blocks(HTMLParser):

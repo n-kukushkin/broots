@@ -218,3 +218,16 @@ class SharingTests(unittest.TestCase):
         self.assertNotIn("line 3:", report)
         self.assertNotIn("card", report.casefold())
         self.assertEqual(table.read_text(encoding="utf-8"), "name\nCard\u00e9nova\nWestmere\n")
+
+    def test_optional_marks_do_not_split_names_into_fragments(self):
+        table = self.folder / "people.csv"
+        story = self.folder / "story.html"
+        for plain, marked in (("\u0646\u0648\u0631", "\u0646\u064f\u0640\u0648\u0631"),
+                              ("\u05e9\u05dc\u05d5\u05dd", "\u05e9\u05b8\u05c1\u05dc\u05d5\u05b9\u05dd")):
+            for source, printed in ((plain, marked), (marked, plain)):
+                with self.subTest(source=source):
+                    table.write_text("name\n" + source + "\n", encoding="utf-8")
+                    story.write_text(f"<p>{printed}</p>\n<p>{plain[0]}</p>\n<p>{plain * 2}</p>", encoding="utf-8")
+                    names = sharing.FamilyNames(self.folder)
+                    self.assertEqual(list(sharing.review(story, [names])), ["line 1: private term"])
+                    self.assertEqual(names.names, {plain})

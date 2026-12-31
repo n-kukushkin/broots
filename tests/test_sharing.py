@@ -106,3 +106,28 @@ class SharingTests(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(privacy.main(["--sharing", "--family", str(self.folder), str(record)]), 2)
         self.assertEqual(marker.read_bytes(), b"unfinished")
+
+    def test_tree_without_record_and_separate_register(self):
+        tree = self.folder / "tree"
+        tree.mkdir()
+        (tree / "people.csv").write_text("person_id,name\nP-1,Ada Sampleton\n", encoding="utf-8")
+        (tree / "facts.csv").write_text("kind,value\nNAME,Ada /Westmere/\nNOTE,Unrelated\n", encoding="utf-8")
+        names = sharing.FamilyNames(self.folder)
+        self.assertTrue(names.search("sampleton"))
+        self.assertTrue(names.search("Westmere"))
+        self.assertFalse(names.search("Unrelated"))
+        case = self.folder / "case"
+        case.mkdir()
+        (case / "person-register.csv").write_text(
+            "person_id,preferred_label,normalized_name_variants\nP-2,May North,Northe\n", encoding="utf-8-sig")
+        self.assertTrue(sharing.FamilyNames(self.folder).search("Northe"))
+        self.assertTrue(sharing.FamilyNames(case).search("North"))
+        self.assertFalse(sharing.FamilyNames(case).search("Westmere"))
+
+    def test_bad_table_cannot_be_hidden_by_a_good_record(self):
+        (self.folder / "family.md").write_bytes(b"## People\n### P-1 Ava Stone\n")
+        table = self.folder / "people.csv"
+        for data in (b"name,name\nA,B", b"person_id,name\nP1", b'name\n"unfinished', b"unknown\nX"):
+            table.write_bytes(data)
+            with self.assertRaises(ValueError):
+                sharing.FamilyNames(self.folder)

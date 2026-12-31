@@ -1,4 +1,5 @@
 """Extra review prompts for individual family exports."""
+import csv
 import datetime
 import html
 import re
@@ -20,27 +21,68 @@ class FamilyNames:
     words = re.compile(r"[^\W\d_]+")
 
     def __init__(self, folder):
+        if folder.is_symlink() or not folder.is_dir():
+            raise ValueError("Expected a local family folder")
+        self.names = set()
+        for root in (folder, folder / "tree", folder / "case"):
+            if root.is_symlink() or (root / ".before" / "whole").exists():
+                raise ValueError("Linked folder or unfinished family write")
+            if root == folder:
+                self.read_record(root / "family.md")
+            if root != folder / "case":
+                self.read_table(root / "people.csv", ("name",))
+                self.read_table(root / "facts.csv", ("value",), facts=True)
+            self.read_table(root / "person-register.csv",
+                            ("preferred_label", "names_as_written", "normalized_name_variants"))
+        if not self.names:
+            raise ValueError("No usable family names")
+
+    def add(self, value):
+        self.names.update(self.words.findall(normal(value).casefold()))
+
+    @staticmethod
+    def present(path):
+        if path.is_symlink() or (path.exists() and not path.is_file()):
+            raise ValueError("Expected a regular file")
+        return path.is_file()
+
+    def read_record(self, path):
         from .family import Record
-        path = folder / "family.md"
-        if path.is_symlink() or not path.is_file():
-            raise ValueError("Expected a local family record")
-        # The ordinary family reader can recover an interrupted write. A
-        # privacy scan must never trigger recovery or edit this folder.
         from .textio import bounded
-        markers = [place / ".before" / "whole" for place in (folder, folder / "tree")]
-        if any(marker.exists() for marker in markers):
-            raise ValueError("Unfinished family write")
+        if not self.present(path):
+            return
+        # Avoid triggering recovery in the ordinary family reader.
         record = Record(path, snapshot=bounded(path, 64 << 20).decode("utf-8-sig"))
         if record.errors:
             raise ValueError("Check the family record first")
-        self.names = set()
         for person in record.people.values():
-            variants = [person["name"]]
-            variants.extend(value for key, value, _ in person["fields"] if key == "written as")
-            for value in variants:
-                self.names.update(self.words.findall(normal(value).casefold()))
-        if not self.names:
-            raise ValueError("No usable family names")
+            self.add(person["name"])
+            for key, value, _ in person["fields"]:
+                if key == "written as":
+                    self.add(value)
+
+    def read_table(self, path, columns, facts=False):
+        if not self.present(path):
+            return
+        try:
+            with path.open(encoding="utf-8-sig", newline="") as stream:
+                rows = csv.reader(stream, strict=True)
+                header = next(rows, [])
+                indexes = [header.index(key) for key in columns if key in header]
+                kind = header.index("kind") if facts else None
+                if not indexes or len(header) != len(set(header)):
+                    raise ValueError("Invalid name table")
+                for row in rows:
+                    if not row:
+                        continue
+                    if len(row) != len(header):
+                        raise ValueError("Incomplete name table")
+                    if facts and row[kind].upper() not in ("NAME", "NICK", "GIVN", "SURN"):
+                        continue
+                    for index in indexes:
+                        self.add(row[index])
+        except csv.Error as error:
+            raise ValueError("Cannot read name table") from error
 
     def search(self, text):
         return any(word[0] in self.names for word in self.words.finditer(text.casefold()))

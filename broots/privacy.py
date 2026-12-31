@@ -173,7 +173,7 @@ def main(argv=None):
     parser.add_argument("--generic-only", action="store_true", help="for public CI, where no private list exists")
     parser.add_argument("--no-history", action="store_true", help="skip earlier commits, authors and messages")
     parser.add_argument("--sharing", action="store_true", help="review individual family texts or HTML exports before sharing")
-    parser.add_argument("--family", type=Path, help="with --sharing, also check names from this folder's family.md")
+    parser.add_argument("--family", type=Path, help="with --sharing, also check names from local records, tables and imported trees")
     args = parser.parse_args(argv)
     if args.family and (not args.sharing or args.generic_only):
         print("error: --family requires --sharing without --generic-only", file=sys.stderr)

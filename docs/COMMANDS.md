@@ -86,10 +86,16 @@ A clean report cannot establish that a file is safe to share. The default Git ch
 From the family folder, run
 `python3 run.py privacy --sharing --family . story.html`.
 An agent can run this for the person. The command builds a temporary name list
-from the people and "written as" fields in that folder's family.md. It reads
+from available local sources. A tree alone or a person table alone is enough.
+
+- People and "written as" fields in family.md.
+- Names and variants in person-register.csv in the folder, case/ or tree/.
+- Names in people.csv and name facts in facts.csv in the folder or tree/.
+
+It reads
 the current record on every run. It writes no list, sends nothing and prints
 no names. Missing, empty or invalid records need attention before sharing.
 It checks individual words, including those of deceased people. Short or
 common names can trigger many warnings. It can miss spelling variations and
-names found only in a tree, scan or table. Add `--terms` for other private
+names found only in raw GEDCOM, nested annotations, scans or other folders. Add `--terms` for other private
 words. Do not send the record to an agent just to run the local check.

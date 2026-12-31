@@ -26,7 +26,10 @@ has ended, including failed or interrupted work. Never automatically restart it.
   next attempt. Without both, pause. Estimates do not qualify.
 - Reservations count until a newer reading covers completion. Reconcile
   outstanding work across a reset before continuing. A daily reset does
-  not refill a weekly allowance.
+  not refill a weekly allowance. If a provider corrects a reset time or
+  you approve a new percentage limit, pause until a fresh reading covers
+  every finished attempt without a bound for that exact window. Any such
+  attempt still in progress must finish first.
 - External usage after a reading cannot be controlled. There is no hard
   guarantee for other clients. Do not change accounts, drop limits, switch
   to a paid API or substitute a step cap without explicit approval.

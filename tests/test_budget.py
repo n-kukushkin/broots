@@ -77,3 +77,17 @@ class BudgetTest(unittest.TestCase):
         self.assertEqual(self.take("two", new), "reconcile prior window")
         self.clock.return_value = 2003
         self.assertEqual(self.take("two", replace(new, observed=2002)), "reserved")
+
+    def test_new_percentage_limit_must_cover_previous_step(self):
+        self.assertEqual(self.take("one", self.day), "reserved")
+        self.assertEqual(self.take("two", self.limit), "reconcile prior window")
+        finish(self.path, "local_a", "one")
+        self.assertEqual(self.take("two", self.limit), "reconcile prior window")
+        self.clock.return_value = 1002
+        self.assertEqual(self.take("two", replace(self.limit, observed=1001)), "reserved")
+
+    def test_changed_reset_time_cannot_hide_an_open_reservation(self):
+        self.assertEqual(self.take("one", self.limit), "reserved")
+        shifted = replace(self.limit, end=2100)
+        self.assertEqual(self.take("two", shifted), "reconcile prior window")
+        self.assertEqual(self.take("two", shifted, account="local_b"), "reserved")

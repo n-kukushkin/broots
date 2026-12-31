@@ -80,16 +80,17 @@ def reserve(path, account, attempt, windows, *, approved=False):
                 if count >= window.cap:
                     return "step limit"
             else:
-                if db.execute("""SELECT 1 FROM attempts WHERE account=? AND started<?
-                              AND (finished IS NULL OR finished>=?) LIMIT 1""",
-                              (account, window.start, window.observed)).fetchone():
+                # An unresolved attempt may predate this policy or a corrected reset.
+                # Without a bound for this exact window its cost is unknown.
+                missing, total = db.execute("""
+                    SELECT count(*) - count(bound), coalesce(sum(bound), 0)
+                    FROM attempts LEFT JOIN charges
+                    ON attempts.account=charges.account AND attempts.attempt=charges.attempt
+                    AND window_start=? AND window_end=?
+                    WHERE attempts.account=? AND (finished IS NULL OR finished>=?)""",
+                    (window.start, window.end, account, window.observed)).fetchone()
+                if missing:
                     return "reconcile prior window"
-                # Retain each prior bound until a later observation covers its completion.
-                total, = db.execute("""SELECT coalesce(sum(bound), 0) FROM charges
-                    JOIN attempts USING(account, attempt)
-                    WHERE account=? AND window_start=? AND window_end=?
-                    AND (finished IS NULL OR finished>=?)""",
-                    (account, window.start, window.end, window.observed)).fetchone()
                 if window.used + total + window.maximum > window.cap:
                     return "account limit"
                 charges.append((account, attempt, window.start, window.end, window.maximum))

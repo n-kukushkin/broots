@@ -131,3 +131,45 @@ class SharingTests(unittest.TestCase):
             table.write_bytes(data)
             with self.assertRaises(ValueError):
                 sharing.FamilyNames(self.folder)
+
+    def test_name_details_include_aliases_but_not_notes(self):
+        import csv
+        import json
+        table = self.folder / "facts.csv"
+        with table.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(["kind", "value", "details"])
+            writer.writerow(["NAME", "Anne", json.dumps([
+                ["NICK", "Nancy", []], ["ROMN", "Westmere", [["SURN", "Westmoore", []]]],
+                ["NOTE", "Unrelated", []]])])
+        names = sharing.FamilyNames(self.folder)
+        for name in ("Nancy", "Westmere", "Westmoore"):
+            self.assertTrue(names.search(name))
+        self.assertFalse(names.search("Unrelated"))
+        table.write_bytes(b"kind,value,details\nNAME,Anne,[[]]\n")
+        with self.assertRaises(ValueError):
+            sharing.FamilyNames(self.folder)
+
+    def test_notebook_coverage_or_closed_failure(self):
+        import json
+        from importlib.util import find_spec
+        (self.folder / "family.md").write_bytes(b"## People\n### P-1 Ava Stone\n")
+        path = self.folder / "notebook.json"
+        path.write_text(json.dumps({
+            "format": "broots.notebook/1", "adapters": {}, "dependencies": [],
+            "records": [
+                dict(kind="person", id="P1", fields=dict(label="May Sampleton", variants="Westmere")),
+                dict(kind="identity", id="I1", fields=dict(person="P1", state="open", name="Northe")),
+                dict(kind="question", id="Q1", fields=dict(state="open", text="Unrelated"))]
+        }), encoding="utf-8")
+        if find_spec("broots.notebook") is None:
+            with self.assertRaisesRegex(ValueError, "unavailable"):
+                sharing.FamilyNames(self.folder)
+        else:
+            names = sharing.FamilyNames(self.folder)
+            for word in ("Sampleton", "Westmere", "Northe", "Stone"):
+                self.assertTrue(names.search(word))
+            self.assertFalse(names.search("Unrelated"))
+        path.write_bytes(b"{}")
+        with self.assertRaises(ValueError):
+            sharing.FamilyNames(self.folder)

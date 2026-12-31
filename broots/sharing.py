@@ -18,6 +18,7 @@ ADDRESS = re.compile(
 
 class FamilyNames:
     """A literal, in-memory name index for one explicit local family record."""
+    name_tags = {"NAME", "NICK", "GIVN", "SURN", "FONE", "ROMN", "_MARNM", "_RUFNAME"}
     words = re.compile(r"[^\W\d_]+")
 
     def __init__(self, folder):
@@ -27,6 +28,7 @@ class FamilyNames:
         for root in (folder, folder / "tree", folder / "case"):
             if root.is_symlink() or (root / ".before" / "whole").exists():
                 raise ValueError("Linked folder or unfinished family write")
+            self.read_notebook(root / "notebook.json")
             if root == folder:
                 self.read_record(root / "family.md")
             if root != folder / "case":
@@ -61,6 +63,36 @@ class FamilyNames:
                 if key == "written as":
                     self.add(value)
 
+    def read_notebook(self, path):
+        if not self.present(path):
+            return
+        # A partial check must not look clean on builds without the notebook reader.
+        try:
+            from .notebook import loads
+        except ImportError as error:
+            raise ValueError("Notebook reader unavailable") from error
+        from .textio import bounded
+        try:
+            book = loads(bounded(path, 256 << 20).decode("utf-8"))
+        except RecursionError as error:
+            raise ValueError("Invalid notebook") from error
+        for record in book["records"]:
+            if record["kind"] in ("person", "identity"):
+                for field in ("label", "name", "names", "variants"):
+                    self.add(record["fields"].get(field, ""))
+
+    def read_name_details(self, text):
+        from .tree import unpack
+        try:
+            nodes = unpack(text)
+            while nodes:
+                node = nodes.pop()
+                if node.tag.upper() in self.name_tags:
+                    self.add(node.value)
+                    nodes.extend(node.kids)
+        except (AttributeError, IndexError, KeyError, RecursionError, TypeError) as error:
+            raise ValueError("Invalid name details") from error
+
     def read_table(self, path, columns, facts=False):
         if not self.present(path):
             return
@@ -70,6 +102,7 @@ class FamilyNames:
                 header = next(rows, [])
                 indexes = [header.index(key) for key in columns if key in header]
                 kind = header.index("kind") if facts else None
+                details = header.index("details") if facts and "details" in header else None
                 if not indexes or len(header) != len(set(header)):
                     raise ValueError("Invalid name table")
                 for row in rows:
@@ -77,8 +110,10 @@ class FamilyNames:
                         continue
                     if len(row) != len(header):
                         raise ValueError("Incomplete name table")
-                    if facts and row[kind].upper() not in ("NAME", "NICK", "GIVN", "SURN"):
+                    if facts and row[kind].upper() not in self.name_tags:
                         continue
+                    if details is not None and row[details]:
+                        self.read_name_details(row[details])
                     for index in indexes:
                         self.add(row[index])
         except csv.Error as error:

@@ -91,9 +91,12 @@ from available local sources. A tree alone or a person table alone is enough.
 - People and "written as" fields in family.md.
 - Names and variants in person-register.csv in the folder, case/ or tree/.
 - Names in people.csv and name facts in facts.csv in the folder or tree/.
+- Nicknames, surname parts and alternate scripts in imported NAME details.
+- Person and identity labels, names and variants from notebook.json in the
+  folder, case/ or tree/ when the notebook reader is installed. A notebook
+  without a working reader stops the check, even if other sources are valid.
 
-It reads
-the current record on every run. It writes no list, sends nothing and prints
+It reads the current record on every run. It writes no list, sends nothing and prints
 no names. Missing, empty or invalid records need attention before sharing.
 It checks individual words, including those of deceased people. Short or
 common names can trigger many warnings. It can miss spelling variations and

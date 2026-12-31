@@ -41,7 +41,7 @@ def text_of(data):
     """Letters of the file. Bytes that make no letter are kept apart, to be joined with those of the next line."""
     if data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
         return data.decode("utf-16")
-    declared = re.search(rb"^\s*1\s+CHAR\s+([^\r\n]+)", data[:4000], re.M)
+    declared = re.search(rb"(?m)^[ \t]*1[ \t]+CHAR[ \t]+([^\r\n]+)", data[:4000].replace(b"\r", b"\n"))
     name = declared[1].strip().upper().decode("ascii", "replace") if declared else ""
     if name not in ("", "UTF-8", "UTF8", "UNICODE", "ASCII", "US-ASCII"):
         raise ValueError(f"the file says it is written in {name}. Export it again as UTF-8; nothing was read")

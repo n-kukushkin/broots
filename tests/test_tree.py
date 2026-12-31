@@ -89,6 +89,14 @@ class Reading(unittest.TestCase):
             self.assertEqual(records[1].get("NAME"), "\u0410\u0434\u0430 /Oak/")
             self.assertIn(b"1 CHAR UTF-8\n", gedcom.write(records))
 
+    def test_charset_check_uses_the_same_line_breaks_as_the_reader(self):
+        for end in ("\r", "\n", "\r\n"):
+            with self.subTest(end=end):
+                data = OAK.replace("\n", end).encode()
+                self.assertEqual(packed(data), packed(OAK.encode()))
+                with self.assertRaisesRegex(ValueError, "ANSEL"):
+                    gedcom.read(data.replace(b"UTF-8", b"ANSEL").replace(b"Ada", b"Zo\xe8e"))
+
     def test_what_is_refused_with_a_reason(self):
         for data, reason in ((OAK.replace("UTF-8", "ANSEL").encode(), "ANSEL"), (b"hello", "not a GEDCOM"), (b"", "not a GEDCOM"), (b"0 INDI\n", "not a GEDCOM"),
                              (OAK.replace("@I2@ INDI", "@I1@ INDI").encode(), "two records")):

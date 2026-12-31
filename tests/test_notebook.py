@@ -115,6 +115,27 @@ class NotebookTest(unittest.TestCase):
                     migrate.convert(case, base / "rejected", previous=previous)
                 self.assertFalse((base / "rejected").exists())
 
+    def test_repeat_does_not_reinstate_a_removed_citation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            case = base / "case"
+            case.mkdir()
+            (case / "artifact-register.csv").write_bytes(b"artifact_id\nD1\nD2\n")
+            claims = case / "claims-register.csv"
+            claims.write_bytes(b"claim_id,artifact_ids,contradicting_artifact_ids\nC1,D1,D2\n")
+            migrate.convert(case, base / "first")
+            previous = base / "first/notebook.json"
+            book = migrate.read_notebook(previous)
+            book["dependencies"].remove([["document", "D2"], ["assertion", "C1"]])
+            previous.write_text(json.dumps(book), encoding="utf-8")
+            before = previous.read_bytes()
+            with claims.open("ab") as out:
+                out.write(b"C2,D2,\n")
+            with self.assertRaisesRegex(ValueError, "missing dependency"):
+                migrate.convert(case, base / "next", previous=previous)
+            self.assertFalse((base / "next").exists())
+            self.assertEqual(previous.read_bytes(), before)
+
     def test_repeat_then_restore_after_appending_to_an_earlier_table(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)

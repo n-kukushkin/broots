@@ -26,7 +26,13 @@ def carry_forward(book, previous):
     old["records"].extend(current.values())
     # Preserve the order of prior decisions, including cycles and repeated edges.
     known = {tuple(map(tuple, edge)) for edge in old["dependencies"]}
-    old["dependencies"].extend(edge for edge in book["dependencies"] if tuple(map(tuple, edge)) not in known)
+    for edge in book["dependencies"]:
+        source, target = map(tuple, edge)
+        if (source, target) in known:
+            continue
+        if target not in current:
+            raise ValueError("An earlier citation has a missing dependency. Review both versions separately")
+        old["dependencies"].append(edge)
     return notebook.validate(old)
 
 

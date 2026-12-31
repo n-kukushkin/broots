@@ -74,7 +74,9 @@ Use the earlier notebook for this same case. Without this option the import
 starts from the tables alone. Existing records stay in notebook order. New
 table IDs are appended once. A change to an existing table record, a deletion,
 a different column layout or a change in unresolved citations stops the import
-before writing. Compare the two versions by hand in that case. No automatic
+before writing. If an old row still cites a source but its dependency was
+removed in the notebook, import stops for review. Only new rows can add
+citations automatically. Compare the two versions by hand. No automatic
 identity merge or approval is attempted. CSV restore still refuses any loss.
 
 For table-only notebooks, restore keeps the row order within each table.

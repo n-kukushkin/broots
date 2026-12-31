@@ -72,3 +72,11 @@ The plan reports three separate facts.
   command ran on a real task, its outcome and which old tool it replaced
   in a private log. Keep trials separate. An unmanaged folder has no match
   result. Do not count it as a successful installation.
+
+If you edit an incoming copy in `.broots/new` while keeping your custom
+instructions, a later update can need that same path. The plan counts such
+conflicts in `pending_conflicts`. The update stops before the first write
+if a pending copy differs from both the previous and incoming package.
+Save your draft elsewhere in the private folder, move it out of the way
+and repeat the preview. Preview and installation both reject damaged or
+ambiguous installation manifests.

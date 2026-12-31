@@ -87,3 +87,29 @@ class UpdatePlanTest(unittest.TestCase):
         self.assertTrue(result["candidate_files_match"])
         self.assertEqual(result["candidate_files_different"], 0)
         self.assertNotEqual(result["action"], "No package changes")
+
+    def test_edited_incoming_copy_stops_repeat_update_before_any_write(self):
+        (self.root / "AGENTS.md").write_bytes(b"local instructions")
+        start.bring_up_to_date(self.root)
+        draft = self.root / ".broots/new/AGENTS.md"
+        draft.write_bytes(b"unfinished local revision")
+        (self.root / "CLAUDE.md").unlink()
+        before = self.snapshot()
+        plan = update_plan.plan(self.root)
+        self.assertEqual(plan["pending_conflicts"], 1)
+        self.assertNotIn("unfinished", json.dumps(plan))
+        with self.assertRaisesRegex(ValueError, "edited copies"):
+            start.bring_up_to_date(self.root)
+        self.assertEqual(before, self.snapshot())
+        draft.unlink()
+        start.bring_up_to_date(self.root)
+        self.assertEqual((self.root / "AGENTS.md").read_bytes(), b"local instructions")
+        self.assertEqual(update_plan.plan(self.root)["pending_conflicts"], 0)
+
+    def test_update_rejects_same_duplicate_manifest_as_preview(self):
+        self.manifest.write_bytes(b'{"files":{},' + self.manifest.read_bytes()[1:])
+        before = self.snapshot()
+        for check in (update_plan.plan, start.bring_up_to_date):
+            with self.assertRaisesRegex(ValueError, "Repeated key"):
+                check(self.root)
+        self.assertEqual(before, self.snapshot())

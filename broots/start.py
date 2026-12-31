@@ -98,32 +98,19 @@ def bring_up_to_date(folder):
     if not (folder / "AGENTS.md").exists() or not (folder / "run.py").exists():
         raise ValueError(f"{folder} was not made by broots start; nothing was changed")
     files = family_files()
-    check_place(folder, [*files, *(OWN + "new/" + name for name in files)], allow_git=True)
-    known = {}
-    if (folder / INSTALLED).exists():
-        known = json.loads((folder / INSTALLED).read_text(encoding="utf-8"))
-        known = known.get("files") if isinstance(known, dict) else None
-        if not isinstance(known, dict):
-            raise ValueError(f"{INSTALLED} is damaged; nothing was changed")
-    # Do not mix locally edited program code with a new build. Check before
-    # the first write, even when the caller skipped the optional preview.
+    from .update_plan import inspect_files, read_manifest
+    check_place(folder, [INSTALLED], allow_git=True)
+    manifest = folder / INSTALLED
+    known = read_manifest(manifest)["files"] if manifest.exists() else {}
+    incoming = json.loads(files[INSTALLED])["files"]
+    kept, pending, _, _ = inspect_files(folder, known, incoming)
+    if any(name.startswith(OWN + "program/") and not name.endswith(".md") for name in kept):
+        raise ValueError("A packaged file has local edits. Review update --plan first. Nothing was changed.")
+    if pending:
+        raise ValueError("Save edited copies from .broots/new first. Nothing was changed.")
     for name, text in files.items():
-        if not name.startswith(OWN + "program/") or name.endswith(".md"):
-            continue
-        path = folder / name
-        if path.exists():
-            actual = hashlib.sha256(textio.bounded(path, 32 << 20)).hexdigest()
-            if actual not in (known.get(name), digest(text)):
-                raise ValueError("A packaged file has local edits. Review update --plan first. Nothing was changed.")
-    kept = []
-    for name, text in files.items():
-        path = folder / name
-        now = path.read_bytes().decode("utf-8", "replace") if path.exists() else None
-        if now is None or now == text or name.startswith(OWN) and not name.endswith(".md") or digest(now) == known.get(name):
-            put(path, text)
-        else:
-            put(folder / OWN / "new" / name, text)
-            kept.append(name)
+        path = folder / OWN / "new" / name if name in kept else folder / name
+        put(path, text)
     for name in set(known) - set(files):
         # An old manifest is not evidence that a family file belongs to the program.
         parts = name.split("/")

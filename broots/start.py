@@ -98,26 +98,34 @@ def bring_up_to_date(folder):
     if not (folder / "AGENTS.md").exists() or not (folder / "run.py").exists():
         raise ValueError(f"{folder} was not made by broots start; nothing was changed")
     files = family_files()
-    check_place(folder, [*files, *(OWN + "new/" + name for name in files)], allow_git=True)
-    known = {}
-    if (folder / INSTALLED).exists():
-        known = json.loads((folder / INSTALLED).read_text(encoding="utf-8"))
-        known = known.get("files") if isinstance(known, dict) else None
-        if not isinstance(known, dict):
-            raise ValueError(f"{INSTALLED} is damaged; nothing was changed")
-    kept = []
-    for name, text in files.items():
-        path = folder / name
-        now = path.read_bytes().decode("utf-8", "replace") if path.exists() else None
-        if now is None or now == text or name.startswith(OWN) and not name.endswith(".md") or digest(now) == known.get(name):
-            put(path, text)
-        else:
-            put(folder / OWN / "new" / name, text)
-            kept.append(name)
+    from .update_plan import inspect_files, read_manifest
+    check_place(folder, [INSTALLED], allow_git=True)
+    manifest = folder / INSTALLED
+    installed = read_manifest(manifest) if manifest.exists() else {}
+    known = installed.get("files", {})
+    candidate = json.loads(files[INSTALLED])
+    kept, pending, _, _, writes = inspect_files(folder, known, candidate["files"])
+    if any(name.startswith(OWN + "program/") and not name.endswith(".md") for name in kept):
+        raise ValueError("A packaged file has local edits. Review update --plan first. Nothing was changed.")
+    if pending:
+        raise ValueError("Save edited copies from .broots/new first. Nothing was changed.")
+    for name, path in writes.items():
+        put(path, files[name])
     for name in set(known) - set(files):
+        # An old manifest is not evidence that a family file belongs to the program.
+        parts = name.split("/")
+        if any(part in ("", ".", "..") or "\\" in part or ":" in part for part in parts):
+            continue
+        if not (parts[:3] == [".broots", "program", "broots"] or
+                len(parts) == 4 and parts[:2] == [".claude", "skills"] and parts[-1] == "SKILL.md"
+                and parts[2] == "family-book"):
+            continue
         path = folder / name
-        if folder in path.resolve().parents and path.is_file() and not path.is_symlink() and digest(path.read_bytes().decode("utf-8", "replace")) == known[name]:
+        if path.is_file() and path.resolve() == path and not path.is_symlink() and hashlib.sha256(path.read_bytes()).hexdigest() == known[name]:
             path.unlink()
+    # Keep the old file list available until cleanup succeeds on this run or a retry.
+    if installed != candidate:
+        put(manifest, files[INSTALLED])
     return folder, kept
 
 
@@ -147,10 +155,15 @@ def main(argv=None):
 
 def update(argv=None):
     parser = argparse.ArgumentParser(prog="broots update", description="Bring a family folder to this version of broots. "
-                                     "Your record, stories, documents and every instruction you changed stay as they are; the programs in .broots are replaced.")
+                                     "Your record, stories, documents and every instruction you changed stay as they are; local edits to packaged code stop the update.")
     parser.add_argument("folder")
+    parser.add_argument("--plan", action="store_true", help="compare program manifests locally, print JSON and change nothing")
     args = parser.parse_args(argv)
     try:
+        if args.plan:
+            from .update_plan import plan
+            print(json.dumps(plan(args.folder), sort_keys=True))
+            return 0
         folder, kept = bring_up_to_date(args.folder)
     except (OSError, ValueError, KeyError) as error:
         return failed("update", error)

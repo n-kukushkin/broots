@@ -50,3 +50,27 @@ class PrintedTest(unittest.TestCase):
                 printed.read(__file__, ["unknown"])
             read.assert_not_called()
             self.assertEqual(printed.read(__file__, ["en-US"])["engine"], "vision")
+
+    def test_missing_word_or_truncated_line_cannot_pass_as_a_complete_page(self):
+        header = "level page_num block_num par_num line_num word_num left top width height conf text"
+        page = "1 1 0 0 0 0 0 0 100 200 -1 -"
+        first = "4 1 1 1 1 0 10 20 70 10 -1 -"
+        word = "5 1 1 1 1 1 10 20 25 10 91 File"
+        for extra in ("5 1 1 1 1 3 40 20 20 10 90 45",
+                      "5 1 1 1 1 1 40 20 20 10 90 45",
+                      "4 1 1 1 2 0 10 40 70 10 -1 -"):
+            data = "\n".join([header, page, first, word, extra]).replace(" ", "\t")
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                printed._tsv(data)
+
+    def test_table_rules_count_for_numbering_but_add_no_text(self):
+        data = """level page_num block_num par_num line_num word_num left top width height conf text
+1 1 0 0 0 0 0 0 100 200 -1 -
+4 1 1 1 1 0 10 20 70 10 -1 -
+5 1 1 1 1 1 10 20 25 10 95 _
+5 1 1 1 1 2 40 20 20 10 92 File
+4 1 1 1 2 0 10 40 70 10 -1 -
+5 1 1 1 2 1 10 40 25 10 95 _""".replace(" ", "\t").replace("\t_", "\t ")
+        line, = printed._tsv(data)
+        self.assertEqual(line["text"], "File")
+        self.assertEqual(line["word_confidence"], [0.92])

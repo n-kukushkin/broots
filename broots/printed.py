@@ -80,9 +80,10 @@ def engines():
 def _tsv(text):
     """Keep Tesseract's block, paragraph and line order, including multiple columns."""
     lines = {}
+    counts = {}
     width = height = None
     rows = csv.DictReader(io.StringIO(text), delimiter="\t", quoting=csv.QUOTE_NONE)
-    required = "level page_num block_num par_num line_num left top width height conf text".split()
+    required = "level page_num block_num par_num line_num word_num left top width height conf text".split()
     if not set(required).issubset(rows.fieldnames or []):
         raise ValueError("Missing Tesseract columns")
     for row in rows:
@@ -101,22 +102,32 @@ def _tsv(text):
             key = tuple(row[k] for k in ("block_num", "par_num", "line_num"))
             if key in lines:
                 raise ValueError("Repeated Tesseract line")
+            counts[key] = 0
             lines[key] = dict(text=[], word_confidence=[], box=[x / width, y / height, w / width, h / height], confidence=None)
-        if row["level"] == "5" and row["text"].strip():
+        if row["level"] == "5":
             key = tuple(row[k] for k in ("block_num", "par_num", "line_num"))
             if key not in lines:
                 raise ValueError("Tesseract word without a line")
+            if int(row["word_num"]) != counts[key] + 1:
+                raise ValueError("Missing or repeated Tesseract word")
+            counts[key] += 1
+            # Tesseract can encode a table rule as a space with a word number.
+            if not row["text"].strip():
+                continue
             lines[key]["text"].append(row["text"])
             lines[key]["word_confidence"].append(float(row["conf"]) / 100)
     if width is None:
         raise ValueError("Missing Tesseract page")
+    if 0 in counts.values():
+        raise ValueError("Tesseract line without words")
     return [dict(line, text=" ".join(line["text"])) for line in lines.values() if line["text"]]
 
 
 def read(picture, languages, engine=None):
     """Return untrusted machine text. Boxes are [left, top, width, height] as fractions.
 
-    Incomplete Tesseract output raises ValueError instead of reporting a blank page.
+    Reject detectable gaps in Tesseract word numbering and lines without words.
+    A complete-looking result can still omit content. Check it against the image.
     Keep engine reading order. Confidence is Vision's 0..1 line score or None
     (Tesseract TSV provides word scores only). Use codes listed by engines().
     """

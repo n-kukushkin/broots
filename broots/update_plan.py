@@ -38,21 +38,27 @@ def plan(folder):
     after = candidate["files"]
     # Never follow paths supplied by an old manifest. Inspect only known package paths.
     start.check_place(folder, after, allow_git=True)
-    changed_here = missing = 0
+    changed_here = missing = different_on_disk = 0
     for name in after:
         item = folder / name
         if not item.exists():
             missing += int(name in before)
+            different_on_disk += 1
         elif not item.is_file():
             raise ValueError("A program file is not a regular file")
         else:
             actual = hashlib.sha256(textio.bounded(item, 32 << 20)).hexdigest()
             changed_here += int(actual not in (before.get(name), after[name]))
+            different_on_disk += int(actual != after[name])
     left, right = before.keys(), after.keys()
-    state = "same" if before == after else "different"
+    state = "same" if before == after and old["version"] == candidate["version"] else "different"
     if old["version"] == candidate["version"] and state == "different":
         state = "same-version-different-build"
-    return {"state": state, "installed": old["version"], "candidate": candidate["version"],
+    # Manifests describe intended installations. A kept guide or a partial
+    # write can leave different bytes under exactly the same version.
+    matches = different_on_disk == 0
+    return {"candidate_files_match": matches, "candidate_files_different": different_on_disk,
+            "state": state, "installed": old["version"], "candidate": candidate["version"],
             "installed_manifest": fingerprint(before), "candidate_manifest": fingerprint(after),
             "added": len(right - left), "removed": len(left - right),
             "changed": sum(before[k] != after[k] for k in left & right),

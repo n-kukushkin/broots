@@ -58,3 +58,17 @@ copy under `.broots/new`. The updater only cleans up unchanged obsolete files
 in the packaged program and the former family-book skill. Other retired
 skills may need manual review. A manifest entry alone cannot remove family.md.
 This check does not provide a transaction. Keep writers stopped during updates.
+
+## Did the family switch?
+
+The plan reports three separate facts.
+
+- `state` compares the recorded version and manifest with the candidate.
+- `candidate_files_match` checks the bytes at every candidate path on disk.
+  `candidate_files_different` counts changed or absent candidate files,
+  including new paths. Custom instructions can cause a mismatch even when
+  `state` is `same`. Extra files outside the candidate list are not checked.
+- Neither value establishes daily use. Record the installed release, which
+  command ran on a real task, its outcome and which old tool it replaced
+  in a private log. Keep trials separate. An unmanaged folder has no match
+  result. Do not count it as a successful installation.

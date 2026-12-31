@@ -66,3 +66,24 @@ class UpdatePlanTest(unittest.TestCase):
         self.manifest.write_text(json.dumps(old), encoding="utf-8")
         start.bring_up_to_date(self.root)
         self.assertEqual(story.read_bytes(), b"my story")
+
+    def test_manifest_is_not_proof_of_installed_contents(self):
+        self.assertTrue(update_plan.plan(self.root)["candidate_files_match"])
+        (self.root / "AGENTS.md").write_bytes(b"custom instructions")
+        (self.root / "CLAUDE.md").unlink()
+        before = self.snapshot()
+        result = update_plan.plan(self.root)
+        self.assertEqual(result["state"], "same")
+        self.assertFalse(result["candidate_files_match"])
+        self.assertEqual(result["candidate_files_different"], 2)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_version_label_can_differ_with_matching_files(self):
+        old = json.loads(self.manifest.read_text(encoding="utf-8"))
+        old["version"] = "older"
+        self.manifest.write_text(json.dumps(old), encoding="utf-8")
+        result = update_plan.plan(self.root)
+        self.assertEqual(result["state"], "different")
+        self.assertTrue(result["candidate_files_match"])
+        self.assertEqual(result["candidate_files_different"], 0)
+        self.assertNotEqual(result["action"], "No package changes")

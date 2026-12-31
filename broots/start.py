@@ -111,8 +111,6 @@ def bring_up_to_date(folder):
         raise ValueError("Save edited copies from .broots/new first. Nothing was changed.")
     for name, path in writes.items():
         put(path, files[name])
-    if installed != candidate:
-        put(manifest, files[INSTALLED])
     for name in set(known) - set(files):
         # An old manifest is not evidence that a family file belongs to the program.
         parts = name.split("/")
@@ -125,6 +123,9 @@ def bring_up_to_date(folder):
         path = folder / name
         if path.is_file() and path.resolve() == path and not path.is_symlink() and hashlib.sha256(path.read_bytes()).hexdigest() == known[name]:
             path.unlink()
+    # Keep the old file list available until cleanup succeeds on this run or a retry.
+    if installed != candidate:
+        put(manifest, files[INSTALLED])
     return folder, kept
 
 

@@ -60,7 +60,8 @@ skills may need manual review. A manifest entry alone cannot remove family.md.
 Update skips files and incoming copies that already match the candidate.
 It still restores missing package files and records a version change even
 when the package contents are identical.
-This check does not provide a transaction. Keep writers stopped during updates.
+If cleanup stops, retry with the same candidate. The old manifest stays in
+place until cleanup finishes. This check does not provide a transaction. Keep writers stopped during updates.
 
 ## Did the family switch?
 

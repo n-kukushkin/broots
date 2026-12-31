@@ -54,6 +54,22 @@ class UpdatePlanTest(unittest.TestCase):
             put.assert_called_once_with(self.manifest, start.family_files()[start.INSTALLED])
         self.assertEqual(update_plan.plan(self.root)["state"], "same")
 
+    def test_interrupted_cleanup_keeps_the_manifest_needed_to_retry(self):
+        name = ".broots/program/broots/retired.py"
+        retired = self.root / name
+        retired.write_bytes(b"# retired")
+        old = json.loads(self.manifest.read_text(encoding="utf-8"))
+        old["files"][name] = start.digest("# retired")
+        self.manifest.write_text(json.dumps(old), encoding="utf-8")
+        before = self.manifest.read_bytes()
+        with patch.object(Path, "unlink", side_effect=PermissionError), self.assertRaises(PermissionError):
+            start.bring_up_to_date(self.root)
+        self.assertEqual(self.manifest.read_bytes(), before)
+        self.assertEqual(update_plan.plan(self.root)["removed"], 1)
+        start.bring_up_to_date(self.root)
+        self.assertFalse(retired.exists())
+        self.assertEqual(update_plan.plan(self.root)["state"], "same")
+
     def test_same_version_different_build(self):
         self.assertEqual(update_plan.plan(self.root)["state"], "same")
         old = json.loads(self.manifest.read_text(encoding="utf-8"))

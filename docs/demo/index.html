@@ -400,7 +400,14 @@ function relate(edges,from,gen,to){
  function show(){var id='';try{id=decodeURIComponent(location.hash.slice(1))}catch(e){}
   if(paper.open)paper.close();var t=id&&byId(id),s=t&&t.closest('section')||byId('contents');
   document.body.classList.toggle('inside',s.id!=='contents');all('section',function(x){x.classList.toggle('on',x===s)});
-  all('nav a',function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+(t?id:'contents'))});
+  // Some tabs lead to a heading inside a page. Document links lead deeper.
+  var current=s.id;
+  all('nav a',function(a){if(a.getAttribute('href')==='#'+id)current=id});
+  all('nav a',function(a){
+   var active=a.getAttribute('href')==='#'+current;
+   a.classList.toggle('on',active);
+   if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
+  });
   // A wide drawing on a narrow screen opens at its middle, not at its empty edge.
   all('.scroll',function(b){if(!b.dataset.seen&&b.clientWidth&&b.scrollWidth>b.clientWidth){b.dataset.seen=1;b.scrollLeft=(b.scrollWidth-b.clientWidth)/2}});
   if(id){var target=t||s;if(target.tabIndex<0)target.tabIndex=-1;target.focus({preventScroll:true})}

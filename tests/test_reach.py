@@ -31,7 +31,7 @@ class ReachTest(unittest.TestCase):
         page = plain()
         self.assertEqual(page.count("<h1>"), 1)
         for part in ('<html lang="en"', '<main>', '<nav>', 'Picture without a description',
-                     'target.focus(', ':focus-visible{outline:', 'font:1.125rem/',
+                     "aria-current", 'target.focus(', ':focus-visible{outline:', 'font:1.125rem/',
                      'nav .in{display:flex', 'minmax(min(100%,16rem),1fr)'):
             self.assertIn(part, page, part)
         self.assertRegex(CSS, r'nav [.]in[{][^}]*flex-wrap:wrap')
@@ -50,21 +50,34 @@ class ReachTest(unittest.TestCase):
                 path = Path(os.environ["BROOTS_SCREENSHOT"])
                 with path.open("xb") as output:
                     output.write(page.screenshot())
+            current = page.locator('nav a[aria-current="page"]')
+            self.assertEqual(current.get_attribute("href"), "#contents")
             page.keyboard.press("Tab")
             self.assertEqual(page.locator(":focus").get_attribute("href"), "#contents")
+            page.evaluate("location.hash='figures'")
+            page.wait_for_selector("#figures:focus")
+            self.assertEqual(current.get_attribute("href"), "#contents")
             page.locator("a.cover[data-bg]").first.press("Enter")
             page.wait_for_selector("section.chapter.on")
             self.assertEqual(page.locator("section.on:focus").count(), 1)
+            self.assertEqual(current.count(), 0)
             page.locator('section.on a[href^="#d-"]').first.press("Enter")
             page.wait_for_selector("dialog[open]")
             page.keyboard.press("Escape")
             self.assertEqual(page.locator("dialog[open]").count(), 0)
             page.set_viewport_size({"width": 320, "height": 740})
             page.add_style_tag(content="html{font-size:200%}")
+            tabs = page.locator("nav a").evaluate_all("nodes => nodes.map(n=>n.hash.slice(1))")
+            # The people page has its anchor on the heading.
+            keys = page.locator("section").evaluate_all("nodes => nodes.map(n=>n.id || n.querySelector('h2[id]').id)")
             for theme in ("light", "dark"):
                 page.emulate_media(color_scheme=theme)
-                for key in page.locator("section").evaluate_all("nodes => nodes.map(n=>n.id)"):
+                for key in keys:
                     page.evaluate("id => { location.hash=id }", key)
-                    page.wait_for_function("id => document.getElementById(id).matches('.on')", arg=key)
+                    page.wait_for_function("id => document.getElementById(id).closest('section.on')", arg=key)
+                    if key in tabs:
+                        self.assertEqual(current.get_attribute("href"), "#" + key)
+                    else:
+                        self.assertEqual(current.count(), 0)
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 320, key)
             browser.close()

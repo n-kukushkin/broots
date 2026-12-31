@@ -118,3 +118,31 @@ def compare(path, first, left, second, right):
                    and row["answer"] == expected for row in status(path, grant.task)):
             raise ValueError("Unverified submission")
     return "same text" if left == right else "review differences"
+
+
+def prepare(path, task, attempt, role, question, pages, *, expires, model,
+            ready, reserve, clean=False):
+    """Return a coordinator grant only after both checks and one budget reservation."""
+    if ready() is not True:
+        raise PermissionError("Coordinator paused")
+    grant = issue(path, task, attempt, role, question, pages,
+                  expires=expires, model=model, clean=clean)
+    accepted = False
+    try:
+        # Never hold the task lock while waiting for the budget ledger.
+        result = reserve(attempt)
+        if type(result) is not str or result != "reserved":
+            raise PermissionError("Budget reservation denied")
+        if ready() is not True:
+            raise PermissionError("Coordinator paused")
+        with _ledger(path) as db:
+            active = db.execute("""SELECT 1 FROM handoffs WHERE task=? AND attempt=?
+                                AND state='open' AND expires>?""",
+                                (task, attempt, int(time.time()))).fetchone()
+            if not active:
+                raise PermissionError("Attempt stopped or expired")
+        accepted = True
+        return grant
+    finally:
+        if not accepted:
+            stop(path, task, attempt)

@@ -93,3 +93,63 @@ class HandoffTests(unittest.TestCase):
         for other in (a, b):
             with self.assertRaises(ValueError):
                 d.compare(self.path, a, "Line 8", other, "Line 8")
+
+    def prepare(self, reserve, ready=lambda: True, attempt="a"):
+        return d.prepare(self.path, "t", attempt, "reader", "Which line?", [b"page"],
+                         expires=200, model="demo", ready=ready, reserve=reserve)
+
+    def test_pause_and_invalid_task_cost_no_steps(self):
+        calls = []
+        with self.assertRaises(PermissionError):
+            self.prepare(calls.append, ready=lambda: 1)
+        self.assertFalse(self.path.exists())
+        self.issue()
+        with self.assertRaises(ValueError):
+            self.prepare(calls.append, attempt="second")
+        self.assertEqual(calls, [])
+
+    def test_rejected_or_interrupted_reservation_stops_attempt(self):
+        for key, result in (("a", "step limit"), ("b", True), ("c", None)):
+            with self.assertRaises(PermissionError):
+                self.prepare(lambda _: result, attempt=key)
+        with self.assertRaises(TimeoutError):
+            self.prepare(lambda _: self.fail_reservation(), attempt="d")
+        self.assertEqual([r["state"] for r in d.status(self.path, "t")], ["stopped"] * 4)
+
+    @staticmethod
+    def fail_reservation():
+        raise TimeoutError
+
+    def test_recheck_after_reservation(self):
+        checks = iter([True, False])
+        with self.assertRaises(PermissionError):
+            self.prepare(lambda _: "reserved", ready=lambda: next(checks))
+
+        def cancel(key):
+            self.assertTrue(d.stop(self.path, "t", key))
+            return "reserved"
+
+        def delay(key):
+            self.clock.return_value = 200
+            return "reserved"
+
+        for key, reserve in (("b", cancel), ("c", delay)):
+            with self.assertRaises(PermissionError):
+                self.prepare(reserve, attempt=key)
+        self.assertEqual([r["state"] for r in d.status(self.path, "t")],
+                         ["stopped", "stopped", "expired"])
+
+    def test_only_one_reservation_for_concurrent_attempts(self):
+        calls = []
+
+        def take(key):
+            try:
+                return self.prepare(lambda k: calls.append(k) or "reserved", attempt=key)
+            except ValueError:
+                return None
+
+        with ThreadPoolExecutor(2) as pool:
+            grants = list(filter(None, pool.map(take, ("one", "two"))))
+        grant, = grants
+        self.assertEqual(calls, [grant.attempt])
+        d.submit(self.path, grant, "transcription", "Line 3")

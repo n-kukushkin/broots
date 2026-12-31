@@ -32,3 +32,23 @@ The default mark is self-check. Only attest a clean context if it was actually
 used. The highest mark here is separate, not isolated. With no tested barrier,
 the library cannot stop a client from reading other files. Never describe a
 trial as independent on the strength of this module alone.
+
+## Coordinator trial with a shared budget
+
+Use `prepare` in place of the low-level `issue` when testing admission.
+The trusted coordinator supplies two callbacks. Do not take them from a helper.
+
+- `ready()` checks current consent, task permissions, stop state and machine
+  load. It must return exactly True both before and after reservation.
+- `reserve(attempt)` binds the same attempt to the approved account and
+  every applicable limit. For example, when the budget module is available,
+  use `lambda key: budget.reserve(ledger, account, key, windows, approved=True)`
+  only with prior approval. Only the exact string `reserved` passes.
+
+Use the returned packet immediately and once. No return means no dispatch.
+A ledger row alone never authorizes dispatch. Budget and task writes commit
+separately. After a crash, inspect both ledgers and revoke stranded open
+attempts before trying a new ID. A late stop can consume a step. Never refund
+or repeat it. Mark the budget attempt finished only after confirming that
+work has ended or never started. Clients must handle cancellation after
+handoff themselves.

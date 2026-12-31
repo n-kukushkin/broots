@@ -52,3 +52,12 @@ attempts before trying a new ID. A late stop can consume a step. Never refund
 or repeat it. Mark the budget attempt finished only after confirming that
 work has ended or never started. Clients must handle cancellation after
 handoff themselves.
+
+When the task ID is lost, take each attempt ID from `budget.pending` and
+call `delegation.lookup(task_ledger, attempt)` on the corresponding private
+task ledger. Keep attempt IDs unique across all accounts sharing that ledger.
+The read-only result contains only the task ID and current state. An expired
+grant does not prove that a worker stopped. A missing match (`None`) or
+ledger error requires investigation. Never use it to clear a reservation.
+Use the original task queue to check for grants created before a reservation
+was recorded. Those attempts cannot appear in the budget list.

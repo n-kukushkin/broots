@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
+import sqlite3
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -153,3 +154,26 @@ class HandoffTests(unittest.TestCase):
         grant, = grants
         self.assertEqual(calls, [grant.attempt])
         d.submit(self.path, grant, "transcription", "Line 3")
+
+    def test_recover_by_attempt_without_task_id_or_ledger_writes(self):
+        self.path = self.root / "tasks #1.sqlite"
+        self.issue("old")
+        d.stop(self.path, "t", "old")
+        self.issue("new")
+        done = self.issue("done", "other")
+        d.submit(self.path, done, "transcription", "A fictional line")
+        before = self.path.read_bytes()
+        self.assertEqual(d.lookup(self.path, "old"), {"task": "t", "state": "stopped"})
+        self.assertEqual(d.lookup(self.path, "new"), {"task": "t", "state": "open"})
+        self.clock.return_value = 200
+        self.assertEqual(d.lookup(self.path, "new"), {"task": "t", "state": "expired"})
+        self.assertEqual(d.lookup(self.path, "done"), {"task": "other", "state": "submitted"})
+        self.assertIsNone(d.lookup(self.path, "unknown"))
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_recovery_never_creates_a_missing_ledger(self):
+        with self.assertRaises(sqlite3.OperationalError):
+            d.lookup(self.path, "a")
+        self.assertFalse(self.path.exists())
+        with self.assertRaises(ValueError):
+            d.lookup(Path("tasks.sqlite"), "a")

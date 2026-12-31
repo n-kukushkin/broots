@@ -105,6 +105,21 @@ def status(path, task):
         return [dict(row) for row in db.execute("SELECT * FROM handoffs WHERE task=? ORDER BY rowid", (task,))]
 
 
+def lookup(path, attempt):
+    """Find a task from a budget attempt ID after restart. Return no grant or answer."""
+    if not isinstance(path, Path) or not path.is_absolute():
+        raise ValueError("Use a private local ledger")
+    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+        row = db.execute("SELECT task, state, expires FROM handoffs WHERE attempt=?",
+                         (attempt,)).fetchone()
+    if row is None:
+        return None
+    task, state, expires = row
+    if state == "open" and expires <= int(time.time()):
+        state = "expired"
+    return {"task": task, "state": state}
+
+
 def compare(path, first, left, second, right):
     """Verify two sealed readings of the same packet before comparing exact text."""
     fingerprint = first.packet.fingerprint()

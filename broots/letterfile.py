@@ -121,10 +121,10 @@ def _letter(raw, folder):
         issues.extend(type(error).__name__ for error in part.defects)
     if hidden:
         issues.append("HTML contains hidden text; inspect hidden separately")
-    if not bodies:
+    if not any(body.strip() for _, body in bodies):
         issues.append("No readable body")
     # Keep alternative readings available when the plain and HTML versions disagree.
-    bodies.sort(key=lambda pair: pair[0] != "text/plain")
+    bodies.sort(key=lambda pair: (not pair[1].strip(), pair[0] != "text/plain"))
     result["other_bodies"] = [body for _, body in bodies[1:]]
     current, quoted = [], []
     previous = False
@@ -139,6 +139,7 @@ def _letter(raw, folder):
 def read(path, attachments_to=None):
     """Return a list of letters. Dates keep their zone, quotes use markers, not guesses.
 
+    Prefer nonblank plain text, then visible HTML. Keep all alternatives.
     A named extraction folder must exist. Never overwrite. Mbox uses From
     envelope lines. CSS visibility detection covers common inline hints only.
     """

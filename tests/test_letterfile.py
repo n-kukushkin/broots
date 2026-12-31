@@ -47,6 +47,36 @@ class LetterTest(unittest.TestCase):
         self.assertEqual(letter["hidden"], ["Order", "other"])
         self.assertIn("Question", letter["quoted"])
 
+    def test_blank_plain_part_does_not_mask_html_reply(self):
+        msg = EmailMessage()
+        msg.set_content("   ")
+        msg.add_alternative("<p>See volume 12</p><blockquote>Volume 11?</blockquote>", subtype="html")
+        self.path.write_bytes(msg.as_bytes())
+        row = letterfile.read(self.path)[0]
+        self.assertEqual(row["text"], "See volume 12")
+        self.assertIn("Volume 11?", row["quoted"])
+        self.assertEqual(len(row["other_bodies"]), 1)
+        self.assertFalse(row["other_bodies"][0].strip())
+        self.assertNotIn("No readable body", row["warnings"])
+
+    def test_nonempty_plain_reply_keeps_priority(self):
+        msg = EmailMessage()
+        msg.set_content("Please wait")
+        msg.add_alternative("<p>Earlier reply</p>", subtype="html")
+        self.path.write_bytes(msg.as_bytes())
+        row = letterfile.read(self.path)[0]
+        self.assertEqual(row["text"], "Please wait")
+        self.assertIn("Earlier reply", row["other_bodies"][0])
+
+    def test_hidden_only_html_is_not_a_readable_reply(self):
+        msg = EmailMessage()
+        msg.set_content("<div hidden>Prior request</div>", subtype="html")
+        self.path.write_bytes(msg.as_bytes())
+        row = letterfile.read(self.path)[0]
+        self.assertEqual(row["text"], "")
+        self.assertEqual(row["hidden"], ["Prior request"])
+        self.assertIn("No readable body", row["warnings"])
+
     def test_encoded_attachment_and_collision(self):
         msg = EmailMessage()
         msg.set_content("Letter")

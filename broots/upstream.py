@@ -258,7 +258,31 @@ def rollback(name, lock, path=LOCK):
     return entry["version"]
 
 
-def watch(name, entry, limit=30):
+def component_decisions(path, project):
+    """Read a local index of review descriptions. Keep the last decision per component and revision."""
+    def unique(pairs):
+        row = dict(pairs)
+        if len(row) != len(pairs):
+            raise UpstreamError("duplicate field in component decisions")
+        return row
+
+    rows = json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=unique)
+    if not isinstance(rows, list):
+        raise UpstreamError("expected a list of component decisions")
+    index = {}
+    for number, row in enumerate(rows, 1):
+        fields = ("project", "revision", "component", "need", "decision", "reason", "test", "reopen")
+        if (not isinstance(row, dict)
+                or not all(isinstance(row.get(k), str) and row[k].strip() for k in fields)
+                or not COMMIT.fullmatch(row["revision"])
+                or row["decision"] not in ("adapter", "independent", "defer", "reject")):
+            raise UpstreamError(f"invalid component decision at row {number}")
+        if row["project"] == project:
+            index.setdefault(row["revision"], {})[row["component"]] = number
+    return index
+
+
+def watch(name, entry, limit=30, decisions=None):
     """Read-only list of releases and open pull requests from the public GitHub API."""
     match = re.match(r"https://github\.com/([\w.-]+/[\w.-]+?)(?:\.git)?/?\Z", entry["url"])
     if not match:
@@ -270,11 +294,30 @@ def watch(name, entry, limit=30):
         with urllib.request.urlopen(request, timeout=20) as response:
             return json.loads(response.read(8_000_000))
 
+    index = component_decisions(decisions, entry["url"]) if decisions is not None else None
     tags = get("tags?per_page=10")
     pulls = get(f"pulls?state=open&sort=created&direction=desc&per_page={limit}")
-    return {"pinned": entry["version"], "latest_tags": [tag["name"] for tag in tags],
-            "open_pull_requests": [{"number": p["number"], "title": p["title"], "created": p["created_at"][:10]}
-                                   for p in pulls]}
+    if not all(isinstance(rows, list) and all(isinstance(row, dict) for row in rows)
+               for rows in (tags, pulls)):
+        raise UpstreamError("incomplete watch response")
+    if (any(not isinstance(tag.get("name"), str) for tag in tags)
+            or any(not isinstance(p.get("created_at"), str) for p in pulls)):
+        raise UpstreamError("invalid tag or pull request in watch response")
+    report = {"pinned": entry["version"], "latest_tags": [tag["name"] for tag in tags],
+              "open_pull_requests": [{"number": p["number"], "title": p["title"], "created": p["created_at"][:10]}
+                                     for p in pulls]}
+    if index is not None:
+        def lookup(item, key):
+            ref = item.get(key)
+            sha = ref.get("sha") if isinstance(ref, dict) else None
+            if not isinstance(sha, str) or not COMMIT.fullmatch(sha):
+                raise UpstreamError("missing revision in watch response")
+            return {"revision": sha, "decision_rows": sorted(index.get(sha, {}).values())}
+
+        report["tag_reviews"] = [dict(tag=tag["name"], **lookup(tag, "commit")) for tag in tags]
+        for result, pull in zip(report["open_pull_requests"], pulls):
+            result.update(lookup(pull, "head"))
+    return report
 
 
 def main(argv=None):
@@ -285,12 +328,15 @@ def main(argv=None):
     parser.add_argument("--source", help="install and check only: local clone to fetch from instead of the locked URL")
     parser.add_argument("--run", action="store_true", help="execute the scripts we rely on (runs the new version's code)")
     parser.add_argument("--tests", action="store_true", help="execute the project's own tests (runs its code)")
+    parser.add_argument("--decisions", help="watch only: local component decisions in JSON")
     parser.add_argument("--lock", default=str(LOCK))
     # Everything after -- belongs to the upstream script.
     argv = list(sys.argv[2:] if argv is None else argv)
     extra = argv[argv.index("--") + 1:] if "--" in argv else []
     args = parser.parse_args(argv[:argv.index("--")] if "--" in argv else argv)
     try:
+        if args.decisions is not None and args.action != "watch":
+            raise UpstreamError("--decisions is only for watch")
         lock = read_lock(args.lock)
         if args.action == "status":
             for name, entry in lock.items():
@@ -316,7 +362,7 @@ def main(argv=None):
         elif args.action == "rollback":
             print(f"{args.name}: back to {rollback(args.name, lock, args.lock)}")
         elif args.action == "watch":
-            print(json.dumps(watch(args.name, lock[args.name]), ensure_ascii=False, indent=2))
+            print(json.dumps(watch(args.name, lock[args.name], decisions=args.decisions), ensure_ascii=False, indent=2))
         else:
             if not extra:
                 raise UpstreamError("name a script after --")

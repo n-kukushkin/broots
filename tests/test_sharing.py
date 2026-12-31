@@ -49,6 +49,20 @@ class SharingTests(unittest.TestCase):
         for value in ("2 March 1915", "born 1850", "2027-01-01", "Box 2015"):
             self.assertFalse(list(sharing.signals(value, [], 2026)), value)
 
+    def test_localized_dates_and_machine_timestamps(self):
+        for value in ("2 de Mar de 1916", "2 DE MAR DEL 2015", "2015-03-02T12:34:00Z"):
+            self.assertEqual(list(sharing.signals(value, [], 2026)), [(1, "possible recent full date")])
+            self.assertFalse(list(privacy.scan_text(value, [])))
+        for value in ("2 de Mar de 1915", "2027-03-02T12:34:00Z", "Box 2015-03-02Test"):
+            self.assertFalse(list(sharing.signals(value, [], 2026)), value)
+        page = self.folder / "story.html"
+        page.write_text('<time datetime="2015-03-02T12:34:00Z">Archive</time>\n'
+                        '<p>2&nbsp;de <b>Mar</b> de 2015</p>', encoding="utf-8")
+        code, report = self.run_check(page)
+        self.assertEqual(code, 1)
+        for number in (1, 2):
+            self.assertIn(f"line {number}: possible recent full date", report)
+
     def test_no_repository_fallback_or_path_leak(self):
         for args in ([], [self.terms], [self.folder / "Sampleton"]):
             self.assertEqual(self.run_check(*args)[0], 2)

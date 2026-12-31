@@ -75,7 +75,8 @@ The report uses item numbers in that order and never quotes an input line.
 Exit 0 means no pattern matched, 1 means inspect the findings, and 2 means the check failed.
 
 This extra check looks for date-like text within the last 110 years, English birth labels with a year,
-and a few street address patterns. Dates can refer to deceased people or archive events.
+and a few street address patterns. It includes ISO timestamps and some Spanish and Portuguese
+day-month-year forms. Dates can refer to deceased people or archive events.
 For HTML with an .html or .htm extension it also checks decoded entities and joins inline text.
 The reported line can be the start of the enclosing block. A finding may appear at both locations.
 Use UTF-8 text. Review PDFs, photos, metadata, names, consent and other languages yourself.

@@ -8,6 +8,10 @@ from html.parser import HTMLParser
 from .privacy import FULL_DATE, normal, scan_text
 
 
+# Family exports may contain localized dates and HTML datetime attributes.
+EXPORT_DATE = re.compile(
+    r"\b\d{1,2}\s+de\s+[^\W\d_]{3,}\.?\s+del?\s+\d{4}\b"
+    r"|\b\d{4}-\d{2}-\d{2}(?=T\d{2}:\d{2})", re.I)
 BIRTH = re.compile(r"\b(?:born|birth|dob)\s*[:=-]?\s*(?:in\s+)?(\d{4})\b", re.I)
 ADDRESS = re.compile(
     r"\b(?:home|mailing|postal|street|residential) address\s*:\s*\S"
@@ -156,7 +160,7 @@ def signals(text, terms, year):
     for number, raw in enumerate(text.splitlines(), 1):
         line = normal(raw)
         if any(year - 110 <= int(re.search(r"\d{4}", m[0])[0]) <= year
-               for m in FULL_DATE.finditer(line)):
+               for pattern in (FULL_DATE, EXPORT_DATE) for m in pattern.finditer(line)):
             yield number, "possible recent full date"
         if any(year - 110 <= int(m[1]) <= year for m in BIRTH.finditer(line)):
             yield number, "possible recent birth"

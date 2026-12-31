@@ -23,6 +23,36 @@ class NotebookTest(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 migrate.convert(source, dest)
 
+    def test_tree_name_variants_survive_the_table_bridge(self):
+        import contextlib
+        import io
+        from broots import tree
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "example.ged"
+            source.write_bytes(b"0 HEAD\n1 GEDC\n2 VERS 7.0\n0 @I1@ INDI\n"
+                               b"1 NAME Alex /Sampleton/\n2 TRAN Alex /Westmere/\n3 LANG en\n"
+                               b"3 GIVN Alex\n3 SURN Northmere\n2 NOTE Unrelated\n"
+                               b"1 NAME Alex Hill\n2 NICK Lex\n1 BIRT\n2 PLAC Hill\n"
+                               b"3 TRAN Hillside\n4 LANG en\n0 TRLR\n")
+            args = ["--tree", str(root / "tree")]
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(tree.main(args + ["import", str(source)]), 0)
+                self.assertEqual(tree.main(args + ["case", str(root / "tables")]), 0)
+            migrate.convert(root / "tables", root / "first")
+            first = root / "first/notebook.json"
+            book = migrate.read_notebook(first)
+            fields = next(r["fields"] for r in book["records"] if r["kind"] == "person")
+            self.assertEqual(fields["label"], "Alex Sampleton")
+            self.assertEqual(fields["variants"].split(";"),
+                             ["Alex Westmere", "Northmere", "Alex Hill", "Lex"])
+            migrate.convert(root / "tables", root / "next", previous=first)
+            self.assertEqual((root / "next/notebook.json").read_bytes(), first.read_bytes())
+            migrate.convert(first, root / "back", restore=True)
+            self.assertEqual((root / "tables/person-register.csv").read_bytes(),
+                             (root / "back/person-register.csv").read_bytes())
+
     def test_old_columns_and_extensions(self):
         tables = {"person-register.csv": 'label,person_id,preferred_label\r\n"two,\nlines",001,Lee\r\n'}
         book = csv_adapter.decode(tables)

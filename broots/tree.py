@@ -487,6 +487,31 @@ def dead(facts):
     return any(map(tells_death, facts))
 
 
+def name_variants(facts, preferred):
+    """Carry explicit names into the summary without guessing new combinations."""
+    variants = {}
+    forms = {"NAME", "ROMN", "FONE", "NICK", "_MARNM", "_RUFNAME"}
+    details = forms | {"TRAN"}
+    for fact in facts:
+        if fact["kind"] not in forms:
+            continue
+        stack = [node_of(fact)]
+        while stack:
+            node = stack.pop()
+            value = shown(node.value)
+            if value and value != preferred:
+                variants[value] = None
+            # A component can contain a spelling missing from the full name.
+            # Do not promote language codes, notes or source details to names.
+            for child in node.kids:
+                if child.tag in ("GIVN", "SURN", "SPFX"):
+                    part = shown(child.value)
+                    if part and f" {part} " not in f" {value} " and part != preferred:
+                        variants[part] = None
+            stack.extend(child for child in reversed(node.kids) if child.tag in details)
+    return ";".join(variants)
+
+
 def case_tables(tree, title):
     """Rows for the registers, so that the book and "impact" work on an imported tree. Everything rests on one source: the file."""
     by, people, claims = defaultdict(list), [], []
@@ -499,6 +524,7 @@ def case_tables(tree, title):
         first = {kind: next((fact for fact in facts if fact["kind"] == kind), None) for kind in ("BIRT", "DEAT")}
         people.append({"person_id": row["person_id"], "preferred_label": row["name"] or "unknown", "living_status": "deceased" if dead(facts) else "unknown",
                        "names_as_written": ";".join(dict.fromkeys(f"{name.split('/')[1]}, {name.split('/')[0].strip()}" for name in names if name.count("/") == 2 and name.split("/")[1].strip() and name.split("/")[0].strip())),
+                       "normalized_name_variants": name_variants(facts, row["name"]),
                        "birth_estimate": first["BIRT"]["date"] if first["BIRT"] else "", "death_estimate": first["DEAT"]["date"] if first["DEAT"] else ""})
         for fact in facts:
             if fact["kind"] in WORDS and fact["kind"] not in ("NAME", "SEX", "OBJE", "SOUR", "FAMC", "FAMS") and (fact["date"] or fact["place"] or fact["value"] not in ("", "Y")):

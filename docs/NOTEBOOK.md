@@ -17,6 +17,16 @@ duplicate IDs within a kind, malformed rows and lossy exports stop the rehearsal
 Limits are 64 MiB per input table and 256 MiB per notebook. If a disk write fails,
 discard the incomplete destination and choose a fresh one. Originals stay untouched.
 
+## Names from imported trees
+
+Regenerate the summary with `tree case` in a fresh folder to include alternate
+names, nicknames, translations and phonetic forms in the variants column.
+A spelling recorded only as a name component stays separate. It does not
+establish a new full name or a shared identity. Earlier summary tables cannot
+recover omitted spellings on their own. If this changes an existing person,
+compare a fresh trial with the previous notebook before carrying work forward.
+Keep the original tree for name structure, languages, sources and privacy checks.
+
 ## Model and boundaries
 
 A record is addressed by kind and local ID. Preserve literal values, including

@@ -1,0 +1,34 @@
+# Trial of scoped helper proposals
+
+This is a coordinator library for local tests. No helper is started.
+There is no client integration, permission to spend, filesystem sandbox
+or automatic change to family records.
+
+1. The coordinator checks consent, budget and stop state separately. Use
+   an absolute SQLite path in a private local directory outside exports.
+   Supply opaque local task and attempt IDs, a model label and a UTC expiry
+   in seconds. Never use names, paths or account details as identifiers.
+2. Call `delegation.issue` with a neutral question and approved byte copies.
+   Screen the material for prior opinions and identifying metadata first.
+   Only send the returned grant's **packet** to the helper. Keep the grant
+   and ledger in the trusted coordinator. Bind the grant to that callback.
+   Do not accept a grant, role, model, isolation claim or ID from a helper.
+3. Keep the exact proposal privately before calling `submit`. Readers return
+   a transcription, auditors a finding, researchers a lead, archivists a
+   draft and editors a revision. Treat their contents as untrusted text.
+   Submission records a digest. It neither accepts the proposal nor
+   authorizes sending, publishing or changing a fact.
+4. For two readings use distinct task and attempt IDs with the same question,
+   role and ordered pages. Keep answers apart until both are submitted.
+   Call `compare` with both grants and exact answers. Matching text alone
+   proves neither correctness nor independence.
+5. Inspect `status` on restart. A submitted task cannot be submitted again.
+   Call `stop` to revoke an open attempt. After expiry or revocation, check
+   permissions again and use a fresh attempt ID. Do not retry automatically.
+
+The ledger stores local identifiers, model, role, expiry, state and digests.
+It does not store page bytes, questions or answers. A digest is not encryption.
+The default mark is self-check. Only attest a clean context if it was actually
+used. The highest mark here is separate, not isolated. With no tested barrier,
+the library cannot stop a client from reading other files. Never describe a
+trial as independent on the strength of this module alone.

@@ -1,0 +1,95 @@
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from broots import delegation as d
+
+
+class HandoffTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        self.path = self.root / "grants.sqlite"
+        timer = patch("broots.delegation.time.time", return_value=100)
+        self.clock = timer.start()
+        self.addCleanup(timer.stop)
+
+    def issue(self, attempt="a", task="t", role="reader", clean=False):
+        return d.issue(self.path, task, attempt, role, "What is on this page?",
+                       [b"invented evidence"], expires=200, model="demo", clean=clean)
+
+    def test_only_selected_material_leaves_the_coordinator(self):
+        prior = self.root / "prior.txt"
+        prior.write_bytes(b"prior guess")
+        grant = self.issue(clean=True)
+        self.assertEqual(grant.packet.pages, (b"invented evidence",))
+        self.assertNotIn("prior guess", repr(grant.packet))
+        self.assertEqual(d.status(self.path, "t")[0]["mark"], "separate, not isolated")
+        for action in ("send", "change relationship", "approve", "finding"):
+            with self.assertRaises(PermissionError):
+                d.submit(self.path, grant, action, "proposal")
+        self.assertEqual(prior.read_bytes(), b"prior guess")
+
+    def test_other_task_and_changed_packet_denied(self):
+        first = self.issue()
+        second = self.issue("b", "other")
+        wrong = replace(first.packet, pages=(b"unapproved",))
+        for grant in (replace(first, attempt=second.attempt), replace(first, packet=wrong)):
+            with self.assertRaises(PermissionError):
+                d.submit(self.path, grant, "transcription", "Result")
+
+    def test_expiry_stop_and_retry(self):
+        first = self.issue()
+        self.assertTrue(d.stop(self.path, "t", "a"))
+        next_try = self.issue("b")
+        self.assertFalse(d.stop(self.path, "t", "a"))
+        self.clock.return_value = 200
+        for grant in (first, next_try):
+            with self.assertRaises(PermissionError):
+                d.submit(self.path, grant, "transcription", "Result")
+        self.assertEqual([r["state"] for r in d.status(self.path, "t")], ["stopped", "expired"])
+
+    def test_only_one_answer_survives(self):
+        grant = self.issue(role="auditor")
+
+        def submit(text):
+            try:
+                return d.submit(self.path, grant, "finding", text)
+            except PermissionError:
+                return None
+
+        with ThreadPoolExecutor(2) as pool:
+            answers = list(filter(None, pool.map(submit, ["First proposal", "Second proposal"])))
+        row, = d.status(self.path, "t")
+        self.assertEqual(answers, [row["answer"]])
+        self.assertEqual(row["mark"], "self-check")
+        self.assertEqual(row["model"], "demo")
+        with self.assertRaises(ValueError):
+            self.issue("b")
+        for text in (b"proposal", b"invented evidence", b"What is on this page?"):
+            self.assertNotIn(text, self.path.read_bytes())
+
+    def test_all_five_roles_return_only_proposals(self):
+        for role, action in d.ACTIONS.items():
+            grant = self.issue(role, role, role)
+            self.assertEqual(d.status(self.path, role)[0]["state"], "open")
+            with self.assertRaises(ValueError):
+                self.issue(role + "2", role, role)
+            d.submit(self.path, grant, action, "Example")
+            self.assertEqual(d.status(self.path, role)[0]["state"], "submitted")
+
+    def test_compare_requires_both_original_answers(self):
+        a = self.issue()
+        b = self.issue("b", "second")
+        d.submit(self.path, a, "transcription", "Line 8")
+        with self.assertRaises(ValueError):
+            d.compare(self.path, a, "Line 8", b, "Line 3")
+        d.submit(self.path, b, "transcription", "Line 3")
+        self.assertEqual(d.compare(self.path, a, "Line 8", b, "Line 3"), "review differences")
+        for other in (a, b):
+            with self.assertRaises(ValueError):
+                d.compare(self.path, a, "Line 8", other, "Line 8")

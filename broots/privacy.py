@@ -173,17 +173,23 @@ def main(argv=None):
     parser.add_argument("--generic-only", action="store_true", help="for public CI, where no private list exists")
     parser.add_argument("--no-history", action="store_true", help="skip earlier commits, authors and messages")
     parser.add_argument("--sharing", action="store_true", help="review individual family texts or HTML exports before sharing")
+    parser.add_argument("--family", type=Path, help="with --sharing, also check names from this folder's family.md")
     args = parser.parse_args(argv)
+    if args.family and (not args.sharing or args.generic_only):
+        print("error: --family requires --sharing without --generic-only", file=sys.stderr)
+        return 2
     if args.sharing and not args.paths:
         print("error: --sharing needs individual files", file=sys.stderr)
         return 2
-    if not args.terms and not args.generic_only:
+    if not args.terms and not args.generic_only and not args.family:
         print("error: set BROOTS_PRIVATE_TERMS or pass --terms (or --generic-only)", file=sys.stderr)
         return 2
     try:
         terms = load_terms(args.terms) if args.terms else []
         if args.sharing:
-            from .sharing import review
+            from .sharing import FamilyNames, review
+            if args.family:
+                terms.append(FamilyNames(args.family.expanduser()))
             checked, findings = len(args.paths), []
             for index, name in enumerate(args.paths, 1):
                 path = Path(name)

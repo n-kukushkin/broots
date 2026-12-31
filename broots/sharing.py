@@ -15,6 +15,37 @@ ADDRESS = re.compile(
     r"|\b(?:calle|avenida|via|rue)(?:\s+[\w.'-]{1,40}){1,5}\s+\d{1,6}\b", re.I)
 
 
+class FamilyNames:
+    """A literal, in-memory name index for one explicit local family record."""
+    words = re.compile(r"[^\W\d_]+")
+
+    def __init__(self, folder):
+        from .family import Record
+        path = folder / "family.md"
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("Expected a local family record")
+        # The ordinary family reader can recover an interrupted write. A
+        # privacy scan must never trigger recovery or edit this folder.
+        from .textio import bounded
+        markers = [place / ".before" / "whole" for place in (folder, folder / "tree")]
+        if any(marker.exists() for marker in markers):
+            raise ValueError("Unfinished family write")
+        record = Record(path, snapshot=bounded(path, 64 << 20).decode("utf-8-sig"))
+        if record.errors:
+            raise ValueError("Check the family record first")
+        self.names = set()
+        for person in record.people.values():
+            variants = [person["name"]]
+            variants.extend(value for key, value, _ in person["fields"] if key == "written as")
+            for value in variants:
+                self.names.update(self.words.findall(normal(value).casefold()))
+        if not self.names:
+            raise ValueError("No usable family names")
+
+    def search(self, text):
+        return any(word[0] in self.names for word in self.words.finditer(text.casefold()))
+
+
 class Blocks(HTMLParser):
     """Join text split by inline markup. Keep the first line of each block."""
     boundaries = set("body p div section article br li tr td th h1 h2 h3 h4 script style".split())

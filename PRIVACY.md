@@ -18,6 +18,8 @@ Some files there are easy to forget: `requests.jsonl` and `requests/` hold your 
 
 ## Before sharing a family export
 
+For a local family folder, include `--family .` with `--sharing` to check names from family.md in memory. Each family keeps its own record. No central name list is needed.
+
 Try the [extra checks for family text and HTML](docs/COMMANDS.md#review-a-family-export-before-sharing) with `broots privacy --sharing`. They flag possible recent dates and street addresses for your review. They do not remove information or determine who is alive.
 
 ## Before you publish a repository

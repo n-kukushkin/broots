@@ -80,3 +80,16 @@ For HTML with an .html or .htm extension it also checks decoded entities and joi
 The reported line can be the start of the enclosing block. A finding may appear at both locations.
 Use UTF-8 text. Review PDFs, photos, metadata, names, consent and other languages yourself.
 A clean report cannot establish that a file is safe to share. The default Git check is unchanged.
+
+### Check names in a local family record
+
+From the family folder, run
+`python3 run.py privacy --sharing --family . story.html`.
+An agent can run this for the person. The command builds a temporary name list
+from the people and "written as" fields in that folder's family.md. It reads
+the current record on every run. It writes no list, sends nothing and prints
+no names. Missing, empty or invalid records need attention before sharing.
+It checks individual words, including those of deceased people. Short or
+common names can trigger many warnings. It can miss spelling variations and
+names found only in a tree, scan or table. Add `--terms` for other private
+words. Do not send the record to an agent just to run the local check.

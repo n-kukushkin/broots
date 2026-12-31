@@ -66,3 +66,43 @@ class SharingTests(unittest.TestCase):
 
     def test_repository_rules_unchanged(self):
         self.assertFalse(list(privacy.scan_text("2015-02-03, 42 Imaginary Road", [])))
+
+    def test_names_are_local_to_one_family_and_follow_changes(self):
+        record = self.folder / "family.md"
+        story = self.folder / "story.html"
+        story.write_text("<p>Sam<b>ple</b>ton</p>\n<p>Westmere</p>", encoding="utf-8")
+        args = ["--sharing", "--family", str(self.folder), str(story)]
+
+        def check(expected):
+            log = io.StringIO()
+            with contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
+                self.assertEqual(privacy.main(args), expected, log.getvalue())
+            self.assertNotIn("Sampleton", log.getvalue())
+            self.assertNotIn("Westmere", log.getvalue())
+            return log.getvalue()
+
+        check(2)
+        record.write_text("## People\n### P-1 Ada Sampleton\n- written as: Ada Westmere\n", encoding="utf-8")
+        before = {p: p.read_bytes() for p in self.folder.iterdir()}
+        result = check(1)
+        for line in (1, 2):
+            self.assertIn(f"line {line}: private term", result)
+        self.assertEqual(before, {p: p.read_bytes() for p in self.folder.iterdir()})
+        record.write_text("## People\n### P-1 Ava Stone\n", encoding="utf-8")
+        check(0)
+        record.write_text("## People\n", encoding="utf-8")
+        check(2)
+
+    def test_family_never_triggers_git_scan(self):
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(privacy.main(["--family", str(self.folder)]), 2)
+
+    def test_unfinished_write_is_not_recovered_by_a_scan(self):
+        marker = self.folder / ".before/whole"
+        marker.parent.mkdir()
+        marker.write_bytes(b"unfinished")
+        record = self.folder / "family.md"
+        record.write_bytes(b"## People\n### P-1 Ada Sampleton\n")
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(privacy.main(["--sharing", "--family", str(self.folder), str(record)]), 2)
+        self.assertEqual(marker.read_bytes(), b"unfinished")

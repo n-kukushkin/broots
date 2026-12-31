@@ -50,13 +50,15 @@ def pointed(value, names=lambda pid: ""):
 class Record:
     """family.md as people, sources, corrections and searches. Mistakes are collected, not guessed at."""
 
-    def __init__(self, path):
+    def __init__(self, path, *, snapshot=None):
         self.path = Path(path)
         self.people, self.sources, self.corrections, self.searches = {}, {}, [], []
         self.places = {}  # every name of a place -> (its first name, latitude, longitude)
         self.errors, self.notes, self.lines = [], [], []
         section, entry, last = "", None, None
-        for number, raw in enumerate(commits.steady(self.path.parent, lambda: self.path.read_text(encoding="utf-8-sig")).splitlines(), 1):
+        if snapshot is None:
+            snapshot = commits.steady(self.path.parent, lambda: self.path.read_text(encoding="utf-8-sig"))
+        for number, raw in enumerate(snapshot.splitlines(), 1):
             line = raw.strip()
             heading = re.match(r"(#{1,6})\s+(.*)", line)
             if heading and section not in ("people", "sources") and re.match(r"[PS]-\d+\b", heading[2]):

@@ -47,3 +47,14 @@ a checkout, prove that an update is safe or verify a backup.
 
 Only the local plan is implemented here. Scheduling, release verification,
 switching and restoration are operator responsibilities.
+
+## Local edits during installation
+
+The update checks packaged code and data against the installed and incoming
+digests before it writes anything. If a candidate path contains a local edit,
+stop and compare the files in a separate copy. Keep the original installation.
+Changed Markdown guides and the launcher still stay in place with an incoming
+copy under `.broots/new`. The updater only cleans up unchanged obsolete files
+in the packaged program and the former family-book skill. Other retired
+skills may need manual review. A manifest entry alone cannot remove family.md.
+This check does not provide a transaction. Keep writers stopped during updates.

@@ -45,3 +45,24 @@ class UpdatePlanTest(unittest.TestCase):
         self.manifest.unlink()
         self.assertEqual(update_plan.plan(self.root)["state"], "unmanaged")
         self.assertFalse(self.manifest.exists())
+
+    def test_local_code_change_stops_before_first_write(self):
+        path = self.root / ".broots/program/broots/brief.py"
+        path.write_bytes(b"# local changes\n")
+        (self.root / "CLAUDE.md").unlink()
+        before = self.snapshot()
+        self.assertEqual(update_plan.plan(self.root)["local_changes"], 1)
+        with self.assertRaisesRegex(ValueError, "local edits"):
+            start.bring_up_to_date(self.root)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_removed_entry_cannot_claim_a_family_file(self):
+        old = json.loads(self.manifest.read_text(encoding="utf-8"))
+        story = self.root / "family.md"
+        story.write_bytes(b"my story")
+        for name in ("family.md", ".broots/program/broots/../../../family.md",
+                     ".broots/program/broots/..\\..\\..\\family.md"):
+            old["files"][name] = start.digest("my story")
+        self.manifest.write_text(json.dumps(old), encoding="utf-8")
+        start.bring_up_to_date(self.root)
+        self.assertEqual(story.read_bytes(), b"my story")

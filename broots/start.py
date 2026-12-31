@@ -105,6 +105,16 @@ def bring_up_to_date(folder):
         known = known.get("files") if isinstance(known, dict) else None
         if not isinstance(known, dict):
             raise ValueError(f"{INSTALLED} is damaged; nothing was changed")
+    # Do not mix locally edited program code with a new build. Check before
+    # the first write, even when the caller skipped the optional preview.
+    for name, text in files.items():
+        if not name.startswith(OWN + "program/") or name.endswith(".md"):
+            continue
+        path = folder / name
+        if path.exists():
+            actual = hashlib.sha256(textio.bounded(path, 32 << 20)).hexdigest()
+            if actual not in (known.get(name), digest(text)):
+                raise ValueError("A packaged file has local edits. Review update --plan first. Nothing was changed.")
     kept = []
     for name, text in files.items():
         path = folder / name
@@ -115,8 +125,16 @@ def bring_up_to_date(folder):
             put(folder / OWN / "new" / name, text)
             kept.append(name)
     for name in set(known) - set(files):
+        # An old manifest is not evidence that a family file belongs to the program.
+        parts = name.split("/")
+        if any(part in ("", ".", "..") or "\\" in part or ":" in part for part in parts):
+            continue
+        if not (parts[:3] == [".broots", "program", "broots"] or
+                len(parts) == 4 and parts[:2] == [".claude", "skills"] and parts[-1] == "SKILL.md"
+                and parts[2] == "family-book"):
+            continue
         path = folder / name
-        if folder in path.resolve().parents and path.is_file() and not path.is_symlink() and digest(path.read_bytes().decode("utf-8", "replace")) == known[name]:
+        if path.is_file() and path.resolve() == path and not path.is_symlink() and hashlib.sha256(path.read_bytes()).hexdigest() == known[name]:
             path.unlink()
     return folder, kept
 
@@ -147,7 +165,7 @@ def main(argv=None):
 
 def update(argv=None):
     parser = argparse.ArgumentParser(prog="broots update", description="Bring a family folder to this version of broots. "
-                                     "Your record, stories, documents and every instruction you changed stay as they are; the programs in .broots are replaced.")
+                                     "Your record, stories, documents and every instruction you changed stay as they are; local edits to packaged code stop the update.")
     parser.add_argument("folder")
     parser.add_argument("--plan", action="store_true", help="compare program manifests locally, print JSON and change nothing")
     args = parser.parse_args(argv)

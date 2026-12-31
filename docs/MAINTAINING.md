@@ -84,8 +84,12 @@ open pull request head, `decision_rows` points to the last matching row per
 component, counting from one. An empty list means no exact match in this file.
 Read the rows and check their reopening conditions. They do not approve a
 merge, cover a changed base or prove that every component was reviewed.
-Only recent tags and a page of open requests are checked. The file stays
-local. The command does not fetch code, execute it or change pins.
+With `--decisions`, watch checks up to ten tags and the thirty most recently
+updated open requests, so an older proposal with a new commit can resurface.
+Activity alone does not mean the commit changed. Compare the revision IDs.
+A true value in `more_pages.tags` or `more_pages.open_pull_requests` means
+GitHub advertised another page that was not checked. Without `--decisions`,
+watch still lists requests by creation date. The file stays local. The command does not fetch code, execute it or change pins.
 
 ## A release
 

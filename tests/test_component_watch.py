@@ -34,6 +34,8 @@ class ComponentWatch(unittest.TestCase):
         with patch("urllib.request.urlopen", side_effect=replies) as get, redirect_stdout(out):
             self.assertEqual(upstream.main(args), 0)
             self.assertEqual(get.call_count, 2)
+            if not decisions:
+                self.assertIn("sort=created", get.call_args.args[0].full_url)
             for call in get.call_args_list:
                 self.assertIn("/repos/example/fictional/", call.args[0].full_url)
                 self.assertNotIn("local", call.args[0].full_url)
@@ -74,3 +76,22 @@ class ComponentWatch(unittest.TestCase):
         with self.assertRaises(upstream.UpstreamError), patch("urllib.request.urlopen", side_effect=[
                 io.BytesIO(json.dumps(x).encode()) for x in (self.tags, self.pulls)]):
             upstream.watch("demo", upstream.read_lock(self.lock)["demo"], decisions=self.path)
+
+    def test_review_checks_recent_activity_and_reports_unread_pages(self):
+        self.path.write_text("[]")
+        for tags_more, pulls_more in ((True, False), (False, True), (True, True), (False, False)):
+            with self.subTest(tags=tags_more, pulls=pulls_more):
+                replies = []
+                for rows, more in ((self.tags, tags_more), (self.pulls, pulls_more)):
+                    response = io.BytesIO(json.dumps(rows).encode())
+                    link = '<https://example.org/last>; rel="last"'
+                    if more:
+                        link += ', <https://example.org/next>; rel="next"'
+                    response.headers = {"Link": link}
+                    replies.append(response)
+                with patch("urllib.request.urlopen", side_effect=replies) as get:
+                    result = upstream.watch("demo", {"url": self.row["project"], "version": "v1"},
+                                            limit=1, decisions=self.path)
+                self.assertEqual(get.call_count, 2)
+                self.assertIn("sort=updated&direction=desc&per_page=1", get.call_args.args[0].full_url)
+                self.assertEqual(result["more_pages"], {"tags": tags_more, "open_pull_requests": pulls_more})

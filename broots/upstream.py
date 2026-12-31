@@ -292,11 +292,14 @@ def watch(name, entry, limit=30, decisions=None):
         request = urllib.request.Request(f"https://api.github.com/repos/{match[1]}/{path}",
                                          headers={"User-Agent": "broots", "Accept": "application/vnd.github+json"})
         with urllib.request.urlopen(request, timeout=20) as response:
-            return json.loads(response.read(8_000_000))
+            links = getattr(response, "headers", {}).get("Link", "")
+            return json.loads(response.read(8_000_000)), 'rel="next"' in links
 
     index = component_decisions(decisions, entry["url"]) if decisions is not None else None
-    tags = get("tags?per_page=10")
-    pulls = get(f"pulls?state=open&sort=created&direction=desc&per_page={limit}")
+    # An older proposal can have a new head even when it is far down the creation list.
+    order = "updated" if index is not None else "created"
+    tags, more_tags = get("tags?per_page=10")
+    pulls, more_pulls = get(f"pulls?state=open&sort={order}&direction=desc&per_page={limit}")
     if not all(isinstance(rows, list) and all(isinstance(row, dict) for row in rows)
                for rows in (tags, pulls)):
         raise UpstreamError("incomplete watch response")
@@ -314,6 +317,7 @@ def watch(name, entry, limit=30, decisions=None):
                 raise UpstreamError("missing revision in watch response")
             return {"revision": sha, "decision_rows": sorted(index.get(sha, {}).values())}
 
+        report["more_pages"] = {"tags": more_tags, "open_pull_requests": more_pulls}
         report["tag_reviews"] = [dict(tag=tag["name"], **lookup(tag, "commit")) for tag in tags]
         for result, pull in zip(report["open_pull_requests"], pulls):
             result.update(lookup(pull, "head"))

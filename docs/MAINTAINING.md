@@ -65,3 +65,21 @@ An issue is `ready` when a stranger could start without asking: goal, where, how
 4. A pull request, like every other change, with an independent review of its last commit. The owner says yes to the version.
 5. Tag `vX.Y.Z` on `main`. GitHub does the rest: checks, `broots-plugin.zip` with its proof of origin, the release, and the branch `plugin`, the installed form for all catalogues. Nothing there is written by hand: another catalogue costs one more manifest in `ci/pack.py`, not another product.
 6. If it breaks something: [withdraw it](INCIDENT_RESPONSE.md#withdraw-a-version) and release the previous state under a new number. Never move a tag.
+
+## Keep decisions about external components
+
+The maintainer checks kinship and DeepHoard. A family can work offline
+without this check. The watch command lists recent tags and open pull
+requests on demand. It does not decide which changes to adopt or install.
+
+For each component under consideration, record the upstream project,
+revision and component, the capability needed, the decision (adopt through
+an adapter, implement independently, defer or reject), the reason, the
+compatibility test and what would reopen the decision. Use the review
+description for this record. Keep existing attribution and license notices.
+For example, an archive guide may be useful while its table layout is
+unsuitable for the native model. Evaluate the two decisions separately.
+
+An accepted pin records what is installed. The review explains why.
+Check the last decision before proposing the same change again. Rehearse
+against fictional data with the integration enabled and disabled.

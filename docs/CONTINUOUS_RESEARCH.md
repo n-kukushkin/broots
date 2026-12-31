@@ -121,9 +121,51 @@ Order of work: what could overturn the picture, then what the person asked for, 
 
 A duty is a short file, not a session. One agent may do several one after another; the reader and the auditor begin with a clean page and a closed set of papers where the platform has helpers; otherwise it is a self-check, and [the mark](ARCHITECTURE.md#one-conversation-one-main-agent) says how independent that was. How many work at once follows from the budget: usually one.
 
+#### Task permissions (design)
+
+Keep one conversation. The coordinator gives a temporary subagent a task ID,
+a role, approved input copies, an output area, allowed actions and an expiry.
+Tie the grant to this task and attempt. A session name grants nothing.
+The coordinator validates the result before committing it to the family record.
+Stop, expiry and completion revoke the grant. A retry must recognize an
+already committed result. An interrupted task remains visible to the owner.
+
+Example: the reader can return a transcription for one page. It cannot read
+the earlier transcription, change a relationship or send mail. Test each
+denial with a harmless file and a second task. If the client cannot isolate
+the reader, report the actual level of independence. Never present a written
+instruction as enforced file isolation. Without subagents, run safe duties
+in sequence and leave work requiring isolation pending.
+
 ### Budget and computer
 
 A ledger holds days, weeks and months, a reserve for other work, and what every step really cost where that is known. A small model for sorting and copying, a strong one for kinship. Before a step the program looks at power, memory and swap, free disk, processor, and whether somebody is at the computer. It goes from normal to slower to paused by itself, and back only after ten quiet minutes. After a crash heavy work does not start again by itself.
+
+#### Any subscription, one budget per account (design)
+
+Ask which account pays for the work, what to reserve for other projects,
+and when to pause. Support a subscription, a metered API or a local model
+without assuming a particular client. Use a local account alias. Keep
+credentials outside the ledger. A provider adapter reports a unit, usage
+window, time of observation and whether each amount is measured, estimated
+or unknown. A local step count can be exact even when plan usage is unknown.
+
+- With reliable readings, check every applicable limit before starting.
+  Include work elsewhere when the provider reports it. Never add overlapping
+  windows or convert requests to money without a known price.
+- With stale or missing readings, show what cannot be measured. If the owner
+  requires a hard percentage, pause. Offer a separate explicit limit such
+  as three short tasks or twenty minutes. Never silently substitute one.
+- Reserve capacity before delegation. Concurrent subagents share the same
+  allowance. Charge each attempt once, including retries and failed work.
+  Reconcile reservations after interruption before accepting new work.
+- A reset of one window does not replenish another. Recheck consent,
+  balance, computer load and stop state before resuming. Never switch to a
+  paid API or a different account to bypass a limit.
+
+Test two providers, two simultaneous helpers competing for one remaining
+step, a stale reading, a partial reset and a crash after reservation.
+Report the reason for each pause without exposing account details.
 
 ## Consent, one thing at a time
 

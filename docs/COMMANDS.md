@@ -93,9 +93,15 @@ from available local sources. A tree alone or a person table alone is enough.
 - Names and variants in person-register.csv in the folder, case/ or tree/.
 - Names in people.csv and name facts in facts.csv in the folder or tree/.
 - Nicknames, surname parts and alternate scripts in imported NAME details.
+  This includes GEDCOM 7 name translations and their surname prefixes.
+  Place translations do not add names to the list.
 - Person and identity labels, names and variants from notebook.json in the
   folder, case/ or tree/ when the notebook reader is installed. A notebook
   without a working reader stops the check, even if other sources are valid.
+
+For imported trees, point `--family` at the folder containing the tree.
+A notebook converted from summary tables alone can lack alternate names
+that are still present in the tree.
 
 It reads the current record on every run. It writes no list, sends nothing and prints
 no names. Missing, empty or invalid records need attention before sharing.

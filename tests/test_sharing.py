@@ -164,6 +164,22 @@ class SharingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             sharing.FamilyNames(self.folder)
 
+    def test_imported_name_translations_are_private_but_place_translations_are_not_names(self):
+        from broots import tree
+        path = self.folder / "example.ged"
+        path.write_bytes(b"0 HEAD\n1 GEDC\n2 VERS 7.0\n0 @I1@ INDI\n"
+                         b"1 NAME Alex /Sampleton/\n2 TRAN Alex /Westmere/\n3 LANG en\n"
+                         b"3 SPFX Over\n3 SURN Northmere\n2 NOTE Unrelated\n"
+                         b"1 BIRT\n2 PLAC Hill\n3 TRAN Hillside\n4 LANG en\n0 TRLR\n")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(tree.main(["--tree", str(self.folder / "tree"), "import", str(path)]), 0)
+        path.unlink()
+        names = sharing.FamilyNames(self.folder)
+        for word in ("Sampleton", "Westmere", "Over", "Northmere"):
+            self.assertTrue(names.search(word), word)
+        for word in ("Hillside", "Unrelated", "en"):
+            self.assertFalse(names.search(word), word)
+
     def test_notebook_coverage_or_closed_failure(self):
         import json
         from importlib.util import find_spec

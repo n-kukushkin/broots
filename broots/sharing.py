@@ -23,6 +23,8 @@ ADDRESS = re.compile(
 class FamilyNames:
     """A literal, in-memory name index for one explicit local family record."""
     name_tags = {"NAME", "NICK", "GIVN", "SURN", "FONE", "ROMN", "_MARNM", "_RUFNAME"}
+    # TRAN is also used for places. Only follow it inside a name.
+    name_details = name_tags | {"TRAN", "SPFX"}
     words = re.compile(r"[^\W\d_]+")
 
     def __init__(self, folder):
@@ -91,7 +93,7 @@ class FamilyNames:
             nodes = unpack(text)
             while nodes:
                 node = nodes.pop()
-                if node.tag.upper() in self.name_tags:
+                if node.tag.upper() in self.name_details:
                     self.add(node.value)
                     nodes.extend(node.kids)
         except (AttributeError, IndexError, KeyError, RecursionError, TypeError) as error:

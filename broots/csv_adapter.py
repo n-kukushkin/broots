@@ -193,7 +193,13 @@ def encode(book):
                 fields = dict(item["fields"], id=item["id"])
                 writer.writerow(fields.get(mapping.get(k, "extra:" + k), "") for k in keys)
         tables[name] = stream.getvalue()
-    if decode(tables) != book:
+    restored = decode(tables)
+    # Each table preserves its row order. After a repeat import the notebook
+    # can interleave kinds, while decoding visits one whole table at a time.
+    # Compare edges with multiplicity so duplicate links cannot disappear.
+    if (restored["adapters"] != book["adapters"]
+            or sorted(restored["records"], key=lambda r: r["kind"]) != sorted(book["records"], key=lambda r: r["kind"])
+            or sorted(restored["dependencies"]) != sorted(book["dependencies"])):
         raise ValueError("The original tables cannot represent every record, field or dependency")
     return tables
 

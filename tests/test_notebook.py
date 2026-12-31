@@ -114,3 +114,29 @@ class NotebookTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "changed or disappeared"):
                     migrate.convert(case, base / "rejected", previous=previous)
                 self.assertFalse((base / "rejected").exists())
+
+    def test_repeat_then_restore_after_appending_to_an_earlier_table(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            case = base / "case"
+            case.mkdir()
+            (case / "artifact-register.csv").write_bytes(b"artifact_id\nA\n")
+            claims = case / "claims-register.csv"
+            claims.write_bytes(b"claim_id,artifact_ids\nC9,A\n")
+            (case / "person-register.csv").write_bytes(b"person_id,source_artifact_ids\nP1,A\n")
+            migrate.convert(case, base / "first")
+            claims.write_bytes(b"claim_id,artifact_ids\nC9,A\nC2,A\n")
+            migrate.convert(case, base / "again", previous=base / "first/notebook.json")
+            path = base / "again/notebook.json"
+            before = path.read_bytes()
+            self.assertEqual(migrate.convert(path, base / "back", restore=True), 4)
+            for table in case.iterdir():
+                self.assertEqual((base / "back" / table.name).read_text(), table.read_text())
+            self.assertEqual(path.read_bytes(), before)
+            book = migrate.read_notebook(path)
+            book["dependencies"].append(book["dependencies"][0])
+            with self.assertRaisesRegex(ValueError, "cannot represent"):
+                csv_adapter.encode(book)
+            book["dependencies"].clear()
+            with self.assertRaisesRegex(ValueError, "cannot represent"):
+                csv_adapter.encode(book)

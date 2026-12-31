@@ -76,3 +76,9 @@ table IDs are appended once. A change to an existing table record, a deletion,
 a different column layout or a change in unresolved citations stops the import
 before writing. Compare the two versions by hand in that case. No automatic
 identity merge or approval is attempted. CSV restore still refuses any loss.
+
+For table-only notebooks, restore keeps the row order within each table.
+CSV cannot express the order of records across different tables. Reading
+the tables again can therefore group records and their citations differently.
+Every field and the number of copies of each dependency must still match.
+Keep the notebook for its original order and any research beyond the tables.

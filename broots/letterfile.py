@@ -44,7 +44,10 @@ class _Text(HTMLParser):
         if any(hidden for _, hidden in self.stack):
             self.handle_comment(data)
         elif any(tag == "blockquote" for tag, _ in self.stack):
-            self.lines.append("\n> " + data.replace("\n", "\n> "))
+            # Inline markup can split a single reference into several callbacks.
+            if not self.lines or self.lines[-1].endswith("\n"):
+                self.lines.append("> ")
+            self.lines.append(data.replace("\n", "\n> "))
         else:
             self.lines.append(data)
 
@@ -71,6 +74,16 @@ def _parts(message):
             yield from _parts(part)
     else:
         yield message, message.get_content_type() not in ("text/plain", "text/html")
+
+
+def _split_reply(text):
+    current, quoted = [], []
+    previous = False
+    for line in text.splitlines():
+        if re.match(r"^\s*(?:On .+ wrote:|-+\s*Original Message\s*-+)\s*$", line, re.I):
+            previous = True
+        (quoted if previous or line.lstrip().startswith(">") else current).append(line)
+    return current, quoted
 
 
 def _letter(raw, folder):
@@ -124,14 +137,14 @@ def _letter(raw, folder):
     if not any(body.strip() for _, body in bodies):
         issues.append("No readable body")
     # Keep alternative readings available when the plain and HTML versions disagree.
-    bodies.sort(key=lambda pair: (not pair[1].strip(), pair[0] != "text/plain"))
+    def priority(pair):
+        kind, body = pair
+        current, _ = _split_reply(body)
+        return (not any(line.strip() for line in current), not body.strip(), kind != "text/plain")
+
+    bodies.sort(key=priority)
     result["other_bodies"] = [body for _, body in bodies[1:]]
-    current, quoted = [], []
-    previous = False
-    for line in (bodies[0][1] if bodies else "").splitlines():
-        if re.match(r"^\s*(?:On .+ wrote:|-+\s*Original Message\s*-+)\s*$", line, re.I):
-            previous = True
-        (quoted if previous or line.lstrip().startswith(">") else current).append(line)
+    current, quoted = _split_reply(bodies[0][1] if bodies else "")
     result.update(text="\n".join(current).strip(), quoted="\n".join(quoted).strip())
     return result
 
@@ -139,7 +152,7 @@ def _letter(raw, folder):
 def read(path, attachments_to=None):
     """Return a list of letters. Dates keep their zone, quotes use markers, not guesses.
 
-    Prefer nonblank plain text, then visible HTML. Keep all alternatives.
+    Prefer a current reply over quotes alone, then plain text over HTML. Keep all alternatives.
     A named extraction folder must exist. Never overwrite. Mbox uses From
     envelope lines. CSS visibility detection covers common inline hints only.
     """

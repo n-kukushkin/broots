@@ -106,3 +106,22 @@ class LetterTest(unittest.TestCase):
         path = self.folder / "one.mbox"
         path.write_bytes(b"From one@example.org Fri Dec 20 09:00:00 2024\nSubject: Answer\n\nFrom here\ncontinue\n>From there\n")
         self.assertEqual(letterfile.read(path)[0]["text"], "From here\ncontinue\nFrom there")
+
+    def test_quoted_plain_part_does_not_hide_a_new_html_answer(self):
+        msg = EmailMessage()
+        msg.set_content("> Please check volume 12")
+        msg.add_alternative("<p>See volume 13</p><blockquote>Volume <b>1</b>2?</blockquote>",
+                            subtype="html")
+        self.path.write_bytes(msg.as_bytes())
+        row = letterfile.read(self.path)[0]
+        self.assertEqual(row["text"], "See volume 13")
+        self.assertEqual(row["quoted"], "> Volume 12?")
+        self.assertIn("> Please check volume 12", row["other_bodies"][0])
+
+    def test_quoted_html_keeps_line_breaks_and_trailing_reply(self):
+        msg = EmailMessage()
+        msg.set_content("<blockquote>Item <i>4</i>5<br>Page 6</blockquote>See item 46", subtype="html")
+        self.path.write_bytes(msg.as_bytes())
+        row = letterfile.read(self.path)[0]
+        self.assertEqual(row["quoted"], "> Item 45\n> Page 6")
+        self.assertEqual(row["text"], "See item 46")

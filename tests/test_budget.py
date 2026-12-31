@@ -1,0 +1,79 @@
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
+from pathlib import Path
+import tempfile
+from threading import Barrier
+import unittest
+from unittest.mock import patch
+
+from broots.budget import Window, finish, reserve
+
+
+class BudgetTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path = Path(tmp.name).resolve() / "usage.sqlite"
+        timer = patch("broots.budget.time.time", return_value=1000)
+        self.clock = timer.start()
+        self.addCleanup(timer.stop)
+        self.day = Window(900, 1100, 1)
+        self.week = Window(500, 2000, 2)
+        self.limit = Window(500, 2000, 2000, "basis_points", 990, 1800, 200, True)
+
+    def take(self, key, *limits, account="local_a"):
+        return reserve(self.path, account, key, limits, approved=True)
+
+    def test_two_helpers_share_one_last_step(self):
+        ready = Barrier(2)
+
+        def take(key):
+            ready.wait(timeout=5)
+            return self.take(key, self.day)
+
+        with ThreadPoolExecutor(2) as pool:
+            self.assertCountEqual(pool.map(take, ["first", "second"]), ["reserved", "step limit"])
+        self.assertEqual(self.take("first", self.day, account="local_b"), "reserved")
+
+    def test_reset_only_reopens_one_window(self):
+        self.assertEqual(self.take("one", self.day, self.week), "reserved")
+        self.assertEqual(self.take("two", self.day, self.week), "step limit")
+        self.clock.return_value = 1100
+        self.assertEqual(self.take("two", self.day, self.week), "invalid or expired window")
+        self.assertEqual(self.take("two", Window(1100, 1300, 3), self.week), "reserved")
+        self.assertEqual(self.take("three", Window(1100, 1300, 3), self.week), "step limit")
+
+    def test_failed_or_interrupted_attempt_is_counted_once(self):
+        self.assertEqual(self.take("one", self.limit, self.week), "reserved")
+        self.assertEqual(self.take("one", self.limit, self.week), "already charged")
+        self.assertEqual(self.take("retry", self.limit, self.week), "account limit")
+        finish(self.path, "local_a", "one")
+        self.assertEqual(self.take("retry", self.limit, self.week), "account limit")
+        self.clock.return_value = 1010
+        reading = replace(self.limit, observed=1005)
+        self.assertEqual(self.take("retry", reading, self.week), "reserved")
+        self.assertEqual(self.take("again", self.week), "step limit")
+
+    def test_no_fallback_from_unknown_usage(self):
+        for change in (dict(measured=False), dict(used=None), dict(observed=939),
+                       dict(observed=1001), dict(used=-1), dict(used=True)):
+            self.assertEqual(self.take("one", self.day, replace(self.limit, **change)),
+                             "fresh measurement required")
+        self.assertEqual(self.take("one", replace(self.limit, maximum=None)), "upper bound required")
+        self.assertEqual(self.take("one", replace(self.limit, used=1801)), "account limit")
+        self.assertEqual(self.take("one", self.day), "reserved")
+
+    def test_stop_before_reserving(self):
+        self.assertEqual(reserve(self.path, "local_a", "one", [self.day]), "approval required")
+        self.assertEqual(self.take("one"), "limit required")
+        self.assertFalse(self.path.exists())
+
+    def test_open_charge_across_reset_requires_reconciliation(self):
+        self.assertEqual(self.take("one", self.limit), "reserved")
+        self.clock.return_value = 2001
+        new = replace(self.limit, start=2000, end=3000, observed=2001)
+        self.assertEqual(self.take("two", new), "reconcile prior window")
+        finish(self.path, "local_a", "one")
+        self.assertEqual(self.take("two", new), "reconcile prior window")
+        self.clock.return_value = 2003
+        self.assertEqual(self.take("two", replace(new, observed=2002)), "reserved")

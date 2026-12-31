@@ -1,0 +1,37 @@
+# Shared research limits: coordinator prototype
+
+This internal module is for local trials. No schedule, account connection,
+automatic spending, command or agent integration is enabled. The coordinator
+alone supplies the approved policy. Helpers must never choose their own
+ledger, account, limits or identifiers.
+
+Use a single absolute path in a private local directory for all helpers.
+Keep the SQLite file outside the repository and out of exports. It contains
+opaque local account and attempt IDs, times, windows and reserved bounds.
+Do not use account addresses, keys, family names or research text as IDs.
+
+Before each attempt, recheck consent, stop state, time, computer load and
+provider access. Supply every applicable window to `broots.budget.reserve`.
+Only the exact return value `reserved` permits dispatch. Errors stop work.
+A repeated ID never permits a second dispatch. A real retry needs a new ID
+and consumes another step. Call `finish` only after confirming the attempt
+has ended, including failed or interrupted work. Never automatically restart it.
+
+- A step cap is exact for calls through this ledger. It cannot count work
+  outside the coordinator. Use UTC seconds and fixed half-open windows.
+- A percentage cap uses basis points of total account usage in a fixed
+  provider window. For example, 2000 means 20 percent used across all work.
+  Each window needs a measurement no older than 60 seconds including all
+  completed usage up to the observation, and a known upper bound for the
+  next attempt. Without both, pause. Estimates do not qualify.
+- Reservations count until a newer reading covers completion. Reconcile
+  outstanding work across a reset before continuing. A daily reset does
+  not refill a weekly allowance.
+- External usage after a reading cannot be controlled. There is no hard
+  guarantee for other clients. Do not change accounts, drop limits, switch
+  to a paid API or substitute a step cap without explicit approval.
+
+The caller must keep the same account alias and policy across calls, with
+one percentage cap per distinct window. Use a separate explicit review
+for policy changes. This prototype has no provider adapters or enforcement
+outside cooperating callers. Never delete a ledger to recover capacity.

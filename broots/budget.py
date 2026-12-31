@@ -1,0 +1,108 @@
+"""Local admission check for one attempt. Only the coordinator calls this module."""
+from contextlib import closing
+from dataclasses import dataclass
+from pathlib import Path
+import re
+import sqlite3
+import time
+from typing import Optional
+
+
+@dataclass(frozen=True)
+class Window:
+    """UTC seconds. A step costs one. A percentage uses hundredths of a percent."""
+    start: int
+    end: int
+    cap: int
+    unit: str = "steps"
+    observed: Optional[int] = None
+    used: Optional[int] = None
+    maximum: Optional[int] = None
+    measured: bool = False
+
+    def check(self, now):
+        if (any(type(n) is not int for n in (self.start, self.end, self.cap))
+                or not 0 <= self.start <= now < self.end or self.cap < 0):
+            return "invalid or expired window"
+        if self.unit == "steps":
+            return None
+        if self.unit != "basis_points" or self.cap > 10000:
+            return "invalid unit or cap"
+        if (self.measured is not True or type(self.observed) is not int
+                or not max(now - 60, self.start) <= self.observed <= now
+                or type(self.used) is not int or not 0 <= self.used <= 10000):
+            return "fresh measurement required"
+        if type(self.maximum) is not int or not 0 < self.maximum <= 10000:
+            return "upper bound required"
+        return None
+
+
+def reserve(path, account, attempt, windows, *, approved=False):
+    """Return 'reserved' only once. A failure or crash still spends the reservation.
+
+    Use opaque local IDs and all applicable windows. An exception means stop.
+    The caller must check permissions and machine load independently.
+    """
+    if approved is not True:
+        return "approval required"
+    if not all(isinstance(key, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,80}", key)
+               for key in (account, attempt)):
+        return "invalid local id"
+    if not isinstance(path, Path) or not path.is_absolute():
+        return "persistent ledger required"
+    windows = tuple(windows)
+    if not windows:
+        return "limit required"
+    with closing(sqlite3.connect(path, isolation_level=None)) as db:
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("""CREATE TABLE IF NOT EXISTS attempts (
+            account TEXT, attempt TEXT, started INTEGER, finished INTEGER,
+            PRIMARY KEY(account, attempt))""")
+        db.execute("CREATE INDEX IF NOT EXISTS by_start ON attempts(account, started)")
+        db.execute("""CREATE TABLE IF NOT EXISTS charges (
+            account TEXT, attempt TEXT, window_start INTEGER, window_end INTEGER, bound INTEGER,
+            PRIMARY KEY(account, attempt, window_start, window_end))""")
+        now = int(time.time())
+        if db.execute("SELECT 1 FROM attempts WHERE account=? AND attempt=?",
+                      (account, attempt)).fetchone():
+            return "already charged"
+        if db.execute("SELECT 1 FROM attempts WHERE account=? AND started>? LIMIT 1",
+                      (account, now)).fetchone():
+            return "check clock"
+        charges = []
+        for window in windows:
+            reason = window.check(now)
+            if reason:
+                return reason
+            if window.unit == "steps":
+                count, = db.execute("SELECT count(*) FROM attempts WHERE account=? AND started>=?",
+                                    (account, window.start)).fetchone()
+                if count >= window.cap:
+                    return "step limit"
+            else:
+                if db.execute("""SELECT 1 FROM attempts WHERE account=? AND started<?
+                              AND (finished IS NULL OR finished>=?) LIMIT 1""",
+                              (account, window.start, window.observed)).fetchone():
+                    return "reconcile prior window"
+                # Retain each prior bound until a later observation covers its completion.
+                total, = db.execute("""SELECT coalesce(sum(bound), 0) FROM charges
+                    JOIN attempts USING(account, attempt)
+                    WHERE account=? AND window_start=? AND window_end=?
+                    AND (finished IS NULL OR finished>=?)""",
+                    (account, window.start, window.end, window.observed)).fetchone()
+                if window.used + total + window.maximum > window.cap:
+                    return "account limit"
+                charges.append((account, attempt, window.start, window.end, window.maximum))
+        db.execute("INSERT INTO attempts VALUES (?,?,?,NULL)", (account, attempt, now))
+        db.executemany("INSERT INTO charges VALUES (?,?,?,?,?)", charges)
+        db.commit()
+    return "reserved"
+
+
+def finish(path, account, attempt):
+    """Mark a reconciled attempt complete. Never refund a step or launch more work."""
+    with closing(sqlite3.connect(path)) as db, db:
+        now = int(time.time())
+        db.execute("""UPDATE attempts SET finished=? WHERE account=? AND attempt=?
+                      AND finished IS NULL AND started<=?""",
+                   (now, account, attempt, now))

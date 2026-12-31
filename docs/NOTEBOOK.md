@@ -60,3 +60,19 @@ This is separate from optional regional guides and scripts. Removing that
 module loses routes for the former Russian Empire and USSR. It should not
 change a book or the evidence already recorded. No network access is needed
 for the rehearsal.
+
+## Repeat an import after adding rows
+
+Keep the earlier notebook separate from the tables. To carry its questions,
+date notes, decisions and dependencies into a fresh trial directory, run:
+
+```sh
+python3 -m broots.migrate examples/gavrilov ~/second-trial --previous ~/trial-records/notebook.json
+```
+
+Use the earlier notebook for this same case. Without this option the import
+starts from the tables alone. Existing records stay in notebook order. New
+table IDs are appended once. A change to an existing table record, a deletion,
+a different column layout or a change in unresolved citations stops the import
+before writing. Compare the two versions by hand in that case. No automatic
+identity merge or approval is attempted. CSV restore still refuses any loss.

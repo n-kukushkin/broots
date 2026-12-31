@@ -80,3 +80,37 @@ class NotebookTest(unittest.TestCase):
         book["records"][1]["fields"]["question"] = "missing"
         with self.assertRaisesRegex(ValueError, "existing question"):
             notebook.validate(book)
+
+    def test_repeat_preserves_native_records_and_transitive_dependencies(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            case = base / "case"
+            case.mkdir()
+            table = case / "artifact-register.csv"
+            table.write_text("artifact_id,summary\n001,Page one\n", encoding="utf-8")
+            migrate.convert(case, base / "first")
+            previous = base / "first/notebook.json"
+            book = migrate.read_notebook(previous)
+            chain = [["document", "001"]]
+            for kind in ("date_note", "contradiction", "question", "conclusion"):
+                fields = dict(text="  First line\nsecond line  ", state="open")
+                book["records"].append(dict(kind=kind, id="A", fields=fields))
+                chain.append([kind, "A"])
+            book["dependencies"] = [list(pair) for pair in zip(chain, chain[1:])]
+            previous.write_text(json.dumps(book), encoding="utf-8")
+            original = previous.read_bytes()
+            table.write_text("artifact_id,summary\n002,Page two\n001,Page one\n", encoding="utf-8")
+            migrate.convert(case, base / "next", previous=previous)
+            result = base / "next/notebook.json"
+            second = migrate.read_notebook(result)
+            self.assertEqual(second["records"][:-1], book["records"])
+            self.assertEqual(second["records"][-1]["id"], "002")
+            self.assertEqual(list(notebook.affected(second, *chain[0])), list(map(tuple, chain[1:])))
+            migrate.convert(case, base / "again", previous=result)
+            self.assertEqual(result.read_bytes(), (base / "again/notebook.json").read_bytes())
+            self.assertEqual(previous.read_bytes(), original)
+            for rows in ("001,Changed", "002,Other"):
+                table.write_text("artifact_id,summary\n" + rows, encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "changed or disappeared"):
+                    migrate.convert(case, base / "rejected", previous=previous)
+                self.assertFalse((base / "rejected").exists())

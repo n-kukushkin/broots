@@ -57,6 +57,40 @@ An issue is `ready` when a stranger could start without asking: goal, where, how
 - Open the links of two country guides and set a new "checked" date.
 - Look through closed trials, repeated questions and `ideas-for-broots.md` of your own work for improvements, and write them as tasks.
 
+### Look up earlier component decisions
+
+For a local cross-check, run `python3 run.py upstream watch kinship --decisions reviews.json`.
+Keep this optional JSON list outside the repository. Copy decisions from review
+descriptions, oldest first. Use the exact project URL from the lock and a full
+commit ID. This example uses a fictional revision.
+
+```json
+[
+  {
+    "project": "https://github.com/DenisSergeevitch/ex-ussr-kinship-research",
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "component": "example guide",
+    "need": "locate a register",
+    "decision": "defer",
+    "reason": "the sample omits the year",
+    "test": "try two years with fictional records",
+    "reopen": "the guide adds a year index"
+  }
+]
+```
+
+Choose `adapter`, `independent`, `defer` or `reject`. For each listed tag and
+open pull request head, `decision_rows` points to the last matching row per
+component, counting from one. An empty list means no exact match in this file.
+Read the rows and check their reopening conditions. They do not approve a
+merge, cover a changed base or prove that every component was reviewed.
+With `--decisions`, watch checks up to ten tags and the thirty most recently
+updated open requests, so an older proposal with a new commit can resurface.
+Activity alone does not mean the commit changed. Compare the revision IDs.
+A true value in `more_pages.tags` or `more_pages.open_pull_requests` means
+GitHub advertised another page that was not checked. Without `--decisions`,
+watch still lists requests by creation date. The file stays local. The command does not fetch code, execute it or change pins.
+
 ## A release
 
 1. **Documents against the program.** `python3 ci/facts.py --write` fills in the numbers, and `python3 ci/facts.py --touched v0.0.0`, with the tag of the last release, lists the documents and pictures that speak of what has changed. If it lists none, no editor is needed. Then read README, quick start, SKILL.md, architecture and roadmap once beside the changelog of this version: is every new thing there, is something called planned that is here, is something called working that was never tried? Do the demonstration and the pictures still show the program? `python3 ci/demo.py --pdf CHROME`, `python3 ci/pictures.py CHROME`, then look at them.

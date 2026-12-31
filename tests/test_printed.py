@@ -32,6 +32,17 @@ class PrintedTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "one page"):
             printed._tsv(data.replace("1\t1\t0", "1\t2\t0", 1))
 
+    def test_blank_page_requires_a_valid_page_record(self):
+        header = "level page_num block_num par_num line_num word_num left top width height conf text".replace(" ", "\t") + "\n"
+        page = "1 1 0 0 0 0 0 0 100 200 -1 ".replace(" ", "\t") + "\n"
+        line = "4 1 1 1 1 0 10 20 70 10 -1 ".replace(" ", "\t") + "\n"
+        word = "5 1 1 1 1 1 10 20 25 10 91 Read".replace(" ", "\t")
+        self.assertEqual(printed._tsv(header + page), [])
+        for data in ("", header, header + line, header + page.replace("100", "0"),
+                     header + page + word, header + page + line + word[:-5], header + page + page):
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                printed._tsv(data)
+
     def test_vision_and_unknown_languages(self):
         info = dict(available={"vision": dict(version="Test", languages=["en-US"])})
         with patch.object(printed, "engines", return_value=info), patch.object(printed, "_vision", return_value=[]) as read:

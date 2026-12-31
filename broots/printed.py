@@ -80,25 +80,43 @@ def engines():
 def _tsv(text):
     """Keep Tesseract's block, paragraph and line order, including multiple columns."""
     lines = {}
-    for row in csv.DictReader(io.StringIO(text), delimiter="\t", quoting=csv.QUOTE_NONE):
+    width = height = None
+    rows = csv.DictReader(io.StringIO(text), delimiter="\t", quoting=csv.QUOTE_NONE)
+    required = "level page_num block_num par_num line_num left top width height conf text".split()
+    if not set(required).issubset(rows.fieldnames or []):
+        raise ValueError("Missing Tesseract columns")
+    for row in rows:
+        if None in row or None in row.values() or row["level"] not in ("1", "2", "3", "4", "5"):
+            raise ValueError("Malformed Tesseract row")
         if row["page_num"] != "1":
             raise ValueError("Give one page at a time")
         x, y, w, h = (int(row[key]) for key in ("left", "top", "width", "height"))
         if row["level"] == "1":
+            if width is not None or w <= 0 or h <= 0:
+                raise ValueError("Expected one page with positive dimensions")
             width, height = w, h
+        elif width is None:
+            raise ValueError("Missing Tesseract page before content")
         if row["level"] == "4":
             key = tuple(row[k] for k in ("block_num", "par_num", "line_num"))
+            if key in lines:
+                raise ValueError("Repeated Tesseract line")
             lines[key] = dict(text=[], word_confidence=[], box=[x / width, y / height, w / width, h / height], confidence=None)
         if row["level"] == "5" and row["text"].strip():
             key = tuple(row[k] for k in ("block_num", "par_num", "line_num"))
+            if key not in lines:
+                raise ValueError("Tesseract word without a line")
             lines[key]["text"].append(row["text"])
             lines[key]["word_confidence"].append(float(row["conf"]) / 100)
+    if width is None:
+        raise ValueError("Missing Tesseract page")
     return [dict(line, text=" ".join(line["text"])) for line in lines.values() if line["text"]]
 
 
 def read(picture, languages, engine=None):
     """Return untrusted machine text. Boxes are [left, top, width, height] as fractions.
 
+    Incomplete Tesseract output raises ValueError instead of reporting a blank page.
     Keep engine reading order. Confidence is Vision's 0..1 line score or None
     (Tesseract TSV provides word scores only). Use codes listed by engines().
     """

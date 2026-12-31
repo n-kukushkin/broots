@@ -203,3 +203,18 @@ class SharingTests(unittest.TestCase):
         path.write_bytes(b"{}")
         with self.assertRaises(ValueError):
             sharing.FamilyNames(self.folder)
+
+    def test_family_review_catches_missing_and_added_latin_accents(self):
+        table = self.folder / "people.csv"
+        table.write_text("name\nCard\u00e9nova\nWestmere\n", encoding="utf-8")
+        page = self.folder / "story.html"
+        page.write_text("<p>CARDENOVA</p>\n<p>Westm&eacute;re</p>\n<p>Cardenovas</p>", encoding="utf-8")
+        log = io.StringIO()
+        with contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
+            self.assertEqual(privacy.main(["--sharing", "--family", str(self.folder), str(page)]), 1)
+        report = log.getvalue()
+        self.assertIn("line 1: private term", report)
+        self.assertIn("line 2: private term", report)
+        self.assertNotIn("line 3:", report)
+        self.assertNotIn("card", report.casefold())
+        self.assertEqual(table.read_text(encoding="utf-8"), "name\nCard\u00e9nova\nWestmere\n")

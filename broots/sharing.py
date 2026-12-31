@@ -3,6 +3,7 @@ import csv
 import datetime
 import html
 import re
+import unicodedata
 from html.parser import HTMLParser
 
 from .privacy import FULL_DATE, normal, scan_text
@@ -21,7 +22,7 @@ ADDRESS = re.compile(
 
 
 class FamilyNames:
-    """A literal, in-memory name index for one explicit local family record."""
+    """An in-memory name index for one explicit local family record."""
     name_tags = {"NAME", "NICK", "GIVN", "SURN", "FONE", "ROMN", "_MARNM", "_RUFNAME"}
     # TRAN is also used for places. Only follow it inside a name.
     name_details = name_tags | {"TRAN", "SPFX"}
@@ -45,8 +46,20 @@ class FamilyNames:
         if not self.names:
             raise ValueError("No usable family names")
 
+    @staticmethod
+    def name_key(word):
+        # Scans and exports often omit accents. Keep the original records intact.
+        if word.isascii():
+            return word
+        return "".join(
+            base for letter in word
+            for base in (unicodedata.normalize("NFD", letter)
+                         if unicodedata.name(letter, "").startswith("LATIN ") else letter)
+            if not unicodedata.combining(base)
+        )
+
     def add(self, value):
-        self.names.update(self.words.findall(normal(value).casefold()))
+        self.names.update(self.name_key(w) for w in self.words.findall(normal(value).casefold()))
 
     @staticmethod
     def present(path):
@@ -126,7 +139,7 @@ class FamilyNames:
             raise ValueError("Cannot read name table") from error
 
     def search(self, text):
-        return any(word[0] in self.names for word in self.words.finditer(text.casefold()))
+        return any(self.name_key(word[0]) in self.names for word in self.words.finditer(text.casefold()))
 
 
 class Blocks(HTMLParser):

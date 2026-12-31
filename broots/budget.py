@@ -100,6 +100,20 @@ def reserve(path, account, attempt, windows, *, approved=False):
     return "reserved"
 
 
+def pending(path, account):
+    """Read unfinished attempt IDs for reconciliation. This never authorizes dispatch."""
+    if not isinstance(path, Path) or not path.is_absolute():
+        raise ValueError("persistent ledger required")
+    if not isinstance(account, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", account):
+        raise ValueError("invalid local id")
+    # Opening a missing ledger as a new database could hide a recovery error.
+    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+        rows = db.execute("""SELECT attempt FROM attempts
+                          WHERE account=? AND finished IS NULL ORDER BY started, attempt""",
+                          (account,))
+        return [row[0] for row in rows]
+
+
 def finish(path, account, attempt):
     """Mark a reconciled attempt complete. Never refund a step or launch more work."""
     with closing(sqlite3.connect(path)) as db, db:

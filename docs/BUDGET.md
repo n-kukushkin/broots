@@ -17,6 +17,13 @@ A repeated ID never permits a second dispatch. A real retry needs a new ID
 and consumes another step. Call `finish` only after confirming the attempt
 has ended, including failed or interrupted work. Never automatically restart it.
 
+After a restart, use `broots.budget.pending(path, account)` on an existing
+budget ledger to list unfinished attempt IDs for that account, oldest first.
+If the ledger is missing or unreadable, stop and check the path. Compare each
+ID with the coordinator's task records. A reservation alone does not show
+whether work started. The list is a read-only snapshot. It never grants a
+retry, refunds a step or replaces a fresh usage reading.
+
 - A step cap is exact for calls through this ledger. It cannot count work
   outside the coordinator. Use UTC seconds and fixed half-open windows.
 - A percentage cap uses basis points of total account usage in a fixed

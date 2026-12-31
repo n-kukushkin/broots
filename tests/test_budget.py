@@ -1,12 +1,13 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
+import sqlite3
 import tempfile
 from threading import Barrier
 import unittest
 from unittest.mock import patch
 
-from broots.budget import Window, finish, reserve
+from broots.budget import Window, finish, pending, reserve
 
 
 class BudgetTest(unittest.TestCase):
@@ -91,3 +92,26 @@ class BudgetTest(unittest.TestCase):
         shifted = replace(self.limit, end=2100)
         self.assertEqual(self.take("two", shifted), "reconcile prior window")
         self.assertEqual(self.take("two", shifted, account="local_b"), "reserved")
+
+    def test_recovery_only_lists_unfinished_attempts_on_this_account(self):
+        self.path = self.path.with_name("trial #1.sqlite")
+        self.assertEqual(self.take("done", self.week), "reserved")
+        self.assertEqual(self.take("done", self.week, account="local_b"), "reserved")
+        self.assertEqual(self.take("interrupted", self.week), "reserved")
+        finish(self.path, "local_a", "done")
+        before = self.path.read_bytes()
+        self.assertEqual(pending(self.path, "local_a"), ["interrupted"])
+        self.assertEqual(pending(self.path, "local_b"), ["done"])
+        self.assertEqual(self.path.read_bytes(), before)
+        finish(self.path, "local_a", "interrupted")
+        self.assertEqual(pending(self.path, "local_a"), [])
+        self.assertEqual(self.take("retry", self.week), "step limit")
+
+    def test_missing_ledger_is_not_an_empty_recovery_list(self):
+        with self.assertRaises(sqlite3.OperationalError):
+            pending(self.path, "local_a")
+        self.assertFalse(self.path.exists())
+        with self.assertRaises(ValueError):
+            pending(Path("relative.sqlite"), "local_a")
+        with self.assertRaises(ValueError):
+            pending(self.path, "")

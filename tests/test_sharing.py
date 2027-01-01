@@ -43,6 +43,21 @@ class SharingTests(unittest.TestCase):
         self.assertIn("line 1: possible recent birth", report)
         self.assertIn("line 3: possible street address", report)
 
+    def test_wrapped_html_attributes_are_checked_separately(self):
+        path = self.folder / "chart.html"
+        self.terms.write_text("Private Phrase", encoding="utf-8")
+        path.write_text('<svg aria-label="Born\n  in 2015"></svg>\n'
+                        '<img alt="42 Imaginary&#10;Road">\n'
+                        '<a title="Private\n  Phrase">Open</a>', encoding="utf-8")
+        code, report = self.run_check(path)
+        self.assertEqual(code, 1)
+        self.assertIn("line 1: possible recent birth", report)
+        self.assertIn("line 3: possible street address", report)
+        self.assertIn("line 4: private term", report)
+        self.assertNotIn("Phrase", report)
+        path.write_text('<img alt="Born" title="2015">', encoding="utf-8")
+        self.assertEqual(self.run_check(path)[0], 0)
+
     def test_dates(self):
         for value in ("2 March 1916", "03/02/2015", "DOB: 2026", "born in 2000"):
             self.assertTrue(list(sharing.signals(value, [], 2026)), value)

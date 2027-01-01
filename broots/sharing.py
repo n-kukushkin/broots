@@ -174,6 +174,11 @@ class Blocks(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if tag in self.boundaries:
             self.flush()
+        # Accessible names can wrap across source lines or contain encoded breaks.
+        # Keep each value separate from neighboring attributes and visible text.
+        for _, value in attrs:
+            if value and len(value.splitlines()) > 1:
+                self.blocks.append((self.getpos()[0], " ".join(value.split())))
 
     def handle_endtag(self, tag):
         if tag in self.boundaries:

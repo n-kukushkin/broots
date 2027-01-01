@@ -164,6 +164,18 @@ class KinshipRoutesTest(unittest.TestCase):
             self.assertIn(guide, self.first(question), question)
             self.assertLessEqual(len(self.first(question)), knowledge.MOST)
 
+    def test_resettlement_selects_the_migration_section_only_with_a_matching_place(self):
+        from letters import cyr
+
+        def sections(question):
+            return [guide.get("section") for _, guide, _ in knowledge.choose(self.module, question)[0]]
+
+        for question in ("Resettlement loans in Siberia, 1907", "Settlers in Siberia, 1908",
+                         "Stolypin reforms in Russia", cyr("~Pereselentsy v Sibir^~ 1909")):
+            self.assertIn("8. Migration scenarios", sections(question), question)
+        for question in ("Settlers in Argentina", "A settlement of debts in Russia"):
+            self.assertNotIn("8. Migration scenarios", sections(question), question)
+
     def test_other_countries_are_left_to_other_modules(self):
         for question in ("born in Naples, Italy, 1890", "from Galicia, Spain, 1890", "Odessa, Texas, 1920", "Mendoza, Argentina", "Tabriz, Iran, 1932", "Osaka, Japan"):
             self.assertEqual(self.first(question), [], question)

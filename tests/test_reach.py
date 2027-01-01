@@ -36,6 +36,16 @@ class ReachTest(unittest.TestCase):
             self.assertIn(part, page, part)
         self.assertRegex(CSS, r'nav [.]in[{][^}]*flex-wrap:wrap')
         self.assertNotRegex(page, r'tabindex="[1-9]')
+        picker = page.split('<select id="centre">', 1)[1].split('</select>', 1)[0]
+        choices = re.findall(r'<option value="([^"]+)">([^<]+)</option>', picker)
+        self.assertTrue(choices)
+        for pid, name in choices:
+            self.assertIn(f'data-fan="{pid}" tabindex="0" role="group" aria-label="Ancestors of {name}"', page)
+            self.assertIn(f'href="#p-{pid}" class="centre" aria-label="{name}', page)
+        parts = re.findall(r'<a [^>]*class="part(?: open)?"[^>]*>', page)
+        self.assertTrue(parts)
+        for link in parts:
+            self.assertRegex(link, r'aria-label="[^"]+"')
 
     @unittest.skipUnless(os.environ.get("BROOTS_BROWSER_TEST"), "optional local browser check")
     def test_browser(self):

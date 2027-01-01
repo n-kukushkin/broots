@@ -72,6 +72,17 @@ class SharingTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("line 1: private term", report)
 
+    def test_private_word_across_html_line_breaks(self):
+        path = self.folder / "reply.html"
+        for gap in ("-<br>", "-<br>\n  ", "&#8208;<br/>", "&shy;\n  ", "-\n"):
+            path.write_text(f"<p>Sa<b>m{gap}</b>pleton</p>", encoding="utf-8")
+            code, report = self.run_check(path)
+            self.assertEqual(code, 1, gap)
+            self.assertIn("line 1: private term", report)
+        for gap in ("-</p><p>", "-<br><br>", "-</td><td>", "<br>"):
+            path.write_text(f"Sam{gap}pleton", encoding="utf-8")
+            self.assertEqual(self.run_check(path)[0], 0, gap)
+
     def test_dates(self):
         for value in ("2 March 1916", "03/02/2015", "DOB: 2026", "born in 2000"):
             self.assertTrue(list(sharing.signals(value, [], 2026)), value)

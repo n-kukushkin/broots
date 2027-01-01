@@ -152,6 +152,9 @@ class FamilyNames:
         return any(key in self.names for key in self.keys(text))
 
 
+HYPHENS = ("-", "\u2010", "\u00ad")
+
+
 class Blocks(HTMLParser):
     """Join text split by inline markup. Keep the first line of each block."""
     boundaries = set("body p div section article br li tr td th h1 h2 h3 h4 script style".split())
@@ -160,19 +163,34 @@ class Blocks(HTMLParser):
         super().__init__()
         self.blocks = []
         self.parts = []
+        self.after_break = False
 
     def handle_data(self, data):
+        if self.after_break:
+            # Source indentation after a rendered break is not a second break.
+            data = data.lstrip()
+            if not data:
+                return
+            self.after_break = False
         if not self.parts:
             self.line = self.getpos()[0]
         self.parts.append(data)
 
     def flush(self):
+        self.after_break = False
         if self.parts:
-            self.blocks.append((self.line, " ".join("".join(self.parts).split())))
+            text = "".join(self.parts)
+            # Keep line breaks for printed names as well as the reflowed paragraph.
+            if any(mark in text for mark in HYPHENS) and len(text.splitlines()) > 1:
+                self.blocks.append((self.line, text))
+            self.blocks.append((self.line, " ".join(text.split())))
             self.parts.clear()
 
     def handle_starttag(self, tag, attrs):
-        if tag in self.boundaries:
+        if tag == "br" and self.parts and self.parts[-1].rstrip().endswith(HYPHENS):
+            self.parts.append("\n")
+            self.after_break = True
+        elif tag in self.boundaries:
             self.flush()
         # Accessible names can wrap across source lines or contain encoded breaks.
         # Keep each value separate from neighboring attributes and visible text.
@@ -181,7 +199,8 @@ class Blocks(HTMLParser):
                 self.blocks.append((self.getpos()[0], " ".join(value.split())))
 
     def handle_endtag(self, tag):
-        if tag in self.boundaries:
+        # HTMLParser also delivers a closing event for <br/>.
+        if tag != "br" and tag in self.boundaries:
             self.flush()
 
 
@@ -199,7 +218,7 @@ def signals(text, terms, year):
                 if any(term.search(word) for term in terms):
                     yield number - 1, "private term"
             prefix = ""
-        if terms and raw.rstrip().endswith(("-", "\u2010", "\u00ad")):
+        if terms and raw.rstrip().endswith(HYPHENS):
             stem = normal(raw.rstrip()[:-1])
             if stem and stem[-1].isalpha():
                 prefix = stem.rsplit(None, 1)[-1]

@@ -46,7 +46,7 @@ def normal(text):
 
 
 def load_terms(path):
-    lines = [line.strip() for line in Path(path).read_text(encoding="utf-8").splitlines()]
+    lines = [line.strip() for line in Path(path).read_text(encoding="utf-8-sig").splitlines()]
     terms = [line for line in lines if line and not line.startswith("#")]
     if not terms:
         raise PrivacyError("the private term list is empty")

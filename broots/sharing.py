@@ -187,8 +187,22 @@ class Blocks(HTMLParser):
 
 def signals(text, terms, year):
     yield from scan_text(text, terms)
+    prefix = ""
     for number, raw in enumerate(text.splitlines(), 1):
         line = normal(raw)
+        # OCR preserves printed line breaks. Check the two adjacent fragments
+        # as one word, without joining separate paragraphs or changing the file.
+        if prefix:
+            tail = line.lstrip()
+            if tail and tail[0].isalpha():
+                word = prefix + tail.split(None, 1)[0]
+                if any(term.search(word) for term in terms):
+                    yield number - 1, "private term"
+            prefix = ""
+        if terms and raw.rstrip().endswith(("-", "\u2010", "\u00ad")):
+            stem = normal(raw.rstrip()[:-1])
+            if stem and stem[-1].isalpha():
+                prefix = stem.rsplit(None, 1)[-1]
         if any(year - 110 <= int(re.search(r"\d{4}", m[0])[0]) <= year
                for pattern in (FULL_DATE, EXPORT_DATE) for m in pattern.finditer(line)):
             yield number, "possible recent full date"

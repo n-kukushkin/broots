@@ -58,6 +58,20 @@ class SharingTests(unittest.TestCase):
         path.write_text('<img alt="Born" title="2015">', encoding="utf-8")
         self.assertEqual(self.run_check(path)[0], 0)
 
+    def test_private_words_hyphenated_in_machine_text(self):
+        (self.folder / "people.csv").write_text("name\nWestmere\n", encoding="utf-8")
+        names = sharing.FamilyNames(self.folder)
+        path = self.folder / "reading.txt"
+        for hyphen in ("-", "\u2010", "\u00ad"):
+            body = f"Register\nAda West{hyphen}  \r\n  mere, departed\nWest-\n\nmere\nWest--\nmere"
+            path.write_bytes(body.encode())
+            self.assertEqual(list(sharing.review(path, [names])), ["line 2: private term"])
+            self.assertEqual(path.read_bytes(), body.encode())
+        path.write_bytes(b"Sam-\npleton")
+        code, report = self.run_check(path)
+        self.assertEqual(code, 1)
+        self.assertIn("line 1: private term", report)
+
     def test_dates(self):
         for value in ("2 March 1916", "03/02/2015", "DOB: 2026", "born in 2000"):
             self.assertTrue(list(sharing.signals(value, [], 2026)), value)

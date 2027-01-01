@@ -201,8 +201,19 @@ PAGE = """
  var whose=byId('whose');if(whose){whose.parentNode.hidden=false;whose.onchange=function(){only(byId('timeline'),whose.value)}}
  var mover=byId('mover'),until=byId('until'),play=byId('play'),clock;
  function moves(){if(until)byId('when').textContent=until.value;only(byId('map'),mover.value,function(e){return !until||!e.dataset.year||+e.dataset.year<=+until.value})}
- if(mover){mover.closest('.tools').hidden=false;mover.onchange=moves;if(until){until.oninput=function(){clearInterval(clock);moves()};
-  play.onclick=function(){clearInterval(clock);until.value=until.min;moves();clock=setInterval(function(){until.value=+until.value+1;moves();if(until.value===until.max)clearInterval(clock)},90)}}}
+ function pauseMap(){
+  if(clock===undefined)return;
+  clearInterval(clock);clock=undefined;play.textContent='Play'
+ }
+ if(mover){mover.closest('.tools').hidden=false;mover.onchange=moves;if(until){
+  until.oninput=function(){pauseMap();moves()};
+  play.onclick=function(){
+   if(clock!==undefined){pauseMap();return}
+   if(until.value===until.max)until.value=until.min;
+   moves();play.textContent='Pause';
+   clock=setInterval(function(){until.value=+until.value+1;moves();if(until.value===until.max)pauseMap()},90)
+  }
+ }}
  // A document opens over the page, so that the reader does not lose the place.
  var paper=byId('paper');paper.setAttribute('aria-label','Document');
  function open(id,from){var a=document.querySelector('article[data-doc="'+CSS.escape(id)+'"]');if(!a||!paper.showModal)return false;
@@ -212,6 +223,7 @@ PAGE = """
   var h=a.getAttribute('href');if(h.indexOf('#d-')===0){if(open(decodeURIComponent(h.slice(3)),a))e.preventDefault()}else if(h.charAt(0)==='#'){if(paper.open)paper.close();if(h===location.hash)show()}});
  function show(){var id='';try{id=decodeURIComponent(location.hash.slice(1))}catch(e){}
   if(paper.open)paper.close();var t=id&&byId(id),s=t&&t.closest('section')||byId('contents');
+  if(s.id!=='map')pauseMap();
   document.body.classList.toggle('inside',s.id!=='contents');all('section',function(x){x.classList.toggle('on',x===s)});
   // Some tabs lead to a heading inside a page. Document links lead deeper.
   var current=s.id;

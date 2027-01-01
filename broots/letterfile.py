@@ -27,6 +27,9 @@ class _Text(HTMLParser):
                   or tag in ("head", "script", "style", "template") or HIDE.search(style))
         if tag in ("br", "p", "div", "li", "tr", "blockquote"):
             self.lines.append("\n")
+        # Adjacent cells may hold separate numbers, such as a volume and a page.
+        if tag in ("td", "th") and self.lines and not self.lines[-1].endswith("\n"):
+            self.lines.append("\t")
         if tag not in VOID:
             self.stack.append((tag, hidden))
         if attributes.get("alt"):

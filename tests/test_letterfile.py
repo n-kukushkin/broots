@@ -125,3 +125,15 @@ class LetterTest(unittest.TestCase):
         row = letterfile.read(self.path)[0]
         self.assertEqual(row["quoted"], "> Item 45\n> Page 6")
         self.assertEqual(row["text"], "See item 46")
+
+    def test_table_cells_keep_volume_and_page_numbers_separate(self):
+        msg = EmailMessage()
+        msg.set_content("<table><tr><th>Volume</th><th>Page</th></tr>"
+                        "<tr><td>1</td><td><b>2</b>3</td></tr></table>"
+                        "<blockquote><table><tr><td>4</td><td>56</td></tr></table></blockquote>",
+                        subtype="html")
+        self.path.write_bytes(msg.as_bytes())
+        row = letterfile.read(self.path)[0]
+        lines = [line for line in row["text"].splitlines() if line]
+        self.assertEqual(lines, ["Volume\tPage", "1\t23"])
+        self.assertEqual(row["quoted"], "> 4\t56")

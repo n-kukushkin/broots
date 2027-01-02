@@ -77,6 +77,9 @@ def read(path):
     if not re.fullmatch(r"[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*", data["lang"]) or data["dir"] not in ("ltr", "rtl"):
         raise ValueError("Check the book language tag and direction")
     words = data["words"]
-    words["js"]["play"] = words["play"]
+    # Keep screen reader names in the same language as the visible edition.
+    words["js"].update(play=words["play"], sections=words["title"],
+                       document=words["source_types"]["document"],
+                       picture=words["source_types"]["photograph"])
     words["js"]["great"] = ""
     return data

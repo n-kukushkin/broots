@@ -31,6 +31,7 @@ class BookLabelsTest(unittest.TestCase):
         words.update(title="My edition", tree="Our tree", born="Birth recorded", private="Keep at home")
         words["kinds"]["children"] = "Young readers"
         words["source_types"]["document"] = "Record sheet"
+        words["source_types"]["photograph"] = "Family photograph"
         words["js"]["self"] = "Your page"
         self.labels.write_text(json.dumps(self.data), encoding="utf-8")
         self.assertEqual(self.build("--labels", str(self.labels), "--include-living"), 0)
@@ -39,6 +40,11 @@ class BookLabelsTest(unittest.TestCase):
                      "Birth recorded:", "Keep at home", "Young readers", "Your page", "Record sheet"):
             self.assertIn(item, page)
         self.assertEqual(self.build("--labels", str(self.labels)), 0)
+        payload = page.split('id="data">', 1)[1].split("</script>", 1)[0]
+        labels = json.loads(payload)["words"]
+        self.assertEqual(labels["sections"], "My edition")
+        self.assertEqual(labels["document"], "Record sheet")
+        self.assertEqual(labels["picture"], "Family photograph")
         before = self.out.read_bytes()
         self.assertEqual(self.build(), 2)
         self.data.update(lang="fr", dir="ltr")

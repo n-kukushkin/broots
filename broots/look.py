@@ -176,17 +176,17 @@ PAGE = """
    all('.ln',function(l){l.classList.toggle('mine',!!(line[l.dataset.a]&&line[l.dataset.b]&&l.dataset.kind==='up'))},t)});
   var c=byId('centre');if(c&&who.value&&byId('fan').querySelector('[data-fan="'+CSS.escape(who.value)+'"]')){c.value=who.value;c.onchange()}}
  // Keep the same reading order in the document and keyboard navigation.
- document.querySelector('nav').setAttribute('aria-label','Book sections');
+ document.querySelector('nav').setAttribute('aria-label',W.sections||'Book sections');
  all('.opening > h3:first-child',function(h){h.setAttribute('aria-level','2')});
  all('.scroll',function(b){b.tabIndex=0});
  all('a.cover[data-bg]',function(a){
   var title=a.parentNode.querySelector('h3');
-  if(title){a.tabIndex=0;a.removeAttribute('aria-hidden');a.setAttribute('aria-label','Read '+title.textContent)}
+  if(title){a.tabIndex=0;a.removeAttribute('aria-hidden');a.setAttribute('aria-label',title.textContent)}
  });
  all('img, a.portrait',function(i){
   var attr=i.tagName==='IMG'?'alt':'aria-label',name=(i.getAttribute(attr)||'').trim();
   if(!name||/[.](jpe?g|png|webp|gif|avif|tiff?|bmp|heic|svg|pdf)$/i.test(name))
-   i.setAttribute(attr,'Picture without a description');
+   i.setAttribute(attr,W.picture||'Picture without a description');
   if(attr==='alt'&&!i.closest('a,button'))i.tabIndex=0;
  });
  // A picture is stored once, beside its document. The tree and the cover borrow it.
@@ -215,7 +215,7 @@ PAGE = """
   }
  }}
  // A document opens over the page, so that the reader does not lose the place.
- var paper=byId('paper');paper.setAttribute('aria-label','Document');
+ var paper=byId('paper');paper.setAttribute('aria-label',W.document||'Document');
  function open(id,from){var a=document.querySelector('article[data-doc="'+CSS.escape(id)+'"]');if(!a||!paper.showModal)return false;
   var c=a.cloneNode(true),s=paper.querySelector('.sheet'),li=from&&from.closest('li[data-claim]');all('[id]',function(e){e.removeAttribute('id')},c);s.textContent='';s.appendChild(c);
   paper.querySelector('.asked').textContent=li?li.dataset.claim:'';if(!paper.open)paper.showModal();paper.scrollTop=0;return true}

@@ -34,6 +34,8 @@ class ReachTest(unittest.TestCase):
                      "aria-current", 'target.focus(', ':focus-visible{outline:', 'font:1.125rem/',
                      'nav .in{display:flex', 'minmax(min(100%,16rem),1fr)'):
             self.assertIn(part, page, part)
+        for label in ("W.sections||", "W.picture||", "W.document||", "'aria-label',title.textContent"):
+            self.assertIn(label, page)
         self.assertRegex(CSS, r'nav [.]in[{][^}]*flex-wrap:wrap')
         self.assertNotRegex(page, r'tabindex="[1-9]')
         picker = page.split('<select id="centre">', 1)[1].split('</select>', 1)[0]

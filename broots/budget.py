@@ -37,6 +37,10 @@ class Window:
         return None
 
 
+def _valid_id(key):
+    return isinstance(key, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,80}", key) is not None
+
+
 def reserve(path, account, attempt, windows, *, approved=False):
     """Return 'reserved' only once. A failure or crash still spends the reservation.
 
@@ -45,8 +49,7 @@ def reserve(path, account, attempt, windows, *, approved=False):
     """
     if approved is not True:
         return "approval required"
-    if not all(isinstance(key, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,80}", key)
-               for key in (account, attempt)):
+    if not _valid_id(account) or not _valid_id(attempt):
         return "invalid local id"
     if not isinstance(path, Path) or not path.is_absolute():
         return "persistent ledger required"
@@ -104,7 +107,7 @@ def pending(path, account):
     """Read unfinished attempt IDs for reconciliation. This never authorizes dispatch."""
     if not isinstance(path, Path) or not path.is_absolute():
         raise ValueError("persistent ledger required")
-    if not isinstance(account, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", account):
+    if not _valid_id(account):
         raise ValueError("invalid local id")
     # Opening a missing ledger as a new database could hide a recovery error.
     with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
@@ -116,8 +119,22 @@ def pending(path, account):
 
 def finish(path, account, attempt):
     """Mark a reconciled attempt complete. Never refund a step or launch more work."""
-    with closing(sqlite3.connect(path)) as db, db:
+    if not isinstance(path, Path) or not path.is_absolute():
+        raise ValueError("persistent ledger required")
+    # SQLite would otherwise treat True and the attempt ID "1" as the same key.
+    if not _valid_id(account) or not _valid_id(attempt):
+        raise ValueError("invalid local id")
+    with closing(sqlite3.connect(path.as_uri() + "?mode=rw", uri=True, isolation_level=None)) as db:
+        db.execute("BEGIN IMMEDIATE")
+        row = db.execute("SELECT started, finished FROM attempts WHERE account=? AND attempt=?",
+                         (account, attempt)).fetchone()
+        if row is None:
+            raise ValueError("unknown reservation")
+        if row[1] is not None:
+            return
         now = int(time.time())
-        db.execute("""UPDATE attempts SET finished=? WHERE account=? AND attempt=?
-                      AND finished IS NULL AND started<=?""",
-                   (now, account, attempt, now))
+        if now < row[0]:
+            raise ValueError("check clock")
+        db.execute("UPDATE attempts SET finished=? WHERE account=? AND attempt=?",
+                   (now, account, attempt))
+        db.commit()

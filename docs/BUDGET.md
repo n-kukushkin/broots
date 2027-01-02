@@ -16,6 +16,9 @@ Only the exact return value `reserved` permits dispatch. Errors stop work.
 A repeated ID never permits a second dispatch. A real retry needs a new ID
 and consumes another step. Call `finish` only after confirming the attempt
 has ended, including failed or interrupted work. Never automatically restart it.
+Use the original account and attempt strings. A repeated finish keeps the first
+completion time. A missing ledger, unknown reservation or clock earlier than
+the start of an unfinished attempt stops reconciliation.
 
 After a restart, use `broots.budget.pending(path, account)` on an existing
 budget ledger to list unfinished attempt IDs for that account, oldest first.

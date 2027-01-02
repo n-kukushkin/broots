@@ -115,3 +115,31 @@ class BudgetTest(unittest.TestCase):
             pending(Path("relative.sqlite"), "local_a")
         with self.assertRaises(ValueError):
             pending(self.path, "")
+
+    def test_finish_requires_an_existing_ledger_and_exact_ids(self):
+        self.path = self.path.with_name("usage #1.sqlite")
+        with self.assertRaises(sqlite3.OperationalError):
+            finish(self.path, "1", "1")
+        self.assertFalse(self.path.exists())
+        with self.assertRaises(ValueError):
+            finish(Path("relative.sqlite"), "1", "1")
+        self.assertEqual(self.take("1", self.limit, account="1"), "reserved")
+        for account, attempt in ((True, "1"), ("1", True), (1, "1"), ("1", 1),
+                                 ("other", "1"), ("1", "other")):
+            with self.assertRaises(ValueError):
+                finish(self.path, account, attempt)
+        self.clock.return_value = 1002
+        self.assertEqual(self.take("2", replace(self.limit, observed=1001), account="1"), "account limit")
+        self.assertEqual(pending(self.path, "1"), ["1"])
+
+    def test_finish_rejects_clock_rollback_and_keeps_first_completion(self):
+        self.assertEqual(self.take("one", self.limit), "reserved")
+        self.clock.return_value = 999
+        with self.assertRaisesRegex(ValueError, "clock"):
+            finish(self.path, "local_a", "one")
+        self.assertEqual(pending(self.path, "local_a"), ["one"])
+        self.clock.return_value = 1001
+        finish(self.path, "local_a", "one")
+        self.clock.return_value = 1003
+        finish(self.path, "local_a", "one")
+        self.assertEqual(self.take("two", replace(self.limit, observed=1002)), "reserved")

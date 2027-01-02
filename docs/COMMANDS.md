@@ -65,3 +65,56 @@ What each part is allowed to do: `request`, `tree`, `case`, `book`, `start`, `up
 |---|---|
 | `broots tasks` | Lists open tasks of this project for people and agents who want to help |
 | `broots upstream` | Pins other projects to a tested version, checks a new one before an update and rolls back |
+
+## Review a family export before sharing
+
+Run `broots privacy --sharing --terms ~/private-words.txt story.txt book.html`.
+Keep the private list outside the files you share, with one name or word stem per line.
+In this sharing check, spaces within a literal phrase also match tabs, repeated spaces
+and nonbreaking spaces. A phrase can also span two adjacent lines of text, for example
+in a saved letter. A blank line separates paragraphs. Explicit `re:` patterns stay on one line.
+Use `--generic-only` if you have no list. Supply individual files in the order you want to check them.
+The report uses item numbers in that order and never quotes an input line.
+Exit 0 means no pattern matched, 1 means inspect the findings, and 2 means the check failed.
+
+This extra check looks for date-like text within the last 110 years, English birth labels with a year,
+and a few street address patterns. It includes ISO timestamps and some Spanish and Portuguese
+day-month-year forms. Dates can refer to deceased people or archive events.
+The check also recognizes renamed files starting with a GEDCOM header, an HTML doctype
+or an opening HTML tag. Keep the usual extension for fragments without a header.
+For UTF-8 GEDCOM exports (`.ged` or `.gedcom`) with continuation lines, the check
+also reads reconstructed fields. A field finding has no single line number.
+For HTML with an .html or .htm extension it also checks decoded entities and joins inline text.
+It flags private broots books and recent years in birth claims marked by the translated book
+generator, regardless of the label language. Older translations may lack these markers.
+The reported line can be the start of the enclosing block. A finding may appear at both locations.
+Use UTF-8 text. Review PDFs, photos, metadata, names, consent and other languages yourself.
+A clean report cannot establish that a file is safe to share. The default Git check is unchanged.
+
+### Check names in a local family record
+
+From the family folder, run
+`python3 run.py privacy --sharing --family . story.html`.
+An agent can run this for the person. The command builds a temporary name list
+from available local sources. A tree alone or a person table alone is enough.
+
+- People and "written as" fields in family.md.
+- Names and variants in person-register.csv in the folder, case/ or tree/.
+- Names in people.csv and name facts in facts.csv in the folder or tree/.
+- Nicknames, surname parts and alternate scripts in imported NAME details.
+  This includes GEDCOM 7 name translations and their surname prefixes.
+  Place translations do not add names to the list.
+- Person and identity labels, names and variants from notebook.json in the
+  folder, case/ or tree/ when the notebook reader is installed. A notebook
+  without a working reader stops the check, even if other sources are valid.
+
+For imported trees, point `--family` at the folder containing the tree.
+A notebook converted from summary tables alone can lack alternate names
+that are still present in the tree.
+
+It reads the current record on every run. It writes no list, sends nothing and prints
+no names. Missing, empty or invalid records need attention before sharing.
+It checks individual words, including those of deceased people. Short or
+common names can trigger many warnings. It can miss spelling variations and
+names found only in raw GEDCOM, nested annotations, scans or other folders. Add `--terms` for other private
+words. Do not send the record to an agent just to run the local check.

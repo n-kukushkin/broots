@@ -26,6 +26,10 @@ ALLOWED_EMAIL = re.compile(r"(?:noreply@anthropic\.com|git@github\.com|[^@]+@use
 TIME_ZONE = re.compile(r"^(?:(?:author|committer|tagger) .*|Date: .*) (?!\+0000)[+-]\d{4}\r?$", re.M)
 
 
+FULL_DATE = re.compile(r"\b\d{1,2}(?:st|nd|rd|th)?[\s.,/-]+(?:of )?[^\W\d_]{3,}[\s.,/-]+\d{4}\b|\b[^\W\d_]{3,}[\s.,/-]+\d{1,2}(?:st|nd|rd|th)?[\s.,/-]+\d{4}\b"
+                       r"|\b\d{4}[\s.,/-]+(?:[^\W\d_]{3,}|\d{1,2})[\s.,/-]+\d{1,2}\b|\b\d{1,2}[\s./-]+\d{1,2}[\s./-]+\d{4}\b", re.I)
+
+
 class PrivacyError(Exception):
     pass
 
@@ -41,14 +45,38 @@ def normal(text):
     return text.replace("\u0451", "\u0435").replace("\u0401", "\u0415")
 
 
-def load_terms(path):
-    lines = [line.strip() for line in Path(path).read_text(encoding="utf-8").splitlines()]
+class SharingPhrase:
+    """Only literal phrases can cross a line in a sharing check."""
+
+    def __init__(self, pattern):
+        self.search = re.compile(pattern, re.I).search
+        # Overlapping starts matter if a word is repeated at the fold.
+        self.starts = re.compile(f"(?=({pattern}))", re.I)
+
+    def crosses(self, pair, boundary):
+        return any(m.start(1) < boundary < m.end(1) for m in self.starts.finditer(pair))
+
+
+def load_terms(path, *, sharing=False):
+    lines = [line.strip() for line in Path(path).read_text(encoding="utf-8-sig").splitlines()]
     terms = [line for line in lines if line and not line.startswith("#")]
     if not terms:
         raise PrivacyError("the private term list is empty")
     # A letter before the stem means another word. A digit or underscore does not: 1868_Surname.jpg
-    return [re.compile(normal(t[3:]) if t.startswith("re:") else r"(?<![^\W\d_])" + re.escape(normal(t)), re.I)
-            for t in terms]
+    def pattern(term):
+        if term.startswith("re:"):
+            return normal(term[3:])
+        literal = normal(term)
+        escaped = r"\s+".join(map(re.escape, re.split(r"\s+", literal))) if sharing else re.escape(literal)
+        return r"(?<![^\W\d_])" + escaped
+
+    def compile_term(term):
+        expression = pattern(term)
+        if sharing and not term.startswith("re:") and re.search(r"\s", normal(term)):
+            return SharingPhrase(expression)
+        return re.compile(expression, re.I)
+
+    return [compile_term(term) for term in terms]
 
 
 def masked(name, terms):
@@ -168,13 +196,31 @@ def main(argv=None):
     parser.add_argument("--terms", default=os.environ.get("BROOTS_PRIVATE_TERMS"))
     parser.add_argument("--generic-only", action="store_true", help="for public CI, where no private list exists")
     parser.add_argument("--no-history", action="store_true", help="skip earlier commits, authors and messages")
+    parser.add_argument("--sharing", action="store_true", help="review individual family texts or HTML exports before sharing")
+    parser.add_argument("--family", type=Path, help="with --sharing, also check names from local records, tables and imported trees")
     args = parser.parse_args(argv)
-    if not args.terms and not args.generic_only:
+    if args.family and (not args.sharing or args.generic_only):
+        print("error: --family requires --sharing without --generic-only", file=sys.stderr)
+        return 2
+    if args.sharing and not args.paths:
+        print("error: --sharing needs individual files", file=sys.stderr)
+        return 2
+    if not args.terms and not args.generic_only and not args.family:
         print("error: set BROOTS_PRIVATE_TERMS or pass --terms (or --generic-only)", file=sys.stderr)
         return 2
     try:
-        terms = load_terms(args.terms) if args.terms else []
-        if args.paths:
+        terms = load_terms(args.terms, sharing=args.sharing) if args.terms else []
+        if args.sharing:
+            from .sharing import FamilyNames, review
+            if args.family:
+                terms.append(FamilyNames(args.family.expanduser()))
+            checked, findings = len(args.paths), []
+            for index, name in enumerate(args.paths, 1):
+                path = Path(name)
+                if args.terms and path.samefile(args.terms):
+                    raise PrivacyError("private list included")
+                findings.extend(f"item {index}: {label}" for label in review(path, terms))
+        elif args.paths:
             files = [path for name in args.paths for path in below(Path(name))]
             if args.terms and Path(args.terms).resolve() in [path.resolve() for path in files]:
                 raise PrivacyError("the private term list is among the files; move it out")
@@ -191,6 +237,9 @@ def main(argv=None):
         if not checked:
             raise PrivacyError("no file was checked. Git may ignore them all, as in a family folder: name the files or the folder")
     except (OSError, ValueError, re.error, PrivacyError) as error:
+        if args.sharing:
+            print("error: check the private list and input files, review incomplete", file=sys.stderr)
+            return 2
         print(f"error: {error}", file=sys.stderr)
         return 2
     print("\n".join(findings + [f"checked {checked} items, {len(findings)} findings"]))

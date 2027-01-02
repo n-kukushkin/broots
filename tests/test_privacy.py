@@ -130,6 +130,14 @@ class PrivacyTests(unittest.TestCase):
             self.assertEqual(privacy.main(["--terms", str(self.terms), "--root", str(self.root), "--no-history"]), 2)
         self.assertIn("no file was checked", err.getvalue())
 
+    def test_utf8_signature_does_not_hide_a_pattern_or_turn_a_comment_into_a_term(self):
+        self.terms.write_text("re:Sample(ton|ville)\n", encoding="utf-8-sig")
+        code, report = self.scan("a.md", "Sampleton")
+        self.assertEqual(code, 1)
+        self.assertNotIn("Sampleton", report)
+        self.terms.write_text("# no terms yet\n", encoding="utf-8-sig")
+        self.assertEqual(self.scan("a.md", "Other")[0], 2)
+
     def test_patterns_and_a_list_with_yo_work(self):
         self.terms.write_text(cyr("~Zyornov~\nre:\\bI\\d{6}\\b\n"), encoding="utf-8")
         for text in (cyr("~Zernov~"), "I123456"):

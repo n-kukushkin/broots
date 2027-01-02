@@ -55,7 +55,7 @@ No other packages are needed. `SKILL.md` is the one skill an agent installs, `br
 - First look whether kinship or another project already does it. We pin other projects in `broots/upstream.lock.json` instead of copying them.
 - Look at a new or changed picture yourself, then write its line into `ci/reviewed-images.txt`: `python3 ci/check.py --images`.
 - **Every change asks what it does to the documents:** README, the guides for users, `SKILL.md`, architecture, roadmap, changelog, demonstrations, the texts for the catalogues. Change them in the same pull request, or write in its line `Documentation:` why nothing needs it. Say what works today, what is little tried and what is planned, each in its own place.
-- Do not type numbers that the program knows: versions, tests, commands, countries. Write `<!--tests-->500<!--/-->` and run `python3 ci/facts.py --write`; the names are in that file.
+- Do not type numbers that the program knows: versions, tests, commands, countries. Write `<!--tests-->550<!--/-->` and run `python3 ci/facts.py --write`; the names are in that file.
 - State what you tested and what you did not.
 
 Keep a list of your own private terms outside the repository, one on each line, and check before you commit: `python3 run.py privacy --terms /path/outside/terms.txt`. Your commits show your name, e-mail address and time zone. To hide them use the `noreply` address GitHub gives you and `TZ=UTC git commit`; the check before a push then looks after both.

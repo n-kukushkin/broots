@@ -107,7 +107,7 @@ It can write [a module about its country](docs/MODULES.md), check an archive gui
 
 **You know an archive, a country, an old script?** [You need not program](CONTRIBUTING.md). Tell us in [Discussions](https://github.com/n-kukushkin/broots/discussions), or report a mistake in [Issues](https://github.com/n-kukushkin/broots/issues/new/choose).
 
-**Developers:** Python 3.9, standard library only, no build step, more than <!--tests-->500<!--/--> tests. Start with [AGENTS.md](AGENTS.md), then [architecture](docs/ARCHITECTURE.md), [data model](docs/DATA_MODEL.md) and [commands](docs/COMMANDS.md).
+**Developers:** Python 3.9, standard library only, no build step, at least <!--tests-->550<!--/--> tests. Start with [AGENTS.md](AGENTS.md), then [architecture](docs/ARCHITECTURE.md), [data model](docs/DATA_MODEL.md) and [commands](docs/COMMANDS.md).
 
 ## For the AI agent reading this
 

@@ -17,6 +17,17 @@ duplicate IDs within a kind, malformed rows and lossy exports stop the rehearsal
 Limits are 64 MiB per input table and 256 MiB per notebook. If a disk write fails,
 discard the incomplete destination and choose a fresh one. Originals stay untouched.
 
+## Check the snapshot before and after reimport
+
+Run `python3 run.py brief --notebook ~/trial-records/notebook.json` for each snapshot.
+Add `--json` to compare totals and counts by kind, including zero counts. This reads
+only the named file. It includes all states and counts repeated dependency edges.
+A question count includes answered questions. It does not measure outstanding work.
+Matching counts cannot prove that IDs, text or links are unchanged.
+
+The ordinary `brief --case`, `book` and `next` still use their existing inputs.
+Do not use a restored table folder to check for notebook-only research.
+
 ## Names from imported trees
 
 Regenerate the summary with `tree case` in a fresh folder to include alternate

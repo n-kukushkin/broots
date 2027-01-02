@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from dataclasses import replace
 from pathlib import Path
 import sqlite3
@@ -197,7 +198,7 @@ class HandoffTests(unittest.TestCase):
         other = self.root / "other.sqlite"
         for existing in (False, True):
             if existing:
-                with sqlite3.connect(other) as db:
+                with closing(sqlite3.connect(other)) as db:
                     db.execute("CREATE TABLE unrelated (id TEXT)")
                 before = other.read_bytes()
             for method, args in ((d.status, ("t",)), (d.stop, ("t", "a")),

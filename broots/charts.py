@@ -333,12 +333,15 @@ def fan(case, root, years):
             px, py = point(r, turn).split()
             shift = -(len(rows) - 1) * 7.5 + 4.5
             text = "".join(f'<text class="{kind}" y="{shift + k * 15:.1f}">{part if kind == "yr" else esc(part)}</text>' for k, (part, kind) in enumerate(rows))
-            out.append(f'<a href="#p-{esc(person)}" class="{"part open" if doubt else "part"}" style="--c:{colour}"><path d="{shape}"/>'
+            label = f"{esc(name)} {lived}".strip()
+            out.append(f'<a href="#p-{esc(person)}" class="{"part open" if doubt else "part"}" aria-label="{label}" style="--c:{colour}"><path d="{shape}"/>'
                        f'<g transform="translate({px} {py}) rotate({spin:.1f})">{text}</g></a>')
     lines = two_lines(case.name(root), 17)
-    out.append(f'<a href="#p-{esc(root)}" class="centre"><path d="M{middle - inner + 5} {size}A{inner - 5} {inner - 5} 0 0 1 {middle + inner - 5} {size}Z"/>'
+    lived = years(root)
+    label = f"{esc(case.name(root))} {lived}".strip()
+    out.append(f'<a href="#p-{esc(root)}" class="centre" aria-label="{label}"><path d="M{middle - inner + 5} {size}A{inner - 5} {inner - 5} 0 0 1 {middle + inner - 5} {size}Z"/>'
                + "".join(f'<text class="nm" x="{middle}" y="{size - 42 + 17 * i}">{esc(part)}</text>' for i, part in enumerate(lines))
-               + f'<text class="yr" x="{middle}" y="{size - 42 + 17 * len(lines)}">{years(root)}</text></a>')
+               + f'<text class="yr" x="{middle}" y="{size - 42 + 17 * len(lines)}">{lived}</text></a>')
     return f'<svg class="fan" viewBox="0 0 {2 * middle} {size + 4}">{"".join(out)}</svg>'
 
 
@@ -351,7 +354,9 @@ def fans(case, words, years, most=8):
         return ""
     pick = "".join(f'<option value="{esc(p)}">{esc(case.name(p))}</option>' for p, _ in drawn)
     chosen = f'<label class="pick screen">{words["centre"]}<select id="centre">{pick}</select></label>' if len(drawn) > 1 else ""
-    return chosen + "".join(f'<div class="scroll fanbox{"" if i else " on"}" data-fan="{esc(p)}" tabindex="0">{picture}</div>' for i, (p, picture) in enumerate(drawn))
+    return chosen + "".join(f'<div class="scroll fanbox{"" if i else " on"}" data-fan="{esc(p)}" tabindex="0" '
+                            f'role="group" aria-label="{esc(words["centre"])} {esc(case.name(p))}">{picture}</div>'
+                            for i, (p, picture) in enumerate(drawn))
 
 
 # ---- places ----

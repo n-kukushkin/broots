@@ -169,6 +169,9 @@ class Chapters:
         self.book, self.case, self.w = book, book.case, book.w
         self.all = book.case.chapters
 
+    def label(self, chapter):
+        return self.w.get("kinds", {}).get(chapter["kind"].casefold(), chapter.label)
+
     def own(self):
         """Chapters in the order of the book, without the versions that belong to another chapter."""
         return [one for one in self.all.values() if one["version of"] not in self.all]
@@ -181,7 +184,7 @@ class Chapters:
 
     def listed(self, key, value):
         """"Read more" on the page of a person or a paper."""
-        return [self.link(one) + f' <span class="soft">{esc(one.label)}</span>' for one in self.all.values() if value in one[key]]
+        return [self.link(one) + f' <span class="soft">{esc(self.label(one))}</span>' for one in self.all.values() if value in one[key]]
 
     def figure(self, aid, caption="", cls=""):
         row = self.case.artifacts.get(aid)
@@ -234,14 +237,14 @@ class Chapters:
         case, w, name = self.case, self.w, chapter.name
         first = self.all.get(chapter["version of"], chapter)
         family = [first, *self.versions(first.name)]
-        switch = "".join(f'<a href="#c-{esc(one.name)}"{" class=on" if one is chapter else ""}>{esc(one.label if one is not first else w["whole"])}</a>'
+        switch = "".join(f'<a href="#c-{esc(one.name)}"{" class=on" if one is chapter else ""}>{esc(self.label(one) if one is not first else w["whole"])}</a>'
                          for one in family) if len(family) > 1 else ""
         people = [p for p in chapter["people"] if p in case.people]
         faces = charts.portraits(case)
         heads = "".join(f'<a href="#p-{esc(p)}">' + (f'<i data-bg="{esc(faces[p])}"></i>' if p in faces else "") + f'{esc(case.name(p))}</a>' for p in people)
         picture = self.figure(chapter["picture"], cls=' class="lead"') if chapter["picture"] else ""
         out = [f'<section id="c-{esc(name)}" class="new chapter{" children" if chapter["kind"].casefold() == "children" else ""}">'
-               f'<p class="kind">{esc(chapter["part"] + " · " if chapter["part"] else "")}{esc(chapter.label)}{esc(" · " + chapter["years"] if chapter["years"] else "")}</p>'
+               f'<p class="kind">{esc(chapter["part"] + " · " if chapter["part"] else "")}{esc(self.label(chapter))}{esc(" · " + chapter["years"] if chapter["years"] else "")}</p>'
                f'<h2>{esc(chapter.title)}</h2>' + (f'<p class="lead">{self.book.text(chapter["lead"])}</p>' if chapter["lead"] else "")
                + (f'<p class="switch screen">{switch}</p>' if switch else "") + picture + f'<div class="prose">{self.body(chapter)}</div>', '<footer>']
         if people:
@@ -273,9 +276,9 @@ class Chapters:
 
     def card(self, chapter, big=False):
         picture = chapter["picture"] or next((aid for aid in chapter["sources"] if aid in self.case.pictures), "")
-        young = "".join(f' <a class="also" href="#c-{esc(one.name)}">{esc(one.label)}</a>' for one in self.versions(chapter.name))
+        young = "".join(f' <a class="also" href="#c-{esc(one.name)}">{esc(self.label(one))}</a>' for one in self.versions(chapter.name))
         return (f'<li{" class=big" if big else ""}><a class="cover" href="#c-{esc(chapter.name)}" tabindex="-1" aria-hidden="true"' + (f' data-bg="{esc(picture)}"' if picture in self.case.pictures else "") + "></a>"
-                f'<div><p class="kind">{esc(chapter.label)}{esc(" · " + chapter["years"] if chapter["years"] else "")}</p><h3>{self.link(chapter)}</h3>'
+                f'<div><p class="kind">{esc(self.label(chapter))}{esc(" · " + chapter["years"] if chapter["years"] else "")}</p><h3>{self.link(chapter)}</h3>'
                 + (f'<p>{self.book.text(chapter["lead"])}</p>' if chapter["lead"] else "") + f"{young}</div></li>")
 
     def contents(self):

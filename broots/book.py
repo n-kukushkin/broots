@@ -8,7 +8,7 @@ import tempfile
 import urllib.parse
 from pathlib import Path
 
-from . import charts, textio
+from . import book_labels, charts, textio
 from .case import OPENING, Case, is_background, is_memory
 from .chapters import Chapters, number
 from .charts import cut, esc, year_of
@@ -27,8 +27,9 @@ def case_chapters(case):
 
 
 class Book:
-    def __init__(self, case, title=None, subtitle="", reader=("", 0)):
-        self.case, self.w = case, WORDS
+    def __init__(self, case, title=None, subtitle="", reader=("", 0), labels=None):
+        self.case, self.w = case, labels["words"] if labels else WORDS
+        self.language = f'lang="{labels["lang"]}" dir="{labels["dir"]}"' if labels else 'lang="en"'
         self.title, self.subtitle, self.start = title or self.w["title"], subtitle, reader
         self.chapters = Chapters(self)
 
@@ -183,7 +184,9 @@ class Book:
         for aid in ids:
             row = case.artifacts[aid]
             kept = ", ".join(filter(None, (clean(row, "repository_or_archive"), clean(row, "archival_reference"))))
-            facts = " · ".join(filter(None, (clean(row, "source_type"), clean(row, "record_date"), clean(row, "place_as_written"))))
+            kind = clean(row, "source_type")
+            label = w.get("source_types", {}).get(kind.casefold(), kind)
+            facts = " · ".join(filter(None, (label, clean(row, "record_date"), clean(row, "place_as_written"))))
             title, picture = esc(clean(row, "source_title") or aid), case.pictures.get(aid)
             used = "".join(f'<li>{esc(clean(c, "claim_text"))} <span class="soft">{", ".join(self.person(p) for p in split_ids(clean(c, "subject_person_ids")))}</span></li>'
                            for c in case.claims.values() if aid in split_ids(clean(c, "artifact_ids")) and not is_memory(row))
@@ -242,7 +245,7 @@ class Book:
         data = json.dumps({"names": {p: case.name(p) for p in case.people}, "edges": case.edges(), "words": w["js"]},
                           ensure_ascii=False).replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
         return f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html {self.language}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">{MARK}{f'<meta name="broots-revision" content="{case.revision}">' if case.revision else ""}<title>{esc(self.title)}</title><style>{CSS}</style></head><body>
 {self.cover()}<nav><div class="in">{nav}</div></nav>
@@ -267,6 +270,8 @@ def main(argv=None):
     parser.add_argument("--family", default="family.md", help="the record of a small case (default: family.md in this folder)")
     parser.add_argument("--case-dir", help="instead of family.md: folder with person-register.csv and, if any, the other registers and stories/")
     parser.add_argument("--out", default="book.html", help="HTML file to write (default: book.html)")
+    parser.add_argument("--label-template", action="store_true", help="print the JSON to translate for this reader and exit")
+    parser.add_argument("--labels", type=Path, help="local JSON with the book language, direction and translated labels")
     parser.add_argument("--title")
     parser.add_argument("--subtitle", default="", help="a line under the title (default: the years of the book)")
     parser.add_argument("--for", dest="reader", default="", metavar="ID", help="a copy for one reader: the person of the book whom they know")
@@ -277,7 +282,12 @@ def main(argv=None):
                         help="a deceased person who shares a name with someone hidden; their name is then allowed everywhere")
     parser.add_argument("--draft", action="store_true", help="build it although the places of the folder contradict each other; the book says so on top")
     args = parser.parse_args(argv)
+    if args.label_template:
+        print(json.dumps(book_labels.template(), indent=2))
+        return 0
     try:
+        labels = book_labels.read(args.labels) if args.labels else None
+        words = labels["words"] if labels else WORDS
         home = Path(args.case_dir) if args.case_dir else Path(args.family).parent
         name = "family.md" if args.case_dir else Path(args.family).name  # a copy under another name is compared like the original
         if args.draft and args.include_living:
@@ -293,7 +303,7 @@ def main(argv=None):
         else:
             record = Record(args.family)
             with tempfile.TemporaryDirectory() as folder:
-                record.write_case(folder, born=WORDS["born"], died=WORDS["died"], lived=WORDS["lived"])
+                record.write_case(folder, born=words["born"], died=words["died"], lived=words["lived"])
                 case = Case(folder, args.include_living, args.namesake, together.alive(seen))
             case.notes += into_git(args.out, args.family) + record.notes + [f'{name}:{number} still repeats the corrected value "{wrong}"'
                                           for name, number, _, wrong in record.repeated()]
@@ -310,7 +320,7 @@ def main(argv=None):
             case.chapters = {**{name: case.chapters[name] for name in wanted}, **own}
         if seen.revision and together.revision(home, name) != seen.revision:
             raise ValueError("no book was built: somebody changed the family while it was being read. Try again")
-        write(args.out, Book(case, args.title, args.subtitle, (args.reader, STEPS.index(args.who))).html())
+        write(args.out, Book(case, args.title, args.subtitle, (args.reader, STEPS.index(args.who)), labels).html())
     except (OSError, ValueError, csv.Error) as error:
         print(f"broots book: {error}", file=sys.stderr)
         return 2

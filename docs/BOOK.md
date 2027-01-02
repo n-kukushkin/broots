@@ -30,7 +30,13 @@ How to find the story and write it, and the format of the file: [the guide for t
 
 The figures are counted from the record: a life counts only with two exact years that a document supports, a way only between places of the record and in straight lines.
 
-The headings are in English. Your own title and texts stay in the language you wrote them in.
+The agent should use the language of your conversation for the book, including navigation.
+You can ask for another language for a particular reader. Source quotations keep their original wording.
+
+For a manual build, `python3 run.py book --label-template` prints the complete English label set.
+Translate the values as described in [Book language](../broots/guides/family-book.md#book-language)
+and pass the local file with `--labels labels-fr.json`. Without a file the command uses English.
+No translation service is contacted. Existing stories, dates and register values stay as written.
 
 ## What a reader can do
 

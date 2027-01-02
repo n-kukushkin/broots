@@ -34,15 +34,24 @@ class Grant:
     packet: Packet
 
 
+def _check_ids(*keys):
+    # SQLite would match a boolean or number to an unrelated text identifier.
+    for key in keys:
+        if not isinstance(key, str) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,96}", key):
+            raise ValueError("Expected a local identifier")
+
+
 @contextmanager
-def _ledger(path):
+def _ledger(path, *, create=False):
     if not isinstance(path, Path) or not path.is_absolute():
         raise ValueError("Use a private local ledger")
-    with closing(sqlite3.connect(path, isolation_level=None)) as db:
+    mode = "rwc" if create else "rw"
+    with closing(sqlite3.connect(path.as_uri() + "?mode=" + mode, uri=True, isolation_level=None)) as db:
         db.execute("BEGIN IMMEDIATE")
-        db.execute("""CREATE TABLE IF NOT EXISTS handoffs (
-            task TEXT, attempt TEXT PRIMARY KEY, role TEXT, packet TEXT,
-            expires INTEGER, model TEXT, mark TEXT, state TEXT, answer TEXT)""")
+        if create:
+            db.execute("""CREATE TABLE IF NOT EXISTS handoffs (
+                task TEXT, attempt TEXT PRIMARY KEY, role TEXT, packet TEXT,
+                expires INTEGER, model TEXT, mark TEXT, state TEXT, answer TEXT)""")
         db.execute("UPDATE handoffs SET state='expired' WHERE state='open' AND expires<=?",
                    (int(time.time()),))
         yield db
@@ -51,9 +60,7 @@ def _ledger(path):
 
 def issue(path, task, attempt, role, question, pages, *, expires, model, clean=False):
     """Pass only the packet to the helper. Keep the grant in its coordinator callback."""
-    for key in (task, attempt, model):
-        if not isinstance(key, str) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,96}", key):
-            raise ValueError("Expected a local identifier")
+    _check_ids(task, attempt, model)
     pages = tuple(pages)
     if role not in ACTIONS or not isinstance(question, str) or not question.strip():
         raise ValueError("Expected a role and a question")
@@ -62,7 +69,7 @@ def issue(path, task, attempt, role, question, pages, *, expires, model, clean=F
     packet = Packet(role, question, pages)
     fingerprint = packet.fingerprint()
     mark = "separate, not isolated" if clean is True else "self-check"
-    with _ledger(path) as db:
+    with _ledger(path, create=True) as db:
         if type(expires) is not int or not int(time.time()) < expires < 2**63:
             raise ValueError("Expected a future expiry")
         if db.execute("""SELECT 1 FROM handoffs WHERE attempt=? OR
@@ -77,6 +84,7 @@ def submit(path, grant, action, text):
     """Seal a proposal by digest only. The coordinator keeps the original privately."""
     if not isinstance(text, str) or not text.strip():
         raise ValueError("Empty proposal")
+    _check_ids(grant.task, grant.attempt)
     packet = grant.packet
     if action != ACTIONS[packet.role]:
         raise PermissionError("Action outside this role")
@@ -93,6 +101,7 @@ def submit(path, grant, action, text):
 
 def stop(path, task, attempt):
     """Revoke this attempt only. A late stop must not cancel its successor."""
+    _check_ids(task, attempt)
     with _ledger(path) as db:
         return db.execute("""UPDATE handoffs SET state='stopped'
             WHERE task=? AND attempt=? AND state='open'""", (task, attempt)).rowcount == 1
@@ -100,6 +109,7 @@ def stop(path, task, attempt):
 
 def status(path, task):
     """Coordinator view, including incomplete attempts. No automatic retry."""
+    _check_ids(task)
     with _ledger(path) as db:
         db.row_factory = sqlite3.Row
         return [dict(row) for row in db.execute("SELECT * FROM handoffs WHERE task=? ORDER BY rowid", (task,))]
@@ -107,6 +117,7 @@ def status(path, task):
 
 def lookup(path, attempt):
     """Find a task from a budget attempt ID after restart. Return no grant or answer."""
+    _check_ids(attempt)
     if not isinstance(path, Path) or not path.is_absolute():
         raise ValueError("Use a private local ledger")
     with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:

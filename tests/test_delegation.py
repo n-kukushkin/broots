@@ -177,3 +177,33 @@ class HandoffTests(unittest.TestCase):
         self.assertFalse(self.path.exists())
         with self.assertRaises(ValueError):
             d.lookup(Path("tasks.sqlite"), "a")
+
+    def test_numeric_values_cannot_address_text_ids(self):
+        grant = self.issue("1", "1")
+        for key in (1, True):
+            with self.assertRaises(ValueError):
+                d.lookup(self.path, key)
+            with self.assertRaises(ValueError):
+                d.status(self.path, key)
+            with self.assertRaises(ValueError):
+                d.stop(self.path, "1", key)
+            with self.assertRaises(ValueError):
+                d.submit(self.path, replace(grant, task=key), "transcription", "Line")
+        self.assertEqual(d.lookup(self.path, "1")["state"], "open")
+        d.submit(self.path, grant, "transcription", "Line")
+
+    def test_only_issue_can_initialize_a_task_ledger(self):
+        grant = self.issue()
+        other = self.root / "other.sqlite"
+        for existing in (False, True):
+            if existing:
+                with sqlite3.connect(other) as db:
+                    db.execute("CREATE TABLE unrelated (id TEXT)")
+                before = other.read_bytes()
+            for method, args in ((d.status, ("t",)), (d.stop, ("t", "a")),
+                                 (d.submit, (grant, "transcription", "Line"))):
+                with self.assertRaises(sqlite3.OperationalError):
+                    method(other, *args)
+                self.assertEqual(other.exists(), existing)
+                if existing:
+                    self.assertEqual(other.read_bytes(), before)

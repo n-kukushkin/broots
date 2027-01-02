@@ -22,7 +22,9 @@ or automatic change to family records.
    role and ordered pages. Keep answers apart until both are submitted.
    Call `compare` with both grants and exact answers. Matching text alone
    proves neither correctness nor independence.
-5. Inspect `status` on restart. A submitted task cannot be submitted again.
+5. Inspect `status` on restart. Use the original string IDs, even for digits.
+   Only issuing a grant initializes the task ledger. If a recovery check fails,
+   verify the ledger path before issuing anything. A submitted task cannot be submitted again.
    Call `stop` to revoke an open attempt. After expiry or revocation, check
    permissions again and use a fresh attempt ID. Do not retry automatically.
 

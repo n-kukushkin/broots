@@ -203,14 +203,14 @@ PAGE = """
  function moves(){if(until)byId('when').textContent=until.value;only(byId('map'),mover.value,function(e){return !until||!e.dataset.year||+e.dataset.year<=+until.value})}
  function pauseMap(){
   if(clock===undefined)return;
-  clearInterval(clock);clock=undefined;play.textContent='Play'
+  clearInterval(clock);clock=undefined;play.textContent=W.play||'Play'
  }
  if(mover){mover.closest('.tools').hidden=false;mover.onchange=moves;if(until){
   until.oninput=function(){pauseMap();moves()};
   play.onclick=function(){
    if(clock!==undefined){pauseMap();return}
    if(until.value===until.max)until.value=until.min;
-   moves();play.textContent='Pause';
+   moves();play.textContent=W.pause||'Pause';
    clock=setInterval(function(){until.value=+until.value+1;moves();if(until.value===until.max)pauseMap()},90)
   }
  }}

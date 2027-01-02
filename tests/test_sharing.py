@@ -74,6 +74,22 @@ class SharingTests(unittest.TestCase):
         path.write_text("Sampleton Lodge", encoding="utf-8")
         self.assertEqual(self.run_check(path)[0], 0)
 
+    def test_literal_phrase_across_a_wrapped_letter(self):
+        path = self.folder / "reply.txt"
+        self.terms.write_text("Sampleton Lodge\nWest West", encoding="utf-8")
+        path.write_bytes(b"Reply\r\nAt Sampleton  \r\n  Lodge on file\nWest West\nWest")
+        code, report = self.run_check(path)
+        self.assertEqual(code, 1)
+        self.assertIn("line 2: private term", report)
+        self.assertIn("line 4: private term", report)
+        self.assertNotIn("Lodge", report)
+        self.assertNotIn("line 3:", report)
+        path.write_bytes(b"Sampleton\n  \nLodge\nNotSampleton\nLodge")
+        self.assertEqual(self.run_check(path)[0], 0)
+        self.terms.write_text(r"re:Sampleton\s+Lodge", encoding="utf-8")
+        path.write_bytes(b"Sampleton\nLodge")
+        self.assertEqual(self.run_check(path)[0], 0)
+
     def test_private_words_hyphenated_in_machine_text(self):
         (self.folder / "people.csv").write_text("name\nWestmere\n", encoding="utf-8")
         names = sharing.FamilyNames(self.folder)

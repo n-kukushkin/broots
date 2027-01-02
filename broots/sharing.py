@@ -6,7 +6,7 @@ import re
 import unicodedata
 from html.parser import HTMLParser
 
-from .privacy import FULL_DATE, normal, scan_text
+from .privacy import FULL_DATE, SharingPhrase, normal, scan_text
 
 
 # Family exports may contain localized dates and HTML datetime attributes.
@@ -206,9 +206,18 @@ class Blocks(HTMLParser):
 
 def signals(text, terms, year):
     yield from scan_text(text, terms)
+    phrases = [term for term in terms if isinstance(term, SharingPhrase)]
+    previous = ""
     prefix = ""
     for number, raw in enumerate(text.splitlines(), 1):
         line = normal(raw)
+        if phrases:
+            current = line.strip()
+            if previous and current:
+                pair = previous + " " + current
+                if any(term.crosses(pair, len(previous)) for term in phrases):
+                    yield number - 1, "private term"
+            previous = current
         # OCR preserves printed line breaks. Check the two adjacent fragments
         # as one word, without joining separate paragraphs or changing the file.
         if prefix:

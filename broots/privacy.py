@@ -45,6 +45,18 @@ def normal(text):
     return text.replace("\u0451", "\u0435").replace("\u0401", "\u0415")
 
 
+class SharingPhrase:
+    """Only literal phrases can cross a line in a sharing check."""
+
+    def __init__(self, pattern):
+        self.search = re.compile(pattern, re.I).search
+        # Overlapping starts matter if a word is repeated at the fold.
+        self.starts = re.compile(f"(?=({pattern}))", re.I)
+
+    def crosses(self, pair, boundary):
+        return any(m.start(1) < boundary < m.end(1) for m in self.starts.finditer(pair))
+
+
 def load_terms(path, *, sharing=False):
     lines = [line.strip() for line in Path(path).read_text(encoding="utf-8-sig").splitlines()]
     terms = [line for line in lines if line and not line.startswith("#")]
@@ -58,7 +70,13 @@ def load_terms(path, *, sharing=False):
         escaped = r"\s+".join(map(re.escape, re.split(r"\s+", literal))) if sharing else re.escape(literal)
         return r"(?<![^\W\d_])" + escaped
 
-    return [re.compile(pattern(term), re.I) for term in terms]
+    def compile_term(term):
+        expression = pattern(term)
+        if sharing and not term.startswith("re:") and re.search(r"\s", normal(term)):
+            return SharingPhrase(expression)
+        return re.compile(expression, re.I)
+
+    return [compile_term(term) for term in terms]
 
 
 def masked(name, terms):

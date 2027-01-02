@@ -71,7 +71,8 @@ What each part is allowed to do: `request`, `tree`, `case`, `book`, `start`, `up
 Run `broots privacy --sharing --terms ~/private-words.txt story.txt book.html`.
 Keep the private list outside the files you share, with one name or word stem per line.
 In this sharing check, spaces within a literal phrase also match tabs, repeated spaces
-and nonbreaking spaces on a line. Explicit `re:` patterns keep their spacing.
+and nonbreaking spaces. A phrase can also span two adjacent lines of text, for example
+in a saved letter. A blank line separates paragraphs. Explicit `re:` patterns stay on one line.
 Use `--generic-only` if you have no list. Supply individual files in the order you want to check them.
 The report uses item numbers in that order and never quotes an input line.
 Exit 0 means no pattern matched, 1 means inspect the findings, and 2 means the check failed.

@@ -11,7 +11,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from .evidence import CORROBORATED, SAFE_ID, SUPPORTED, Tie, circle, clean, read_rows, relations, split_ids, ties
+from .evidence import CORROBORATED, SUPPORTED, circle, read_rows, relations, ties
 
 
 def load_links(case_dir):
@@ -21,20 +21,10 @@ def load_links(case_dir):
 
 
 def notebook_ties(path):
-    """Use the same evidence rules with no CSV projection or sibling files."""
     from .migrate import read_notebook
+    from .notebook_kin import statements
 
-    for record in read_notebook(path)["records"]:
-        if record["kind"] != "relationship":
-            continue
-        key, fields = record["id"], record["fields"]
-        if not SAFE_ID.fullmatch(key):
-            raise ValueError("Invalid relationship identifier for impact")
-        yield Tie(key, clean(fields, "kind").casefold(), clean(fields, "from"), clean(fields, "to"),
-                  role=clean(fields, "role").casefold(), status=clean(fields, "state").casefold() or "unassessed",
-                  sources=tuple(split_ids(clean(fields, "supports"))),
-                  against=tuple(split_ids(clean(fields, "challenges"))), why=clean(fields, "reason"),
-                  alternatives=tuple(split_ids(clean(fields, "alternatives"))))
+    return statements(read_notebook(path))
 
 
 def parent_links(statements):

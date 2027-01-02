@@ -28,6 +28,14 @@ Matching counts cannot prove that IDs, text or links are unchanged.
 The ordinary `brief --case`, `book` and `next` still use their existing inputs.
 Do not use a restored table folder to check for notebook-only research.
 
+## Read kinship from the snapshot
+
+Run `python3 run.py kin P-0001 --notebook ~/trial-records/notebook.json --json`.
+Omit the person ID to start with the first person. Only people and relationship
+statements in this file contribute to the answer. The command does not compare
+other files, merge identities or treat a question as a link. Keep this report
+private as it can name living people. It is not a publication check.
+
 ## Check which parent links matter
 
 Run `python3 run.py impact --notebook ~/trial-records/notebook.json --root P-0001 --json`

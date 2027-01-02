@@ -287,10 +287,13 @@ def review(path, terms):
         yield "empty or unsupported file, review by hand"
         return
     found = set(signals(text, terms, year))
-    if path.suffix.lower() in (".ged", ".gedcom") and re.search(r"(?:^|[\r\n])[ \t]*\d{1,3}[ \t]+CON[CT]\b", text):
+    # Book output paths are user-selected. A saved export can also be renamed.
+    suffix = path.suffix.lower()
+    is_tree = suffix in (".ged", ".gedcom") or re.match(r"^\ufeff?0[ \t]+HEAD(?:\s|$)", text)
+    if is_tree and re.search(r"(?:^|[\r\n])[ \t]*\d{1,3}[ \t]+CON[CT]\b", text):
         # Raw lines remain useful for location, but CONC can split even a surname.
         yield from gedcom_signals(body, terms, year)
-    if path.suffix.lower() in (".htm", ".html"):
+    if suffix in (".htm", ".html") or re.match(r"^\ufeff?\s*<(?:!doctype\s+html|html)(?:\s|>)", text, re.I):
         found.update(signals(html.unescape(text), terms, year))
         parser = Blocks()
         try:

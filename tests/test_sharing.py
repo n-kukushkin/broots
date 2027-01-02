@@ -47,6 +47,19 @@ class SharingTests(unittest.TestCase):
             path.write_text(page, encoding="utf-8")
             self.assertEqual(self.run_check(path)[0], 0)
 
+    def test_exports_without_the_usual_extension(self):
+        book = self.folder / "edition"
+        book.write_text('\ufeff<!DOCTYPE html>\n<html><meta name="generator" content="broots book">'
+                        '<p class="warn">Private copy</p></html>', encoding="utf-8")
+        tree = self.folder / "tree.txt"
+        tree.write_bytes(b"0 HEAD\r\n1 CHAR UTF-8\r\n0 @I1@ INDI\r\n1 NOTE Sample\r\n2 CONC ton\r\n0 TRLR\r\n")
+        code, report = self.run_check(book, tree)
+        self.assertEqual(code, 1)
+        self.assertIn("item 1: private book", report)
+        self.assertIn("item 2: GEDCOM field: private term", report)
+        tree.write_text("Example of a tree\n0 HEAD\n1 NOTE Sample\n2 CONC ton", encoding="utf-8")
+        self.assertEqual(self.run_check(tree)[0], 0)
+
     def test_translated_birth_claim(self):
         path = self.folder / "edition.html"
         path.write_text('<li data-claim="Label: 2015" data-broots-event="birth"></li>\n'

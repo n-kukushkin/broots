@@ -197,7 +197,7 @@ def commit(folder, files, base, why, actor="", key=""):
 
 def tried(folder, files):
     """The new files must be readable before they replace the old ones."""
-    from .evidence import read_rows
+    from . import csv_adapter
     from .family import Record
     from .research import REGISTERS, from_tables
     with tempfile.TemporaryDirectory() as place:
@@ -212,4 +212,4 @@ def tried(folder, files):
             if errors:
                 raise ValueError("nothing was written: the new family.md has mistakes\n  " + "\n  ".join(errors[:10]))
         if any(name in REGISTERS for name in files):
-            from_tables({name: read_rows(place / name, key, name == "person-register.csv") for name, key in REGISTERS.items()}, place)
+            from_tables(csv_adapter.read_tables(place), place)

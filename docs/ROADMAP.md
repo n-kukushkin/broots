@@ -38,7 +38,7 @@ A version says what belongs together. A finished part does not wait for the othe
 
 ## A model of our own
 
-The tables of `broots/registers` follow the templates of [kinship](../README.md#relation-to-kinship): three have the same columns, two one more. They have no place for a disagreement, an open question, a paper one still expects or a conclusion, and one status must say both how sure a kinship is and whether the person in the paper is the same person. In 0.14.0, in small steps:
+The compatibility tables in the [CSV adapter](../broots/csv_adapter.py) follow the [kinship](../README.md#relation-to-kinship) interchange format. They have no place for a disagreement, an open question, a paper one still expects or a conclusion, and one status must say both how sure a kinship is and whether the person in the paper is the same person. In 0.14.0, in small steps:
 
 1. broots gets its own names and records for people, links, statements, events, sources, searches, and for all that is missing above. Programs know only these.
 2. Everything that knows a column of kinship moves into one adapter: it reads a kinship case and writes one, and says what does not fit.

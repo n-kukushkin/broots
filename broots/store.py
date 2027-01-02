@@ -27,10 +27,11 @@ from pathlib import Path
 
 from . import commits, inquiry, textio, together
 from .coverage import outcome
-from .evidence import clean, read_rows, split_ids, standing, status_of
+from .evidence import clean, split_ids, standing, status_of
 from .family import Record
 from .names import name_words
-from .research import REGISTERS, from_tables, from_tree
+from . import csv_adapter
+from .research import from_tables, from_tree
 from .tree import Tree, unpack
 
 TOKENS = "tokenize = \"unicode61 remove_diacritics 2\""  # where a word begins and ends
@@ -457,7 +458,7 @@ class Store:
         self.registers(place, record.tables())
 
     def read_the_registers(self, place, data):
-        self.registers(place, {name: read_rows(self.folder / name, key, name == "person-register.csv") for name, key in REGISTERS.items()})
+        self.registers(place, csv_adapter.read_tables(self.folder))
 
     def registers(self, place, tables):
         case = from_tables(tables, self.folder)

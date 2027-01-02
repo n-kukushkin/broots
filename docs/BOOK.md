@@ -94,7 +94,7 @@ From `family.md` the program makes the tables below by itself, in a temporary fo
 | `stories/NAME.md` | no | A chapter, if it has a title, a line `- kind:` and a line `---` |
 | `stories/ID.md` | no | The short text on that person's page. Headings, paragraphs, lists, *emphasis* and Markdown links whose address is a person or document number, such as `P-0001` |
 
-The columns are listed in `broots/contracts/kinship.json`, those of the place and event registers in `broots/registers`. The program never changes these files.
+The legacy table columns are defined by the [CSV adapter](../broots/csv_adapter.py). The book reads those tables without changing them.
 
 ### Why the drawings are our own
 

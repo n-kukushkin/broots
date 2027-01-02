@@ -8,8 +8,9 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import csv_adapter
 from . import commits, dates
-from .evidence import NON_BIOLOGICAL, Tie, clean, read_rows, relations, split_ids, standing, status_of, ties
+from .evidence import NON_BIOLOGICAL, Tie, clean, relations, split_ids, standing, status_of, ties
 from .family import Record, date_of
 from .tree import Tree, node_of, tells_death
 
@@ -176,14 +177,13 @@ def from_tree(tree, place):
     return case.index()
 
 
-REGISTERS = {"person-register.csv": "person_id", "claims-register.csv": "claim_id", "event-register.csv": "event_id", "place-register.csv": "place_id",
-             "relationship-register.csv": "relationship_id", "artifact-register.csv": "artifact_id", "search-log.csv": "search_id"}
+REGISTERS = csv_adapter.identifiers()
 
 
 def open_registers(folder):
     """The registers of a folder, whatever else lies there."""
     folder = Path(folder)
-    return from_tables({name: read_rows(folder / name, key, name == "person-register.csv") for name, key in REGISTERS.items()}, folder)
+    return from_tables(csv_adapter.read_tables(folder), folder)
 
 
 def open_case(place="."):

@@ -9,7 +9,7 @@ broots is under the [Apache License 2.0](LICENSE). It needs nothing but Python i
 
 Both licenses allow this use together with Apache 2.0. The projects keep their own licenses in the cache folder; broots does not pass them on.
 
-On 29 December 2026 we compared all texts and programs here with kinship 1.91.0, nine words at a time. Only the column names of the tables in `broots/registers` agree, besides ordinary lines of Python. Because the tables follow the templates of kinship, its notice stands here:
+The [CSV adapter](broots/csv_adapter.py) retains column names and order for reading and writing existing kinship and broots cases. The native notebook is separate. The following notice applies to the adapted table layouts:
 
 > MIT License
 >

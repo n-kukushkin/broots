@@ -23,6 +23,41 @@ class ImpactTests(unittest.TestCase):
             code = impact.main(list(args))
         return code, out.getvalue(), err.getvalue()
 
+    def test_notebook_impact_matches_tables_with_native_research(self):
+        from broots import migrate
+
+        root = Path(self.case([]))
+        source = Path(__file__).resolve().parents[1] / "examples" / "gavrilov"
+        migrate.convert(source, root / "trial")
+        path = root / "trial" / "notebook.json"
+        book = migrate.read_notebook(path)
+        book["records"].append(dict(kind="question", id="Q", fields=dict(text="Private question", state="open")))
+        book["adapters"] = {}
+        before = json.dumps(book).encode()
+        path.write_bytes(before)
+        for flags in ([], ["--strict-status"], ["--link", "R-0001"], ["--link", "R-0001", "--link", "R-0002"]):
+            args = ["--root", "P-0001", "--json"] + flags
+            expected = self.run_main("--case-dir", str(source), *args)
+            self.assertEqual(expected[0], 0)
+            self.assertEqual(self.run_main("--notebook", str(path), *args), expected)
+        self.assertEqual(before, path.read_bytes())
+
+    def test_native_challenges_and_non_biological_roles(self):
+        from broots import notebook
+
+        path = Path(self.case([])) / "notebook.json"
+        book = notebook.blank()
+        for key, parent, role in (("R1", "B", ""), ("R2", "C", "adoptive")):
+            fields = {"from": parent, "to": "A", "kind": "parent-of", "role": role,
+                      "state": "corroborated", "challenges": "D1; D2"}
+            book["records"].append(dict(kind="relationship", id=key, fields=fields))
+        path.write_text(json.dumps(book), encoding="utf-8")
+        code, out, err = self.run_main("--notebook", str(path), "--root", "A", "--json")
+        self.assertEqual(code, 0)
+        row, = json.loads(out)
+        self.assertEqual((row["standing"], row["against"]), ("disputed", ["D1", "D2"]))
+        self.assertIn("R2: left out as adoptive", err)
+
     CHAIN = ["R-1,P-2,parent-of,P-1,biological-or-legal-as-recorded,corroborated",
              "R-2,P-3,parent-of,P-2,biological,hypothesis",
              "R-3,P-4,parent-of,P-3,biological,corroborated",

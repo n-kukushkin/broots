@@ -5,12 +5,12 @@ import json
 import sys
 from pathlib import Path
 
+from . import csv_adapter
 from . import __version__, textio
 from .family import Record, into_git
 
 PACKAGE = Path(__file__).resolve().parent
 GUIDES = PACKAGE / "guides"
-REGISTERS = PACKAGE / "registers"
 OWN = ".broots/"
 INSTALLED = OWN + "installed.json"
 # A family folder may later be put under git. Nothing in it should leave by accident.
@@ -175,7 +175,7 @@ def case(argv=None):
                 print(f"note: {note}", file=sys.stderr)
             folder = args.folder
         else:
-            folder = write_new(args.folder, {path.name: path.read_text(encoding="utf-8") for path in sorted(REGISTERS.glob("*.csv"))}, True)
+            folder = write_new(args.folder, csv_adapter.templates(), True)
     except (OSError, ValueError) as error:
         return failed("case", error)
     print(f"Ready: {folder}")

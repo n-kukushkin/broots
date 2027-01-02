@@ -1,6 +1,6 @@
 """Where the research stands, on one page: enough to go on without reading the whole record again.
 
-    broots brief [--case FOLDER] [--json]
+    broots brief [--case FOLDER | --notebook FILE] [--json]
 
 Everything here is worked out from the files each time; nothing is stored. It says what it leaves out and where that lies.
 """
@@ -116,13 +116,38 @@ def shown(data):
                             "Not here: the cards, sources and searches themselves. One person: store person P-2. Words: store search \"...\". Before you change a card, read it in family.md."])
 
 
+def notebook_counts(path):
+    """Count a single trial snapshot, without projecting native research onto tables."""
+    from .migrate import read_notebook
+    from .notebook import REQUIRED
+
+    book = read_notebook(path)
+    counts = dict.fromkeys(REQUIRED, 0)
+    for record in book["records"]:
+        counts[record["kind"]] += 1
+    return {"format": book["format"], "records": len(book["records"]), "by_kind": counts,
+            "dependencies": len(book["dependencies"])}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="broots brief", description="Where the research stands, on one page.")
-    parser.add_argument("--case", default=".")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--case")
+    source.add_argument("--notebook", type=Path, help="count records and dependencies in one trial notebook only")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:
-        data = brief(args.case)
+        if args.notebook is not None:
+            counts = notebook_counts(args.notebook)
+            if args.json:
+                print(json.dumps(counts, indent=2))
+            else:
+                print(f"Trial notebook only. {counts['records']} records, {counts['dependencies']} dependencies.")
+                print("All states included. Other family files were not read.")
+                for kind, count in counts["by_kind"].items():
+                    print(f"{kind}: {count}")
+            return 0
+        data = brief("." if args.case is None else args.case)
     except (OSError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

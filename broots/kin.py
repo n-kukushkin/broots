@@ -194,11 +194,17 @@ def shown(data):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="broots kin", description="Show who is who to one person, and who is not connected to anybody.")
     parser.add_argument("person", nargs="?", help="ID of the person who tells, for example P-1 (default: the first in the record)")
-    parser.add_argument("--case", default=".", help="family folder, its family.md, tables or a tree (default: this folder)")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--notebook", help="read only the people and relationships in this trial notebook")
+    source.add_argument("--case", help="family folder, its family.md, tables or a tree (default: this folder)")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:
-        case, person, note = for_person(args.case, args.person)
+        if args.notebook is not None:
+            from . import notebook_kin
+            case, person, note = notebook_kin.for_person(args.notebook, args.person)
+        else:
+            case, person, note = for_person("." if args.case is None else args.case, args.person)
         data = Kin(case, person).as_data()
         if note:
             print(note, file=sys.stderr)

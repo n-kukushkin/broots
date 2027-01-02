@@ -19,6 +19,8 @@ chapter kinds, warnings, accessibility labels and relationship phrases. Keep key
 and trailing spaces before names or counts. Use plain text without double quotes, angle brackets
 or ampersands. Do not put family data in labels. Reuse a checked file for the same language.
 Build with `python3 run.py book --labels labels-fr.json --out book-fr.html` using the actual language.
+Pass the same labels on every rebuild, including the examples below. Use a different output
+file for each language. The program refuses to replace a book in another language.
 If a label is missing, repair it from the current template. Never silently switch to English.
 Check the rendered contents, a person, a source, a chart and the privacy warnings in the reader's language.
 The program formats the text you supply. It cannot translate the record for you.

@@ -38,6 +38,14 @@ class BookLabelsTest(unittest.TestCase):
         for item in ('<html lang="ar" dir="rtl">', "My edition", 'aria-label="Our tree"',
                      "Birth recorded:", "Keep at home", "Young readers", "Your page", "Record sheet"):
             self.assertIn(item, page)
+        self.assertEqual(self.build("--labels", str(self.labels)), 0)
+        before = self.out.read_bytes()
+        self.assertEqual(self.build(), 2)
+        self.data.update(lang="fr", dir="ltr")
+        self.labels.write_text(json.dumps(self.data), encoding="utf-8")
+        self.assertEqual(self.build("--labels", str(self.labels)), 2)
+        self.assertEqual(before, self.out.read_bytes())
+        self.out = self.out.with_name("default.html")
         self.assertEqual(self.build(), 0)
         page = self.out.read_text(encoding="utf-8")
         self.assertIn('<html lang="en">', page)

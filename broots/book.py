@@ -260,8 +260,15 @@ STEPS = ["self", "child", "grandchild", "great-grandchild"]
 def write(path, text):
     """Replace only an earlier book, never another file."""
     path = Path(path)
-    if path.exists() and MARK not in path.read_text(encoding="utf-8", errors="replace"):
-        raise ValueError(f"{path} exists and is not a broots book; nothing was changed")
+    if path.exists():
+        previous = path.read_text(encoding="utf-8", errors="replace")
+        if MARK not in previous:
+            raise ValueError(f"{path} exists and is not a broots book; nothing was changed")
+        # A plain rebuild uses English. Keep it from replacing a translated edition.
+        language = re.compile(r'<html lang="([^"]+)"')
+        old, new = language.search(previous), language.search(text)
+        if old and new and old[1].lower() != new[1].lower():
+            raise ValueError("This book uses another language. Supply its --labels or choose a different --out")
     textio.replace(path, text)
 
 

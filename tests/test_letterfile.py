@@ -47,6 +47,27 @@ class LetterTest(unittest.TestCase):
         self.assertEqual(letter["hidden"], ["Order", "other"])
         self.assertIn("Question", letter["quoted"])
 
+    def test_hidden_image_alt_is_not_an_answer(self):
+        msg = EmailMessage()
+        msg.set_content('<img hidden alt="Volume 3"><img aria-hidden="TRUE" alt="Volume 4">'
+                        '<img style="display:none" alt="Volume 5"/>', subtype="html")
+        self.path.write_bytes(msg.as_bytes())
+        row = letterfile.read(self.path)[0]
+        self.assertEqual(row["text"], "")
+        self.assertEqual(row["hidden"], ["Volume 3", "Volume 4", "Volume 5"])
+        self.assertEqual(row["quoted"], "")
+        self.assertIn("No readable body", row["warnings"])
+
+    def test_visible_image_after_hidden_image_keeps_its_context(self):
+        msg = EmailMessage()
+        msg.set_content('<img hidden alt="Draft"><img alt="Receipt">'
+                        '<blockquote><img alt="Request"></blockquote>', subtype="html")
+        self.path.write_bytes(msg.as_bytes())
+        row = letterfile.read(self.path)[0]
+        self.assertEqual(row["text"], "Receipt")
+        self.assertEqual(row["quoted"], "> Request")
+        self.assertEqual(row["hidden"], ["Draft"])
+
     def test_blank_plain_part_does_not_mask_html_reply(self):
         msg = EmailMessage()
         msg.set_content("   ")

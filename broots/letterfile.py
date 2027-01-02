@@ -23,7 +23,7 @@ class _Text(HTMLParser):
     def handle_starttag(self, tag, attrs):
         attributes = dict(attrs)
         style = re.sub(r"\s+", "", (attributes.get("style") or "").lower())
-        hidden = ("hidden" in attributes or attributes.get("aria-hidden") == "true"
+        hidden = ("hidden" in attributes or (attributes.get("aria-hidden") or "").strip().lower() == "true"
                   or tag in ("head", "script", "style", "template") or HIDE.search(style))
         if tag in ("br", "p", "div", "li", "tr", "blockquote"):
             self.lines.append("\n")
@@ -33,7 +33,11 @@ class _Text(HTMLParser):
         if tag not in VOID:
             self.stack.append((tag, hidden))
         if attributes.get("alt"):
-            self.handle_data(attributes["alt"])
+            # Void elements such as img never enter the ancestor stack.
+            if hidden:
+                self.handle_comment(attributes["alt"])
+            else:
+                self.handle_data(attributes["alt"])
 
     def handle_endtag(self, tag):
         for i in reversed(range(len(self.stack))):

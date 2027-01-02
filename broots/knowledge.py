@@ -222,8 +222,15 @@ def choose(module, question, most=MOST):
     for order, guide in enumerate(module.guides):
         places = [word for word in found(guide.get("places", ()), text) if word in here or not module.places]
         topics = found(guide.get("topics", ()), text)
-        if guide.get("require_both") and not (places and topics):
-            continue
+        if guide.get("require_both"):
+            if not topics:
+                continue
+            if not places:
+                # Match the name used in the question, only within eligible place groups.
+                names = set(guide["places"])
+                places = [hit for group in home_ground if names.intersection(group) for hit in found(group, text)]
+            if not places:
+                continue
         span = guide.get("years")
         if span and years and not any(span[0] <= year <= span[1] for year in years):
             continue

@@ -66,6 +66,13 @@ class KnowledgeTest(unittest.TestCase):
         self.assertTrue(knowledge.choose(module, "Kest sailor")[0])
         self.assertTrue(knowledge.choose(module, "Port Amble birth")[0])
 
+    def test_regional_guide_accepts_an_alias_but_respects_place_exclusions(self):
+        guide = dict(ISLAND["guides"][1], places=["kest"], require_both=True)
+        module = knowledge.Module(self.module, dict(ISLAND, guides=[guide]), "island")
+        selected, _ = knowledge.choose(module, "ship Kesta")
+        self.assertEqual(selected[0][2], ["kesta", "ship"])
+        self.assertFalse(knowledge.choose(module, "ship Kesta Canada Port Amble")[0])
+
     def test_a_new_module_works_without_a_change_in_broots(self):
         self.assertEqual(self.files("a sailor of Kest"), {})
         self.assertEqual(self.run_it(knowledge.manage, "check", str(self.module))[0], 0)

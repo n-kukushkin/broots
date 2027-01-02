@@ -101,7 +101,7 @@ You need no permission and no change in broots. An empty folder and three files 
 |---|---|
 | `file`, `use` | Needed. The text, and one line that tells the agent what it is for |
 | `places`, `topics`, `base` | At least one of them: open it for these places; when the question speaks of this record, event, faith, estate or trade; or for every question about the places of the module. Keep `base` guides few and short |
-| `require_both` | Set to `true` for a regional specialty. At least one of the guide's places and one of its topics must match in the question, in either order. Supply both lists and omit `base` and `anywhere`. By default either match is enough. |
+| `require_both` | Set to `true` for a regional specialty. At least one of the guide's places and one of its topics must match in the question, in either order. Any name in the same module place group counts unless that group is excluded by `unless`. Supply both lists and omit `base` and `anywhere`. By default either match is enough. |
 | `years` | `[1868, 1941]`: not when all years of the question lie outside |
 | `anywhere` | `true`: for its topics in any country |
 | `section` | Only this section: the beginning of a heading of level 2 or 3 |

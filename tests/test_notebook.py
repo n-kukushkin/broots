@@ -111,6 +111,30 @@ class NotebookTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "existing question"):
             notebook.validate(book)
 
+    def test_repeat_cannot_bind_an_old_identity_to_a_new_person(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            case = base / "case"
+            case.mkdir()
+            people = case / "person-register.csv"
+            people.write_text("person_id,preferred_label\nP1,Westmere\n", encoding="utf-8")
+            migrate.convert(case, base / "first")
+            previous = base / "first/notebook.json"
+            book = migrate.read_notebook(previous)
+            identity = dict(kind="identity", id="P2", fields=dict(person="P2", state="open"))
+            book["records"].insert(0, identity)
+            previous.write_text(json.dumps(book), encoding="utf-8")
+            original = previous.read_bytes()
+            people.write_text("person_id,preferred_label\nP1,Westmere\nP2,Northe\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "existing person"):
+                migrate.convert(case, base / "rejected", previous=previous)
+            self.assertFalse((base / "rejected").exists())
+            self.assertEqual(previous.read_bytes(), original)
+            identity["fields"]["person"] = "P1"
+            previous.write_text(json.dumps(book), encoding="utf-8")
+            migrate.convert(case, base / "next", previous=previous)
+            self.assertEqual(migrate.read_notebook(base / "next/notebook.json")["records"][0], identity)
+
     def test_repeat_preserves_native_records_and_transitive_dependencies(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)

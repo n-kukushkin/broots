@@ -33,7 +33,10 @@ A record is addressed by kind and local ID. Preserve literal values, including
 uncertainty, leading zeros and dates in the original calendar. A source assertion
 does not become a conclusion by importing it. Identity decisions, hypotheses,
 disagreements, date notes, questions, expected documents and reviews have separate
-records. An answer references an existing question and keeps the original wording,
+records. An identity must reference a person in the same notebook. If the
+person is missing, check the original identity record before repeating the
+import. A later table row with that ID cannot repair the link.
+An answer references an existing question and keeps the original wording,
 including line breaks and spaces. A decision records an outcome and a reason,
 including for a rejection. Neither is a fresh authorization to act.
 A directed dependency runs from evidence to the record it affects.

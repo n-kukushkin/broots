@@ -42,6 +42,8 @@ def validate(book):
             if not fields.get(name, "").strip():
                 raise ValueError(f"{kind} needs {name}")
     for record in book["records"]:
+        if record["kind"] == "identity" and ("person", record["fields"]["person"]) not in seen:
+            raise ValueError("An identity must refer to an existing person")
         if record["kind"] == "answer" and ("question", record["fields"]["question"]) not in seen:
             raise ValueError("An answer must refer to an existing question")
     for edge in book["dependencies"]:

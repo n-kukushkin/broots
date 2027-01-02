@@ -77,7 +77,9 @@ class Book:
             if not ids and column == "artifact_ids":
                 parts.append(w["no_source"])
         clash = self.clash(row, against) if against else ""
-        return f'<li data-claim="{esc(clean(row, "claim_text"))}">{esc(clean(row, "claim_text"))}<br><span class="soft">{". ".join(parts)}.</span>{clash}</li>'
+        # Sharing checks should not need to guess the translated birth label.
+        birth = ' data-broots-event="birth"' if self.w is not WORDS and clean(row, "claim_type").casefold() == "birth" else ""
+        return f'<li{birth} data-claim="{esc(clean(row, "claim_text"))}">{esc(clean(row, "claim_text"))}<br><span class="soft">{". ".join(parts)}.</span>{clash}</li>'
 
     def clash(self, row, against):
         """Both sides of a contradiction next to each other, and why one was preferred."""

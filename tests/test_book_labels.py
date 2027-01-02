@@ -40,6 +40,7 @@ class BookLabelsTest(unittest.TestCase):
                      "Birth recorded:", "Keep at home", "Young readers", "Your page", "Record sheet"):
             self.assertIn(item, page)
         self.assertEqual(self.build("--labels", str(self.labels)), 0)
+        self.assertIn('data-broots-event="birth" data-claim="Birth recorded:', page)
         payload = page.split('id="data">', 1)[1].split("</script>", 1)[0]
         labels = json.loads(payload)["words"]
         self.assertEqual(labels["sections"], "My edition")

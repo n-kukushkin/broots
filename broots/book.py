@@ -185,7 +185,7 @@ class Book:
             row = case.artifacts[aid]
             kept = ", ".join(filter(None, (clean(row, "repository_or_archive"), clean(row, "archival_reference"))))
             kind = clean(row, "source_type")
-            label = w.get("source_types", {}).get(kind.casefold(), kind)
+            label = book_labels.source_type(kind, w)
             facts = " · ".join(filter(None, (label, clean(row, "record_date"), clean(row, "place_as_written"))))
             title, picture = esc(clean(row, "source_title") or aid), case.pictures.get(aid)
             used = "".join(f'<li>{esc(clean(c, "claim_text"))} <span class="soft">{", ".join(self.person(p) for p in split_ids(clean(c, "subject_person_ids")))}</span></li>'

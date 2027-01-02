@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from broots import book
+from broots import book, book_labels, family
 
 FAMILY = Path(__file__).resolve().parents[1] / "examples/ancona-rosario/family.md"
 
@@ -61,3 +61,24 @@ class BookLabelsTest(unittest.TestCase):
             self.labels.write_text(json.dumps(dict(self.data, **changes)), encoding="utf-8")
             self.assertEqual(self.build("--labels", str(self.labels)), 2)
             self.assertEqual(before, self.out.read_bytes())
+
+    def test_source_kinds_and_notes(self):
+        words = self.data["words"]
+        labels = words["source_types"]
+        self.assertEqual(set(labels) | set(book_labels.ALIASES), family.KINDS | {"not stated"})
+        labels.update({"index": "Finding aid", "photograph": "Picture", "first-hand memory": "Witness",
+                       "not stated": "Unknown kind"})
+        for kind, expected in (("INDEX (card 2)", "Finding aid (card 2)"), ("photo", "Picture"),
+                               ("first hand memory", "Witness"), ("not stated", "Unknown kind"),
+                               ("Custom collection", "Custom collection")):
+            self.assertEqual(book_labels.source_type(kind, words), expected)
+            self.assertEqual(book_labels.source_type(kind, {}), kind)
+
+    def test_older_translation_needs_only_the_source_types_it_shows(self):
+        for key in ("index", "not stated"):
+            del self.data["words"]["source_types"][key]
+        self.labels.write_text(json.dumps(self.data), encoding="utf-8")
+        words = book_labels.read(self.labels)["words"]
+        self.assertEqual(book_labels.source_type("photo", words), "photograph")
+        with self.assertRaisesRegex(ValueError, "source_types"):
+            book_labels.source_type("index (card)", words)

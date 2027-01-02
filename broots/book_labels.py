@@ -7,7 +7,24 @@ from .look import WORDS
 from .chapters import KINDS
 
 
-SOURCE_TYPES = ("document", "first-hand memory", "memory", "background", "object", "online tree", "photograph")
+ALIASES = {"first hand memory": "first-hand memory", "photo": "photograph"}
+SOURCE_TYPES = ("document", "first-hand memory", "memory", "background", "object", "online tree", "photograph",
+                "index", "not stated")
+
+
+def source_type(kind, words):
+    labels = words.get("source_types")
+    if labels is None:
+        return kind
+    # The note in parentheses belongs to the family, even in translated editions.
+    base = re.sub(r"\s*\([^()]*\)$", "", kind)
+    key = base.casefold()
+    key = ALIASES.get(key, key)
+    if key not in SOURCE_TYPES:
+        return kind
+    if key not in labels:
+        raise ValueError(f"Add {key!r} to source_types in --labels using --label-template")
+    return labels[key] + kind[len(base):]
 
 
 def template():
@@ -49,7 +66,14 @@ def read(path):
         data = json.loads(textio.bounded(path, 256 << 10).decode("utf-8-sig"), object_pairs_hook=unique)
     except RecursionError:
         raise ValueError("Invalid book labels") from None
-    check(data, template(), "labels")
+    expected = template()
+    # Older editions need the new labels only when those sources are shown.
+    if isinstance(data, dict) and isinstance(data.get("words"), dict):
+        labels = data["words"].get("source_types")
+        for key in ("index", "not stated"):
+            if isinstance(labels, dict) and key not in labels:
+                del expected["words"]["source_types"][key]
+    check(data, expected, "labels")
     if not re.fullmatch(r"[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*", data["lang"]) or data["dir"] not in ("ltr", "rtl"):
         raise ValueError("Check the book language tag and direction")
     words = data["words"]

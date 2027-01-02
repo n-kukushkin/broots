@@ -1,6 +1,6 @@
 """What rests on a parent-child link: which ancestors drop out if the link is wrong.
 
-Reads the relationship-register.csv of a kinship case. Never writes to it.
+Reads relationships from one notebook or a case directory. Never writes to either.
 
 An ancestor is lost only when no other path leads to them. The same couple can
 enter a pedigree twice, and then one broken link does not remove them.
@@ -11,13 +11,34 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from .evidence import CORROBORATED, SUPPORTED, circle, read_rows, relations, ties
+from .evidence import CORROBORATED, SAFE_ID, SUPPORTED, Tie, circle, clean, read_rows, relations, split_ids, ties
 
 
 def load_links(case_dir):
     """({(child, parent): link}, notes): the parents by birth, or by what the record leaves open. What a link holds: evidence.relations."""
     path = Path(case_dir) / "relationship-register.csv"
-    found, notes = relations(ties(read_rows(path, "relationship_id", required=True)))
+    return parent_links(ties(read_rows(path, "relationship_id", required=True)))
+
+
+def notebook_ties(path):
+    """Use the same evidence rules with no CSV projection or sibling files."""
+    from .migrate import read_notebook
+
+    for record in read_notebook(path)["records"]:
+        if record["kind"] != "relationship":
+            continue
+        key, fields = record["id"], record["fields"]
+        if not SAFE_ID.fullmatch(key):
+            raise ValueError("Invalid relationship identifier for impact")
+        yield Tie(key, clean(fields, "kind").casefold(), clean(fields, "from"), clean(fields, "to"),
+                  role=clean(fields, "role").casefold(), status=clean(fields, "state").casefold() or "unassessed",
+                  sources=tuple(split_ids(clean(fields, "supports"))),
+                  against=tuple(split_ids(clean(fields, "challenges"))), why=clean(fields, "reason"),
+                  alternatives=tuple(split_ids(clean(fields, "alternatives"))))
+
+
+def parent_links(statements):
+    found, notes = relations(statements)
     links = {}
     for (kind, parent, child), link in found.items():
         if kind == "parent-of" and link["role"]:
@@ -110,14 +131,19 @@ def review_queue(links, root, accepted=SUPPORTED):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="broots impact", description=__doc__.splitlines()[0])
-    parser.add_argument("--case-dir", required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--case-dir")
+    source.add_argument("--notebook", type=Path, help="read relationship records from a trial notebook only")
     parser.add_argument("--root", required=True, help="person_id whose ancestors are examined")
     parser.add_argument("--link", action="append", help="relationship_id to test; repeat it to test several at once, such as both parents; without it, print the review queue")
     parser.add_argument("--strict-status", action="store_true", help="treat single-source links as open too")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:
-        links, notes = load_links(args.case_dir)
+        if args.notebook is not None:
+            links, notes = parent_links(notebook_ties(args.notebook))
+        else:
+            links, notes = load_links(args.case_dir)
     except (OSError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

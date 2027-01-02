@@ -28,6 +28,16 @@ Matching counts cannot prove that IDs, text or links are unchanged.
 The ordinary `brief --case`, `book` and `next` still use their existing inputs.
 Do not use a restored table folder to check for notebook-only research.
 
+## Check which parent links matter
+
+Run `python3 run.py impact --notebook ~/trial-records/notebook.json --root P-0001 --json`
+to rank uncertain parent links by the number of ancestors at stake. Add
+`--link R-0001` to test one link, or repeat the option for several at once.
+Use IDs from your own snapshot. The command reads only relationship records
+after validating the notebook. It does not infer parentage from hypotheses,
+questions or dependency edges. A relationship state and its contrary evidence
+are assessed by the same rules as in `impact --case-dir`. No record is changed.
+
 ## Names from imported trees
 
 Regenerate the summary with `tree case` in a fresh folder to include alternate

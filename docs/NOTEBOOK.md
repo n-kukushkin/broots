@@ -46,6 +46,18 @@ after validating the notebook. It does not infer parentage from hypotheses,
 questions or dependency edges. A relationship state and its contrary evidence
 are assessed by the same rules as in `impact --case-dir`. No record is changed.
 
+## Check which pages were read
+
+Run `python3 run.py coverage --notebook ~/trial-records/notebook.json --json`
+and optionally add `--person P-0006`. This trial reads one snapshot, even if
+there is a family record next to it. It maps people, events, places, assertions,
+relationships, documents and search activities to the existing coverage rules
+in memory. The activity scope records page ranges, gaps and illegible pages.
+The report does not resolve contradictions or use questions, date notes,
+expected documents, reviews or dependency edges. Check those separately
+before relying on a negative result. The command creates no tables and
+does not change the notebook or relax the checks on restoring a spreadsheet.
+
 ## Names from imported trees
 
 Regenerate the summary with `tree case` in a fresh folder to include alternate

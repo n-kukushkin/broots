@@ -209,3 +209,30 @@ def read_tables(folder):
     from .evidence import read_rows
     return {name: read_rows(folder / name, key, LAYOUT[name][0] == "person")
             for name, key in identifiers().items()}
+
+
+def coverage_rows(book):
+    """Build only the read model for coverage. Never use this view for export."""
+    from .evidence import SAFE_ID
+
+    layouts = {kind: (name, mapping) for name, (kind, mapping) in LAYOUT.items()}
+    tables = {name: [] for name in LAYOUT}
+    for record in book["records"]:
+        kind, key, fields = record["kind"], record["id"], record["fields"]
+        if kind not in layouts:
+            continue
+        if not SAFE_ID.fullmatch(key):
+            raise ValueError(f"Invalid {kind} identifier")
+        name, mapping = layouts[kind]
+        row = {column: key if field == "id" else fields.get(field, "")
+               for column, field in mapping.items()}
+        for field, value in fields.items():
+            if field.startswith("extra:"):
+                column = field[6:]
+                if column in mapping:
+                    raise ValueError(f"Ambiguous {kind} field")
+                row[column] = value
+        tables[name].append(row)
+    if not tables["person-register.csv"]:
+        raise ValueError("The notebook has no people")
+    return tables

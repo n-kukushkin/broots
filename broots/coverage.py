@@ -584,13 +584,25 @@ def as_data(found):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="broots coverage", description=__doc__.splitlines()[0])
-    parser.add_argument("place", nargs="?", default=".", help="family.md, a folder of registers or a folder with a tree (default: this folder)")
+    parser.add_argument("place", nargs="?", help="family.md, a folder of registers or a folder with a tree (default: this folder)")
+    parser.add_argument("--notebook", help="trial snapshot of search coverage, excluding questions and reviews")
     parser.add_argument("--person", help="only what concerns this person_id")
     parser.add_argument("--all", action="store_true", help="show every line, not the first 40 of each part")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
+    if args.notebook is not None and args.place is not None:
+        parser.error("choose a place or --notebook")
     try:
-        case = open_case(args.place)
+        if args.notebook is None:
+            case = open_case("." if args.place is None else args.place)
+        else:
+            from .csv_adapter import coverage_rows
+            from .migrate import read_notebook
+            from .research import from_tables
+
+            case = from_tables(coverage_rows(read_notebook(args.notebook)), args.notebook)
+            print("Trial search coverage only. Questions, contradictions, date notes, expected documents, "
+                  "reviews and dependency edges are not assessed.", file=sys.stderr)
         if args.person and args.person not in case.people:
             raise ValueError(f"no person {args.person}")
         found = Coverage(case, rows_of(case))

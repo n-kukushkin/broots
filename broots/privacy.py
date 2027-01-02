@@ -45,14 +45,20 @@ def normal(text):
     return text.replace("\u0451", "\u0435").replace("\u0401", "\u0415")
 
 
-def load_terms(path):
+def load_terms(path, *, sharing=False):
     lines = [line.strip() for line in Path(path).read_text(encoding="utf-8-sig").splitlines()]
     terms = [line for line in lines if line and not line.startswith("#")]
     if not terms:
         raise PrivacyError("the private term list is empty")
     # A letter before the stem means another word. A digit or underscore does not: 1868_Surname.jpg
-    return [re.compile(normal(t[3:]) if t.startswith("re:") else r"(?<![^\W\d_])" + re.escape(normal(t)), re.I)
-            for t in terms]
+    def pattern(term):
+        if term.startswith("re:"):
+            return normal(term[3:])
+        literal = normal(term)
+        escaped = r"\s+".join(map(re.escape, re.split(r"\s+", literal))) if sharing else re.escape(literal)
+        return r"(?<![^\W\d_])" + escaped
+
+    return [re.compile(pattern(term), re.I) for term in terms]
 
 
 def masked(name, terms):
@@ -185,7 +191,7 @@ def main(argv=None):
         print("error: set BROOTS_PRIVATE_TERMS or pass --terms (or --generic-only)", file=sys.stderr)
         return 2
     try:
-        terms = load_terms(args.terms) if args.terms else []
+        terms = load_terms(args.terms, sharing=args.sharing) if args.terms else []
         if args.sharing:
             from .sharing import FamilyNames, review
             if args.family:

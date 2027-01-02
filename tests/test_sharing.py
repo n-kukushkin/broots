@@ -58,6 +58,22 @@ class SharingTests(unittest.TestCase):
         path.write_text('<img alt="Born" title="2015">', encoding="utf-8")
         self.assertEqual(self.run_check(path)[0], 0)
 
+    def test_literal_phrases_in_spaced_text_and_accessible_labels(self):
+        self.terms.write_text("Sampleton  Lodge\n", encoding="utf-8")
+        for name, body in (("reading.txt", "Sampleton\t Lodge"),
+                           ("notes.txt", "Sampleton\u202fLodge"),
+                           ("map.html", '<img alt="Sampleton&nbsp;Lodge">')):
+            path = self.folder / name
+            path.write_text(body, encoding="utf-8")
+            code, report = self.run_check(path)
+            self.assertEqual(code, 1, name)
+            self.assertIn("line 1: private term", report)
+            self.assertNotIn("Lodge", report)
+            self.assertFalse(list(privacy.scan_text(body, privacy.load_terms(self.terms))))
+        self.terms.write_text("re:Sampleton  Lodge\n", encoding="utf-8")
+        path.write_text("Sampleton Lodge", encoding="utf-8")
+        self.assertEqual(self.run_check(path)[0], 0)
+
     def test_private_words_hyphenated_in_machine_text(self):
         (self.folder / "people.csv").write_text("name\nWestmere\n", encoding="utf-8")
         names = sharing.FamilyNames(self.folder)

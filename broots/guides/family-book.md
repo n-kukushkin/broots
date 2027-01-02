@@ -18,6 +18,10 @@ tag and `dir` to `ltr` or `rtl`. Translate every value under `words`, including 
 chapter kinds, warnings, accessibility labels and relationship phrases. Keep keys, empty braces
 and trailing spaces before names or counts. Use plain text without double quotes, angle brackets
 or ampersands. Do not put family data in labels. Reuse a checked file for the same language.
+Give each private edition its own file, for example `--include-living --out private-fr.html`.
+A private build can replace only a book already marked private by this version or later.
+For older private books, choose a new filename on the first rebuild.
+
 Build with `python3 run.py book --labels labels-fr.json --out book-fr.html` using the actual language.
 Pass the same labels on every rebuild, including the examples below. Use a different output
 file for each language. The program refuses to replace a book in another language.

@@ -57,6 +57,22 @@ class BookLabelsTest(unittest.TestCase):
         self.assertIn('<html lang="en">', page)
         self.assertNotIn("My edition", page)
 
+    def test_private_rebuild_requires_its_own_destination(self):
+        self.data.update(lang="es-AR")
+        self.labels.write_text(json.dumps(self.data), encoding="utf-8")
+        for args in ([], ["--labels", str(self.labels)]):
+            with self.subTest(args=args):
+                self.out = self.out.with_name("translated.html" if args else "default.html")
+                self.assertEqual(self.build(*args), 0)
+                before = self.out.read_bytes()
+                self.assertEqual(self.build(*args, "--include-living"), 2)
+                self.assertEqual(self.out.read_bytes(), before)
+                self.out = self.out.with_name("private-" + self.out.name)
+                self.assertEqual(self.build(*args, "--include-living"), 0)
+                self.assertEqual(self.build(*args, "--include-living"), 0)
+                self.assertEqual(self.build(*args), 0)
+                self.assertEqual(self.build(*args, "--include-living"), 2)
+
     def test_invalid_labels_leave_previous_book_alone(self):
         self.assertEqual(self.build(), 0)
         before = self.out.read_bytes()

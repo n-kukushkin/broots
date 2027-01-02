@@ -18,6 +18,7 @@ from .look import CSS, PAGE, SCRIPT, WORDS
 from . import together
 from .prose import inline, markdown
 
+PRIVATE = '<meta name="broots-include-living" content="yes">'
 MARK = '<meta name="generator" content="broots book">'
 
 
@@ -247,7 +248,7 @@ class Book:
         return f"""<!DOCTYPE html>
 <html {self.language}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<meta name="robots" content="noindex">{MARK}{f'<meta name="broots-revision" content="{case.revision}">' if case.revision else ""}<title>{esc(self.title)}</title><style>{CSS}</style></head><body>
+<meta name="robots" content="noindex">{MARK}{PRIVATE if case.living else ""}{f'<meta name="broots-revision" content="{case.revision}">' if case.revision else ""}<title>{esc(self.title)}</title><style>{CSS}</style></head><body>
 {self.cover()}<nav><div class="in">{nav}</div></nav>
 {f'<p class="draft">{esc(w["draft"].format(case.conflicts))}</p>' if case.conflicts else ""}<main>{"".join(body)}</main><dialog id="paper"><form method="dialog"><button>{w["close"]}</button></form><p class="asked"></p><div class="sheet"></div></dialog>
 <script type="application/json" id="data">{data}</script><script>{SCRIPT}{PAGE}</script></body></html>
@@ -264,6 +265,9 @@ def write(path, text):
         previous = path.read_text(encoding="utf-8", errors="replace")
         if MARK not in previous:
             raise ValueError(f"{path} exists and is not a broots book; nothing was changed")
+        # Older books lack the marker. Keep them intact on the first private build.
+        if MARK + PRIVATE in text and MARK + PRIVATE not in previous:
+            raise ValueError("Use a separate --out for --include-living. This book is not marked private")
         # A plain rebuild uses English. Keep it from replacing a translated edition.
         language = re.compile(r'<html lang="([^"]+)"')
         old, new = language.search(previous), language.search(text)

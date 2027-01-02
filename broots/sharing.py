@@ -240,6 +240,24 @@ def signals(text, terms, year):
             yield number, "possible street address"
 
 
+def gedcom_signals(body, terms, year):
+    """Scan reconstructed field values without joining unrelated records."""
+    from . import gedcom
+    try:
+        nodes, _ = gedcom.read(body)
+    except ValueError:
+        yield "incomplete GEDCOM scan, review by hand"
+        return
+    labels = set()
+    while nodes:
+        node = nodes.pop()
+        nodes.extend(node.kids)
+        if node.value:
+            labels.update(label for _, label in signals(node.value, terms, year))
+    for label in sorted(labels):
+        yield f"GEDCOM field: {label}"
+
+
 def review(path, terms):
     if path.is_symlink() or not path.is_file():
         yield "expected a regular file, review by hand"
@@ -256,6 +274,9 @@ def review(path, terms):
         yield "empty or unsupported file, review by hand"
         return
     found = set(signals(text, terms, year))
+    if path.suffix.lower() in (".ged", ".gedcom") and re.search(r"(?:^|[\r\n])[ \t]*\d{1,3}[ \t]+CON[CT]\b", text):
+        # Raw lines remain useful for location, but CONC can split even a surname.
+        yield from gedcom_signals(body, terms, year)
     if path.suffix.lower() in (".htm", ".html"):
         found.update(signals(html.unescape(text), terms, year))
         parser = Blocks()

@@ -303,3 +303,26 @@ class SharingTests(unittest.TestCase):
                     names = sharing.FamilyNames(self.folder)
                     self.assertEqual(list(sharing.review(story, [names])), ["line 1: private term"])
                     self.assertEqual(names.names, {plain})
+
+    def test_gedcom_writer_can_split_a_private_word(self):
+        from broots import gedcom
+        path = self.folder / "tree.GED"
+        note = gedcom.Node("NOTE", "x" * 195 + " Sampleton")
+        data = gedcom.write([gedcom.Node("HEAD"), gedcom.Node("INDI", kids=[note]), gedcom.Node("TRLR")])
+        self.assertIn(b"Samp\n2 CONC leton", data)
+        path.write_bytes(data)
+        code, report = self.run_check(path)
+        self.assertEqual(code, 1)
+        self.assertIn("GEDCOM field: private term", report)
+        self.assertEqual(path.read_bytes(), data)
+
+    def test_gedcom_fields_stay_separate(self):
+        path = self.folder / "tree.gedcom"
+        header = b"0 HEAD\r0 @I1@ INDI\r1 NOTE Sam"
+        for gap in (b"2 CONT ", b"1 NOTE Other\r2 CONC "):
+            path.write_bytes(header + b"\r" + gap + b"pleton\r0 TRLR")
+            self.assertEqual(self.run_check(path)[0], 0)
+        path.write_bytes(header + b"\r2 CONC ple\r2 CONC ton\r0 TRLR")
+        self.assertIn("GEDCOM field: private term", self.run_check(path)[1])
+        path.write_bytes(b"1 NOTE Sam\n2 CONC pleton")
+        self.assertIn("incomplete GEDCOM scan", self.run_check(path)[1])

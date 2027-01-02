@@ -80,6 +80,8 @@ Exit 0 means no pattern matched, 1 means inspect the findings, and 2 means the c
 This extra check looks for date-like text within the last 110 years, English birth labels with a year,
 and a few street address patterns. It includes ISO timestamps and some Spanish and Portuguese
 day-month-year forms. Dates can refer to deceased people or archive events.
+For UTF-8 GEDCOM exports (`.ged` or `.gedcom`) with continuation lines, the check
+also reads reconstructed fields. A field finding has no single line number.
 For HTML with an .html or .htm extension it also checks decoded entities and joins inline text.
 The reported line can be the start of the enclosing block. A finding may appear at both locations.
 Use UTF-8 text. Review PDFs, photos, metadata, names, consent and other languages yourself.

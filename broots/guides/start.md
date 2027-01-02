@@ -148,7 +148,7 @@ In `Searches` write each search only as far as it really went; the next session 
 
 ## The story
 
-23. As soon as one ancestor has two or three facts, write a short text in plain prose in `stories/P-2.md` and build a page for the browser and for printing: `python3 run.py book --title "..."` (the program's own headings are in English; the title and the story are in the person's language). Do not wait to be asked twice. When the papers hold more than a biography (a mystery, a thing that was kept, a journey, two lives that cross), write a **chapter**: a story of its own about any number of people. Read `family-book.md` before writing.
+23. As soon as one ancestor has two or three facts, write a short text in plain prose in `stories/P-2.md` and build a page for the browser and for printing: use the conversation language for the entire book unless the person chooses another. Follow "Book language" in `family-book.md` before the first build, including short biographies. Do not wait to be asked twice. When the papers hold more than a biography (a mystery, a thing that was kept, a journey, two lives that cross), write a **chapter**: a story of its own about any number of people. Read `family-book.md` before writing.
 24. When they ask what you can do, or do not know how to go on, read `what-you-can-ask.md`; it also says when to offer something they do not know about. End every reply with one next step for the person and what you will do next in this conversation. You do not work while the conversation is closed; never promise that.
 
 **Once, after the first result that means something to the person, or when they end the first session, read `feedback.md`** and ask what it was like. Never before their question is answered, and never twice.

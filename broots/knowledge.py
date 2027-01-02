@@ -22,7 +22,7 @@ MANIFEST = "broots-module.json"
 MOST = 5  # guides for one question: the rest of the context belongs to the case
 SAFE = re.compile(r"[\w][\w./-]*")  # these names are printed inside commands
 MANIFEST_WORDS = {"format", "name", "title", "about", "languages", "places", "unless", "guides", "finder", "look_for_new", "ignore"}
-GUIDE = {"file", "use", "section", "places", "topics", "years", "programs", "base", "anywhere"}
+GUIDE = {"require_both", "file", "use", "section", "places", "topics", "years", "programs", "base", "anywhere"}
 
 
 def home():
@@ -121,6 +121,11 @@ def shape(data):
             wrong.append(f"{guide['file']}: \"use\" and \"section\" are one line each")
         elif set(guide) - GUIDE:
             wrong.append(f"{guide['file']}: unknown words {sorted(set(guide) - GUIDE)}")
+        elif not isinstance(guide.get("require_both", False), bool):
+            wrong.append(f"{guide['file']}: require_both must be true or false")
+        elif guide.get("require_both") and (not guide.get("places") or not guide.get("topics")
+                                           or guide.get("base") or guide.get("anywhere")):
+            wrong.append(f"{guide['file']}: require_both needs places and topics without base or anywhere")
         elif not (guide.get("places") or guide.get("topics") or guide.get("base")):
             wrong.append(f"{guide['file']}: say when it helps: \"places\", \"topics\" or \"base\": true")
         elif guide.get("years") and not (isinstance(guide["years"], list) and len(guide["years"]) == 2 and all(isinstance(year, int) for year in guide["years"])):
@@ -217,6 +222,15 @@ def choose(module, question, most=MOST):
     for order, guide in enumerate(module.guides):
         places = [word for word in found(guide.get("places", ()), text) if word in here or not module.places]
         topics = found(guide.get("topics", ()), text)
+        if guide.get("require_both"):
+            if not topics:
+                continue
+            if not places:
+                # Match the name used in the question, only within eligible place groups.
+                names = set(guide["places"])
+                places = [hit for group in home_ground if names.intersection(group) for hit in found(group, text)]
+            if not places:
+                continue
         span = guide.get("years")
         if span and years and not any(span[0] <= year <= span[1] for year in years):
             continue
@@ -455,6 +469,8 @@ def described(module):
     yield f"{module.name}: {module.title}. {module.source}"
     for guide in module.guides:
         when = ["every question about its places"] if guide.get("base") else []
+        if guide.get("require_both"):
+            when.append("both place and topic required")
         when += [f"places: {', '.join(guide['places'][:6])}" + (" ..." if len(guide["places"]) > 6 else "")] if guide.get("places") else []
         when += [f"words: {', '.join(guide['topics'][:6])}" + (" ..." if len(guide["topics"]) > 6 else "")] if guide.get("topics") else []
         when += [f"years {guide['years'][0]}-{guide['years'][1]}"] if guide.get("years") else []

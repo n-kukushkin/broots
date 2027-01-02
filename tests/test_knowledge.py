@@ -49,6 +49,30 @@ class KnowledgeTest(unittest.TestCase):
         result = knowledge.answer(question, offline=True, **options)
         return {one["name"]: [guide["file"] for guide in one["guides"]] for one in result["modules"]}
 
+    def test_regional_specialist_can_require_both_place_and_topic(self):
+        guide = dict(ISLAND["guides"][1], places=["port amble"], require_both=True)
+        data = dict(ISLAND, guides=[guide])
+        self.assertEqual(knowledge.shape(data), [])
+        module = knowledge.Module(self.module, data, "island")
+        self.assertIn("both place and topic", " ".join(knowledge.described(module)))
+        for question in ("sailor records from Port Amble", "Port Amble in 1850, ship lists"):
+            self.assertEqual(knowledge.choose(module, question)[0][0][1], guide)
+        for question in ("Kest sailor", "Port Amble birth", "Port Amble sailor 1910"):
+            self.assertFalse(knowledge.choose(module, question)[0], question)
+        for invalid in (dict(places=[]), dict(topics=[]), dict(base=True),
+                        dict(anywhere=True), dict(require_both="false")):
+            self.assertTrue(knowledge.shape(dict(data, guides=[dict(guide, **invalid)])), invalid)
+        del guide["require_both"]
+        self.assertTrue(knowledge.choose(module, "Kest sailor")[0])
+        self.assertTrue(knowledge.choose(module, "Port Amble birth")[0])
+
+    def test_regional_guide_accepts_an_alias_but_respects_place_exclusions(self):
+        guide = dict(ISLAND["guides"][1], places=["kest"], require_both=True)
+        module = knowledge.Module(self.module, dict(ISLAND, guides=[guide]), "island")
+        selected, _ = knowledge.choose(module, "ship Kesta")
+        self.assertEqual(selected[0][2], ["kesta", "ship"])
+        self.assertFalse(knowledge.choose(module, "ship Kesta Canada Port Amble")[0])
+
     def test_a_new_module_works_without_a_change_in_broots(self):
         self.assertEqual(self.files("a sailor of Kest"), {})
         self.assertEqual(self.run_it(knowledge.manage, "check", str(self.module))[0], 0)

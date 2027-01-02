@@ -132,7 +132,7 @@ def notebook_counts(path):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="broots brief", description="Where the research stands, on one page.")
     source = parser.add_mutually_exclusive_group()
-    source.add_argument("--case", default=".")
+    source.add_argument("--case")
     source.add_argument("--notebook", type=Path, help="count records and dependencies in one trial notebook only")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
@@ -147,7 +147,7 @@ def main(argv=None):
                 for kind, count in counts["by_kind"].items():
                     print(f"{kind}: {count}")
             return 0
-        data = brief(args.case)
+        data = brief("." if args.case is None else args.case)
     except (OSError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

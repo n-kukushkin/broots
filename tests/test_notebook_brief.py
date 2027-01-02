@@ -46,5 +46,11 @@ class NotebookBriefTest(unittest.TestCase):
         book["dependencies"] = [[["question", "Q"], ["document", "D"]]]
         self.path.write_text(json.dumps(book), encoding="utf-8")
         self.assertEqual(self.run_brief("--json", code=2), "")
-        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
-            brief.main(["--case", ".", "--notebook", str(self.path)])
+
+    def test_explicit_current_directory_is_still_a_source(self):
+        case = ["--case", "."]
+        snapshot = ["--notebook", str(self.path)]
+        for args in (case + snapshot, snapshot + case):
+            with self.assertRaises(SystemExit) as error, contextlib.redirect_stderr(io.StringIO()):
+                brief.main(args)
+            self.assertEqual(error.exception.code, 2)

@@ -162,6 +162,8 @@ class Blocks(HTMLParser):
     def __init__(self):
         super().__init__()
         self.blocks = []
+        self.births = []
+        self.book = self.warning = self.private = False
         self.parts = []
         self.after_break = False
 
@@ -187,6 +189,17 @@ class Blocks(HTMLParser):
             self.parts.clear()
 
     def handle_starttag(self, tag, attrs):
+        if tag == "meta":
+            fields = dict(attrs)
+            self.book |= fields.get("name") == "generator" and fields.get("content") == "broots book"
+            self.private |= fields.get("name") == "broots-include-living" and fields.get("content") == "yes"
+        elif tag == "li":
+            fields = dict(attrs)
+            if fields.get("data-broots-event") == "birth":
+                self.births.append((self.getpos()[0], fields.get("data-claim") or ""))
+        elif tag == "p":
+            # Earlier books have a translated warning but no private metadata.
+            self.warning |= "warn" in (dict(attrs).get("class") or "").split()
         if tag == "br" and self.parts and self.parts[-1].rstrip().endswith(HYPHENS):
             self.parts.append("\n")
             self.after_break = True
@@ -285,6 +298,11 @@ def review(path, terms):
             parser.close()
         except (AssertionError, ValueError):
             yield "incomplete HTML scan, review by hand"
+        if parser.private or (parser.book and parser.warning):
+            yield "private book, rebuild without --include-living before sharing"
+        for line, claim in parser.births:
+            if any(year - 110 <= int(number) <= year for number in re.findall(r"(?<!\d)\d{4}(?!\d)", claim)):
+                found.add((line, "possible recent birth"))
         parser.flush()
         for start, block in parser.blocks:
             found.update((start, label) for _, label in signals(block, terms, year))

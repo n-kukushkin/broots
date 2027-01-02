@@ -33,6 +33,34 @@ class SharingTests(unittest.TestCase):
                       "line 2: possible street address", "line 3: phone number"):
             self.assertIn(label, report)
 
+    def test_private_book_even_without_matching_names(self):
+        path = self.folder / "edition.html"
+        generator = '<meta name="generator" content="broots book">'
+        flag = '<meta content="yes" name="broots-include-living">'
+        warning = '<p class="warn">Private copy</p>'
+        for page in (generator + warning, flag, generator + flag + warning):
+            path.write_text(page, encoding="utf-8")
+            code, report = self.run_check(path)
+            self.assertEqual(code, 1)
+            self.assertEqual(report.count("private book"), 1)
+        for page in (generator, warning, generator + '<p>Ordinary edition</p>'):
+            path.write_text(page, encoding="utf-8")
+            self.assertEqual(self.run_check(path)[0], 0)
+
+    def test_translated_birth_claim(self):
+        path = self.folder / "edition.html"
+        path.write_text('<li data-claim="Label: 2015" data-broots-event="birth"></li>\n'
+                        '<li data-claim="Label: 1815" data-broots-event="birth"></li>\n'
+                        '<li data-claim="Label: 2015" data-broots-event="death"></li>\n'
+                        '<li data-claim="Label: 120150" data-broots-event="birth"></li>\n'
+                        '<li data-claim="Label: &#x6F2;&#x6F0;&#x6F1;&#x6F5;" data-broots-event="birth"></li>',
+                        encoding="utf-8")
+        code, report = self.run_check(path)
+        self.assertEqual(code, 1)
+        self.assertIn("line 1: possible recent birth", report)
+        self.assertIn("line 5: possible recent birth", report)
+        self.assertEqual(report.count("possible recent birth"), 2)
+
     def test_html_including_attributes(self):
         path = self.folder / "book.html"
         path.write_text('<p>Sam<b>ple</b>ton born\n<i>2015</i></p>\n'

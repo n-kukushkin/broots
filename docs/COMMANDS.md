@@ -83,6 +83,8 @@ day-month-year forms. Dates can refer to deceased people or archive events.
 For UTF-8 GEDCOM exports (`.ged` or `.gedcom`) with continuation lines, the check
 also reads reconstructed fields. A field finding has no single line number.
 For HTML with an .html or .htm extension it also checks decoded entities and joins inline text.
+It flags private broots books and recent years in birth claims marked by the translated book
+generator, regardless of the label language. Older translations may lack these markers.
 The reported line can be the start of the enclosing block. A finding may appear at both locations.
 Use UTF-8 text. Review PDFs, photos, metadata, names, consent and other languages yourself.
 A clean report cannot establish that a file is safe to share. The default Git check is unchanged.
